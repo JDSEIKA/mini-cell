@@ -15,7 +15,7 @@ public static class UndoViewProbe
             Application.DoEvents();
             FieldInfo gf = typeof(MainForm).GetField("_grid", BindingFlags.Instance | BindingFlags.NonPublic);
             FieldInfo wf = typeof(MainForm).GetField("_workbook", BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo push = typeof(MainForm).GetMethod("PushUndo", BindingFlags.Instance | BindingFlags.NonPublic);
+            MethodInfo push = typeof(MainForm).GetMethod("PushUndo", BindingFlags.Instance | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
             MethodInfo undo = typeof(MainForm).GetMethod("Undo", BindingFlags.Instance | BindingFlags.NonPublic);
             SheetGrid grid = (SheetGrid)gf.GetValue(form);
             Workbook wb = (Workbook)wf.GetValue(form);

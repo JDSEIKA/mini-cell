@@ -479,6 +479,8 @@ namespace CalcRapido
         public CellStyle Style;
         internal FormulaNode Ast;
         internal bool AstReady;
+        internal FormulaProgram Program;
+        internal bool ProgramReady;
         public int SourceStyleIndex = -1;
         public bool StyleDirty;
         public bool FormulaDirty;
@@ -533,6 +535,8 @@ namespace CalcRapido
         {
             Ast = null;
             AstReady = false;
+            Program = null;
+            ProgramReady = false;
             SpillOwner = 0;
             Dirty = true;
             CachedValue = CellValue.Empty;
@@ -675,6 +679,10 @@ namespace CalcRapido
 
         public void ClearContents()
         {
+            Ast = null;
+            AstReady = false;
+            Program = null;
+            ProgramReady = false;
             Raw = null;
             Formula = null;
             Value = CellValue.Empty;
@@ -1153,7 +1161,7 @@ namespace CalcRapido
     {
         public Workbook Workbook;
         public string Name;
-        public readonly Dictionary<long, Cell> Cells = new Dictionary<long, Cell>();
+        public readonly CellStore Cells = new CellStore();
         public readonly Dictionary<int, float> ColWidths = new Dictionary<int, float>();
         public readonly Dictionary<int, float> RowHeights = new Dictionary<int, float>();
         public readonly HashSet<int> HiddenRows = new HashSet<int>();
@@ -1268,12 +1276,22 @@ namespace CalcRapido
             DataVersion++;
         }
 
+        private void MarkChanged(Cell cell, int row, int col, bool formulaChanged)
+        {
+            if (Workbook == null || cell == null) return;
+            Workbook.MarkDirty(this, row, col, cell);
+            if (formulaChanged) Workbook.MarkFormulaGraphDirty();
+        }
+
         public void SetInput(int row, int col, string text)
         {
             DataVersion++;
             TableFormatting.ExpandForCell(this, row, col);
             Cell c = GetOrCreate(row, col);
+            Workbook.RecordBeforeChange(this, row, col, c);
+            bool wasFormula = c.IsFormula;
             c.SetInput(text);
+            MarkChanged(c, row, col, wasFormula || c.IsFormula);
             if ((c.Raw == null) && c.Style == null)
             {
                 Cells.Remove(Key(row, col));
@@ -1287,7 +1305,10 @@ namespace CalcRapido
             DataVersion++;
             TableFormatting.ExpandForCell(this, row, col);
             Cell c = GetOrCreate(row, col);
+            Workbook.RecordBeforeChange(this, row, col, c);
+            bool wasFormula = c.IsFormula;
             c.SetTextLiteral(text);
+            MarkChanged(c, row, col, wasFormula);
             if (c.Raw == null && c.Style == null) Cells.Remove(Key(row, col));
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1298,7 +1319,10 @@ namespace CalcRapido
             DataVersion++;
             TableFormatting.ExpandForCell(this, row, col);
             Cell c = GetOrCreate(row, col);
+            Workbook.RecordBeforeChange(this, row, col, c);
+            bool wasFormula = c.IsFormula;
             c.SetNumber(value);
+            MarkChanged(c, row, col, wasFormula);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1308,7 +1332,10 @@ namespace CalcRapido
             DataVersion++;
             TableFormatting.ExpandForCell(this, row, col);
             Cell c = GetOrCreate(row, col);
+            Workbook.RecordBeforeChange(this, row, col, c);
+            bool wasFormula = c.IsFormula;
             c.SetError(error);
+            MarkChanged(c, row, col, wasFormula);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1316,10 +1343,12 @@ namespace CalcRapido
         public void SetStyle(int row, int col, CellStyle style)
         {
             Cell c = GetOrCreate(row, col);
+            Workbook.RecordBeforeChange(this, row, col, c);
             if (style == null || style.IsDefault()) c.Style = null;
             else c.Style = style;
             c.StyleDirty = true;
             c.Dirty = true;
+            MarkChanged(c, row, col, false);
             if ((c.Raw == null) && c.Style == null)
                 Cells.Remove(Key(row, col));
         }
@@ -1329,7 +1358,10 @@ namespace CalcRapido
             DataVersion++;
             Cell c = GetCell(row, col);
             if (c == null) return;
+            Workbook.RecordBeforeChange(this, row, col, c);
+            bool wasFormula = c.IsFormula;
             c.ClearContents();
+            MarkChanged(c, row, col, wasFormula);
             if (c.Style == null) Cells.Remove(Key(row, col));
         }
 
@@ -1741,6 +1773,12 @@ namespace CalcRapido
         public string LegacyXlsPath;
         public bool Date1904;
         public System.Drawing.Color[] ThemePalette;
+        internal DependencyGraph Dependencies;
+        internal bool FormulaGraphDirty = true;
+        internal bool ForceFullRecalc = true;
+        private readonly Dictionary<Cell, DependencyGraph.CellLocation> _dirtyCells =
+            new Dictionary<Cell, DependencyGraph.CellLocation>();
+        private ChangeSet _activeChange;
 
         public Workbook()
         {
@@ -1756,6 +1794,57 @@ namespace CalcRapido
                 if (ActiveSheetIndex >= Sheets.Count) ActiveSheetIndex = Sheets.Count - 1;
                 return Sheets[ActiveSheetIndex];
             }
+        }
+
+        internal void BeginChange(ChangeSet change)
+        {
+            _activeChange = change;
+        }
+
+        internal void EndChange()
+        {
+            _activeChange = null;
+        }
+
+        internal void RecordBeforeChange(Sheet sheet, int row, int col, Cell cell)
+        {
+            if (_activeChange != null) _activeChange.Record(sheet, row, col, cell);
+        }
+
+        internal void MarkDirty(Sheet sheet, int row, int col, Cell cell)
+        {
+            if (cell == null) return;
+            DependencyGraph.CellLocation location = new DependencyGraph.CellLocation
+            {
+                Sheet = sheet, Row = row, Col = col, Cell = cell
+            };
+            _dirtyCells[cell] = location;
+        }
+
+        internal void MarkFormulaGraphDirty()
+        {
+            FormulaGraphDirty = true;
+        }
+
+        internal void MarkFullRecalc()
+        {
+            ForceFullRecalc = true;
+            FormulaGraphDirty = true;
+        }
+
+        internal List<DependencyGraph.CellLocation> TakeDirtyCells()
+        {
+            List<DependencyGraph.CellLocation> list =
+                new List<DependencyGraph.CellLocation>(_dirtyCells.Values);
+            _dirtyCells.Clear();
+            return list;
+        }
+
+        internal void CompleteRecalc()
+        {
+            _dirtyCells.Clear();
+            ForceFullRecalc = false;
+            FormulaGraphDirty = false;
         }
 
         public void AddLoadWarning(string warning)
@@ -1775,6 +1864,7 @@ namespace CalcRapido
             if (string.IsNullOrEmpty(name)) name = UniqueSheetName();
             Sheet s = new Sheet(this, name);
             Sheets.Add(s);
+            MarkFullRecalc();
             return s;
         }
 
@@ -1815,6 +1905,8 @@ namespace CalcRapido
         public Workbook Clone()
         {
             Workbook wb = new Workbook();
+            wb.ForceFullRecalc = true;
+            wb.FormulaGraphDirty = true;
             wb.Sheets.Clear();
             foreach (Sheet s in Sheets) wb.Sheets.Add(s.Clone(wb));
             wb.ActiveSheetIndex = ActiveSheetIndex;
@@ -1873,60 +1965,4 @@ namespace CalcRapido
         }
     }
 
-    public sealed class UndoManager
-    {
-        private readonly List<Workbook> _undo = new List<Workbook>();
-        private readonly List<Workbook> _redo = new List<Workbook>();
-        public int Limit = 50;
-
-        public bool CanUndo { get { return _undo.Count > 0; } }
-        public bool CanRedo { get { return _redo.Count > 0; } }
-
-        public void Push(Workbook current)
-        {
-            long cells = 0;
-            foreach (Sheet s in current.Sheets) cells += s.Cells.Count;
-            if (cells > 2000000)
-            {
-                // Un snapshot completo de un libro gigantesco consume más memoria
-                // que el propio libro; es preferible no conservar undo a agotarla.
-                _undo.Clear();
-                _redo.Clear();
-                return;
-            }
-            // Presupuesto de celdas copiadas: evita que un libro grande
-            // multiplique su memoria por el número de instantáneas.
-            const long MaxCopiedCells = 3000000;
-            long perSnapshot = Math.Max(1, cells);
-            Limit = (int)Math.Max(1, Math.Min(50, MaxCopiedCells / perSnapshot));
-            if (cells > 250000) Limit = Math.Min(Limit, 5);
-            _undo.Add(current.Clone());
-            if (_undo.Count > Limit) _undo.RemoveAt(0);
-            _redo.Clear();
-        }
-
-        public Workbook Undo(Workbook current)
-        {
-            if (_undo.Count == 0) return null;
-            Workbook prev = _undo[_undo.Count - 1];
-            _undo.RemoveAt(_undo.Count - 1);
-            _redo.Add(current.Clone());
-            return prev;
-        }
-
-        public Workbook Redo(Workbook current)
-        {
-            if (_redo.Count == 0) return null;
-            Workbook next = _redo[_redo.Count - 1];
-            _redo.RemoveAt(_redo.Count - 1);
-            _undo.Add(current.Clone());
-            return next;
-        }
-
-        public void Clear()
-        {
-            _undo.Clear();
-            _redo.Clear();
-        }
-    }
 }

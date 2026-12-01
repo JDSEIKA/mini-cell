@@ -663,6 +663,7 @@ namespace CalcRapido
     {
         private readonly double _v;
         public NumberNode(double v) { _v = v; }
+        public double Value { get { return _v; } }
         internal override CellValue Eval(EvalContext ctx) { return CellValue.FromNumber(_v); }
     }
 
@@ -670,6 +671,7 @@ namespace CalcRapido
     {
         private readonly string _v;
         public TextNode(string v) { _v = v; }
+        public string Value { get { return _v; } }
         internal override CellValue Eval(EvalContext ctx) { return CellValue.FromText(_v); }
     }
 
@@ -677,6 +679,7 @@ namespace CalcRapido
     {
         private readonly string _content;
         public ArrayNode(string content) { _content = content ?? ""; }
+        public string Content { get { return _content; } }
 
         internal override CellValue Eval(EvalContext ctx)
         {
@@ -743,6 +746,7 @@ namespace CalcRapido
     {
         private readonly bool _v;
         public BoolNode(bool v) { _v = v; }
+        public bool Value { get { return _v; } }
         internal override CellValue Eval(EvalContext ctx) { return CellValue.FromBool(_v); }
     }
 
@@ -750,12 +754,20 @@ namespace CalcRapido
     {
         private readonly string _v;
         public ErrorNode(string v) { _v = v; }
+        public string Value { get { return _v; } }
         internal override CellValue Eval(EvalContext ctx) { return CellValue.FromError(_v); }
     }
 
     internal sealed class MissingNode : FormulaNode
     {
         internal override CellValue Eval(EvalContext ctx) { return CellValue.Empty; }
+    }
+
+    internal sealed class ConstantNode : FormulaNode
+    {
+        private readonly CellValue _value;
+        public ConstantNode(CellValue value) { _value = value; }
+        internal override CellValue Eval(EvalContext ctx) { return _value; }
     }
 
     internal sealed class NameNode : FormulaNode
@@ -826,6 +838,8 @@ namespace CalcRapido
         private readonly string _op;
         private readonly FormulaNode _n;
         public UnaryNode(string op, FormulaNode n) { _op = op; _n = n; }
+        public FormulaNode Operand { get { return _n; } }
+        public string Operator { get { return _op; } }
 
         internal override CellValue Eval(EvalContext ctx)
         {
@@ -841,6 +855,7 @@ namespace CalcRapido
     {
         private readonly FormulaNode _n;
         public PercentNode(FormulaNode n) { _n = n; }
+        public FormulaNode Operand { get { return _n; } }
 
         internal override CellValue Eval(EvalContext ctx)
         {
@@ -862,6 +877,9 @@ namespace CalcRapido
         {
             _op = op; _a = a; _b = b;
         }
+        public FormulaNode Left { get { return _a; } }
+        public FormulaNode Right { get { return _b; } }
+        public string Operator { get { return _op; } }
 
         internal override CellValue Eval(EvalContext ctx)
         {
@@ -932,6 +950,12 @@ namespace CalcRapido
                     result.Add(Apply(op, av, bv, ctx));
                 }
             return CellValue.FromArray(result, rows, cols);
+        }
+
+        internal static CellValue EvaluateValues(string op, CellValue a, CellValue b, EvalContext ctx)
+        {
+            if (IsMatrix(a) || IsMatrix(b)) return EvalMatrix(op, a, b, ctx);
+            return Apply(op, EvalUtil.Deref(a, ctx), EvalUtil.Deref(b, ctx), ctx);
         }
 
         internal static CellValue Apply(string op, CellValue av, CellValue bv, EvalContext ctx)
@@ -1135,7 +1159,14 @@ namespace CalcRapido
                 {
                     try
                     {
-                        value = cell.Ast.Eval(this);
+                        if (!cell.ProgramReady)
+                        {
+                            cell.Program = FormulaProgram.Compile(cell.Ast);
+                            cell.ProgramReady = true;
+                        }
+                        value = cell.Program != null
+                            ? cell.Program.Evaluate(this)
+                            : cell.Ast.Eval(this);
                     }
                     catch (Exception)
                     {
@@ -1312,43 +1343,89 @@ namespace CalcRapido
         public static void Recalculate(Workbook wb)
         {
             if (wb == null) return;
+            bool canIncremental = !wb.ForceFullRecalc && !wb.FormulaGraphDirty &&
+                wb.Dependencies != null && !wb.Dependencies.Unsafe;
+            List<DependencyGraph.CellLocation> dirty = wb.TakeDirtyCells();
+            if (canIncremental && dirty.Count > 0 && dirty.Count <= 20000)
+            {
+                HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(dirty);
+                if (affected.Count > 0)
+                {
+                    RecalculateIncremental(wb, affected);
+                    return;
+                }
+            }
+            RecalculateFull(wb);
+        }
+
+        private static void RecalculateFull(Workbook wb)
+        {
+            foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
+            wb.Dependencies = DependencyGraph.Build(wb);
+            EvalContext ctx = new EvalContext(wb);
+            List<DependencyGraph.CellLocation> order =
+                wb.Dependencies.TopologicalOrder(wb.Dependencies.Formulas);
+            foreach (DependencyGraph.CellLocation location in order)
+            {
+                if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
+                try
+                {
+                    ctx.GetCell(location.Sheet, location.Row, location.Col);
+                    CellValue value = location.Cell.Value;
+                    if (value.Kind == ValueKind.Array)
+                        Spill(location.Sheet, location.Row, location.Col,
+                            Sheet.Key(location.Row, location.Col) + 1, value);
+                }
+                catch
+                {
+                    location.Cell.Value = CellValue.FromError(Errors.Value);
+                }
+            }
             foreach (Sheet sheet in wb.Sheets)
             {
-                // Las celdas de derrame son valores generados: se retiran antes
-                // de volver a evaluar para que no queden restos de una fórmula
-                // que ya no devuelve una matriz.
-                List<long> spillKeys = new List<long>();
-                foreach (KeyValuePair<long, Cell> kv in sheet.Cells)
-                    if (kv.Value.SpillOwner != 0) spillKeys.Add(kv.Key);
-                foreach (long key in spillKeys) sheet.Cells.Remove(key);
-
-                for (int pass = 0; pass < 2; pass++)
-                {
-                    EvalContext ctx = new EvalContext(wb);
-                    List<long> keys = new List<long>(sheet.Cells.Keys);
-                    foreach (long key in keys)
-                    {
-                        Cell c;
-                        if (!sheet.Cells.TryGetValue(key, out c)) continue;
-                        if (!c.IsFormula) continue;
-                        int row = (int)(key >> 14);
-                        int col = (int)(key & 0x3FFF);
-                        try
-                        {
-                            ctx.GetCell(sheet, row, col);
-                            CellValue value = c.Value;
-                            if (value.Kind == ValueKind.Array)
-                                Spill(sheet, row, col, key + 1, value);
-                        }
-                        catch
-                        {
-                            c.Value = CellValue.FromError(Errors.Value);
-                        }
-                    }
-                }
                 sheet.RecalculateUsedRange();
                 sheet.DataVersion++;
             }
+            wb.CompleteRecalc();
+        }
+
+        private static void RecalculateIncremental(Workbook wb,
+            HashSet<DependencyGraph.CellLocation> affected)
+        {
+            foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
+            EvalContext ctx = new EvalContext(wb);
+            List<DependencyGraph.CellLocation> order =
+                wb.Dependencies.TopologicalOrder(affected);
+            foreach (DependencyGraph.CellLocation location in order)
+            {
+                if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
+                try
+                {
+                    ctx.GetCell(location.Sheet, location.Row, location.Col);
+                    CellValue value = location.Cell.Value;
+                    if (value.Kind == ValueKind.Array)
+                        Spill(location.Sheet, location.Row, location.Col,
+                            Sheet.Key(location.Row, location.Col) + 1, value);
+                }
+                catch
+                {
+                    location.Cell.Value = CellValue.FromError(Errors.Value);
+                }
+            }
+            foreach (Sheet sheet in wb.Sheets)
+            {
+                sheet.RecalculateUsedRange();
+                sheet.DataVersion++;
+            }
+            wb.CompleteRecalc();
+        }
+
+        private static void RemoveSpills(Sheet sheet)
+        {
+            List<long> spillKeys = new List<long>();
+            foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
+                if (pair.Value.SpillOwner != 0) spillKeys.Add(pair.Key);
+            foreach (long key in spillKeys) sheet.Cells.Remove(key);
         }
 
         private static void Spill(Sheet sheet, int row, int col, long ownerKey, CellValue value)

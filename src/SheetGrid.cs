@@ -9,6 +9,11 @@ using System.Windows.Forms;
 
 namespace CalcRapido
 {
+    public sealed class BeforeChangeEventArgs : EventArgs
+    {
+        public bool FullSnapshot;
+    }
+
     public sealed class SheetGrid : Control
     {
         public Workbook Workbook;
@@ -22,7 +27,7 @@ namespace CalcRapido
 
         public event EventHandler SelectionChanged;
         public event EventHandler Changed;
-        public event EventHandler BeforeChange;
+        public event EventHandler<BeforeChangeEventArgs> BeforeChange;
         public event EventHandler EditStateChanged;
         public event Action<string> EditTextChanged;
         public event EventHandler ZoomChanged;
@@ -1277,7 +1282,13 @@ namespace CalcRapido
 
         private void OnBeforeChange()
         {
-            if (BeforeChange != null) BeforeChange(this, EventArgs.Empty);
+            OnBeforeChange(true);
+        }
+
+        private void OnBeforeChange(bool fullSnapshot)
+        {
+            if (BeforeChange != null)
+                BeforeChange(this, new BeforeChangeEventArgs { FullSnapshot = fullSnapshot });
         }
 
         private void OnChanged()
@@ -1408,7 +1419,7 @@ namespace CalcRapido
         {
             if (Sheet == null || text == null) return;
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000) return;
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int r = _selTop; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     if (r != sourceRow || c != sourceCol)
@@ -1488,7 +1499,7 @@ namespace CalcRapido
                 CloseEditor();
                 return true;
             }
-            OnBeforeChange();
+            OnBeforeChange(false);
             try
             {
                 Sheet.SetInput(_editRow, _editCol, text);
@@ -1554,7 +1565,7 @@ namespace CalcRapido
 
         public void BeginExternalEdit()
         {
-            OnBeforeChange();
+            OnBeforeChange(false);
         }
 
         public void InsertDateTime(bool timeOnly)
@@ -1562,7 +1573,7 @@ namespace CalcRapido
             if (!EnsureWritable() || Sheet == null) return;
             double serial = timeOnly ? DateTime.Now.TimeOfDay.TotalDays : DateTime.Today.ToOADate();
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000) return;
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int r = _selTop; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                 {
@@ -1628,7 +1639,7 @@ namespace CalcRapido
             Cell cell = Sheet.GetCell(_activeRow, _activeCol);
             string old = cell == null || cell.Raw == null ? "" : cell.Raw;
             if (old == text) return true;
-            OnBeforeChange();
+            OnBeforeChange(false);
             Sheet.SetInput(_activeRow, _activeCol, text);
             ExpandTo(_activeRow, _activeCol);
             OnChanged();
@@ -1660,7 +1671,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int r = _selTop; r <= _selBottom; r++)
             {
                 for (int c = _selLeft; c <= _selRight; c++)
@@ -1685,7 +1696,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int r = _selTop; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     Sheet.SetStyle(r, c, null);
@@ -1739,7 +1750,7 @@ namespace CalcRapido
             if (!EnsureWritable()) return;
             if (Sheet == null) return;
             if (IsEditing) CancelEdit();
-            OnBeforeChange();
+            OnBeforeChange(false);
             Sheet.ClearRange(_selTop, _selLeft, _selBottom, _selRight);
             Sheet.RecalculateUsedRange();
             OnChanged();
@@ -1893,6 +1904,7 @@ namespace CalcRapido
         private void PasteBlock(ClipboardBlock block)
         {
             if (block == null) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             int dr = _activeRow - block.R1;
             int dc = _activeCol - block.C1;
             Sheet sourceSheet = block.SourceSheet ?? Sheet;
@@ -2017,7 +2029,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int r = _selTop + 1; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     CopyCell(_selTop, c, r, c, r - _selTop, 0);
@@ -2039,7 +2051,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChange(false);
             for (int c = _selLeft + 1; c <= _selRight; c++)
                 for (int r = _selTop; r <= _selBottom; r++)
                     CopyCell(r, _selLeft, r, c, 0, c - _selLeft);
@@ -2080,7 +2092,7 @@ namespace CalcRapido
                 int target = _selBottom + 1;
                 if (target < Limits.MaxRows)
                 {
-                    OnBeforeChange();
+                    OnBeforeChange(false);
                     Sheet.SetInput(target, _selLeft, "=SUMA(" +
                         AddressUtil.CellName(_selTop, _selLeft) + ":" +
                         AddressUtil.CellName(_selBottom, _selLeft) + ")");
@@ -2098,7 +2110,7 @@ namespace CalcRapido
                 int target = _selRight + 1;
                 if (target < Limits.MaxCols)
                 {
-                    OnBeforeChange();
+                    OnBeforeChange(false);
                     Sheet.SetInput(_selTop, target, "=SUMA(" +
                         AddressUtil.CellName(_selTop, _selLeft) + ":" +
                         AddressUtil.CellName(_selTop, _selRight) + ")");
@@ -2179,6 +2191,7 @@ namespace CalcRapido
         public void SortSelection(bool ascending)
         {
             if (!EnsureWritable()) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null) return;
             int top, left, bottom, right;
             if (_selBottom > _selTop)
@@ -2304,6 +2317,7 @@ namespace CalcRapido
         private void InsertRows(int at, int count)
         {
             if (!EnsureWritable()) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxRow + count >= Limits.MaxRows - 1)
             {
@@ -2342,6 +2356,7 @@ namespace CalcRapido
         private void InsertCols(int at, int count)
         {
             if (!EnsureWritable()) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxCol + count >= Limits.MaxCols - 1)
             {
@@ -2380,6 +2395,7 @@ namespace CalcRapido
         private void DeleteRows(int at, int count)
         {
             if (!EnsureWritable()) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxRows - at) count = Limits.MaxRows - at;
             OnBeforeChange();
@@ -2414,6 +2430,7 @@ namespace CalcRapido
         private void DeleteCols(int at, int count)
         {
             if (!EnsureWritable()) return;
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxCols - at) count = Limits.MaxCols - at;
             OnBeforeChange();
@@ -2535,6 +2552,8 @@ namespace CalcRapido
                         cell.Raw = f;
                         cell.Ast = null;
                         cell.AstReady = false;
+                        cell.Program = null;
+                        cell.ProgramReady = false;
                         cell.FormulaDirty = true;
                         cell.Dirty = true;
                     }

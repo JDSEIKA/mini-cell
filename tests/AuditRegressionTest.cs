@@ -43,7 +43,10 @@ public static class AuditRegressionTest
         for (int i = 0; i < 1200; i++)
             s.SetInput(i, 0, i == 1199 ? "1" : "=A" + (i + 2));
         wb.Recalculate();
-        Check("cadena profunda no desborda", s.GetCell(0, 0).Value.IsError,
+        Check("cadena profunda calcula sin desbordar",
+            !s.GetCell(0, 0).Value.IsError &&
+            s.GetCell(0, 0).Value.Kind == ValueKind.Number &&
+            s.GetCell(0, 0).Value.Number == 1,
             s.GetCell(0, 0).Value.ToDisplayString());
 
         string nested = "=" + new string('(', 2000) + "1" + new string(')', 2000);

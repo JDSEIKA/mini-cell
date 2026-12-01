@@ -111,7 +111,7 @@ namespace CalcRapido
             _grid = new SheetGrid();
             _grid.Dock = DockStyle.Fill;
             _grid.FormulaValidator = ValidateFormula;
-            _grid.BeforeChange += delegate { PushUndo(); };
+            _grid.BeforeChange += delegate(object sender, BeforeChangeEventArgs e) { PushUndo(e.FullSnapshot); };
             _grid.Changed += delegate { GridChanged(); };
             _grid.SelectionChanged += delegate { UpdateSelectionUi(); };
             _grid.EditStateChanged += delegate { UpdateEditState(); };
@@ -1036,6 +1036,7 @@ namespace CalcRapido
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+            _undo.Commit(_workbook);
             _dirty = true;
             _grid.Invalidate();
             UpdateTitle();
@@ -1146,8 +1147,13 @@ namespace CalcRapido
 
         private void PushUndo()
         {
+            PushUndo(true);
+        }
+
+        private void PushUndo(bool fullSnapshot)
+        {
             if (_workbook == null) return;
-            _undo.Push(_workbook);
+            _undo.Push(_workbook, fullSnapshot);
             UpdateQuickState();
         }
 

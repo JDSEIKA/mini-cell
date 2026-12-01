@@ -20,6 +20,8 @@ namespace CalcRapido
             TestText();
             TestLookup();
             TestDates();
+            TestIncrementalCalculation();
+            TestDeltaUndo();
             TestErrorsAndCycles();
             TestRefsAndTranslation();
             TestFormatting();
@@ -173,6 +175,38 @@ namespace CalcRapido
             CheckNum("DIA", 9, Calc(wb, "=DIA(FECHA(2026;11;9))"));
             CellValue v = Calc(wb, "=HOY()");
             Check("HOY es fecha", "True", (v.Kind == ValueKind.Number && v.Number > 40000).ToString());
+        }
+
+        private static void TestIncrementalCalculation()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1);
+            s.SetInput(0, 1, "=A1+1");
+            s.SetInput(0, 2, "=B1+1");
+            wb.Recalculate();
+            CheckNum("incremental: valor inicial", 3, s.GetCell(0, 2).Value);
+            s.SetNumber(0, 0, 10);
+            wb.Recalculate();
+            CheckNum("incremental: dependencia encadenada", 12, s.GetCell(0, 2).Value);
+            s.SetInput(0, 1, "=A1*2");
+            wb.Recalculate();
+            CheckNum("incremental: fórmula editada", 21, s.GetCell(0, 2).Value);
+        }
+
+        private static void TestDeltaUndo()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "uno");
+            UndoManager undo = new UndoManager();
+            undo.Push(wb, false);
+            s.SetInput(0, 0, "dos");
+            undo.Commit(wb);
+            undo.Undo(wb);
+            Check("undo delta: valor anterior", "uno", s.GetCell(0, 0).Value.Text);
+            undo.Redo(wb);
+            Check("redo delta: valor posterior", "dos", s.GetCell(0, 0).Value.Text);
         }
 
         private static void TestErrorsAndCycles()

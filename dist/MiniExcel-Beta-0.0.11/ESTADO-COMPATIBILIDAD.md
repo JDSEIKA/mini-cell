@@ -1,18 +1,18 @@
 # Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-11-18  
-Versión: Mini Excel Beta 0.0.10  
+Versión: Mini Excel Beta 0.0.11  
 Artefacto: `dist/MiniExcel.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | Beta 0.0.10 |
+| Fase | Beta 0.0.11 |
 | Compilación | Correcta, sin errores ni warnings |
-| Pruebas automatizadas | 304 correctas, 0 fallidas |
+| Pruebas automatizadas | 309 correctas, 0 fallidas |
 | Tamaño del proyecto | 70 archivos, ~3,9 MB |
-| Código fuente | 24 archivos `.cs`, ~24.738 líneas |
+| Código fuente | 28 archivos `.cs`, ~26.494 líneas |
 | Dependencias de ejecución | .NET Framework 4.8, WinForms, GDI+ |
 | Escritura `.xlsx` | Sí |
 | Lectura `.xls` | Sí |
@@ -89,8 +89,16 @@ Reemplazo:                 5 correctas
 Features:                 22 correctas
 Cuadrícula:               51 correctas
 Regresión:                32 correctas
-Total:                   304 correctas, 0 fallidas
+Total:                   309 correctas, 0 fallidas
 ```
+
+## Arquitectura de cálculo
+
+- Almacenamiento columnar mediante `CellStore`.
+- Compilación de fórmulas a RPN mediante `FormulaProgram`, con reserva al AST para funciones perezosas.
+- Grafo de precedentes `DependencyGraph` y recálculo incremental topológico.
+- Undo por deltas de celdas para edición normal y por instantánea completa para cambios estructurales.
+- El núcleo de cálculo no depende de WinForms.
 
 ## Conclusión
 
