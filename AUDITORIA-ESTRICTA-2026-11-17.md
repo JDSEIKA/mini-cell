@@ -1,13 +1,13 @@
-# Auditoría estricta — Mini Excel Beta 0.0.13
+# Auditoría estricta — Mini Excel Beta 0.0.14
 
 Fecha: 2026-11-17  
-Alcance: código fuente completo de `src/` (28 archivos, 26.494 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
-Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 570.880 bytes, SHA-256 `2A1AEE90F059131B757AE2E3D0796402487DA457B2CE7140CAB61865DE7AE5B0`.
-Artefacto corregido: `dist/MiniExcel.exe`, 570.880 bytes, SHA-256 `2A1AEE90F059131B757AE2E3D0796402487DA457B2CE7140CAB61865DE7AE5B0`.
+Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
+Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 588.800 bytes, SHA-256 `899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270`.
+Artefacto corregido: `dist/MiniExcel.exe`, 588.800 bytes, SHA-256 `899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270`.
 
 ## Veredicto
 
-El proyecto compila sin errores ni advertencias del compilador y las 313 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
+El proyecto compila sin errores ni advertencias del compilador y las 316 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
 
 La protección de hojas tiene rutas de escritura que todavía la omiten. El guardado «strict» puede perder el archivo de destino si falla el reemplazo. El sistema de deshacer comparte objetos mutables entre instantáneas.
 
@@ -253,9 +253,9 @@ Las macros se detectan y no se ejecutan; los vínculos externos se advierten per
 ```text
 Compilación:    OK, sin errores ni advertencias
 Pruebas:        91 + 47 + 33 + 7 + 4 + 5 + 7 + 5 + 18 + 45 + 32
-Total:          313 correctas, 0 fallidas
-Artefacto:      570.880 bytes
-SHA-256:        2A1AEE90F059131B757AE2E3D0796402487DA457B2CE7140CAB61865DE7AE5B0
+Total:          316 correctas, 0 fallidas
+Artefacto:      588.800 bytes
+SHA-256:        899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270
 ```
 
 Pruebas dinámicas adicionales:

@@ -1945,7 +1945,12 @@ namespace CalcRapido
 
         public void Recalculate()
         {
-            FormulaEngine.Recalculate(this);
+            FormulaEngine.Recalculate(this, System.Threading.CancellationToken.None);
+        }
+
+        internal void Recalculate(System.Threading.CancellationToken token)
+        {
+            FormulaEngine.Recalculate(this, token);
         }
     }
 

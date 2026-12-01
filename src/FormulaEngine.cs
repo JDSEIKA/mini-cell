@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -1340,9 +1341,10 @@ namespace CalcRapido
             }
         }
 
-        public static void Recalculate(Workbook wb)
+        public static void Recalculate(Workbook wb, CancellationToken token)
         {
             if (wb == null) return;
+            token.ThrowIfCancellationRequested();
             bool canIncremental = !wb.ForceFullRecalc && !wb.FormulaGraphDirty &&
                 wb.Dependencies != null && !wb.Dependencies.Unsafe;
             List<DependencyGraph.CellLocation> dirty = wb.TakeDirtyCells();
@@ -1351,22 +1353,24 @@ namespace CalcRapido
                 HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(dirty);
                 if (affected.Count > 0)
                 {
-                    RecalculateIncremental(wb, affected);
+                    RecalculateIncremental(wb, affected, token);
                     return;
                 }
             }
-            RecalculateFull(wb);
+            RecalculateFull(wb, token);
         }
 
-        private static void RecalculateFull(Workbook wb)
+        private static void RecalculateFull(Workbook wb, CancellationToken token)
         {
             foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
             wb.Dependencies = DependencyGraph.Build(wb);
             EvalContext ctx = new EvalContext(wb);
             List<DependencyGraph.CellLocation> order =
                 wb.Dependencies.TopologicalOrder(wb.Dependencies.Formulas);
+            int checkedCount = 0;
             foreach (DependencyGraph.CellLocation location in order)
             {
+                if ((++checkedCount & 255) == 0) token.ThrowIfCancellationRequested();
                 if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
                 try
                 {
@@ -1390,14 +1394,16 @@ namespace CalcRapido
         }
 
         private static void RecalculateIncremental(Workbook wb,
-            HashSet<DependencyGraph.CellLocation> affected)
+            HashSet<DependencyGraph.CellLocation> affected, CancellationToken token)
         {
             foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
             EvalContext ctx = new EvalContext(wb);
             List<DependencyGraph.CellLocation> order =
                 wb.Dependencies.TopologicalOrder(affected);
+            int checkedCount = 0;
             foreach (DependencyGraph.CellLocation location in order)
             {
+                if ((++checkedCount & 255) == 0) token.ThrowIfCancellationRequested();
                 if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
                 try
                 {

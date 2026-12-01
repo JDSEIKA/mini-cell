@@ -35,6 +35,7 @@ namespace CalcRapido
         private const int MaxCellsTotal = 4000000;
         private const int MaxSharedStrings = 1000000;
         private const int MaxStringChars = 32767;
+        internal static bool LastLoadUsedStreaming;
         [ThreadStatic]
         private static long _readBudgetRemaining = -1;
         [ThreadStatic]
@@ -67,6 +68,7 @@ namespace CalcRapido
 
         public static Workbook Load(string path)
         {
+            LastLoadUsedStreaming = false;
             try
             {
                 return LoadCore(path);
@@ -137,14 +139,19 @@ namespace CalcRapido
                             target = "xl/worksheets/sheet" + (sheetIndex + 1) + ".xml";
                         }
                         string part = ResolvePart(wbDir, target);
-                        XDocument sheetDoc = ReadXmlIfExists(zip, part);
-                        Sheet sheet = new Sheet(wb, MakeUniqueName(wb, name));
                         string srelPath = PartDirectory(part) + "_rels/" + Path.GetFileName(part) + ".rels";
                         Dictionary<string, string> sheetRels = ParseRelationships(ReadXmlIfExists(zip, srelPath), true);
+                        XDocument sheetDoc = null;
+                        Sheet sheet = TryLoadSheetStreaming(zip, part, wb, name, shared, styles, sheetRels);
+                        if (sheet == null)
+                        {
+                            sheetDoc = ReadXmlIfExists(zip, part);
+                            sheet = new Sheet(wb, MakeUniqueName(wb, name));
+                            if (sheetDoc != null) ParseSheet(sheetDoc, sheet, shared, styles, dxfs, theme, sheetRels);
+                            if (sheetDoc != null) ParseSheetTables(zip, sheet, sheetDoc, sheetRels, tables, tableStyles);
+                            if (sheetDoc != null) ParseSheetCharts(zip, sheet, sheetDoc, sheetRels);
+                        }
                         sheet.SourcePart = part;
-                        if (sheetDoc != null) ParseSheet(sheetDoc, sheet, shared, styles, dxfs, theme, sheetRels);
-                        if (sheetDoc != null) ParseSheetTables(zip, sheet, sheetDoc, sheetRels, tables, tableStyles);
-                        if (sheetDoc != null) ParseSheetCharts(zip, sheet, sheetDoc, sheetRels);
                         ParseComments(zip, sheet, sheetRels);
                         ParsePivotRanges(zip, sheet, sheetRels);
                         sheet.RecalculateUsedRange();
@@ -818,6 +825,143 @@ namespace CalcRapido
             return Color.Empty;
         }
 
+        private static Sheet TryLoadSheetStreaming(ZipArchive zip, string part, Workbook wb, string name,
+            List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels)
+        {
+            ZipArchiveEntry entry = GetEntry(zip, part);
+            if (entry == null || entry.Length < 8L * 1024 * 1024) return null;
+            if (sheetRels != null && sheetRels.Count > 0) return null;
+            Sheet sheet = new Sheet(wb, MakeUniqueName(wb, name));
+            try
+            {
+                XmlReaderSettings settings = new XmlReaderSettings();
+                settings.DtdProcessing = DtdProcessing.Prohibit;
+                settings.XmlResolver = null;
+                settings.MaxCharactersInDocument = MaxXmlCharacters;
+                settings.MaxCharactersFromEntities = 0;
+                using (Stream input = entry.Open())
+                using (XmlReader reader = XmlReader.Create(input, settings))
+                {
+                    int rowIndex = 0;
+                    int cells = 0;
+                    while (reader.Read())
+                    {
+                        if (reader.NodeType != XmlNodeType.Element) continue;
+                        string local = reader.LocalName;
+                        if (local == "col")
+                        {
+                            int min = ParseInt(reader.GetAttribute("min")) - 1;
+                            int max = ParseInt(reader.GetAttribute("max")) - 1;
+                            float width;
+                            if (float.TryParse(reader.GetAttribute("width"), NumberStyles.Float,
+                                CultureInfo.InvariantCulture, out width))
+                            {
+                                int w = Math.Max(28, Math.Min(800, (int)Math.Round(width * 7.5f)));
+                                for (int c = Math.Max(0, min); c <= max && c < Limits.MaxCols; c++)
+                                {
+                                    sheet.SetColWidthImported(c, w);
+                                    sheet.SetColumnHiddenImported(c, IsTrue(reader.GetAttribute("hidden")));
+                                }
+                            }
+                        }
+                        else if (local == "row")
+                        {
+                            XElement rowEl;
+                            using (XmlReader sub = reader.ReadSubtree())
+                                rowEl = XElement.Load(sub);
+                            int rAttribute = ParseInt(Attr(rowEl, "r"));
+                            if (rAttribute > 0) rowIndex = rAttribute - 1;
+                            if (rowIndex >= 0 && rowIndex < Limits.MaxRows)
+                            {
+                                float height;
+                                if (float.TryParse(Attr(rowEl, "ht"), NumberStyles.Float,
+                                    CultureInfo.InvariantCulture, out height) && height > 0)
+                                    sheet.SetRowHeightPointsImported(rowIndex, height);
+                                if (IsTrue(Attr(rowEl, "hidden"))) sheet.SetRowHiddenImported(rowIndex, true);
+                                int colIndex = 0;
+                                foreach (XElement cEl in rowEl.Elements())
+                                {
+                                    if (cEl.Name.LocalName != "c") continue;
+                                    if (++cells > MaxCellsPerSheet)
+                                        throw new FileFormatException("La hoja .xlsx contiene demasiadas celdas.");
+                                    XlsxCell rec = new XlsxCell();
+                                    rec.Row = rowIndex; rec.Col = colIndex;
+                                    int rr, cc; bool ar, ac;
+                                    string r = Attr(cEl, "r");
+                                    if (!string.IsNullOrEmpty(r) && AddressUtil.TryParseCell(r, out rr, out cc, out ar, out ac))
+                                    { rec.Row = rr; rec.Col = cc; }
+                                    colIndex = rec.Col + 1;
+                                    rec.Type = Attr(cEl, "t");
+                                    rec.StyleIndex = ParseInt(Attr(cEl, "s"));
+                                    XElement fEl = FirstDescendant(cEl, "f");
+                                    if (fEl != null)
+                                    {
+                                        string ftype = Attr(fEl, "t");
+                                        if (string.Equals(ftype, "shared", StringComparison.OrdinalIgnoreCase))
+                                            throw new NotSupportedException("fórmula compartida");
+                                        rec.HasFormula = true;
+                                        rec.Formula = fEl.Value;
+                                        rec.FormulaType = ftype;
+                                        rec.FormulaRef = Attr(fEl, "ref");
+                                    }
+                                    XElement vEl = FirstDescendant(cEl, "v");
+                                    if (vEl != null) rec.Value = vEl.Value;
+                                    XElement isEl = FirstDescendant(cEl, "is");
+                                    if (isEl != null)
+                                    {
+                                        StringBuilder sb = new StringBuilder();
+                                        foreach (XElement te in Descendants(isEl, "t"))
+                                        {
+                                            if (te.Value == null) continue;
+                                            int take = Math.Min(te.Value.Length, MaxStringChars - sb.Length);
+                                            if (take > 0) sb.Append(te.Value, 0, take);
+                                            if (sb.Length >= MaxStringChars) break;
+                                        }
+                                        rec.Inline = sb.ToString();
+                                    }
+                                    ApplyCellRecord(sheet, rec, shared, styles);
+                                }
+                            }
+                            rowIndex++;
+                        }
+                        else if (local == "mergeCell")
+                        {
+                            int r1, c1, r2, c2;
+                            if (AddressUtil.TryParseRange(reader.GetAttribute("ref"), out r1, out c1, out r2, out c2))
+                                sheet.Merges.Add(new MergeRange(r1, c1, r2, c2));
+                        }
+                        else if (local == "pane")
+                        {
+                            string state = reader.GetAttribute("state");
+                            if (!string.IsNullOrEmpty(state) && state.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                int xs = ParseInt(reader.GetAttribute("xSplit"));
+                                int ys = ParseInt(reader.GetAttribute("ySplit"));
+                                sheet.FreezeCols = Math.Max(0, xs);
+                                sheet.FreezeRows = Math.Max(0, ys);
+                            }
+                        }
+                        else if (local == "drawing" || local == "legacyDrawing" || local == "tableParts" ||
+                                 local == "hyperlinks" || local == "conditionalFormatting" ||
+                                 local == "dataValidations" || local == "autoFilter" ||
+                                 local == "sheetProtection" || local == "pivot" || local == "extLst")
+                        {
+                            throw new NotSupportedException("elemento avanzado");
+                        }
+                    }
+                }
+                sheet.RebuildMergeLookup();
+                sheet.RecalculateUsedRange();
+                sheet.WidthsDirty = false; sheet.RowsDirty = false; sheet.MergesDirty = false;
+                LastLoadUsedStreaming = true;
+                return sheet;
+            }
+            catch (NotSupportedException)
+            {
+                return null;
+            }
+        }
+
         private static void ParseSheet(XDocument doc, Sheet sheet, List<string> shared, List<CellStyle> styles,
                                        List<CellStyle> dxfs, ThemeColors theme,
                                        Dictionary<string, string> sheetRels)
@@ -994,97 +1138,7 @@ namespace CalcRapido
             }
 
             foreach (XlsxCell rec in records)
-            {
-                if (rec.Row < 0 || rec.Col < 0 || rec.Row >= Limits.MaxRows || rec.Col >= Limits.MaxCols) continue;
-                string formula = rec.Formula;
-                if (rec.HasFormula && !string.IsNullOrEmpty(formula))
-                {
-                    string f = formula.Trim();
-                    if (f.StartsWith("=", StringComparison.Ordinal)) f = f.Substring(1);
-                    f = ConvertExcelSeparators(f);
-                    sheet.SetInput(rec.Row, rec.Col, "=" + f);
-                    Cell formulaCell = sheet.GetCell(rec.Row, rec.Col);
-                    CellValue cached = CachedValueOf(rec, shared);
-                    if (formulaCell != null && cached.Kind != ValueKind.Empty)
-                    {
-                        formulaCell.CachedValue = cached;
-                        formulaCell.HasCachedValue = true;
-                    }
-                }
-                else if (!rec.HasFormula)
-                {
-                    string type = rec.Type ?? "";
-                    string text = ValueToText(rec, shared);
-                    if (string.Equals(type, "e", StringComparison.OrdinalIgnoreCase))
-                    {
-                        sheet.SetError(rec.Row, rec.Col, text);
-                    }
-                    else if (string.IsNullOrEmpty(type) || string.Equals(type, "n", StringComparison.OrdinalIgnoreCase))
-                    {
-                        double number;
-                        if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
-                            sheet.SetNumber(rec.Row, rec.Col, number);
-                        else if (!string.IsNullOrEmpty(text))
-                            sheet.SetTextLiteral(rec.Row, rec.Col, text);
-                        else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
-                    }
-                    else if (string.Equals(type, "b", StringComparison.OrdinalIgnoreCase))
-                    {
-                        sheet.SetInput(rec.Row, rec.Col, text);
-                    }
-                    else if (string.Equals(type, "d", StringComparison.OrdinalIgnoreCase))
-                    {
-                        DateTime dt;
-                        if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
-                            DateTimeStyles.RoundtripKind, out dt))
-                        {
-                            double serial = dt.ToOADate();
-                            if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
-                            sheet.SetNumber(rec.Row, rec.Col, serial);
-                            CellStyle dateStyle = new CellStyle();
-                            dateStyle.Format = NumberFormatKind.Date;
-                            sheet.SetStyle(rec.Row, rec.Col, dateStyle);
-                            rec.ForceDateStyle = true;
-                        }
-                        else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteral(rec.Row, rec.Col, text);
-                    }
-                    else if (!string.IsNullOrEmpty(text))
-                    {
-                        // s, inlineStr, str y tipos desconocidos son texto literal:
-                        // nunca se reinterpretan como fórmula, número o booleano.
-                        sheet.SetTextLiteral(rec.Row, rec.Col, text);
-                    }
-                    else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
-                }
-                int validStyle = (rec.StyleIndex > 0 && rec.StyleIndex < styles.Count) ? rec.StyleIndex : 0;
-                if (validStyle > 0)
-                {
-                    CellStyle st = styles[validStyle];
-                    if (st != null && !st.IsDefault()) sheet.SetStyle(rec.Row, rec.Col, st.Clone());
-                }
-                Cell cell = sheet.GetCell(rec.Row, rec.Col);
-                if (cell != null)
-                {
-                    cell.SourceStyleIndex = rec.ForceDateStyle ? -1 : validStyle;
-                    cell.StyleDirty = rec.ForceDateStyle;
-                    cell.FormulaDirty = false;
-                    cell.Dirty = false;
-                    if (rec.HasFormula)
-                    {
-                        string source = rec.Formula == null ? "" : rec.Formula.Trim();
-                        if (source.StartsWith("=", StringComparison.Ordinal)) source = source.Substring(1);
-                        cell.SourceFormulaText = source;
-                        // Las fórmulas compartidas se expanden a fórmulas normales;
-                        // escribir t="shared" sin su atributo si produciría un archivo inválido.
-                        cell.SourceFormulaType = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
-                            ? null : rec.FormulaType;
-                        cell.SourceFormulaRef = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
-                            ? null : rec.FormulaRef;
-                        cell.SourceFormulaAca = rec.FormulaAca;
-                        cell.SourceFormulaBx = rec.FormulaBx;
-                    }
-                }
-            }
+                ApplyCellRecord(sheet, rec, shared, styles);
             ParsePageSetup(sheet, doc);
             ParseConditionalFormats(sheet, doc, dxfs, theme);
             ParseDataValidations(sheet, doc);
@@ -1101,6 +1155,100 @@ namespace CalcRapido
             sheet.MergesDirty = false;
             sheet.HyperlinksDirty = false;
             sheet.StructureDirty = false;
+        }
+
+        private static void ApplyCellRecord(Sheet sheet, XlsxCell rec, List<string> shared,
+                                            List<CellStyle> styles)
+        {
+            if (rec.Row < 0 || rec.Col < 0 || rec.Row >= Limits.MaxRows || rec.Col >= Limits.MaxCols) return;
+            string formula = rec.Formula;
+            if (rec.HasFormula && !string.IsNullOrEmpty(formula))
+            {
+                string f = formula.Trim();
+                if (f.StartsWith("=", StringComparison.Ordinal)) f = f.Substring(1);
+                f = ConvertExcelSeparators(f);
+                sheet.SetInput(rec.Row, rec.Col, "=" + f);
+                Cell formulaCell = sheet.GetCell(rec.Row, rec.Col);
+                CellValue cached = CachedValueOf(rec, shared);
+                if (formulaCell != null && cached.Kind != ValueKind.Empty)
+                {
+                    formulaCell.CachedValue = cached;
+                    formulaCell.HasCachedValue = true;
+                }
+            }
+            else if (!rec.HasFormula)
+            {
+                string type = rec.Type ?? "";
+                string text = ValueToText(rec, shared);
+                if (string.Equals(type, "e", StringComparison.OrdinalIgnoreCase))
+                {
+                    sheet.SetError(rec.Row, rec.Col, text);
+                }
+                else if (string.IsNullOrEmpty(type) || string.Equals(type, "n", StringComparison.OrdinalIgnoreCase))
+                {
+                    double number;
+                    if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+                        sheet.SetNumber(rec.Row, rec.Col, number);
+                    else if (!string.IsNullOrEmpty(text))
+                        sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                    else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
+                }
+                else if (string.Equals(type, "b", StringComparison.OrdinalIgnoreCase))
+                {
+                    sheet.SetInput(rec.Row, rec.Col, text);
+                }
+                else if (string.Equals(type, "d", StringComparison.OrdinalIgnoreCase))
+                {
+                    DateTime dt;
+                    if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
+                        DateTimeStyles.RoundtripKind, out dt))
+                    {
+                        double serial = dt.ToOADate();
+                        if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
+                        sheet.SetNumber(rec.Row, rec.Col, serial);
+                        CellStyle dateStyle = new CellStyle();
+                        dateStyle.Format = NumberFormatKind.Date;
+                        sheet.SetStyle(rec.Row, rec.Col, dateStyle);
+                        rec.ForceDateStyle = true;
+                    }
+                    else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                }
+                else if (!string.IsNullOrEmpty(text))
+                {
+                    // s, inlineStr, str y tipos desconocidos son texto literal:
+                    // nunca se reinterpretan como fórmula, número o booleano.
+                    sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                }
+                else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
+            }
+            int validStyle = (rec.StyleIndex > 0 && rec.StyleIndex < styles.Count) ? rec.StyleIndex : 0;
+            if (validStyle > 0)
+            {
+                CellStyle st = styles[validStyle];
+                if (st != null && !st.IsDefault()) sheet.SetStyle(rec.Row, rec.Col, st.Clone());
+            }
+            Cell cell = sheet.GetCell(rec.Row, rec.Col);
+            if (cell != null)
+            {
+                cell.SourceStyleIndex = rec.ForceDateStyle ? -1 : validStyle;
+                cell.StyleDirty = rec.ForceDateStyle;
+                cell.FormulaDirty = false;
+                cell.Dirty = false;
+                if (rec.HasFormula)
+                {
+                    string source = rec.Formula == null ? "" : rec.Formula.Trim();
+                    if (source.StartsWith("=", StringComparison.Ordinal)) source = source.Substring(1);
+                    cell.SourceFormulaText = source;
+                    // Las fórmulas compartidas se expanden a fórmulas normales;
+                    // escribir t="shared" sin su atributo si produciría un archivo inválido.
+                    cell.SourceFormulaType = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
+                        ? null : rec.FormulaType;
+                    cell.SourceFormulaRef = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
+                        ? null : rec.FormulaRef;
+                    cell.SourceFormulaAca = rec.FormulaAca;
+                    cell.SourceFormulaBx = rec.FormulaBx;
+                }
+            }
         }
 
         private static void ParseConditionalFormats(Sheet sheet, XDocument doc,
@@ -3551,6 +3699,102 @@ namespace CalcRapido
             }
         }
 
+        private static bool CanStreamSheet(Sheet sheet)
+        {
+            if (sheet == null || sheet.Charts.Count > 0 || sheet.Images.Count > 0 ||
+                sheet.Shapes.Count > 0 || sheet.Slicers.Count > 0) return false;
+            if (sheet.Validations.Count > 0 || sheet.ConditionalFormats.Count > 0 ||
+                sheet.TableFormats.Count > 0 || sheet.PivotRanges.Count > 0) return false;
+            if (sheet.IsProtected || !string.IsNullOrEmpty(sheet.AutoFilterRef) || sheet.FreezeRows > 0 || sheet.FreezeCols > 0)
+                return false;
+            if (!string.IsNullOrEmpty(sheet.PrintArea) || !string.IsNullOrEmpty(sheet.PrintHeader) ||
+                !string.IsNullOrEmpty(sheet.PrintFooter) || !string.IsNullOrEmpty(sheet.PrintTitleRows) ||
+                !string.IsNullOrEmpty(sheet.PrintTitleCols) || sheet.PrintRowBreaks.Count > 0) return false;
+            foreach (Cell cell in sheet.Cells.Values)
+                if (cell != null && (!string.IsNullOrEmpty(cell.Hyperlink) || !string.IsNullOrEmpty(cell.Comment)))
+                    return false;
+            return true;
+        }
+
+        private static void WriteSheetStreaming(ZipArchive zip, string part, Sheet sheet,
+                                                IStyleIndexer styles, bool date1904)
+        {
+            ZipArchiveEntry entry = zip.CreateEntry(part, CompressionLevel.Optimal);
+            using (Stream output = entry.Open())
+            using (XmlWriter writer = XmlWriter.Create(output, new XmlWriterSettings
+            {
+                Encoding = new UTF8Encoding(false),
+                Indent = false,
+                OmitXmlDeclaration = false
+            }))
+            {
+                writer.WriteStartDocument();
+                writer.WriteStartElement("worksheet", Ns.NamespaceName);
+                writer.WriteStartElement("dimension", Ns.NamespaceName);
+                int lastRow = Math.Max(0, sheet.UsedMaxRow);
+                int lastCol = Math.Max(0, sheet.UsedMaxCol);
+                writer.WriteAttributeString("ref", AddressUtil.CellName(0, 0) + ":" + AddressUtil.CellName(lastRow, lastCol));
+                writer.WriteEndElement();
+                writer.WriteStartElement("sheetViews", Ns.NamespaceName);
+                writer.WriteStartElement("sheetView", Ns.NamespaceName);
+                writer.WriteAttributeString("workbookViewId", "0");
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+                writer.WriteStartElement("sheetFormatPr", Ns.NamespaceName);
+                writer.WriteAttributeString("defaultRowHeight", "15");
+                writer.WriteEndElement();
+                XElement cols = BuildCols(sheet);
+                if (cols != null && cols.HasElements) cols.WriteTo(writer);
+                writer.WriteStartElement("sheetData", Ns.NamespaceName);
+                List<long> keys = new List<long>(sheet.Cells.Keys);
+                keys.Sort();
+                int currentRow = -1;
+                bool rowOpen = false;
+                foreach (long key in keys)
+                {
+                    int row = (int)(key >> 14);
+                    int col = (int)(key & 0x3FFF);
+                    if (row != currentRow)
+                    {
+                        if (rowOpen) writer.WriteEndElement();
+                        writer.WriteStartElement("row", Ns.NamespaceName);
+                        writer.WriteAttributeString("r", (row + 1).ToString(CultureInfo.InvariantCulture));
+                        float height = sheet.GetRowHeightPoints(row);
+                        if (height > 0 && Math.Abs(height - 15f) > 0.01f)
+                            writer.WriteAttributeString("ht", height.ToString(CultureInfo.InvariantCulture));
+                        if (sheet.HiddenRows.Contains(row)) writer.WriteAttributeString("hidden", "1");
+                        currentRow = row;
+                        rowOpen = true;
+                    }
+                    Cell cell = sheet.Cells[key];
+                    XElement c = BuildCell(col, row, cell, styles, date1904);
+                    if (c != null) c.WriteTo(writer);
+                }
+                if (rowOpen) writer.WriteEndElement();
+                writer.WriteEndElement();
+                if (sheet.Merges.Count > 0)
+                {
+                    writer.WriteStartElement("mergeCells", Ns.NamespaceName);
+                    writer.WriteAttributeString("count", sheet.Merges.Count.ToString(CultureInfo.InvariantCulture));
+                    foreach (MergeRange merge in sheet.Merges)
+                    {
+                        writer.WriteStartElement("mergeCell", Ns.NamespaceName);
+                        writer.WriteAttributeString("ref",
+                            AddressUtil.CellName(merge.Row1, merge.Col1) + ":" + AddressUtil.CellName(merge.Row2, merge.Col2));
+                        writer.WriteEndElement();
+                    }
+                    writer.WriteEndElement();
+                }
+                writer.WriteStartElement("pageMargins", Ns.NamespaceName);
+                writer.WriteAttributeString("left", "0.7"); writer.WriteAttributeString("right", "0.7");
+                writer.WriteAttributeString("top", "0.75"); writer.WriteAttributeString("bottom", "0.75");
+                writer.WriteAttributeString("header", "0.3"); writer.WriteAttributeString("footer", "0.3");
+                writer.WriteEndElement();
+                writer.WriteEndElement();
+                writer.WriteEndDocument();
+            }
+        }
+
         private static void WritePackage(ZipArchive zip, Workbook wb)
         {
             List<Sheet> sheets = wb.Sheets;
@@ -3664,27 +3908,34 @@ namespace CalcRapido
                 XDocument srels = null;
                 bool linkChanged;
                 XElement links = BuildHyperlinks(sheets[i], ref srels, out linkChanged);
-                XDocument sheetDoc = BuildFreshSheet(sheets[i], styles, links, wb.Date1904);
-                int drawingNo;
-                List<int> chartNos;
-                if (drawingNumbers.TryGetValue(sheets[i], out drawingNo) &&
-                    chartNumbers.TryGetValue(sheets[i], out chartNos))
+                if (CanStreamSheet(sheets[i]))
                 {
-                    AddDrawingRelationship(sheetDoc, ref srels,
-                        "../drawings/drawing" + drawingNo + ".xml", "rIdDrawing");
-                    List<string> chartRels = new List<string>();
-                    for (int c = 0; c < chartNos.Count; c++)
-                    {
-                        chartRels.Add("../charts/chart" + chartNos[c] + ".xml");
-                        WriteXml(zip, "xl/charts/chart" + chartNos[c] + ".xml",
-                            ChartWriter.ChartXml(sheets[i].Charts[c]));
-                    }
-                    WriteXml(zip, "xl/drawings/drawing" + drawingNo + ".xml",
-                        ChartWriter.DrawingXml(sheets[i].Charts));
-                    WriteXml(zip, "xl/drawings/_rels/drawing" + drawingNo + ".xml.rels",
-                        ChartWriter.DrawingRels(chartRels));
+                    WriteSheetStreaming(zip, sheetPart, sheets[i], styles, wb.Date1904);
                 }
-                WriteXml(zip, sheetPart, sheetDoc);
+                else
+                {
+                    XDocument sheetDoc = BuildFreshSheet(sheets[i], styles, links, wb.Date1904);
+                    int drawingNo;
+                    List<int> chartNos;
+                    if (drawingNumbers.TryGetValue(sheets[i], out drawingNo) &&
+                        chartNumbers.TryGetValue(sheets[i], out chartNos))
+                    {
+                        AddDrawingRelationship(sheetDoc, ref srels,
+                            "../drawings/drawing" + drawingNo + ".xml", "rIdDrawing");
+                        List<string> chartRels = new List<string>();
+                        for (int c = 0; c < chartNos.Count; c++)
+                        {
+                            chartRels.Add("../charts/chart" + chartNos[c] + ".xml");
+                            WriteXml(zip, "xl/charts/chart" + chartNos[c] + ".xml",
+                                ChartWriter.ChartXml(sheets[i].Charts[c]));
+                        }
+                        WriteXml(zip, "xl/drawings/drawing" + drawingNo + ".xml",
+                            ChartWriter.DrawingXml(sheets[i].Charts));
+                        WriteXml(zip, "xl/drawings/_rels/drawing" + drawingNo + ".xml.rels",
+                            ChartWriter.DrawingRels(chartRels));
+                    }
+                    WriteXml(zip, sheetPart, sheetDoc);
+                }
                 if (srels != null && srels.Root != null && srels.Root.HasElements)
                     WriteXml(zip, SheetRelsPath(sheetPart), srels);
             }

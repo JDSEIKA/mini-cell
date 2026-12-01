@@ -25,9 +25,10 @@ namespace CalcRapido
             Workbook wb;
             if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path);
             else if (ext == ".xlsx") wb = XlsxIO.Load(path);
+            else if (ext == ".ods") wb = OdsIO.Load(path);
             else if (ext == ".xls") wb = XlsIO.Load(path);
             else if (ext == ".crb") wb = LoadNative(path);
-            else throw new FileFormatException("Extensión no soportada. Use .xlsx, .xls, .csv, .tsv, .txt o .crb.");
+            else throw new FileFormatException("Extensión no soportada. Use .xlsx, .xls, .ods, .csv, .tsv, .txt o .crb.");
             CompatibilityScanner.ScanFormulas(wb);
             return wb;
         }
@@ -37,10 +38,11 @@ namespace CalcRapido
             string ext = Path.GetExtension(path).ToLowerInvariant();
             if (ext == ".csv") { SaveCsv(wb, path); return; }
             if (ext == ".xlsx") { XlsxIO.Save(wb, path); return; }
+            if (ext == ".ods") { OdsIO.Save(wb, path); return; }
             if (ext == ".xls")
                 throw new FileFormatException("El formato .xls es de solo lectura en esta versión. Use Guardar como .xlsx.");
             if (ext == ".crb") { SaveNative(wb, path); return; }
-            throw new FileFormatException("Extensión de guardado no soportada. Use .xlsx, .csv o .crb.");
+            throw new FileFormatException("Extensión de guardado no soportada. Use .xlsx, .ods, .csv o .crb.");
         }
 
         public static void SaveNative(Workbook wb, string path)

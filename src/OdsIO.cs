@@ -1,0 +1,423 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
+
+namespace CalcRapido
+{
+    /// <summary>
+    /// Importación y exportación ODS básica. Conserva hojas, valores, fórmulas
+    /// simples, fechas, horas, booleanos y combinaciones. No conserva estilos
+    /// avanzados, gráficos, tablas dinámicas ni macros.
+    /// </summary>
+    public static class OdsIO
+    {
+        private static readonly XNamespace Office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
+        private static readonly XNamespace Table = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
+        private static readonly XNamespace Text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
+        private static readonly XNamespace Manifest = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
+        private const long MaxEntryBytes = 60L * 1024 * 1024;
+        private const long MaxTotalBytes = 256L * 1024 * 1024;
+        private const int MaxCells = 2000000;
+
+        public static Workbook Load(string path)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Read))
+                {
+                    ZipArchiveEntry content = zip.GetEntry("content.xml");
+                    if (content == null) throw new FileFormatException("El ODS no contiene content.xml.");
+                    long total = 0;
+                    foreach (ZipArchiveEntry entry in zip.Entries)
+                    {
+                        if (entry.Length > MaxEntryBytes) throw new FileFormatException("Una parte del ODS es demasiado grande.");
+                        total += entry.Length;
+                        if (total > MaxTotalBytes) throw new FileFormatException("El ODS descomprimido es demasiado grande.");
+                    }
+                    XDocument doc = ReadXml(content);
+                    Workbook wb = new Workbook();
+                    wb.Sheets.Clear();
+                    XElement spreadsheet = doc.Root == null ? null : doc.Root.Element(Office + "body");
+                    spreadsheet = spreadsheet == null ? null : spreadsheet.Element(Office + "spreadsheet");
+                    if (spreadsheet == null) throw new FileFormatException("El ODS no contiene una hoja de cálculo.");
+                    int cells = 0;
+                    foreach (XElement table in spreadsheet.Elements(Table + "table"))
+                    {
+                        string name = (string)table.Attribute(Table + "name");
+                        Sheet sheet = wb.AddSheet(string.IsNullOrEmpty(name) ? "Hoja" : name);
+                        int row = 0;
+                        foreach (XElement rowElement in table.Elements(Table + "table-row"))
+                        {
+                            int rowRepeat = Repeat(rowElement.Attribute(Table + "number-rows-repeated"), 1);
+                            for (int rr = 0; rr < rowRepeat; rr++)
+                            {
+                                int col = 0;
+                                foreach (XElement cell in rowElement.Elements())
+                                {
+                                    if (cell.Name != Table + "table-cell" &&
+                                        cell.Name != Table + "covered-table-cell") continue;
+                                    int colRepeat = Repeat(cell.Attribute(Table + "number-columns-repeated"), 1);
+                                    bool covered = cell.Name == Table + "covered-table-cell";
+                                    for (int cc = 0; cc < colRepeat; cc++)
+                                    {
+                                        if (++cells > MaxCells) throw new FileFormatException("El ODS tiene demasiadas celdas.");
+                                        if (!covered) ReadCell(sheet, row, col, cell);
+                                        col++;
+                                        if (col >= Limits.MaxCols) break;
+                                    }
+                                    if (col >= Limits.MaxCols) break;
+                                }
+                                row++;
+                                if (row >= Limits.MaxRows) break;
+                            }
+                            if (row >= Limits.MaxRows) break;
+                        }
+                        sheet.RecalculateUsedRange();
+                    }
+                    if (wb.Sheets.Count == 0) wb.AddSheet("Hoja1");
+                    wb.ActiveSheetIndex = 0;
+                    wb.Recalculate();
+                    wb.AddLoadWarning("ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.");
+                    return wb;
+                }
+            }
+            catch (FileFormatException) { throw; }
+            catch (InvalidDataException) { throw new FileFormatException("El archivo ODS no es un paquete válido."); }
+            catch (Exception ex) { throw new FileFormatException("No se pudo abrir el ODS: " + ex.Message); }
+        }
+
+        private static XDocument ReadXml(ZipArchiveEntry entry)
+        {
+            XmlReaderSettings settings = new XmlReaderSettings();
+            settings.DtdProcessing = DtdProcessing.Prohibit;
+            settings.XmlResolver = null;
+            settings.MaxCharactersInDocument = 64L * 1024 * 1024;
+            settings.MaxCharactersFromEntities = 0;
+            using (Stream input = entry.Open())
+            using (XmlReader reader = XmlReader.Create(input, settings))
+                return XDocument.Load(reader, LoadOptions.None);
+        }
+
+        private static int Repeat(XAttribute attribute, int fallback)
+        {
+            if (attribute == null) return fallback;
+            int value;
+            return int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out value) && value > 0
+                ? Math.Min(value, 100000) : fallback;
+        }
+
+        private static void ReadCell(Sheet sheet, int row, int col, XElement cell)
+        {
+            int spanCols = Repeat(cell.Attribute(Table + "number-columns-spanned"), 1);
+            int spanRows = Repeat(cell.Attribute(Table + "number-rows-spanned"), 1);
+            if ((spanCols > 1 || spanRows > 1) && row + spanRows <= Limits.MaxRows &&
+                col + spanCols <= Limits.MaxCols)
+                sheet.Merges.Add(new MergeRange(row, col, row + spanRows - 1, col + spanCols - 1));
+            string formula = (string)cell.Attribute(Table + "formula");
+            string type = (string)cell.Attribute(Office + "value-type");
+            string text = CellText(cell);
+            if (!string.IsNullOrEmpty(formula))
+            {
+                string translated = TranslateFormula(formula);
+                if (!string.IsNullOrEmpty(translated))
+                {
+                    sheet.SetInput(row, col, translated);
+                    return;
+                }
+            }
+            if (type == "float" || type == "percentage" || type == "currency")
+            {
+                double value;
+                if (double.TryParse((string)cell.Attribute(Office + "value"), NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out value))
+                {
+                    sheet.SetNumber(row, col, value);
+                    return;
+                }
+            }
+            if (type == "boolean")
+            {
+                string b = (string)cell.Attribute(Office + "boolean-value");
+                sheet.SetInput(row, col, string.Equals(b, "true", StringComparison.OrdinalIgnoreCase) ? "VERDADERO" : "FALSO");
+                return;
+            }
+            if (type == "date")
+            {
+                DateTime date;
+                if (DateTime.TryParse((string)cell.Attribute(Office + "date-value"), CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out date))
+                {
+                    sheet.SetNumber(row, col, date.ToOADate());
+                    Cell c = sheet.GetCell(row, col);
+                    if (c != null)
+                    {
+                        CellStyle style = c.EffectiveStyle.Clone();
+                        style.Format = NumberFormatKind.Date;
+                        sheet.SetStyle(row, col, style);
+                    }
+                    return;
+                }
+            }
+            if (type == "time")
+            {
+                TimeSpan time;
+                if (TryParseOdfTime((string)cell.Attribute(Office + "time-value"), out time))
+                {
+                    sheet.SetNumber(row, col, time.TotalDays);
+                    Cell c = sheet.GetCell(row, col);
+                    if (c != null)
+                    {
+                        CellStyle style = c.EffectiveStyle.Clone();
+                        style.Format = NumberFormatKind.Time;
+                        sheet.SetStyle(row, col, style);
+                    }
+                    return;
+                }
+            }
+            if (text.Length > 0) sheet.SetTextLiteral(row, col, text);
+        }
+
+        private static bool TryParseOdfTime(string text, out TimeSpan time)
+        {
+            time = TimeSpan.Zero;
+            if (string.IsNullOrEmpty(text)) return false;
+            if (text.StartsWith("PT", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    // Formato ISO 8601 de duración usado por ODF: PT12H30M00S.
+                    int h = 0, m = 0; double s = 0;
+                    string body = text.Substring(2);
+                    int hPos = body.IndexOf('H');
+                    if (hPos > 0) { int.TryParse(body.Substring(0, hPos), out h); body = body.Substring(hPos + 1); }
+                    int mPos = body.IndexOf('M');
+                    if (mPos > 0) { int.TryParse(body.Substring(0, mPos), out m); body = body.Substring(mPos + 1); }
+                    int sPos = body.IndexOf('S');
+                    if (sPos > 0) double.TryParse(body.Substring(0, sPos), NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out s);
+                    time = new TimeSpan(h, m, 0) + TimeSpan.FromSeconds(s);
+                    return true;
+                }
+                catch { return false; }
+            }
+            return TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out time);
+        }
+
+        private static string CellText(XElement cell)
+        {
+            StringBuilder sb = new StringBuilder();
+            foreach (XElement p in cell.Descendants(Text + "p"))
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                foreach (XNode node in p.Nodes())
+                {
+                    XText text = node as XText;
+                    if (text != null) sb.Append(text.Value);
+                    else
+                    {
+                        XElement element = node as XElement;
+                        if (element != null && element.Name == Text + "line-break") sb.Append('\n');
+                    }
+                }
+            }
+            return sb.ToString();
+        }
+
+        private static string TranslateFormula(string formula)
+        {
+            string f = formula ?? "";
+            if (f.StartsWith("of:=", StringComparison.OrdinalIgnoreCase)) f = f.Substring(4);
+            else if (f.StartsWith("=", StringComparison.Ordinal)) f = f.Substring(1);
+            f = f.Replace("[.", "").Replace(":.", ":").Replace("]", "").Replace("[", "");
+            return f.Length == 0 ? null : "=" + f;
+        }
+
+        public static void Save(Workbook wb, string path)
+        {
+            string dir = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+                throw new DirectoryNotFoundException("No existe la carpeta de destino.");
+            AtomicIO.Save(path, delegate(string temp)
+            {
+                using (FileStream fs = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
+                {
+                    ZipArchiveEntry mime = zip.CreateEntry("mimetype", CompressionLevel.NoCompression);
+                    using (StreamWriter sw = new StreamWriter(mime.Open(), new UTF8Encoding(false)))
+                        sw.Write("application/vnd.oasis.opendocument.spreadsheet");
+                    WriteXml(zip, "content.xml", BuildContent(wb));
+                    WriteXml(zip, "styles.xml", BuildStyles());
+                    WriteXml(zip, "meta.xml", BuildMeta());
+                    WriteXml(zip, "META-INF/manifest.xml", BuildManifest());
+                }
+            });
+        }
+
+        private static void WriteXml(ZipArchive zip, string name, XDocument document)
+        {
+            ZipArchiveEntry entry = zip.CreateEntry(name, CompressionLevel.Optimal);
+            using (Stream output = entry.Open())
+            using (XmlWriter writer = XmlWriter.Create(output, new XmlWriterSettings
+            {
+                Encoding = new UTF8Encoding(false),
+                Indent = false,
+                OmitXmlDeclaration = false
+            }))
+                document.Save(writer);
+        }
+
+        private static XDocument BuildContent(Workbook wb)
+        {
+            XElement spreadsheet = new XElement(Office + "spreadsheet");
+            foreach (Sheet sheet in wb.Sheets)
+            {
+                XElement table = new XElement(Table + "table", new XAttribute(Table + "name", sheet.Name ?? "Hoja"));
+                int lastRow = Math.Max(0, sheet.UsedMaxRow);
+                int lastCol = Math.Max(0, sheet.UsedMaxCol);
+                List<XElement> rows = new List<XElement>();
+                for (int row = 0; row <= lastRow; row++)
+                {
+                    XElement rowElement = new XElement(Table + "table-row");
+                    for (int col = 0; col <= lastCol; col++)
+                    {
+                        Cell cell = sheet.GetCell(row, col);
+                        rowElement.Add(BuildCell(cell));
+                    }
+                    rows.Add(rowElement);
+                    table.Add(rowElement);
+                }
+                foreach (MergeRange merge in sheet.Merges)
+                {
+                    int r1 = Math.Max(0, merge.Row1), c1 = Math.Max(0, merge.Col1);
+                    int r2 = Math.Min(lastRow, merge.Row2), c2 = Math.Min(lastCol, merge.Col2);
+                    if (r1 > r2 || c1 > c2) continue;
+                    List<XElement> topCells = new List<XElement>(rows[r1].Elements(Table + "table-cell"));
+                    if (c1 >= topCells.Count) continue;
+                    XElement master = topCells[c1];
+                    master.SetAttributeValue(Table + "number-columns-spanned", (c2 - c1 + 1).ToString(CultureInfo.InvariantCulture));
+                    master.SetAttributeValue(Table + "number-rows-spanned", (r2 - r1 + 1).ToString(CultureInfo.InvariantCulture));
+                    for (int row = r1; row <= r2; row++)
+                    {
+                        List<XElement> cells = new List<XElement>(rows[row].Elements(Table + "table-cell"));
+                        for (int col = c1; col <= c2; col++)
+                        {
+                            if (row == r1 && col == c1) continue;
+                            if (col >= cells.Count) continue;
+                            cells[col].ReplaceWith(new XElement(Table + "covered-table-cell"));
+                        }
+                    }
+                }
+                spreadsheet.Add(table);
+            }
+            return new XDocument(new XElement(Office + "document-content",
+                new XAttribute(XNamespace.Xmlns + "office", Office),
+                new XAttribute(XNamespace.Xmlns + "table", Table),
+                new XAttribute(XNamespace.Xmlns + "text", Text),
+                new XElement(Office + "body", spreadsheet)));
+        }
+
+        private static XElement BuildCell(Cell cell)
+        {
+            XElement element = new XElement(Table + "table-cell");
+            if (cell == null) return element;
+            CellValue value = cell.Value;
+            if (cell.IsFormula)
+            {
+                string formula = FormulaToOdf(cell.Formula);
+                if (formula != null) element.SetAttributeValue(Table + "formula", formula);
+                AddValue(element, value, cell.EffectiveStyle);
+                return element;
+            }
+            AddValue(element, value, cell.EffectiveStyle);
+            return element;
+        }
+
+        private static void AddValue(XElement element, CellValue value, CellStyle style)
+        {
+            if (value.Kind == ValueKind.Number)
+            {
+                if (style != null && style.Format == NumberFormatKind.Date)
+                {
+                    element.SetAttributeValue(Office + "value-type", "date");
+                    DateTime date = DateTime.FromOADate(value.Number);
+                    element.SetAttributeValue(Office + "date-value",
+                        date.TimeOfDay.TotalSeconds == 0
+                            ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                            : date.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture));
+                }
+                else if (style != null && style.Format == NumberFormatKind.Time)
+                {
+                    element.SetAttributeValue(Office + "value-type", "time");
+                    TimeSpan duration = TimeSpan.FromDays(value.Number);
+                    element.SetAttributeValue(Office + "time-value",
+                        "PT" + ((int)duration.TotalHours).ToString(CultureInfo.InvariantCulture) + "H" +
+                        duration.Minutes.ToString(CultureInfo.InvariantCulture) + "M" +
+                        duration.Seconds.ToString(CultureInfo.InvariantCulture) + "S");
+                }
+                else
+                {
+                    element.SetAttributeValue(Office + "value-type", "float");
+                    element.SetAttributeValue(Office + "value", value.Number.ToString("R", CultureInfo.InvariantCulture));
+                }
+            }
+            else if (value.Kind == ValueKind.Bool)
+            {
+                element.SetAttributeValue(Office + "value-type", "boolean");
+                element.SetAttributeValue(Office + "boolean-value", value.Bool ? "true" : "false");
+            }
+            else if (value.Kind == ValueKind.Text && !string.IsNullOrEmpty(value.Text))
+            {
+                element.SetAttributeValue(Office + "value-type", "string");
+                element.Add(new XElement(Text + "p", value.Text));
+            }
+            else if (value.Kind == ValueKind.Error)
+            {
+                element.Add(new XElement(Text + "p", value.Error));
+            }
+        }
+
+        private static string FormulaToOdf(string formula)
+        {
+            if (string.IsNullOrEmpty(formula)) return null;
+            string f = formula.TrimStart('=');
+            f = Regex.Replace(f, @"(\$?[A-Z]{1,3}\$?\d+):(\$?[A-Z]{1,3}\$?\d+)", "[.$1:.$2]");
+            f = Regex.Replace(f, @"(?<![A-Za-z0-9_\]])(\$?[A-Z]{1,3}\$?\d+)(?![A-Za-z0-9_])", "[.$1]");
+            return "of:=" + f;
+        }
+
+        private static XDocument BuildStyles()
+        {
+            return new XDocument(new XElement(Office + "document-styles",
+                new XAttribute(XNamespace.Xmlns + "office", Office),
+                new XElement(Office + "styles")));
+        }
+
+        private static XDocument BuildMeta()
+        {
+            return new XDocument(new XElement(Office + "document-meta",
+                new XAttribute(XNamespace.Xmlns + "office", Office),
+                new XElement(Office + "meta")));
+        }
+
+        private static XDocument BuildManifest()
+        {
+            return new XDocument(new XElement(Manifest + "manifest",
+                new XAttribute(XNamespace.Xmlns + "manifest", Manifest),
+                new XElement(Manifest + "file-entry", new XAttribute(Manifest + "full-path", "/"),
+                    new XAttribute(Manifest + "media-type", "application/vnd.oasis.opendocument.spreadsheet")),
+                new XElement(Manifest + "file-entry", new XAttribute(Manifest + "full-path", "content.xml"),
+                    new XAttribute(Manifest + "media-type", "text/xml")),
+                new XElement(Manifest + "file-entry", new XAttribute(Manifest + "full-path", "styles.xml"),
+                    new XAttribute(Manifest + "media-type", "text/xml")),
+                new XElement(Manifest + "file-entry", new XAttribute(Manifest + "full-path", "meta.xml"),
+                    new XAttribute(Manifest + "media-type", "text/xml"))));
+        }
+    }
+}

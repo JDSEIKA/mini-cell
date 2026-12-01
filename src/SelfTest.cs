@@ -29,6 +29,7 @@ namespace CalcRapido
             TestFormatting();
             TestParsing();
             TestIo();
+            TestOdsIo();
             Console.WriteLine();
             Console.WriteLine("Pruebas: " + _passed + " correctas, " + _failed + " fallidas.");
             foreach (string f in _failures) Console.WriteLine("  FALLO: " + f);
@@ -353,6 +354,37 @@ namespace CalcRapido
             {
                 _failed++;
                 _failures.Add("IO: " + ex.Message);
+            }
+            finally
+            {
+                try { Directory.Delete(dir, true); } catch { }
+            }
+        }
+
+        private static void TestOdsIo()
+        {
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mini-ods-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, "prueba.ods");
+                Workbook wb = Book();
+                Sheet s = wb.Sheets[0];
+                s.SetTextLiteral(0, 0, "Hola");
+                s.SetNumber(1, 0, 10);
+                s.SetInput(0, 1, "=A2*2");
+                s.Merges.Add(new MergeRange(2, 0, 2, 1));
+                wb.Recalculate();
+                OdsIO.Save(wb, path);
+                Workbook loaded = OdsIO.Load(path);
+                Check("ods: texto", "Hola", loaded.Sheets[0].GetCell(0, 0).Value.Text);
+                CheckNum("ods: fórmula", 20, loaded.Sheets[0].GetCell(0, 1).Value);
+                Check("ods: combinación", "1", loaded.Sheets[0].Merges.Count.ToString());
+            }
+            catch (Exception ex)
+            {
+                _failed++;
+                _failures.Add("ODS: " + ex.Message);
             }
             finally
             {

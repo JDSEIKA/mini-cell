@@ -52,7 +52,9 @@ namespace CalcRapido
         private bool _largeRecoveryWarned;
         private const int BackgroundCalculationCellThreshold = 30000;
         private Task<Workbook> _backgroundCalc;
+        private System.Threading.CancellationTokenSource _backgroundCalcCts;
         private int _backgroundCalcEpoch;
+        private bool _backgroundCloning;
         private bool _recoveryErrorWarned;
         private const long MaxRecoveryCells = 300000;
         private bool _startupComplete;
@@ -698,7 +700,7 @@ namespace CalcRapido
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Guardar como";
-                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Excel (*.crb)|*.crb|Archivo CSV (*.csv)|*.csv";
+                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv";
                 dlg.DefaultExt = "xlsx";
                 dlg.AddExtension = true;
                 dlg.FileName = _displayName;
@@ -1073,6 +1075,26 @@ namespace CalcRapido
         {
             _backgroundCalcEpoch++;
             _backgroundCalc = null;
+            if (_backgroundCalcCts != null)
+            {
+                try { _backgroundCalcCts.Cancel(); } catch { }
+                _backgroundCalcCts = null;
+            }
+            if (_backgroundCloning)
+            {
+                _backgroundCloning = false;
+                SetCalculationInputEnabled(true);
+            }
+        }
+
+        private void SetCalculationInputEnabled(bool enabled)
+        {
+            if (IsDisposed) return;
+            _grid.Enabled = enabled;
+            _ribbon.Enabled = enabled;
+            _formulaBox.Enabled = enabled;
+            _nameBox.Enabled = enabled;
+            _tabs.Enabled = enabled;
         }
 
         private void ScheduleBackgroundCalculation()
@@ -1080,20 +1102,50 @@ namespace CalcRapido
             if (_workbook == null || _closing || _backgroundCalc != null) return;
             long version = _workbook.Version;
             int epoch = ++_backgroundCalcEpoch;
-            Workbook snapshot;
-            try { snapshot = _workbook.Clone(); }
-            catch (Exception ex)
-            {
-                _statusLabel.Text = "No se pudo preparar el cálculo: " + ex.Message;
-                return;
-            }
+            Workbook workbook = _workbook;
+            System.Threading.CancellationTokenSource cts =
+                new System.Threading.CancellationTokenSource();
+            _backgroundCalcCts = cts;
+            _backgroundCloning = true;
+            SetCalculationInputEnabled(false);
+            _statusLabel.Text = "Preparando cálculo en segundo plano…";
             Task<Workbook> task = Task.Factory.StartNew(delegate
             {
-                snapshot.Recalculate();
-                return snapshot;
-            });
+                bool enabled = false;
+                try
+                {
+                    Workbook snapshot = workbook.Clone();
+                    try
+                    {
+                        BeginInvoke(new MethodInvoker(delegate
+                        {
+                            _backgroundCloning = false;
+                            SetCalculationInputEnabled(true);
+                            _statusLabel.Text = "Calculando en segundo plano…";
+                        }));
+                        enabled = true;
+                    }
+                    catch { }
+                    snapshot.Recalculate(cts.Token);
+                    return snapshot;
+                }
+                finally
+                {
+                    if (!enabled)
+                    {
+                        try
+                        {
+                            BeginInvoke(new MethodInvoker(delegate
+                            {
+                                _backgroundCloning = false;
+                                SetCalculationInputEnabled(true);
+                            }));
+                        }
+                        catch { }
+                    }
+                }
+            }, cts.Token);
             _backgroundCalc = task;
-            _statusLabel.Text = "Calculando en segundo plano…";
             task.ContinueWith(delegate(Task<Workbook> completed)
             {
                 if (!IsHandleCreated || IsDisposed) return;
@@ -1113,6 +1165,9 @@ namespace CalcRapido
         {
             if (!ReferenceEquals(_backgroundCalc, task)) return;
             _backgroundCalc = null;
+            _backgroundCalcCts = null;
+            _backgroundCloning = false;
+            SetCalculationInputEnabled(true);
             if (_closing || IsDisposed) return;
             if (epoch != _backgroundCalcEpoch || _workbook == null || _workbook.Version != version)
             {
@@ -1121,7 +1176,12 @@ namespace CalcRapido
                     ScheduleBackgroundCalculation();
                 return;
             }
-            if (completed.IsFaulted || completed.IsCanceled || completed.Result == null)
+            if (completed.IsCanceled)
+            {
+                _statusLabel.Text = "Cálculo en segundo plano cancelado";
+                return;
+            }
+            if (completed.IsFaulted || completed.Result == null)
             {
                 _statusLabel.Text = "No se pudo completar el cálculo en segundo plano";
                 return;
@@ -1690,7 +1750,7 @@ namespace CalcRapido
                     using (OpenFileDialog dlg = new OpenFileDialog())
                     {
                         dlg.Title = "Abrir libro";
-                        dlg.Filter = "Libros de Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Libros de Excel modernos (*.xlsx)|*.xlsx|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Excel (*.crb)|*.crb|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
+                        dlg.Filter = "Libros de Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Libros de Excel modernos (*.xlsx)|*.xlsx|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Excel (*.crb)|*.crb|Libros OpenDocument (*.ods)|*.ods|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
                         dlg.RestoreDirectory = true;
                         if (dlg.ShowDialog(this) == DialogResult.OK) OpenPath(dlg.FileName);
                     }
@@ -1810,6 +1870,7 @@ namespace CalcRapido
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (_backgroundCloning) return true;
             Keys key = keyData & Keys.KeyCode;
             bool ctrl = (keyData & Keys.Control) != 0;
             bool shift = (keyData & Keys.Shift) != 0;

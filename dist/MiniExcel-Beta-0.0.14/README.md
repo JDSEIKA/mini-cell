@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.13**
+> **Mini Excel Beta 0.0.14**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 556 KB** (569.344 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 558 KB** (570.880 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -281,6 +281,7 @@ de filas vacías: internamente se limita el cálculo a la zona usada.
 | `.xlsx` | Sí | Sí | **Formato principal.** Ida y vuelta con conservación de partes avanzadas. |
 | `.xls` (Excel 97-2003) | Sí | No | **Solo lectura BIFF8.** Se convierte a `.xlsx` al guardar. Lee celdas, fórmulas comunes, nombres definidos, fórmulas compartidas simples, estilos, combinaciones, anchos, altos, ocultos y paneles. |
 | `.crb` (nativo) | Sí | Sí | Conserva hojas, fórmulas, estilos, anchos, altos, ocultos, combinaciones, paneles, hipervínculos, `Date1904`, nombres definidos y gráficos. Conserva también imágenes en el formato nativo. No conserva tablas, formato condicional ni comentarios. |
+| `.ods` | Sí | Sí | Importación/exportación básica: hojas, valores, fórmulas simples, fechas, horas y combinaciones. No conserva estilos avanzados, gráficos, tablas dinámicas ni macros. |
 | `.csv` | Sí | Sí | Solo la hoja activa; pierde fórmulas, estilos y formato. Al importar detecta UTF-8 y Windows-1252; al exportar usa el separador regional y protege fórmulas/inyección. |
 
 - Al guardar un `.xlsx` abierto se usa el archivo original como base y se parchean las partes
@@ -318,19 +319,19 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 
 ## Arquitectura de cálculo
 
-- **`CellStore` columnar:** almacena las celdas en columnas ordenadas, no en un diccionario global; recorrer una columna o un rango no revisa todas las celdas de la hoja.
+- **`CellStore` columnar por bloques:** almacena las celdas en columnas y bloques de 256 filas; las zonas vacías no asignan bloques ni entradas por celda.
 - **`FormulaProgram`:** compila el AST a un programa RPN y lo evalúa con una pila explícita. Las funciones perezosas (`IF`, `LET`, `FILTER`, etc.) conservan el evaluador AST para no alterar su semántica.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
 - El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `FormulaProgram`, `Functions`) no depende de WinForms.
-- **Cálculo en segundo plano:** por encima de 30.000 celdas, Mini Excel calcula sobre una instantánea y aplica el resultado solo si el libro no cambió durante el proceso; la interfaz sigue respondiendo.
+- **Cálculo en segundo plano:** por encima de 30.000 celdas, la instantánea se crea en un hilo de trabajo (con la entrada deshabilitada mientras se copia), el cálculo se ejecuta con cancelación cooperativa y el resultado solo se adopta si el libro no cambió. La interfaz sigue respondiendo.
 - **Undo estructural:** insertar/eliminar filas y columnas guarda la hoja afectada y las fórmulas de las demás hojas, no el libro completo; agregar/eliminar hojas conserva la instantánea completa como respaldo.
 
 ## Rendimiento y tamaño
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 569.344 bytes (556 KB) |
+| Ejecutable | 570.880 bytes (558 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
@@ -345,7 +346,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **313 comprobaciones** |
+| **Total** | **316 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las
@@ -399,6 +400,7 @@ proyectos/hoja-calculo/
     Functions.cs        Funciones integradas y catálogo
     FileIO.cs           Formato nativo .crb y CSV
     XlsxIO.cs           Lectura, escritura y ida y vuelta .xlsx (OOXML)
+    OdsIO.cs            Importación y exportación ODS básica
     Dialogs.cs          Buscar, formato de celdas, insertar función
     Theme.cs            Colores, iconos vectoriales y estilo
     SelfTest.cs         Pruebas del motor

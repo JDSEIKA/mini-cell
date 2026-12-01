@@ -5,20 +5,107 @@ using System.Collections.Generic;
 namespace CalcRapido
 {
     /// <summary>
-    /// Almacén columnar de celdas. Mantiene un mapa ordenado por columna y fila
-    /// en lugar de un único diccionario global, de modo que recorrer una columna
-    /// o un rango no obliga a revisar todas las celdas de la hoja.
+    /// Almacén columnar con bloques de 256 filas. Cada columna solo asigna
+    /// bloques para las zonas que contienen celdas; las celdas vacías no
+    /// consumen una entrada de diccionario ni un bloque.
     /// </summary>
     public sealed class CellStore : IDictionary<long, Cell>
     {
-        private readonly SortedDictionary<int, SortedDictionary<int, Cell>> _columns =
-            new SortedDictionary<int, SortedDictionary<int, Cell>>();
+        private const int BlockBits = 8;
+        private const int BlockSize = 1 << BlockBits; // 256
+        private const int BlockMask = BlockSize - 1;
+        private const int MaxColumns = 16384;
+
+        private sealed class Block
+        {
+            public readonly Cell[] Cells = new Cell[BlockSize];
+            public int Count;
+        }
+
+        private sealed class Column
+        {
+            public readonly SortedDictionary<int, Block> Blocks =
+                new SortedDictionary<int, Block>();
+            public int Count;
+
+            public Cell Get(int row)
+            {
+                int block = row >> BlockBits;
+                int offset = row & BlockMask;
+                Block b;
+                return Blocks.TryGetValue(block, out b) ? b.Cells[offset] : null;
+            }
+
+            public bool Set(int row, Cell cell)
+            {
+                int block = row >> BlockBits;
+                int offset = row & BlockMask;
+                Block b;
+                if (!Blocks.TryGetValue(block, out b))
+                {
+                    b = new Block();
+                    Blocks[block] = b;
+                }
+                bool existed = b.Cells[offset] != null;
+                b.Cells[offset] = cell;
+                if (!existed) { b.Count++; Count++; }
+                return !existed;
+            }
+
+            public bool Remove(int row)
+            {
+                int block = row >> BlockBits;
+                int offset = row & BlockMask;
+                Block b;
+                if (!Blocks.TryGetValue(block, out b) || b.Cells[offset] == null) return false;
+                b.Cells[offset] = null;
+                b.Count--;
+                Count--;
+                if (b.Count == 0) Blocks.Remove(block);
+                return true;
+            }
+
+            public IEnumerable<KeyValuePair<int, Cell>> Enumerate()
+            {
+                foreach (KeyValuePair<int, Block> block in Blocks)
+                {
+                    Block b = block.Value;
+                    int start = block.Key << BlockBits;
+                    for (int i = 0; i < BlockSize; i++)
+                        if (b.Cells[i] != null)
+                            yield return new KeyValuePair<int, Cell>(start + i, b.Cells[i]);
+                }
+            }
+
+            public IEnumerable<KeyValuePair<int, Cell>> EnumerateRange(int row1, int row2)
+            {
+                int firstBlock = row1 >> BlockBits;
+                int lastBlock = row2 >> BlockBits;
+                foreach (KeyValuePair<int, Block> entry in Blocks)
+                {
+                    if (entry.Key < firstBlock) continue;
+                    if (entry.Key > lastBlock) break;
+                    Block b = entry.Value;
+                    int start = entry.Key << BlockBits;
+                    int from = Math.Max(row1, start);
+                    int to = Math.Min(row2, start + BlockSize - 1);
+                    for (int row = from; row <= to; row++)
+                    {
+                        Cell cell = b.Cells[row & BlockMask];
+                        if (cell != null) yield return new KeyValuePair<int, Cell>(row, cell);
+                    }
+                }
+            }
+        }
+
+        private readonly SortedDictionary<int, Column> _columns =
+            new SortedDictionary<int, Column>();
         private int _count;
 
         private static void Decode(long key, out int row, out int col)
         {
             row = (int)(key >> 14);
-            col = (int)(key & 0x3FFF);
+            col = (int)(key & (MaxColumns - 1));
         }
 
         private static long Encode(int row, int col)
@@ -32,29 +119,27 @@ namespace CalcRapido
             {
                 int row, col;
                 Decode(key, out row, out col);
-                SortedDictionary<int, Cell> column;
-                if (!_columns.TryGetValue(col, out column)) return null;
-                Cell cell;
-                return column.TryGetValue(row, out cell) ? cell : null;
+                Column column;
+                return _columns.TryGetValue(col, out column) ? column.Get(row) : null;
             }
             set
             {
                 if (value == null) { Remove(key); return; }
                 int row, col;
                 Decode(key, out row, out col);
-                SortedDictionary<int, Cell> column;
+                Column column;
                 if (!_columns.TryGetValue(col, out column))
                 {
-                    column = new SortedDictionary<int, Cell>();
+                    column = new Column();
                     _columns[col] = column;
                 }
-                if (!column.ContainsKey(row)) _count++;
-                column[row] = value;
+                if (column.Set(row, value)) _count++;
             }
         }
 
         public int Count { get { return _count; } }
         public bool IsReadOnly { get { return false; } }
+
         private sealed class KeyView : ICollection<long>
         {
             private readonly CellStore _store;
@@ -71,9 +156,9 @@ namespace CalcRapido
             public bool Remove(long item) { throw new NotSupportedException(); }
             public IEnumerator<long> GetEnumerator()
             {
-                foreach (KeyValuePair<int, SortedDictionary<int, Cell>> column in _store._columns)
-                    foreach (int row in column.Value.Keys)
-                        yield return Encode(row, column.Key);
+                foreach (KeyValuePair<int, Column> column in _store._columns)
+                    foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
+                        yield return Encode(row.Key, column.Key);
             }
             IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
         }
@@ -98,8 +183,9 @@ namespace CalcRapido
             public bool Remove(Cell item) { throw new NotSupportedException(); }
             public IEnumerator<Cell> GetEnumerator()
             {
-                foreach (KeyValuePair<int, SortedDictionary<int, Cell>> column in _store._columns)
-                    foreach (Cell cell in column.Value.Values) yield return cell;
+                foreach (KeyValuePair<int, Column> column in _store._columns)
+                    foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
+                        yield return row.Value;
             }
             IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
         }
@@ -109,16 +195,12 @@ namespace CalcRapido
 
         public void ForEachInRange(int row1, int col1, int row2, int col2, Action<Cell> action)
         {
-            if (action == null) return;
-            if (row1 > row2 || col1 > col2) return;
-            foreach (KeyValuePair<int, SortedDictionary<int, Cell>> column in _columns)
+            if (action == null || row1 > row2 || col1 > col2) return;
+            foreach (KeyValuePair<int, Column> column in _columns)
             {
                 if (column.Key < col1 || column.Key > col2) continue;
-                foreach (KeyValuePair<int, Cell> row in column.Value)
-                {
-                    if (row.Key < row1 || row.Key > row2) continue;
+                foreach (KeyValuePair<int, Cell> row in column.Value.EnumerateRange(row1, row2))
                     action(row.Value);
-                }
             }
         }
 
@@ -127,14 +209,13 @@ namespace CalcRapido
             if (value == null) throw new ArgumentNullException("value");
             int row, col;
             Decode(key, out row, out col);
-            SortedDictionary<int, Cell> column;
+            Column column;
             if (!_columns.TryGetValue(col, out column))
             {
-                column = new SortedDictionary<int, Cell>();
+                column = new Column();
                 _columns[col] = column;
             }
-            if (column.ContainsKey(row)) throw new ArgumentException("La celda ya existe.", "key");
-            column[row] = value;
+            if (!column.Set(row, value)) throw new ArgumentException("La celda ya existe.", "key");
             _count++;
         }
 
@@ -144,8 +225,8 @@ namespace CalcRapido
         {
             int row, col;
             Decode(key, out row, out col);
-            SortedDictionary<int, Cell> column;
-            return _columns.TryGetValue(col, out column) && column.ContainsKey(row);
+            Column column;
+            return _columns.TryGetValue(col, out column) && column.Get(row) != null;
         }
 
         public bool Contains(KeyValuePair<long, Cell> item)
@@ -158,20 +239,17 @@ namespace CalcRapido
         {
             int row, col;
             Decode(key, out row, out col);
-            SortedDictionary<int, Cell> column;
-            if (_columns.TryGetValue(col, out column) && column.TryGetValue(row, out value))
-                return true;
-            value = null;
-            return false;
+            Column column;
+            value = _columns.TryGetValue(col, out column) ? column.Get(row) : null;
+            return value != null;
         }
 
         public bool Remove(long key)
         {
             int row, col;
             Decode(key, out row, out col);
-            SortedDictionary<int, Cell> column;
-            if (!_columns.TryGetValue(col, out column)) return false;
-            if (!column.Remove(row)) return false;
+            Column column;
+            if (!_columns.TryGetValue(col, out column) || !column.Remove(row)) return false;
             _count--;
             if (column.Count == 0) _columns.Remove(col);
             return true;
@@ -197,8 +275,8 @@ namespace CalcRapido
 
         public IEnumerator<KeyValuePair<long, Cell>> GetEnumerator()
         {
-            foreach (KeyValuePair<int, SortedDictionary<int, Cell>> column in _columns)
-                foreach (KeyValuePair<int, Cell> row in column.Value)
+            foreach (KeyValuePair<int, Column> column in _columns)
+                foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
                     yield return new KeyValuePair<long, Cell>(Encode(row.Key, column.Key), row.Value);
         }
 
