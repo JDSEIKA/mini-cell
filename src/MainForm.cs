@@ -115,7 +115,12 @@ namespace CalcRapido
             _grid = new SheetGrid();
             _grid.Dock = DockStyle.Fill;
             _grid.FormulaValidator = ValidateFormula;
-            _grid.BeforeChange += delegate(object sender, BeforeChangeEventArgs e) { PushUndo(e.FullSnapshot); };
+            _grid.BeforeChange += delegate(object sender, BeforeChangeEventArgs e)
+            {
+                if (e.StructureChange) _undo.PushStructure(_workbook, _grid.Sheet);
+                else PushUndo(e.FullSnapshot);
+                UpdateQuickState();
+            };
             _grid.Changed += delegate { GridChanged(); };
             _grid.SelectionChanged += delegate { UpdateSelectionUi(); };
             _grid.EditStateChanged += delegate { UpdateEditState(); };

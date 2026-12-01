@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.12**
+> **Mini Excel Beta 0.0.13**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 554 KB** (566.784 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 556 KB** (569.344 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -324,13 +324,13 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
 - El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `FormulaProgram`, `Functions`) no depende de WinForms.
 - **Cálculo en segundo plano:** por encima de 30.000 celdas, Mini Excel calcula sobre una instantánea y aplica el resultado solo si el libro no cambió durante el proceso; la interfaz sigue respondiendo.
-- **Undo estructural:** las ediciones de celdas usan deltas; insertar/eliminar filas, columnas y hojas conserva una instantánea como respaldo para no perder estructuras complejas.
+- **Undo estructural:** insertar/eliminar filas y columnas guarda la hoja afectada y las fórmulas de las demás hojas, no el libro completo; agregar/eliminar hojas conserva la instantánea completa como respaldo.
 
 ## Rendimiento y tamaño
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 566.784 bytes (554 KB) |
+| Ejecutable | 569.344 bytes (556 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
@@ -345,7 +345,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **310 comprobaciones** |
+| **Total** | **313 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

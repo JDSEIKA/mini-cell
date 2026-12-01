@@ -23,6 +23,7 @@ namespace CalcRapido
             TestIncrementalCalculation();
             TestDeltaUndo();
             TestSnapshotAdoption();
+            TestStructuralUndo();
             TestErrorsAndCycles();
             TestRefsAndTranslation();
             TestFormatting();
@@ -221,6 +222,23 @@ namespace CalcRapido
             snapshot.Recalculate();
             wb.AdoptCalculatedSnapshot(snapshot);
             CheckNum("snapshot: valor adoptado", 6, s.GetCell(0, 1).Value);
+        }
+
+        private static void TestStructuralUndo()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "uno");
+            UndoManager undo = new UndoManager();
+            undo.PushStructure(wb, s);
+            wb.Sheets[0].SetInput(1, 0, "dos");
+            undo.Undo(wb);
+            Check("undo estructural: estado anterior", "uno", wb.Sheets[0].GetCell(0, 0).Value.Text);
+            Cell nuevo = wb.Sheets[0].GetCell(1, 0);
+            Check("undo estructural: fila nueva fuera", "",
+                nuevo == null ? "" : nuevo.Value.ToDisplayString());
+            undo.Redo(wb);
+            Check("redo estructural: estado posterior", "dos", wb.Sheets[0].GetCell(1, 0).Value.Text);
         }
 
         private static void TestErrorsAndCycles()

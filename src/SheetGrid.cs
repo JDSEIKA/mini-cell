@@ -12,6 +12,7 @@ namespace CalcRapido
     public sealed class BeforeChangeEventArgs : EventArgs
     {
         public bool FullSnapshot;
+        public bool StructureChange;
     }
 
     public sealed class SheetGrid : Control
@@ -1291,6 +1292,16 @@ namespace CalcRapido
                 BeforeChange(this, new BeforeChangeEventArgs { FullSnapshot = fullSnapshot });
         }
 
+        private void OnBeforeChangeStructure()
+        {
+            if (BeforeChange != null)
+                BeforeChange(this, new BeforeChangeEventArgs
+                {
+                    FullSnapshot = true,
+                    StructureChange = true
+                });
+        }
+
         private void OnChanged()
         {
             if (Changed != null) Changed(this, EventArgs.Empty);
@@ -2324,7 +2335,7 @@ namespace CalcRapido
                 MessageBox.Show(this, "No hay espacio para insertar más filas.", "Mini Excel");
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChangeStructure();
             Sheet.StructureDirty = true;
             Sheet.RowsDirty = true;
             Sheet.MergesDirty = true;
@@ -2363,7 +2374,7 @@ namespace CalcRapido
                 MessageBox.Show(this, "No hay espacio para insertar más columnas.", "Mini Excel");
                 return;
             }
-            OnBeforeChange();
+            OnBeforeChangeStructure();
             Sheet.StructureDirty = true;
             Sheet.WidthsDirty = true;
             Sheet.MergesDirty = true;
@@ -2398,7 +2409,7 @@ namespace CalcRapido
             if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxRows - at) count = Limits.MaxRows - at;
-            OnBeforeChange();
+            OnBeforeChangeStructure();
             Sheet.StructureDirty = true;
             Sheet.RowsDirty = true;
             Sheet.MergesDirty = true;
@@ -2433,7 +2444,7 @@ namespace CalcRapido
             if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxCols - at) count = Limits.MaxCols - at;
-            OnBeforeChange();
+            OnBeforeChangeStructure();
             Sheet.StructureDirty = true;
             Sheet.WidthsDirty = true;
             Sheet.MergesDirty = true;

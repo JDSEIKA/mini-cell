@@ -70,11 +70,23 @@ namespace CalcRapido
     /// </summary>
     public sealed class UndoManager
     {
+        private sealed class FormulaSnapshot
+        {
+            public int SheetIndex;
+            public long Key;
+            public Cell Cell;
+        }
+
         private sealed class UndoEntry
         {
             public ChangeSet Delta;
             public Workbook Before;
             public Workbook After;
+            public int SheetIndex = -1;
+            public Sheet BeforeSheet;
+            public Sheet AfterSheet;
+            public List<FormulaSnapshot> BeforeFormulas;
+            public List<FormulaSnapshot> AfterFormulas;
         }
 
         private readonly List<UndoEntry> _undo = new List<UndoEntry>();
@@ -112,6 +124,66 @@ namespace CalcRapido
             _redo.Clear();
         }
 
+        public void PushStructure(Workbook current, Sheet activeSheet)
+        {
+            if (current == null || activeSheet == null) return;
+            Commit(current);
+            int index = current.Sheets.IndexOf(activeSheet);
+            if (index < 0) return;
+            UndoEntry entry = new UndoEntry
+            {
+                SheetIndex = index,
+                BeforeSheet = activeSheet.Clone(current),
+                BeforeFormulas = CaptureFormulas(current)
+            };
+            _undo.Add(entry);
+            Trim();
+            _redo.Clear();
+        }
+
+        private static List<FormulaSnapshot> CaptureFormulas(Workbook current)
+        {
+            List<FormulaSnapshot> list = new List<FormulaSnapshot>();
+            for (int i = 0; i < current.Sheets.Count; i++)
+            {
+                Sheet sheet = current.Sheets[i];
+                foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
+                    if (pair.Value != null && pair.Value.IsFormula)
+                        list.Add(new FormulaSnapshot
+                        {
+                            SheetIndex = i,
+                            Key = pair.Key,
+                            Cell = pair.Value.Clone()
+                        });
+            }
+            return list;
+        }
+
+        private static void RestoreFormulas(Workbook current, List<FormulaSnapshot> formulas,
+                                           int skipSheetIndex)
+        {
+            if (formulas == null) return;
+            foreach (FormulaSnapshot snapshot in formulas)
+            {
+                if (snapshot.SheetIndex == skipSheetIndex) continue;
+                if (snapshot.SheetIndex < 0 || snapshot.SheetIndex >= current.Sheets.Count) continue;
+                current.Sheets[snapshot.SheetIndex].Cells[snapshot.Key] = snapshot.Cell.Clone();
+            }
+        }
+
+        private static void RestoreSheet(Workbook current, UndoEntry entry, bool before)
+        {
+            int index = entry.SheetIndex;
+            if (index < 0 || index >= current.Sheets.Count) return;
+            Sheet replacement = (before ? entry.BeforeSheet : entry.AfterSheet);
+            if (replacement == null) return;
+            Sheet clone = replacement.Clone(current);
+            current.Sheets[index] = clone;
+            current.ActiveSheetIndex = index;
+            RestoreFormulas(current, before ? entry.BeforeFormulas : entry.AfterFormulas, index);
+            current.MarkFullRecalc();
+        }
+
         public void Commit(Workbook current)
         {
             if (_pending == null) return;
@@ -130,6 +202,14 @@ namespace CalcRapido
             if (_undo.Count == 0) return null;
             UndoEntry entry = _undo[_undo.Count - 1];
             _undo.RemoveAt(_undo.Count - 1);
+            if (entry.SheetIndex >= 0)
+            {
+                entry.AfterSheet = current.Sheets[entry.SheetIndex].Clone(current);
+                entry.AfterFormulas = CaptureFormulas(current);
+                RestoreSheet(current, entry, true);
+                _redo.Add(entry);
+                return current;
+            }
             if (entry.Delta != null)
             {
                 entry.Delta.ApplyBefore(current);
@@ -147,6 +227,12 @@ namespace CalcRapido
             if (_redo.Count == 0) return null;
             UndoEntry entry = _redo[_redo.Count - 1];
             _redo.RemoveAt(_redo.Count - 1);
+            if (entry.SheetIndex >= 0)
+            {
+                RestoreSheet(current, entry, false);
+                _undo.Add(entry);
+                return current;
+            }
             if (entry.Delta != null)
             {
                 entry.Delta.ApplyAfter(current);
