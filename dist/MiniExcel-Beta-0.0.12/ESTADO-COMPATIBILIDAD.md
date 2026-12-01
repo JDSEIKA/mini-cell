@@ -1,18 +1,18 @@
 # Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-11-18  
-Versión: Mini Excel Beta 0.0.11  
+Versión: Mini Excel Beta 0.0.12  
 Artefacto: `dist/MiniExcel.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | Beta 0.0.11 |
+| Fase | Beta 0.0.12 |
 | Compilación | Correcta, sin errores ni warnings |
-| Pruebas automatizadas | 309 correctas, 0 fallidas |
+| Pruebas automatizadas | 310 correctas, 0 fallidas |
 | Tamaño del proyecto | 70 archivos, ~3,9 MB |
-| Código fuente | 28 archivos `.cs`, ~26.494 líneas |
+| Código fuente | 28 archivos `.cs`, ~26.800 líneas |
 | Dependencias de ejecución | .NET Framework 4.8, WinForms, GDI+ |
 | Escritura `.xlsx` | Sí |
 | Lectura `.xls` | Sí |
@@ -89,7 +89,7 @@ Reemplazo:                 5 correctas
 Features:                 22 correctas
 Cuadrícula:               51 correctas
 Regresión:                32 correctas
-Total:                   309 correctas, 0 fallidas
+Total:                   310 correctas, 0 fallidas
 ```
 
 ## Arquitectura de cálculo
@@ -99,6 +99,12 @@ Total:                   309 correctas, 0 fallidas
 - Grafo de precedentes `DependencyGraph` y recálculo incremental topológico.
 - Undo por deltas de celdas para edición normal y por instantánea completa para cambios estructurales.
 - El núcleo de cálculo no depende de WinForms.
+
+## Cálculo en segundo plano
+
+- Para libros con 30.000 celdas o más, el recálculo se ejecuta sobre una instantánea en un hilo de trabajo.
+- Al terminar, el resultado solo se adopta si la versión del libro no cambió; si el usuario editó durante el cálculo, se descarta y se vuelve a programar.
+- Guardar, deshacer, rehacer, abrir y cerrar invalidan el cálculo pendiente.
 
 ## Conclusión
 

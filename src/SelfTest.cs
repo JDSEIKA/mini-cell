@@ -22,6 +22,7 @@ namespace CalcRapido
             TestDates();
             TestIncrementalCalculation();
             TestDeltaUndo();
+            TestSnapshotAdoption();
             TestErrorsAndCycles();
             TestRefsAndTranslation();
             TestFormatting();
@@ -207,6 +208,19 @@ namespace CalcRapido
             Check("undo delta: valor anterior", "uno", s.GetCell(0, 0).Value.Text);
             undo.Redo(wb);
             Check("redo delta: valor posterior", "dos", s.GetCell(0, 0).Value.Text);
+        }
+
+        private static void TestSnapshotAdoption()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 2);
+            s.SetInput(0, 1, "=A1*3");
+            wb.Recalculate();
+            Workbook snapshot = wb.Clone();
+            snapshot.Recalculate();
+            wb.AdoptCalculatedSnapshot(snapshot);
+            CheckNum("snapshot: valor adoptado", 6, s.GetCell(0, 1).Value);
         }
 
         private static void TestErrorsAndCycles()

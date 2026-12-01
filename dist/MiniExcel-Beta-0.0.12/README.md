@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.11**
+> **Mini Excel Beta 0.0.12**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -323,6 +323,8 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
 - El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `FormulaProgram`, `Functions`) no depende de WinForms.
+- **Cálculo en segundo plano:** por encima de 30.000 celdas, Mini Excel calcula sobre una instantánea y aplica el resultado solo si el libro no cambió durante el proceso; la interfaz sigue respondiendo.
+- **Undo estructural:** las ediciones de celdas usan deltas; insertar/eliminar filas, columnas y hojas conserva una instantánea como respaldo para no perder estructuras complejas.
 
 ## Rendimiento y tamaño
 
@@ -343,7 +345,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **309 comprobaciones** |
+| **Total** | **310 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

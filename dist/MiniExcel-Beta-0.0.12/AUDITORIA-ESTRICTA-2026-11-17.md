@@ -1,4 +1,4 @@
-# Auditoría estricta — Mini Excel Beta 0.0.11
+# Auditoría estricta — Mini Excel Beta 0.0.12
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (28 archivos, 26.494 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
@@ -7,7 +7,7 @@ Artefacto corregido: `dist/MiniExcel.exe`, 566.784 bytes, SHA-256 `CA83F2A499636
 
 ## Veredicto
 
-El proyecto compila sin errores ni advertencias del compilador y las 309 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
+El proyecto compila sin errores ni advertencias del compilador y las 310 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
 
 La protección de hojas tiene rutas de escritura que todavía la omiten. El guardado «strict» puede perder el archivo de destino si falla el reemplazo. El sistema de deshacer comparte objetos mutables entre instantáneas.
 
@@ -253,7 +253,7 @@ Las macros se detectan y no se ejecutan; los vínculos externos se advierten per
 ```text
 Compilación:    OK, sin errores ni advertencias
 Pruebas:        91 + 47 + 33 + 7 + 4 + 5 + 7 + 5 + 18 + 45 + 32
-Total:          309 correctas, 0 fallidas
+Total:          310 correctas, 0 fallidas
 Artefacto:      566.784 bytes
 SHA-256:        CA83F2A499636354695B8C5DC17358035978F5D415CFB5F3861524FAC7ADC91C
 ```

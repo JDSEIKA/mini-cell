@@ -1161,7 +1161,15 @@ namespace CalcRapido
     {
         public Workbook Workbook;
         public string Name;
-        public readonly CellStore Cells = new CellStore();
+        public CellStore Cells { get; private set; }
+
+        internal void ReplaceCells(CellStore cells)
+        {
+            if (cells == null) return;
+            Cells = cells;
+            DataVersion++;
+        }
+
         public readonly Dictionary<int, float> ColWidths = new Dictionary<int, float>();
         public readonly Dictionary<int, float> RowHeights = new Dictionary<int, float>();
         public readonly HashSet<int> HiddenRows = new HashSet<int>();
@@ -1239,6 +1247,7 @@ namespace CalcRapido
         {
             Workbook = wb;
             Name = name;
+            Cells = new CellStore();
         }
 
         public static long Key(int row, int col)
@@ -1776,6 +1785,7 @@ namespace CalcRapido
         internal DependencyGraph Dependencies;
         internal bool FormulaGraphDirty = true;
         internal bool ForceFullRecalc = true;
+        internal long Version;
         private readonly Dictionary<Cell, DependencyGraph.CellLocation> _dirtyCells =
             new Dictionary<Cell, DependencyGraph.CellLocation>();
         private ChangeSet _activeChange;
@@ -1814,6 +1824,7 @@ namespace CalcRapido
         internal void MarkDirty(Sheet sheet, int row, int col, Cell cell)
         {
             if (cell == null) return;
+            Version++;
             DependencyGraph.CellLocation location = new DependencyGraph.CellLocation
             {
                 Sheet = sheet, Row = row, Col = col, Cell = cell
@@ -1828,6 +1839,7 @@ namespace CalcRapido
 
         internal void MarkFullRecalc()
         {
+            Version++;
             ForceFullRecalc = true;
             FormulaGraphDirty = true;
         }
@@ -1845,6 +1857,17 @@ namespace CalcRapido
             _dirtyCells.Clear();
             ForceFullRecalc = false;
             FormulaGraphDirty = false;
+        }
+
+        internal void AdoptCalculatedSnapshot(Workbook snapshot)
+        {
+            if (snapshot == null || snapshot.Sheets.Count != Sheets.Count) return;
+            for (int i = 0; i < Sheets.Count; i++)
+                Sheets[i].ReplaceCells(snapshot.Sheets[i].Cells);
+            _dirtyCells.Clear();
+            Dependencies = null;
+            FormulaGraphDirty = true;
+            ForceFullRecalc = true;
         }
 
         public void AddLoadWarning(string warning)

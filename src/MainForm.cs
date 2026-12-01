@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace CalcRapido
@@ -49,6 +50,9 @@ namespace CalcRapido
         private DateTime _lastRecoveryAttempt = DateTime.MinValue;
         private volatile bool _recoveryBusy;
         private bool _largeRecoveryWarned;
+        private const int BackgroundCalculationCellThreshold = 30000;
+        private Task<Workbook> _backgroundCalc;
+        private int _backgroundCalcEpoch;
         private bool _recoveryErrorWarned;
         private const long MaxRecoveryCells = 300000;
         private bool _startupComplete;
@@ -304,6 +308,7 @@ namespace CalcRapido
 
         private void NewBook(bool confirm)
         {
+            InvalidateBackgroundCalculation();
             if (confirm && !ConfirmSave()) return;
             if (confirm) ClearRecovery();
             _workbook = new Workbook();
@@ -654,6 +659,7 @@ namespace CalcRapido
 
         private bool SaveBook()
         {
+            InvalidateBackgroundCalculation();
             if (string.IsNullOrEmpty(_filePath)) return SaveBookAs();
             if (string.Equals(Path.GetExtension(_filePath), ".xls", StringComparison.OrdinalIgnoreCase))
             {
@@ -1007,6 +1013,7 @@ namespace CalcRapido
 
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
+            InvalidateBackgroundCalculation();
             if (_closing) return;
             if (!ConfirmSave())
             {
@@ -1027,22 +1034,99 @@ namespace CalcRapido
         private void GridChanged()
         {
             if (_workbook == null) return;
+            _undo.Commit(_workbook);
             if (HasFormulas(_workbook))
             {
-                try { _workbook.Recalculate(); }
-                catch (Exception ex)
+                if (CountCells(_workbook) >= BackgroundCalculationCellThreshold)
+                    ScheduleBackgroundCalculation();
+                else
                 {
-                    MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    try { _workbook.Recalculate(); }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
                 }
             }
-            _undo.Commit(_workbook);
             _dirty = true;
             _grid.Invalidate();
             UpdateTitle();
             UpdateStats();
             UpdateRibbonState();
             UpdateQuickState();
+        }
+
+        private static long CountCells(Workbook wb)
+        {
+            long count = 0;
+            foreach (Sheet sheet in wb.Sheets) count += sheet.Cells.Count;
+            return count;
+        }
+
+        private void InvalidateBackgroundCalculation()
+        {
+            _backgroundCalcEpoch++;
+            _backgroundCalc = null;
+        }
+
+        private void ScheduleBackgroundCalculation()
+        {
+            if (_workbook == null || _closing || _backgroundCalc != null) return;
+            long version = _workbook.Version;
+            int epoch = ++_backgroundCalcEpoch;
+            Workbook snapshot;
+            try { snapshot = _workbook.Clone(); }
+            catch (Exception ex)
+            {
+                _statusLabel.Text = "No se pudo preparar el cálculo: " + ex.Message;
+                return;
+            }
+            Task<Workbook> task = Task.Factory.StartNew(delegate
+            {
+                snapshot.Recalculate();
+                return snapshot;
+            });
+            _backgroundCalc = task;
+            _statusLabel.Text = "Calculando en segundo plano…";
+            task.ContinueWith(delegate(Task<Workbook> completed)
+            {
+                if (!IsHandleCreated || IsDisposed) return;
+                try
+                {
+                    BeginInvoke(new MethodInvoker(delegate
+                    {
+                        FinishBackgroundCalculation(task, completed, version, epoch);
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        private void FinishBackgroundCalculation(Task<Workbook> task, Task<Workbook> completed,
+                                                long version, int epoch)
+        {
+            if (!ReferenceEquals(_backgroundCalc, task)) return;
+            _backgroundCalc = null;
+            if (_closing || IsDisposed) return;
+            if (epoch != _backgroundCalcEpoch || _workbook == null || _workbook.Version != version)
+            {
+                _statusLabel.Text = "Cálculo descartado por cambios durante el proceso";
+                if (!_closing && _workbook != null && HasFormulas(_workbook))
+                    ScheduleBackgroundCalculation();
+                return;
+            }
+            if (completed.IsFaulted || completed.IsCanceled || completed.Result == null)
+            {
+                _statusLabel.Text = "No se pudo completar el cálculo en segundo plano";
+                return;
+            }
+            _workbook.AdoptCalculatedSnapshot(completed.Result);
+            _grid.Invalidate();
+            UpdateSelectionUi();
+            UpdateStats();
+            UpdateTitle();
+            _statusLabel.Text = "Cálculo actualizado";
         }
 
         private static bool HasFormulas(Workbook wb)
@@ -1159,6 +1243,7 @@ namespace CalcRapido
 
         private void Undo()
         {
+            InvalidateBackgroundCalculation();
             if (_grid.IsEditing) _grid.CancelEdit();
             GridViewState view = CaptureView();
             Workbook prev = _undo.Undo(_workbook);
@@ -1172,6 +1257,7 @@ namespace CalcRapido
 
         private void Redo()
         {
+            InvalidateBackgroundCalculation();
             if (_grid.IsEditing) _grid.CancelEdit();
             GridViewState view = CaptureView();
             Workbook next = _undo.Redo(_workbook);

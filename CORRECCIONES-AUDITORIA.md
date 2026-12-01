@@ -1,7 +1,7 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-11-17
-Base: Mini Excel Beta 0.0.11
+Base: Mini Excel Beta 0.0.12
 
 ## Corregido
 
@@ -109,19 +109,19 @@ Warnings:     4 correctas
 Gráficos:     7 correctas
 Features:    22 correctas
 GridLogic:   51 correctas
-Total:      309 comprobaciones, 0 fallidas
+Total:      310 comprobaciones, 0 fallidas
 ```
 
 ## Artefactos
 
 ```text
 MiniExcel.exe
-566.784 bytes
-SHA-256: CA83F2A499636354695B8C5DC17358035978F5D415CFB5F3861524FAC7ADC91C
+569.344 bytes
+SHA-256: 0BE891EE6155E5BBF69E7338B59D5213DEDDFC8CDCF18874C79DF91F6A3FA141
 
 MiniExcel-Beta-0.0.11.zip
-290134 bytes
-SHA-256: C23AB0542B182C1B32D2D41C950F5C2E8D1BC4826430F444E062623B8E8308E7
+291556 bytes
+SHA-256: 748814BC9E901DD6BACBFA98667053C613BDB2FFE61F4BEACC193AA5838A1619
 ```
 
 
@@ -136,10 +136,10 @@ SHA-256: C23AB0542B182C1B32D2D41C950F5C2E8D1BC4826430F444E062623B8E8308E7
 - Diagnóstico visible y `LastError` en gráficos no representables.
 - `LastSaveError` y propagación de errores de guardado.
 - Persistencia de criterios de filtro en `filterColumn`/`filters` y recarga verificada.
-- Pruebas de aislamiento de clones añadidas: 309 comprobaciones.
+- Pruebas de aislamiento de clones añadidas: 310 comprobaciones.
 
 
-## Ronda Beta 0.0.11 — auditoría de 0.0.5
+## Ronda Beta 0.0.12 — auditoría de 0.0.5
 
 - H1: CSV ya no antepone apóstrofo a números negativos; se añadieron pruebas con -5 y -1234,5.
 - H2: recuperación por sesión con PID, exclusión de sesiones activas y borrado de la sesión restaurada/descartada.
