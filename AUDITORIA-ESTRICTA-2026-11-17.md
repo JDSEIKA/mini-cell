@@ -1,13 +1,13 @@
-# Auditoría estricta — Mini Excel Beta 0.0.14
+# Auditoría estricta — Mini Excel Beta 0.0.15
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
-Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 588.800 bytes, SHA-256 `899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270`.
-Artefacto corregido: `dist/MiniExcel.exe`, 588.800 bytes, SHA-256 `899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270`.
+Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 591.360 bytes, SHA-256 `261402125B65342BBB4A00194BD10B45970D38C0ACC2F4F96526512227EDD33E`.
+Artefacto corregido: `dist/MiniExcel.exe`, 591.360 bytes, SHA-256 `261402125B65342BBB4A00194BD10B45970D38C0ACC2F4F96526512227EDD33E`.
 
 ## Veredicto
 
-El proyecto compila sin errores ni advertencias del compilador y las 316 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
+El proyecto compila sin errores ni advertencias del compilador y las 320 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
 
 La protección de hojas tiene rutas de escritura que todavía la omiten. El guardado «strict» puede perder el archivo de destino si falla el reemplazo. El sistema de deshacer comparte objetos mutables entre instantáneas.
 
@@ -253,9 +253,9 @@ Las macros se detectan y no se ejecutan; los vínculos externos se advierten per
 ```text
 Compilación:    OK, sin errores ni advertencias
 Pruebas:        91 + 47 + 33 + 7 + 4 + 5 + 7 + 5 + 18 + 45 + 32
-Total:          316 correctas, 0 fallidas
-Artefacto:      588.800 bytes
-SHA-256:        899FC6EF512C257B6086CD1C9779B8DB1C6A957CF95056CECAF20EEB7AD3A270
+Total:          320 correctas, 0 fallidas
+Artefacto:      591.360 bytes
+SHA-256:        261402125B65342BBB4A00194BD10B45970D38C0ACC2F4F96526512227EDD33E
 ```
 
 Pruebas dinámicas adicionales:

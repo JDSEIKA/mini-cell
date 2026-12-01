@@ -202,6 +202,9 @@ namespace CalcRapido
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             s.SetInput(0, 0, "uno");
+            s.RowHeights[0] = 31f;
+            s.Merges.Add(new MergeRange(0, 0, 0, 1));
+            s.FreezeRows = 1;
             UndoManager undo = new UndoManager();
             undo.Push(wb, false);
             s.SetInput(0, 0, "dos");
@@ -230,11 +233,19 @@ namespace CalcRapido
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             s.SetInput(0, 0, "uno");
+            s.RowHeights[0] = 31f;
+            s.Merges.Add(new MergeRange(0, 0, 0, 1));
+            s.FreezeRows = 1;
             UndoManager undo = new UndoManager();
             undo.PushStructure(wb, s);
             wb.Sheets[0].SetInput(1, 0, "dos");
             undo.Undo(wb);
             Check("undo estructural: estado anterior", "uno", wb.Sheets[0].GetCell(0, 0).Value.Text);
+            Check("undo estructural: alto", "True", wb.Sheets[0].RowHeights.ContainsKey(0).ToString());
+            if (wb.Sheets[0].RowHeights.ContainsKey(0))
+                CheckNum("undo estructural: valor alto", 31, CellValue.FromNumber(wb.Sheets[0].RowHeights[0]));
+            Check("undo estructural: combinación", "1", wb.Sheets[0].Merges.Count.ToString());
+            Check("undo estructural: panel", "1", wb.Sheets[0].FreezeRows.ToString());
             Cell nuevo = wb.Sheets[0].GetCell(1, 0);
             Check("undo estructural: fila nueva fuera", "",
                 nuevo == null ? "" : nuevo.Value.ToDisplayString());

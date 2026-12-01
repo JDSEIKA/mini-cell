@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.14**
+> **Mini Excel Beta 0.0.15**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 575 KB** (588.800 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 578 KB** (591.360 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -325,13 +325,13 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
 - El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `FormulaProgram`, `Functions`) no depende de WinForms.
 - **Cálculo en segundo plano:** por encima de 30.000 celdas, la instantánea se crea en un hilo de trabajo (con la entrada deshabilitada mientras se copia), el cálculo se ejecuta con cancelación cooperativa y el resultado solo se adopta si el libro no cambió. La interfaz sigue respondiendo.
-- **Undo estructural:** insertar/eliminar filas y columnas guarda la hoja afectada y las fórmulas de las demás hojas, no el libro completo; agregar/eliminar hojas conserva la instantánea completa como respaldo.
+- **Undo estructural:** insertar/eliminar filas y columnas guarda el estado de celdas y metadatos de la hoja afectada (altos, anchos, combinaciones, tablas, validaciones y paneles) y las fórmulas de las demás hojas; no reemplaza la hoja ni clona el libro. Agregar/eliminar hojas conserva la instantánea completa.
 
 ## Rendimiento y tamaño
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 588.800 bytes (575 KB) |
+| Ejecutable | 591.360 bytes (578 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
@@ -346,7 +346,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **316 comprobaciones** |
+| **Total** | **320 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

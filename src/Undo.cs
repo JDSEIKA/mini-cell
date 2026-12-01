@@ -77,14 +77,105 @@ namespace CalcRapido
             public Cell Cell;
         }
 
+        private sealed class SheetStructureState
+        {
+            public Dictionary<long, Cell> Cells;
+            public Dictionary<int, float> RowHeights;
+            public Dictionary<int, float> ColWidths;
+            public List<int> HiddenRows;
+            public List<int> HiddenCols;
+            public List<MergeRange> Merges;
+            public List<TableFormat> Tables;
+            public List<ConditionalFormat> Conditionals;
+            public List<PivotRange> Pivots;
+            public List<DataValidationRule> Validations;
+            public List<FilterSelection> Filters;
+            public int FreezeRows;
+            public int FreezeCols;
+            public string AutoFilterRef;
+
+            public static SheetStructureState Capture(Sheet sheet)
+            {
+                SheetStructureState state = new SheetStructureState();
+                state.Cells = new Dictionary<long, Cell>(sheet.Cells.Count);
+                foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
+                    state.Cells[pair.Key] = pair.Value.Clone();
+                state.RowHeights = new Dictionary<int, float>(sheet.RowHeights);
+                state.ColWidths = new Dictionary<int, float>(sheet.ColWidths);
+                state.HiddenRows = new List<int>(sheet.HiddenRows);
+                state.HiddenCols = new List<int>(sheet.HiddenCols);
+                state.Merges = new List<MergeRange>();
+                foreach (MergeRange merge in sheet.Merges) state.Merges.Add(merge.Clone());
+                state.Tables = new List<TableFormat>();
+                foreach (TableFormat table in sheet.TableFormats) state.Tables.Add(table.Clone());
+                state.Conditionals = new List<ConditionalFormat>();
+                foreach (ConditionalFormat conditional in sheet.ConditionalFormats)
+                    state.Conditionals.Add(conditional.Clone());
+                state.Pivots = new List<PivotRange>();
+                foreach (PivotRange pivot in sheet.PivotRanges) state.Pivots.Add(pivot.Clone());
+                state.Validations = new List<DataValidationRule>();
+                foreach (DataValidationRule validation in sheet.Validations)
+                    state.Validations.Add(validation.Clone());
+                state.Filters = new List<FilterSelection>();
+                foreach (FilterSelection filter in sheet.FilterSelections) state.Filters.Add(filter.Clone());
+                state.FreezeRows = sheet.FreezeRows;
+                state.FreezeCols = sheet.FreezeCols;
+                state.AutoFilterRef = sheet.AutoFilterRef;
+                return state;
+            }
+
+            public void ApplyTo(Sheet sheet)
+            {
+                sheet.Cells.Clear();
+                foreach (KeyValuePair<long, Cell> pair in Cells)
+                    sheet.Cells[pair.Key] = pair.Value.Clone();
+                sheet.RowHeights.Clear();
+                foreach (KeyValuePair<int, float> pair in RowHeights) sheet.RowHeights[pair.Key] = pair.Value;
+                sheet.ColWidths.Clear();
+                foreach (KeyValuePair<int, float> pair in ColWidths) sheet.ColWidths[pair.Key] = pair.Value;
+                sheet.HiddenRows.Clear();
+                foreach (int row in HiddenRows) sheet.HiddenRows.Add(row);
+                sheet.HiddenCols.Clear();
+                foreach (int col in HiddenCols) sheet.HiddenCols.Add(col);
+                sheet.Merges.Clear();
+                foreach (MergeRange merge in Merges) sheet.Merges.Add(merge.Clone());
+                sheet.TableFormats.Clear();
+                foreach (TableFormat table in Tables)
+                {
+                    TableFormat copy = table.Clone();
+                    copy.Sheet = sheet;
+                    sheet.TableFormats.Add(copy);
+                }
+                sheet.ConditionalFormats.Clear();
+                foreach (ConditionalFormat conditional in Conditionals)
+                    sheet.ConditionalFormats.Add(conditional.Clone());
+                sheet.PivotRanges.Clear();
+                foreach (PivotRange pivot in Pivots) sheet.PivotRanges.Add(pivot.Clone());
+                sheet.Validations.Clear();
+                foreach (DataValidationRule validation in Validations)
+                    sheet.Validations.Add(validation.Clone());
+                sheet.FilterSelections.Clear();
+                foreach (FilterSelection filter in Filters) sheet.FilterSelections.Add(filter.Clone());
+                sheet.FreezeRows = FreezeRows;
+                sheet.FreezeCols = FreezeCols;
+                sheet.AutoFilterRef = AutoFilterRef;
+                sheet.RebuildMergeLookup();
+                sheet.RecalculateUsedRange();
+                sheet.StructureDirty = true;
+                sheet.MergesDirty = true;
+                sheet.WidthsDirty = true;
+                sheet.RowsDirty = true;
+            }
+        }
+
         private sealed class UndoEntry
         {
             public ChangeSet Delta;
             public Workbook Before;
             public Workbook After;
             public int SheetIndex = -1;
-            public Sheet BeforeSheet;
-            public Sheet AfterSheet;
+            public SheetStructureState BeforeState;
+            public SheetStructureState AfterState;
             public List<FormulaSnapshot> BeforeFormulas;
             public List<FormulaSnapshot> AfterFormulas;
         }
@@ -133,7 +224,7 @@ namespace CalcRapido
             UndoEntry entry = new UndoEntry
             {
                 SheetIndex = index,
-                BeforeSheet = activeSheet.Clone(current),
+                BeforeState = SheetStructureState.Capture(activeSheet),
                 BeforeFormulas = CaptureFormulas(current)
             };
             _undo.Add(entry);
@@ -175,10 +266,9 @@ namespace CalcRapido
         {
             int index = entry.SheetIndex;
             if (index < 0 || index >= current.Sheets.Count) return;
-            Sheet replacement = (before ? entry.BeforeSheet : entry.AfterSheet);
-            if (replacement == null) return;
-            Sheet clone = replacement.Clone(current);
-            current.Sheets[index] = clone;
+            SheetStructureState state = before ? entry.BeforeState : entry.AfterState;
+            if (state == null) return;
+            state.ApplyTo(current.Sheets[index]);
             current.ActiveSheetIndex = index;
             RestoreFormulas(current, before ? entry.BeforeFormulas : entry.AfterFormulas, index);
             current.MarkFullRecalc();
@@ -204,7 +294,7 @@ namespace CalcRapido
             _undo.RemoveAt(_undo.Count - 1);
             if (entry.SheetIndex >= 0)
             {
-                entry.AfterSheet = current.Sheets[entry.SheetIndex].Clone(current);
+                entry.AfterState = SheetStructureState.Capture(current.Sheets[entry.SheetIndex]);
                 entry.AfterFormulas = CaptureFormulas(current);
                 RestoreSheet(current, entry, true);
                 _redo.Add(entry);
