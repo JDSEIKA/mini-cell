@@ -395,7 +395,7 @@ namespace CalcRapido
                             cell.Hyperlink = link;
                             cell.HyperlinkInternal = linkInternal;
                             cell.HyperlinkTooltip = linkTooltip;
-                            sheet.Cells.Set(row, col, cell);
+                            sheet.Store.Set(row, col, cell);
                         }
                         if (version >= 4)
                         {

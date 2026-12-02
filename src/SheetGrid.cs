@@ -1936,7 +1936,7 @@ namespace CalcRapido
                         int sc = block.C1 + c;
                         Cell src = sourceSheet.GetCell(sr, sc);
                         if (src != null) { src.ClearContents(); src.Style = null; }
-                        sourceSheet.Cells.Remove(sr, sc);
+                        sourceSheet.Store.Remove(sr, sc);
                     }
                 int cutBottom = block.R1 + block.Rows - 1;
                 int cutRight = block.C1 + block.Cols - 1;
@@ -2238,7 +2238,7 @@ namespace CalcRapido
             OnBeforeChange();
             for (int r = top; r <= bottom; r++)
                 for (int c = left; c <= right; c++)
-                    Sheet.Cells.Remove(r, c);
+                    Sheet.Store.Remove(r, c);
             for (int i = 0; i < rows.Count; i++)
             {
                 int r = top + i;
@@ -2246,7 +2246,7 @@ namespace CalcRapido
                 {
                     Cell cell = rows[i].Cells[j];
                     if (cell == null) continue;
-                    Sheet.Cells.Set(r, left + j, cell);
+                    Sheet.Store.Set(r, left + j, cell);
                 }
             }
             Sheet.RecalculateUsedRange();
@@ -2346,9 +2346,9 @@ namespace CalcRapido
             List<CellEntry> move = new List<CellEntry>();
             foreach (CellEntry entry in Sheet.Cells.Entries)
                 if (entry.Row >= at) move.Add(entry);
-            foreach (CellEntry entry in move) Sheet.Cells.Remove(entry.Row, entry.Col);
+            foreach (CellEntry entry in move) Sheet.Store.Remove(entry.Row, entry.Col);
             foreach (CellEntry entry in move)
-                Sheet.Cells.Set(entry.Row + count, entry.Col, entry.Cell);
+                Sheet.Store.Set(entry.Row + count, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeRow = at; _activeCol = Math.Min(_activeCol, Limits.MaxCols - 1);
             _selTop = _selBottom = at; _selLeft = _selRight = _activeCol;
@@ -2378,9 +2378,9 @@ namespace CalcRapido
             List<CellEntry> move = new List<CellEntry>();
             foreach (CellEntry entry in Sheet.Cells.Entries)
                 if (entry.Col >= at) move.Add(entry);
-            foreach (CellEntry entry in move) Sheet.Cells.Remove(entry.Row, entry.Col);
+            foreach (CellEntry entry in move) Sheet.Store.Remove(entry.Row, entry.Col);
             foreach (CellEntry entry in move)
-                Sheet.Cells.Set(entry.Row, entry.Col + count, entry.Cell);
+                Sheet.Store.Set(entry.Row, entry.Col + count, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeCol = at;
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = at;
@@ -2410,9 +2410,9 @@ namespace CalcRapido
                 else if (entry.Row >= at + count)
                     keep.Add(new CellEntry(entry.Row - count, entry.Col, entry.Cell));
             }
-            Sheet.Cells.Clear();
+            Sheet.Store.Clear();
             foreach (CellEntry entry in keep)
-                Sheet.Cells.Set(entry.Row, entry.Col, entry.Cell);
+                Sheet.Store.Set(entry.Row, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeRow = Math.Min(at, Math.Max(0, Sheet.UsedMaxRow));
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = _activeCol;
@@ -2442,9 +2442,9 @@ namespace CalcRapido
                 else if (entry.Col >= at + count)
                     keep.Add(new CellEntry(entry.Row, entry.Col - count, entry.Cell));
             }
-            Sheet.Cells.Clear();
+            Sheet.Store.Clear();
             foreach (CellEntry entry in keep)
-                Sheet.Cells.Set(entry.Row, entry.Col, entry.Cell);
+                Sheet.Store.Set(entry.Row, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeCol = Math.Min(at, Math.Max(0, Sheet.UsedMaxCol));
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = _activeCol;

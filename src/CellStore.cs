@@ -21,17 +21,26 @@ namespace CalcRapido
     /// API primaria del almacén: coordenadas, rangos y entradas.
     /// La interfaz IDictionary queda como adaptador de compatibilidad.
     /// </summary>
-    public interface ICellStore
+    public interface IReadOnlyCellStore : IEnumerable<KeyValuePair<long, Cell>>
     {
         int Count { get; }
         int Version { get; }
         Cell Get(int row, int col);
         bool TryGet(int row, int col, out Cell value);
+        Cell this[long key] { get; }
+        bool TryGetValue(long key, out Cell value);
+        bool ContainsKey(long key);
+        IEnumerable<long> Keys { get; }
+        IEnumerable<Cell> Values { get; }
+        IEnumerable<CellEntry> Entries { get; }
+        void ForEachInRange(int row1, int col1, int row2, int col2, Action<int, int, Cell> action);
+    }
+
+    public interface ICellStore : IReadOnlyCellStore
+    {
         void Set(int row, int col, Cell value);
         bool Remove(int row, int col);
         void Clear();
-        IEnumerable<CellEntry> Entries { get; }
-        void ForEachInRange(int row1, int col1, int row2, int col2, Action<int, int, Cell> action);
         IDictionary<long, Cell> AsDictionary();
     }
 
@@ -286,6 +295,8 @@ namespace CalcRapido
 
         IEnumerable<long> IReadOnlyDictionary<long, Cell>.Keys { get { return _keys; } }
         IEnumerable<Cell> IReadOnlyDictionary<long, Cell>.Values { get { return _values; } }
+        IEnumerable<long> IReadOnlyCellStore.Keys { get { return _keys; } }
+        IEnumerable<Cell> IReadOnlyCellStore.Values { get { return _values; } }
 
         public void ForEachInRange(int row1, int col1, int row2, int col2, Action<Cell> action)
         {

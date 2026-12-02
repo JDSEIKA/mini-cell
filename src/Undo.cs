@@ -48,7 +48,7 @@ namespace CalcRapido
             foreach (CellChange change in _changes)
             {
                 if (change.Before == null) continue;
-                change.Sheet.Cells.Set(change.Row, change.Col, change.Before.Clone());
+                change.Sheet.Store.Set(change.Row, change.Col, change.Before.Clone());
             }
             workbook.MarkFullRecalc();
         }
@@ -58,7 +58,7 @@ namespace CalcRapido
             foreach (CellChange change in _changes)
             {
                 if (change.After == null) continue;
-                change.Sheet.Cells.Set(change.Row, change.Col, change.After.Clone());
+                change.Sheet.Store.Set(change.Row, change.Col, change.After.Clone());
             }
             workbook.MarkFullRecalc();
         }
@@ -126,12 +126,12 @@ namespace CalcRapido
 
             public void ApplyTo(Sheet sheet)
             {
-                sheet.Cells.Clear();
+                sheet.Store.Clear();
                 foreach (KeyValuePair<long, Cell> pair in Cells)
                 {
                     int row, col;
                     CellStore.DecodeKey(pair.Key, out row, out col);
-                    sheet.Cells.Set(row, col, pair.Value.Clone());
+                    sheet.Store.Set(row, col, pair.Value.Clone());
                 }
                 sheet.RowHeights.Clear();
                 foreach (KeyValuePair<int, float> pair in RowHeights) sheet.RowHeights[pair.Key] = pair.Value;
@@ -262,7 +262,9 @@ namespace CalcRapido
             {
                 if (snapshot.SheetIndex == skipSheetIndex) continue;
                 if (snapshot.SheetIndex < 0 || snapshot.SheetIndex >= current.Sheets.Count) continue;
-                current.Sheets[snapshot.SheetIndex].Cells[snapshot.Key] = snapshot.Cell.Clone();
+                int row, col;
+                CellStore.DecodeKey(snapshot.Key, out row, out col);
+                current.Sheets[snapshot.SheetIndex].Store.Set(row, col, snapshot.Cell.Clone());
             }
         }
 

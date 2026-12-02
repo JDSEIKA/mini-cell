@@ -1161,12 +1161,13 @@ namespace CalcRapido
     {
         public Workbook Workbook;
         public string Name;
-        public CellStore Cells { get; private set; }
+        public IReadOnlyCellStore Cells { get { return Store; } }
+        internal CellStore Store { get; private set; }
 
         internal void ReplaceCells(CellStore cells)
         {
             if (cells == null) return;
-            Cells = cells;
+            Store = cells;
             DataVersion++;
         }
 
@@ -1247,7 +1248,7 @@ namespace CalcRapido
         {
             Workbook = wb;
             Name = name;
-            Cells = new CellStore();
+            Store = new CellStore();
         }
 
         public static long Key(int row, int col)
@@ -1271,7 +1272,7 @@ namespace CalcRapido
             {
                 c = new Cell();
                 c.Value = CellValue.Empty;
-                Cells[key] = c;
+                Store[key] = c;
             }
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1301,7 +1302,7 @@ namespace CalcRapido
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
             if ((c.Raw == null) && c.Style == null)
             {
-                Cells.Remove(Key(row, col));
+                Store.Remove(Key(row, col));
             }
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1316,7 +1317,7 @@ namespace CalcRapido
             bool wasFormula = c.IsFormula;
             c.SetTextLiteral(text);
             MarkChanged(c, row, col, wasFormula);
-            if (c.Raw == null && c.Style == null) Cells.Remove(Key(row, col));
+            if (c.Raw == null && c.Style == null) Store.Remove(Key(row, col));
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1357,7 +1358,7 @@ namespace CalcRapido
             c.Dirty = true;
             MarkChanged(c, row, col, false);
             if ((c.Raw == null) && c.Style == null)
-                Cells.Remove(Key(row, col));
+                Store.Remove(Key(row, col));
         }
 
         public void ClearContents(int row, int col)
@@ -1369,7 +1370,7 @@ namespace CalcRapido
             bool wasFormula = c.IsFormula;
             c.ClearContents();
             MarkChanged(c, row, col, wasFormula);
-            if (c.Style == null) Cells.Remove(Key(row, col));
+            if (c.Style == null) Store.Remove(Key(row, col));
         }
 
         public void ClearRange(int r1, int c1, int r2, int c2)
@@ -1390,7 +1391,7 @@ namespace CalcRapido
                 {
                     Cell c = entry.Cell;
                     c.ClearContents();
-                    if (c.Style == null) Cells.Remove(entry.Row, entry.Col);
+                    if (c.Style == null) Store.Remove(entry.Row, entry.Col);
                 }
                 return;
             }
@@ -1703,7 +1704,7 @@ namespace CalcRapido
             s.DataVersion = DataVersion;
             s.UsedMaxCol = UsedMaxCol;
             foreach (CellEntry entry in Cells.Entries)
-                s.Cells.Set(entry.Row, entry.Col, entry.Cell.Clone());
+                s.Store.Set(entry.Row, entry.Col, entry.Cell.Clone());
             foreach (KeyValuePair<int, float> kv in ColWidths)
                 s.ColWidths[kv.Key] = kv.Value;
             foreach (KeyValuePair<int, float> kv in RowHeights)
@@ -1855,7 +1856,7 @@ namespace CalcRapido
         {
             if (snapshot == null || snapshot.Sheets.Count != Sheets.Count) return;
             for (int i = 0; i < Sheets.Count; i++)
-                Sheets[i].ReplaceCells(snapshot.Sheets[i].Cells);
+                Sheets[i].ReplaceCells(snapshot.Sheets[i].Store);
             _dirtyCells.Clear();
             Dependencies = null;
             FormulaGraphDirty = true;

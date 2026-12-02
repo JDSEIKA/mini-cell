@@ -266,16 +266,19 @@ namespace CalcRapido
             Check("cellstore: Get ausente", "True", (s.Cells.Get(0, 0) == null).ToString());
             long key = CellStore.Key(4, 3);
             Check("cellstore: clave", key.ToString(CultureInfo.InvariantCulture),
-                s.Cells.Keys.Contains(key) ? key.ToString(CultureInfo.InvariantCulture) : "no");
+                s.Store.Keys.Contains(key) ? key.ToString(CultureInfo.InvariantCulture) : "no");
             int rows = 0;
             s.Cells.ForEachInRange(0, 0, 10, 10, delegate(int row, int col, Cell cell) { rows++; });
             Check("cellstore: rango", "2", rows.ToString(CultureInfo.InvariantCulture));
-            IReadOnlyDictionary<long, Cell> readOnly = s.Cells;
+            IReadOnlyDictionary<long, Cell> readOnly = s.Store;
             Check("cellstore: IReadOnlyDictionary", "2", readOnly.Count.ToString(CultureInfo.InvariantCulture));
-            ICellStore primary = s.Cells;
+            IReadOnlyCellStore readOnlyCells = s.Cells;
+            Check("cellstore: solo lectura", "True",
+                readOnlyCells.TryGetValue(CellStore.Key(2, 3), out value).ToString());
+            ICellStore primary = s.Store;
             primary.Set(9, 9, new Cell());
             Check("cellstore: ICellStore", "1", primary.Get(9, 9) == null ? "0" : "1");
-            IDictionary<long, Cell> adapter = s.Cells.AsDictionary();
+            IDictionary<long, Cell> adapter = s.Store.AsDictionary();
             Check("cellstore: adaptador", "1",
                 adapter[CellStore.Key(9, 9)] == null ? "0" : "1");
             adapter.Remove(CellStore.Key(9, 9));

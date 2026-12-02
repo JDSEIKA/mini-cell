@@ -1,13 +1,13 @@
-# Auditoría estricta — Mini Excel Beta 0.0.17
+# Auditoría estricta — Mini Excel Beta 0.0.18
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
-Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 596.992 bytes, SHA-256 `EFAF5B4E56A6D3BBFCB519D9EE9B34CCE2D083263DA555E05A5D34752ED17ADA`.
-Artefacto corregido: `dist/MiniExcel.exe`, 596.992 bytes, SHA-256 `EFAF5B4E56A6D3BBFCB519D9EE9B34CCE2D083263DA555E05A5D34752ED17ADA`.
+Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 597.504 bytes, SHA-256 `567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48`.
+Artefacto corregido: `dist/MiniExcel.exe`, 597.504 bytes, SHA-256 `567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48`.
 
 ## Veredicto
 
-El proyecto compila sin errores ni advertencias del compilador y las 329 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
+El proyecto compila sin errores ni advertencias del compilador y las 330 comprobaciones automatizadas pasan. Se corrigieron los hallazgos críticos y la mayoría de los altos; **sigue sin estar listo para considerarse una auditoría de seguridad completa** porque quedan fuzzing, firma, escritura BIFF8 y pruebas de integración.
 
 La protección de hojas tiene rutas de escritura que todavía la omiten. El guardado «strict» puede perder el archivo de destino si falla el reemplazo. El sistema de deshacer comparte objetos mutables entre instantáneas.
 
@@ -253,9 +253,9 @@ Las macros se detectan y no se ejecutan; los vínculos externos se advierten per
 ```text
 Compilación:    OK, sin errores ni advertencias
 Pruebas:        91 + 47 + 33 + 7 + 4 + 5 + 7 + 5 + 18 + 45 + 32
-Total:          329 correctas, 0 fallidas
-Artefacto:      596.992 bytes
-SHA-256:        EFAF5B4E56A6D3BBFCB519D9EE9B34CCE2D083263DA555E05A5D34752ED17ADA
+Total:          330 correctas, 0 fallidas
+Artefacto:      597.504 bytes
+SHA-256:        567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48
 ```
 
 Pruebas dinámicas adicionales:

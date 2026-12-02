@@ -1432,7 +1432,7 @@ namespace CalcRapido
             List<CellEntry> spillCells = new List<CellEntry>();
             foreach (CellEntry entry in sheet.Cells.Entries)
                 if (entry.Cell.SpillOwner != 0) spillCells.Add(entry);
-            foreach (CellEntry entry in spillCells) sheet.Cells.Remove(entry.Row, entry.Col);
+            foreach (CellEntry entry in spillCells) sheet.Store.Remove(entry.Row, entry.Col);
         }
 
         private static void Spill(Sheet sheet, int row, int col, long ownerKey, CellValue value)
