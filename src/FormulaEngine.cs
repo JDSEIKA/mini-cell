@@ -1429,9 +1429,10 @@ namespace CalcRapido
         private static void RemoveSpills(Sheet sheet)
         {
             List<long> spillKeys = new List<long>();
-            foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
-                if (pair.Value.SpillOwner != 0) spillKeys.Add(pair.Key);
-            foreach (long key in spillKeys) sheet.Cells.Remove(key);
+            List<CellEntry> spillCells = new List<CellEntry>();
+            foreach (CellEntry entry in sheet.Cells.Entries)
+                if (entry.Cell.SpillOwner != 0) spillCells.Add(entry);
+            foreach (CellEntry entry in spillCells) sheet.Cells.Remove(entry.Row, entry.Col);
         }
 
         private static void Spill(Sheet sheet, int row, int col, long ownerKey, CellValue value)

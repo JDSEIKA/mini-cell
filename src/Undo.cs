@@ -48,7 +48,7 @@ namespace CalcRapido
             foreach (CellChange change in _changes)
             {
                 if (change.Before == null) continue;
-                change.Sheet.Cells[Sheet.Key(change.Row, change.Col)] = change.Before.Clone();
+                change.Sheet.Cells.Set(change.Row, change.Col, change.Before.Clone());
             }
             workbook.MarkFullRecalc();
         }
@@ -58,7 +58,7 @@ namespace CalcRapido
             foreach (CellChange change in _changes)
             {
                 if (change.After == null) continue;
-                change.Sheet.Cells[Sheet.Key(change.Row, change.Col)] = change.After.Clone();
+                change.Sheet.Cells.Set(change.Row, change.Col, change.After.Clone());
             }
             workbook.MarkFullRecalc();
         }
@@ -98,8 +98,8 @@ namespace CalcRapido
             {
                 SheetStructureState state = new SheetStructureState();
                 state.Cells = new Dictionary<long, Cell>(sheet.Cells.Count);
-                foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
-                    state.Cells[pair.Key] = pair.Value.Clone();
+                foreach (CellEntry entry in sheet.Cells.Entries)
+                    state.Cells[CellStore.Key(entry.Row, entry.Col)] = entry.Cell.Clone();
                 state.RowHeights = new Dictionary<int, float>(sheet.RowHeights);
                 state.ColWidths = new Dictionary<int, float>(sheet.ColWidths);
                 state.HiddenRows = new List<int>(sheet.HiddenRows);
@@ -128,7 +128,11 @@ namespace CalcRapido
             {
                 sheet.Cells.Clear();
                 foreach (KeyValuePair<long, Cell> pair in Cells)
-                    sheet.Cells[pair.Key] = pair.Value.Clone();
+                {
+                    int row, col;
+                    CellStore.DecodeKey(pair.Key, out row, out col);
+                    sheet.Cells.Set(row, col, pair.Value.Clone());
+                }
                 sheet.RowHeights.Clear();
                 foreach (KeyValuePair<int, float> pair in RowHeights) sheet.RowHeights[pair.Key] = pair.Value;
                 sheet.ColWidths.Clear();

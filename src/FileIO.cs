@@ -95,14 +95,18 @@ namespace CalcRapido
                         }
                         w.Write(sheet.FreezeRows);
                         w.Write(sheet.FreezeCols);
-                        List<long> keys = new List<long>(sheet.Cells.Keys);
-                        keys.Sort();
-                        w.Write(keys.Count);
-                        foreach (long key in keys)
+                        List<CellEntry> entries = new List<CellEntry>(sheet.Cells.Entries);
+                        entries.Sort(delegate(CellEntry a, CellEntry b)
                         {
-                            Cell cell = sheet.Cells[key];
-                            w.Write((int)(key >> 14));
-                            w.Write((int)(key & 0x3FFF));
+                            int cmp = a.Row.CompareTo(b.Row);
+                            return cmp != 0 ? cmp : a.Col.CompareTo(b.Col);
+                        });
+                        w.Write(entries.Count);
+                        foreach (CellEntry entry in entries)
+                        {
+                            Cell cell = entry.Cell;
+                            w.Write(entry.Row);
+                            w.Write(entry.Col);
                             byte kind = cell.IsFormula ? (byte)255 : (byte)cell.Value.Kind;
                             w.Write(kind);
                             w.Write(cell.Raw != null);
@@ -391,7 +395,7 @@ namespace CalcRapido
                             cell.Hyperlink = link;
                             cell.HyperlinkInternal = linkInternal;
                             cell.HyperlinkTooltip = linkTooltip;
-                            sheet.Cells[Sheet.Key(row, col)] = cell;
+                            sheet.Cells.Set(row, col, cell);
                         }
                         if (version >= 4)
                         {

@@ -1987,11 +1987,11 @@ namespace CalcRapido
             if (tables.Count == 0) return;
             foreach (Sheet sheet in wb.Sheets)
             {
-                foreach (KeyValuePair<long, Cell> kv in sheet.Cells)
+                foreach (CellEntry entry in sheet.Cells.Entries)
                 {
-                    Cell cell = kv.Value;
+                    Cell cell = entry.Cell;
                     if (!cell.IsFormula || cell.Formula.IndexOf('[') < 0) continue;
-                    int row = (int)(kv.Key >> 14);
+                    int row = entry.Row;
                     string converted = TranslateStructuredRefs(cell.Formula, sheet, row, tables);
                     if (!string.Equals(converted, cell.Formula, StringComparison.Ordinal))
                     {
@@ -2979,13 +2979,11 @@ namespace CalcRapido
         private static XElement BuildSheetData(Sheet sheet, IStyleIndexer styles, XDocument sourceSheet, bool date1904)
         {
             Dictionary<int, List<KeyValuePair<int, Cell>>> byRow = new Dictionary<int, List<KeyValuePair<int, Cell>>>();
-            foreach (KeyValuePair<long, Cell> kv in sheet.Cells)
+            foreach (CellEntry entry in sheet.Cells.Entries)
             {
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
                 List<KeyValuePair<int, Cell>> list;
-                if (!byRow.TryGetValue(row, out list)) { list = new List<KeyValuePair<int, Cell>>(); byRow[row] = list; }
-                list.Add(new KeyValuePair<int, Cell>(col, kv.Value));
+                if (!byRow.TryGetValue(entry.Row, out list)) { list = new List<KeyValuePair<int, Cell>>(); byRow[entry.Row] = list; }
+                list.Add(new KeyValuePair<int, Cell>(entry.Col, entry.Cell));
             }
             foreach (int r in sheet.RowHeights.Keys) if (!byRow.ContainsKey(r)) byRow[r] = new List<KeyValuePair<int, Cell>>();
             foreach (int r in sheet.HiddenRows) if (!byRow.ContainsKey(r)) byRow[r] = new List<KeyValuePair<int, Cell>>();
@@ -3172,12 +3170,12 @@ namespace CalcRapido
             int nextRid = maxRid + 1;
             Dictionary<string, string> used = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             XElement hyperlinks = new XElement(Ns + "hyperlinks");
-            foreach (KeyValuePair<long, Cell> kv in sheet.Cells)
+            foreach (CellEntry entry in sheet.Cells.Entries)
             {
-                Cell cell = kv.Value;
+                Cell cell = entry.Cell;
                 if (string.IsNullOrEmpty(cell.Hyperlink)) continue;
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
+                int row = entry.Row;
+                int col = entry.Col;
                 string target = cell.Hyperlink;
                 bool internalLink = cell.HyperlinkInternal || target.StartsWith("#", StringComparison.Ordinal);
                 if (target.StartsWith("#", StringComparison.Ordinal)) target = target.Substring(1);
@@ -3746,14 +3744,18 @@ namespace CalcRapido
                 XElement cols = BuildCols(sheet);
                 if (cols != null && cols.HasElements) cols.WriteTo(writer);
                 writer.WriteStartElement("sheetData", Ns.NamespaceName);
-                List<long> keys = new List<long>(sheet.Cells.Keys);
-                keys.Sort();
+                List<CellEntry> entries = new List<CellEntry>(sheet.Cells.Entries);
+                entries.Sort(delegate(CellEntry a, CellEntry b)
+                {
+                    int cmp = a.Row.CompareTo(b.Row);
+                    return cmp != 0 ? cmp : a.Col.CompareTo(b.Col);
+                });
                 int currentRow = -1;
                 bool rowOpen = false;
-                foreach (long key in keys)
+                foreach (CellEntry cellEntry in entries)
                 {
-                    int row = (int)(key >> 14);
-                    int col = (int)(key & 0x3FFF);
+                    int row = cellEntry.Row;
+                    int col = cellEntry.Col;
                     if (row != currentRow)
                     {
                         if (rowOpen) writer.WriteEndElement();
@@ -3766,7 +3768,7 @@ namespace CalcRapido
                         currentRow = row;
                         rowOpen = true;
                     }
-                    Cell cell = sheet.Cells[key];
+                    Cell cell = cellEntry.Cell;
                     XElement c = BuildCell(col, row, cell, styles, date1904);
                     if (c != null) c.WriteTo(writer);
                 }
@@ -4075,21 +4077,25 @@ namespace CalcRapido
             worksheet.Add(cols);
 
             XElement sheetData = new XElement(Ns + "sheetData");
-            List<long> keys = new List<long>(sheet.Cells.Keys);
-            keys.Sort();
+            List<CellEntry> entries = new List<CellEntry>(sheet.Cells.Entries);
+            entries.Sort(delegate(CellEntry a, CellEntry b)
+            {
+                int cmp = a.Row.CompareTo(b.Row);
+                return cmp != 0 ? cmp : a.Col.CompareTo(b.Col);
+            });
             int currentRow = -1;
             XElement rowEl = null;
-            foreach (long key in keys)
+            foreach (CellEntry entry in entries)
             {
-                int row = (int)(key >> 14);
-                int col = (int)(key & 0x3FFF);
+                int row = entry.Row;
+                int col = entry.Col;
                 if (row != currentRow)
                 {
                     rowEl = new XElement(Ns + "row", new XAttribute("r", row + 1));
                     sheetData.Add(rowEl);
                     currentRow = row;
                 }
-                Cell cell = sheet.Cells[key];
+                Cell cell = entry.Cell;
                 string reference = AddressUtil.CellName(row, col);
                 XElement cEl = new XElement(Ns + "c", new XAttribute("r", reference));
                 int styleIndex = styles.IndexFor(cell.EffectiveStyle);

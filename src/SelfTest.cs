@@ -272,6 +272,14 @@ namespace CalcRapido
             Check("cellstore: rango", "2", rows.ToString(CultureInfo.InvariantCulture));
             IReadOnlyDictionary<long, Cell> readOnly = s.Cells;
             Check("cellstore: IReadOnlyDictionary", "2", readOnly.Count.ToString(CultureInfo.InvariantCulture));
+            ICellStore primary = s.Cells;
+            primary.Set(9, 9, new Cell());
+            Check("cellstore: ICellStore", "1", primary.Get(9, 9) == null ? "0" : "1");
+            IDictionary<long, Cell> adapter = s.Cells.AsDictionary();
+            Check("cellstore: adaptador", "1",
+                adapter[CellStore.Key(9, 9)] == null ? "0" : "1");
+            adapter.Remove(CellStore.Key(9, 9));
+            Check("cellstore: adaptador elimina", "True", (s.Cells.Get(9, 9) == null).ToString());
         }
 
         private static void TestErrorsAndCycles()

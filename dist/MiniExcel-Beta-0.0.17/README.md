@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.16**
+> **Mini Excel Beta 0.0.17**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 578 KB** (591.360 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 580 KB** (593.920 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -320,7 +320,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 ## Arquitectura de cálculo
 
 - **`CellStore` columnar por bloques:** almacena las celdas en columnas y bloques de 256 filas; las zonas vacías no asignan bloques ni entradas por celda.
-- **API de celdas:** `CellStore` implementa `IDictionary<long,Cell>` e `IReadOnlyDictionary<long,Cell>`, centraliza la clave con `CellStore.Key`, expone `Get/TryGet/Set/Remove(row,col)`, vistas de claves/valores reutilizadas, control de versión en enumeradores y recorrido por rango con coordenadas.
+- **API de celdas:** `ICellStore` es la API primaria por coordenadas (`Get/TryGet/Set/Remove`, `Entries`, rangos); `CellStore` ya no implementa `IDictionary` directamente. `AsDictionary()` devuelve un adaptador de compatibilidad y `IReadOnlyDictionary` queda para lectores. La clave se centraliza en `CellStore.Key`.
 - **`FormulaProgram`:** compila el AST a un programa RPN y lo evalúa con una pila explícita. Las funciones perezosas (`IF`, `LET`, `FILTER`, etc.) conservan el evaluador AST para no alterar su semántica.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
@@ -332,7 +332,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 591.360 bytes (578 KB) |
+| Ejecutable | 593.920 bytes (580 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
@@ -347,7 +347,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **326 comprobaciones** |
+| **Total** | **329 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

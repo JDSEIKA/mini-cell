@@ -1936,7 +1936,7 @@ namespace CalcRapido
                         int sc = block.C1 + c;
                         Cell src = sourceSheet.GetCell(sr, sc);
                         if (src != null) { src.ClearContents(); src.Style = null; }
-                        sourceSheet.Cells.Remove(Sheet.Key(sr, sc));
+                        sourceSheet.Cells.Remove(sr, sc);
                     }
                 int cutBottom = block.R1 + block.Rows - 1;
                 int cutRight = block.C1 + block.Cols - 1;
@@ -2238,7 +2238,7 @@ namespace CalcRapido
             OnBeforeChange();
             for (int r = top; r <= bottom; r++)
                 for (int c = left; c <= right; c++)
-                    Sheet.Cells.Remove(Sheet.Key(r, c));
+                    Sheet.Cells.Remove(r, c);
             for (int i = 0; i < rows.Count; i++)
             {
                 int r = top + i;
@@ -2246,7 +2246,7 @@ namespace CalcRapido
                 {
                     Cell cell = rows[i].Cells[j];
                     if (cell == null) continue;
-                    Sheet.Cells[Sheet.Key(r, left + j)] = cell;
+                    Sheet.Cells.Set(r, left + j, cell);
                 }
             }
             Sheet.RecalculateUsedRange();
@@ -2343,19 +2343,12 @@ namespace CalcRapido
             Sheet.ShiftMergesForInsert(true, at, count);
             Sheet.ShiftStructuredRangesForInsert(true, at, count);
             AdjustFormulas(true, at, count, true);
-            List<KeyValuePair<long, Cell>> move = new List<KeyValuePair<long, Cell>>();
-            foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
-            {
-                int row = (int)(kv.Key >> 14);
-                if (row >= at) move.Add(kv);
-            }
-            foreach (KeyValuePair<long, Cell> kv in move) Sheet.Cells.Remove(kv.Key);
-            foreach (KeyValuePair<long, Cell> kv in move)
-            {
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
-                Sheet.Cells[Sheet.Key(row + count, col)] = kv.Value;
-            }
+            List<CellEntry> move = new List<CellEntry>();
+            foreach (CellEntry entry in Sheet.Cells.Entries)
+                if (entry.Row >= at) move.Add(entry);
+            foreach (CellEntry entry in move) Sheet.Cells.Remove(entry.Row, entry.Col);
+            foreach (CellEntry entry in move)
+                Sheet.Cells.Set(entry.Row + count, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeRow = at; _activeCol = Math.Min(_activeCol, Limits.MaxCols - 1);
             _selTop = _selBottom = at; _selLeft = _selRight = _activeCol;
@@ -2382,19 +2375,12 @@ namespace CalcRapido
             Sheet.ShiftMergesForInsert(false, at, count);
             Sheet.ShiftStructuredRangesForInsert(false, at, count);
             AdjustFormulas(false, at, count, true);
-            List<KeyValuePair<long, Cell>> move = new List<KeyValuePair<long, Cell>>();
-            foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
-            {
-                int col = (int)(kv.Key & 0x3FFF);
-                if (col >= at) move.Add(kv);
-            }
-            foreach (KeyValuePair<long, Cell> kv in move) Sheet.Cells.Remove(kv.Key);
-            foreach (KeyValuePair<long, Cell> kv in move)
-            {
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
-                Sheet.Cells[Sheet.Key(row, col + count)] = kv.Value;
-            }
+            List<CellEntry> move = new List<CellEntry>();
+            foreach (CellEntry entry in Sheet.Cells.Entries)
+                if (entry.Col >= at) move.Add(entry);
+            foreach (CellEntry entry in move) Sheet.Cells.Remove(entry.Row, entry.Col);
+            foreach (CellEntry entry in move)
+                Sheet.Cells.Set(entry.Row, entry.Col + count, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeCol = at;
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = at;
@@ -2417,19 +2403,16 @@ namespace CalcRapido
             Sheet.ShiftMergesForDelete(true, at, count);
             Sheet.ShiftStructuredRangesForDelete(true, at, count);
             AdjustFormulas(true, at, count, false);
-            List<KeyValuePair<long, Cell>> keep = new List<KeyValuePair<long, Cell>>();
-            foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
+            List<CellEntry> keep = new List<CellEntry>();
+            foreach (CellEntry entry in Sheet.Cells.Entries)
             {
-                int row = (int)(kv.Key >> 14);
-                if (row < at) keep.Add(kv);
-                else if (row >= at + count)
-                {
-                    int col = (int)(kv.Key & 0x3FFF);
-                    keep.Add(new KeyValuePair<long, Cell>(Sheet.Key(row - count, col), kv.Value));
-                }
+                if (entry.Row < at) keep.Add(entry);
+                else if (entry.Row >= at + count)
+                    keep.Add(new CellEntry(entry.Row - count, entry.Col, entry.Cell));
             }
             Sheet.Cells.Clear();
-            foreach (KeyValuePair<long, Cell> kv in keep) Sheet.Cells[kv.Key] = kv.Value;
+            foreach (CellEntry entry in keep)
+                Sheet.Cells.Set(entry.Row, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeRow = Math.Min(at, Math.Max(0, Sheet.UsedMaxRow));
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = _activeCol;
@@ -2452,19 +2435,16 @@ namespace CalcRapido
             Sheet.ShiftMergesForDelete(false, at, count);
             Sheet.ShiftStructuredRangesForDelete(false, at, count);
             AdjustFormulas(false, at, count, false);
-            List<KeyValuePair<long, Cell>> keep = new List<KeyValuePair<long, Cell>>();
-            foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
+            List<CellEntry> keep = new List<CellEntry>();
+            foreach (CellEntry entry in Sheet.Cells.Entries)
             {
-                int col = (int)(kv.Key & 0x3FFF);
-                if (col < at) keep.Add(kv);
-                else if (col >= at + count)
-                {
-                    int row = (int)(kv.Key >> 14);
-                    keep.Add(new KeyValuePair<long, Cell>(Sheet.Key(row, col - count), kv.Value));
-                }
+                if (entry.Col < at) keep.Add(entry);
+                else if (entry.Col >= at + count)
+                    keep.Add(new CellEntry(entry.Row, entry.Col - count, entry.Cell));
             }
             Sheet.Cells.Clear();
-            foreach (KeyValuePair<long, Cell> kv in keep) Sheet.Cells[kv.Key] = kv.Value;
+            foreach (CellEntry entry in keep)
+                Sheet.Cells.Set(entry.Row, entry.Col, entry.Cell);
             Sheet.RecalculateUsedRange();
             _activeCol = Math.Min(at, Math.Max(0, Sheet.UsedMaxCol));
             _selTop = _selBottom = _activeRow; _selLeft = _selRight = _activeCol;

@@ -41,15 +41,13 @@ namespace CalcRapido
             if (wb == null) return graph;
             foreach (Sheet sheet in wb.Sheets)
             {
-                foreach (KeyValuePair<long, Cell> pair in sheet.Cells)
+                foreach (CellEntry entry in sheet.Cells.Entries)
                 {
-                    Cell cell = pair.Value;
+                    Cell cell = entry.Cell;
                     if (cell == null || !cell.IsFormula) continue;
-                    int row = (int)(pair.Key >> 14);
-                    int col = (int)(pair.Key & 0x3FFF);
                     CellLocation location = new CellLocation
                     {
-                        Sheet = sheet, Row = row, Col = col, Cell = cell
+                        Sheet = sheet, Row = entry.Row, Col = entry.Col, Cell = cell
                     };
                     graph.Formulas.Add(location);
                     graph._locations[cell] = location;

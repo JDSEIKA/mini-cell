@@ -1382,19 +1382,15 @@ namespace CalcRapido
             long area = (long)(r2 - r1 + 1) * (c2 - c1 + 1);
             if (area > 200000)
             {
-                List<long> keys = new List<long>();
-                foreach (KeyValuePair<long, Cell> kv in Cells)
+                List<CellEntry> entries = new List<CellEntry>();
+                foreach (CellEntry entry in Cells.Entries)
+                    if (entry.Row >= r1 && entry.Row <= r2 && entry.Col >= c1 && entry.Col <= c2)
+                        entries.Add(entry);
+                foreach (CellEntry entry in entries)
                 {
-                    int row = (int)(kv.Key >> 14);
-                    int col = (int)(kv.Key & 0x3FFF);
-                    if (row >= r1 && row <= r2 && col >= c1 && col <= c2) keys.Add(kv.Key);
-                }
-                foreach (long key in keys)
-                {
-                    Cell c;
-                    if (!Cells.TryGetValue(key, out c)) continue;
+                    Cell c = entry.Cell;
                     c.ClearContents();
-                    if (c.Style == null) Cells.Remove(key);
+                    if (c.Style == null) Cells.Remove(entry.Row, entry.Col);
                 }
                 return;
             }
@@ -1407,12 +1403,10 @@ namespace CalcRapido
         {
             UsedMaxRow = -1;
             UsedMaxCol = -1;
-            foreach (KeyValuePair<long, Cell> kv in Cells)
+            foreach (CellEntry entry in Cells.Entries)
             {
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
-                if (row > UsedMaxRow) UsedMaxRow = row;
-                if (col > UsedMaxCol) UsedMaxCol = col;
+                if (entry.Row > UsedMaxRow) UsedMaxRow = entry.Row;
+                if (entry.Col > UsedMaxCol) UsedMaxCol = entry.Col;
             }
             foreach (MergeRange m in Merges)
             {
@@ -1708,8 +1702,8 @@ namespace CalcRapido
             s.UsedMaxRow = UsedMaxRow;
             s.DataVersion = DataVersion;
             s.UsedMaxCol = UsedMaxCol;
-            foreach (KeyValuePair<long, Cell> kv in Cells)
-                s.Cells[kv.Key] = kv.Value.Clone();
+            foreach (CellEntry entry in Cells.Entries)
+                s.Cells.Set(entry.Row, entry.Col, entry.Cell.Clone());
             foreach (KeyValuePair<int, float> kv in ColWidths)
                 s.ColWidths[kv.Key] = kv.Value;
             foreach (KeyValuePair<int, float> kv in RowHeights)
@@ -1971,12 +1965,10 @@ namespace CalcRapido
             st.Min = double.MaxValue;
             st.Max = double.MinValue;
             if (sheet == null) return st;
-            foreach (KeyValuePair<long, Cell> kv in sheet.Cells)
+            foreach (CellEntry entry in sheet.Cells.Entries)
             {
-                int row = (int)(kv.Key >> 14);
-                int col = (int)(kv.Key & 0x3FFF);
-                if (row < r1 || row > r2 || col < c1 || col > c2) continue;
-                Cell cell = kv.Value;
+                if (entry.Row < r1 || entry.Row > r2 || entry.Col < c1 || entry.Col > c2) continue;
+                Cell cell = entry.Cell;
                 if (cell.Value.Kind == ValueKind.Empty) continue;
                 st.NonEmptyCount++;
                 if (cell.Value.Kind == ValueKind.Number)
