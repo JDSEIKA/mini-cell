@@ -1175,20 +1175,6 @@ namespace CalcRapido
             _spillIndex.Clear();
         }
 
-        /// <summary>
-        /// Adopta las celdas ya calculadas de otra hoja (cálculo en segundo
-        /// plano) junto con su índice de desbordes, que va por coordenadas.
-        /// </summary>
-        internal void AdoptCells(Sheet source)
-        {
-            if (source == null || source.Store == null) return;
-            Store = source.Store;
-            _spillIndex.Clear();
-            foreach (KeyValuePair<long, List<long>> pair in source._spillIndex)
-                _spillIndex[pair.Key] = new List<long>(pair.Value);
-            DataVersion++;
-        }
-
         public readonly Dictionary<int, float> ColWidths = new Dictionary<int, float>();
         public readonly Dictionary<int, float> RowHeights = new Dictionary<int, float>();
         public readonly HashSet<int> HiddenRows = new HashSet<int>();
@@ -1970,17 +1956,6 @@ namespace CalcRapido
             _dirtyCells.Clear();
             ForceFullRecalc = false;
             FormulaGraphDirty = false;
-        }
-
-        internal void AdoptCalculatedSnapshot(Workbook snapshot)
-        {
-            if (snapshot == null || snapshot.Sheets.Count != Sheets.Count) return;
-            for (int i = 0; i < Sheets.Count; i++)
-                Sheets[i].AdoptCells(snapshot.Sheets[i]);
-            _dirtyCells.Clear();
-            Dependencies = null;
-            FormulaGraphDirty = true;
-            ForceFullRecalc = true;
         }
 
         public void AddLoadWarning(string warning)

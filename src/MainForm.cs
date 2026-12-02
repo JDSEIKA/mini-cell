@@ -317,7 +317,7 @@ namespace CalcRapido
 
         private void NewBook(bool confirm)
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (confirm && !ConfirmSave()) return;
             if (confirm) ClearRecovery();
             _workbook = new Workbook();
@@ -600,7 +600,7 @@ namespace CalcRapido
 
         private void OpenPath(string path)
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (!ConfirmSave()) return;
             try
             {
@@ -670,7 +670,7 @@ namespace CalcRapido
 
         private bool SaveBook()
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (string.IsNullOrEmpty(_filePath)) return SaveBookAs();
             if (string.Equals(Path.GetExtension(_filePath), ".xls", StringComparison.OrdinalIgnoreCase))
             {
@@ -731,7 +731,7 @@ namespace CalcRapido
 
         private bool SaveStrictAs()
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Guardar copia OOXML strict";
@@ -762,7 +762,7 @@ namespace CalcRapido
 
         private bool ExportCsv()
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (_workbook != null) _workbook.Recalculate();
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
@@ -894,6 +894,16 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>Comprueba que la hoja activa se pueda modificar.</summary>
+        private bool EnsureSheetWritable()
+        {
+            Sheet sheet = _workbook == null ? null : _workbook.ActiveSheet;
+            if (sheet == null || !sheet.IsProtected) return true;
+            MessageBox.Show(this, "La hoja está protegida. Quita la protección para cambiarla.",
+                "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return false;
+        }
+
         private void HideRowsTool(bool hidden) { HideLines(hidden, true); }
 
         private void HideColsTool(bool hidden) { HideLines(hidden, false); }
@@ -901,13 +911,8 @@ namespace CalcRapido
         private void HideLines(bool hidden, bool rows)
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             Sheet sheet = _workbook.ActiveSheet;
-            if (sheet.IsProtected)
-            {
-                MessageBox.Show(this, "La hoja está protegida. Quita la protección para cambiarla.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
             int from = rows ? _grid.SelectionTop : _grid.SelectionLeft;
             int to = rows ? _grid.SelectionBottom : _grid.SelectionRight;
             _undo.PushStructure(_workbook, sheet);
@@ -923,6 +928,7 @@ namespace CalcRapido
         private void SortMultiLevelsTool()
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             Sheet sheet = _workbook.ActiveSheet;
             int top = _grid.SelectionTop, left = _grid.SelectionLeft;
             int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
@@ -943,8 +949,9 @@ namespace CalcRapido
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
+                int first = dlg.HasHeaders ? top + 1 : top;
                 _undo.PushStructure(_workbook, sheet);
-                DataTools.SortMulti(sheet, top, left, bottom, right, dlg.Columns, dlg.Ascending);
+                DataTools.SortMulti(sheet, first, left, bottom, right, dlg.Columns, dlg.Ascending);
                 _grid.AfterDataTool();
                 _dirty = true;
                 UpdateTitle();
@@ -955,6 +962,7 @@ namespace CalcRapido
         private void RemoveDuplicatesTool()
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             Sheet sheet = _workbook.ActiveSheet;
             int top = _grid.SelectionTop, left = _grid.SelectionLeft;
             int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
@@ -969,8 +977,9 @@ namespace CalcRapido
             using (RemoveDuplicatesDialog dlg = new RemoveDuplicatesDialog(names))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                int first = dlg.HasHeaders ? top + 1 : top;
                 _undo.PushStructure(_workbook, sheet);
-                int removed = DataTools.RemoveDuplicates(sheet, top + 1, left, bottom, right, dlg.Keys);
+                int removed = DataTools.RemoveDuplicates(sheet, first, left, bottom, right, dlg.Keys);
                 _grid.AfterDataTool();
                 _dirty = true;
                 UpdateTitle();
@@ -982,12 +991,22 @@ namespace CalcRapido
         private void TextToColumnsTool()
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             Sheet sheet = _workbook.ActiveSheet;
             int top = _grid.SelectionTop, left = _grid.SelectionLeft;
             int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
             using (TextToColumnsDialog dlg = new TextToColumnsDialog())
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                int overwritten = DataTools.CountTextToColumnsOverwrites(sheet, top, left, bottom, right,
+                    dlg.Separator);
+                if (overwritten > 0)
+                {
+                    DialogResult sure = MessageBox.Show(this,
+                        "Se van a sobrescribir " + overwritten + " celdas con contenido. ¿Continuar?",
+                        "Mini Excel", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                    if (sure != DialogResult.Yes) return;
+                }
                 _undo.PushStructure(_workbook, sheet);
                 int changed = DataTools.TextToColumns(sheet, top, left, bottom, right, dlg.Separator);
                 _grid.AfterDataTool();
@@ -1001,6 +1020,7 @@ namespace CalcRapido
         private void ConditionalFormatTool()
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             Sheet sheet = _workbook.ActiveSheet;
             using (ConditionalFormatDialog dlg = new ConditionalFormatDialog())
             {
@@ -1024,6 +1044,7 @@ namespace CalcRapido
         private void InsertImageTool()
         {
             if (_workbook == null) return;
+            if (!EnsureSheetWritable()) return;
             using (OpenFileDialog dlg = new OpenFileDialog())
             {
                 dlg.Title = "Insertar imagen";
@@ -1037,7 +1058,8 @@ namespace CalcRapido
                         _grid.ActiveRow, _grid.ActiveCol);
                     if (image == null)
                     {
-                        MessageBox.Show(this, "El archivo no es una imagen válida.", "Mini Excel",
+                        MessageBox.Show(this, "El archivo no es una imagen válida o es demasiado grande " +
+                            "(máximo 40 megapíxeles y 12.000 px por lado).", "Mini Excel",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
@@ -1140,7 +1162,7 @@ namespace CalcRapido
         private void ShowPrintDialog()
         {
             if (_workbook == null) return;
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             _workbook.Recalculate();
             if (_grid.IsEditing && !_grid.CommitEdit()) return;
             using (PrintOptionsDialog dlg = new PrintOptionsDialog(_workbook, _workbook.ActiveSheetIndex))
@@ -1189,7 +1211,7 @@ namespace CalcRapido
 
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
             {
@@ -1212,7 +1234,7 @@ namespace CalcRapido
             if (_workbook == null) return;
             _undo.Commit(_workbook);
             // Una edición invalida cualquier cálculo por tandas en curso.
-            if (_calcJob != null) InvalidateBackgroundCalculation();
+            if (_calcJob != null) AbortCalculation();
             if (HasFormulas(_workbook))
             {
                 if (CountCells(_workbook) >= BackgroundCalculationCellThreshold)
@@ -1226,7 +1248,7 @@ namespace CalcRapido
                         MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
-                    if (!done) ScheduleBackgroundCalculationDebounced();
+                    if (!done) ScheduleCalculationDebounced();
                 }
                 else
                 {
@@ -1253,7 +1275,7 @@ namespace CalcRapido
             return count;
         }
 
-        private void InvalidateBackgroundCalculation()
+        private void AbortCalculation()
         {
             if (_calcTimer != null) _calcTimer.Stop();
             if (_calcPump != null) _calcPump.Stop();
@@ -1272,9 +1294,13 @@ namespace CalcRapido
         /// interfaz sigue respondiendo entre tanda y tanda. Antes se copiaba el
         /// libro entero (RAM duplicada) y se recalculaba sobre la copia.
         /// </summary>
-        private void ScheduleBackgroundCalculation()
+        private void ScheduleCalculation()
         {
             if (_workbook == null || _closing || _calcJob != null) return;
+            // El aviso se pinta antes de construir el grafo: con libros grandes
+            // esa preparación tarda y antes se veía la ventana congelada.
+            _statusLabel.Text = "Preparando cálculo…";
+            _statusLabel.Refresh();
             try
             {
                 _calcJob = FormulaEngine.BeginCalculation(_workbook);
@@ -1292,6 +1318,7 @@ namespace CalcRapido
             }
             _calcJobVersion = _workbook.Version;
             _statusLabel.Text = "Calculando…";
+            _statusLabel.Refresh();
             if (_calcPump == null)
             {
                 _calcPump = new Timer();
@@ -1320,7 +1347,7 @@ namespace CalcRapido
                 // se vuelve a empezar con lo que quede pendiente.
                 CancelCalculationJob();
                 if (_calcPump != null) _calcPump.Stop();
-                ScheduleBackgroundCalculationDebounced();
+                ScheduleCalculationDebounced();
                 return;
             }
             bool done;
@@ -1360,7 +1387,7 @@ namespace CalcRapido
         /// antes se clonaba el libro una vez por pulsación y casi todos los
         /// resultados se descartaban.
         /// </summary>
-        private void ScheduleBackgroundCalculationDebounced()
+        private void ScheduleCalculationDebounced()
         {
             if (IsDisposed) return;
             if (_calcTimer == null)
@@ -1370,7 +1397,7 @@ namespace CalcRapido
                 _calcTimer.Tick += delegate
                 {
                     _calcTimer.Stop();
-                    ScheduleBackgroundCalculation();
+                    ScheduleCalculation();
                 };
             }
             _calcTimer.Stop();
@@ -1483,7 +1510,7 @@ namespace CalcRapido
 
         private void Undo()
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (_grid.IsEditing) _grid.CancelEdit();
             GridViewState view = CaptureView();
             Workbook prev = _undo.Undo(_workbook);
@@ -1497,7 +1524,7 @@ namespace CalcRapido
 
         private void Redo()
         {
-            InvalidateBackgroundCalculation();
+            AbortCalculation();
             if (_grid.IsEditing) _grid.CancelEdit();
             GridViewState view = CaptureView();
             Workbook next = _undo.Redo(_workbook);
@@ -2034,7 +2061,7 @@ namespace CalcRapido
                 case "fnMAX": InsertFunctionText("=MAX("); break;
                 case "fnCOUNT": InsertFunctionText("=CONTAR("); break;
                 case "recalc":
-                    InvalidateBackgroundCalculation();
+                    AbortCalculation();
                     _workbook.Recalculate();
                     _grid.Invalidate();
                     _statusLabel.Text = "Fórmulas recalculadas";

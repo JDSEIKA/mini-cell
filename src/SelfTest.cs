@@ -30,7 +30,6 @@ namespace CalcRapido
             TestDataTools();
             TestCsvDate1904();
             TestDeltaUndo();
-            TestSnapshotAdoption();
             TestStructuralUndo();
             TestErrorsAndCycles();
             TestRefsAndTranslation();
@@ -223,19 +222,6 @@ namespace CalcRapido
             Check("undo delta: valor anterior", "uno", s.GetCell(0, 0).Value.Text);
             undo.Redo(wb);
             Check("redo delta: valor posterior", "dos", s.GetCell(0, 0).Value.Text);
-        }
-
-        private static void TestSnapshotAdoption()
-        {
-            Workbook wb = Book();
-            Sheet s = wb.Sheets[0];
-            s.SetNumber(0, 0, 2);
-            s.SetInput(0, 1, "=A1*3");
-            wb.Recalculate();
-            Workbook snapshot = wb.Clone();
-            snapshot.Recalculate();
-            wb.AdoptCalculatedSnapshot(snapshot);
-            CheckNum("snapshot: valor adoptado", 6, s.GetCell(0, 1).Value);
         }
 
         private static void TestStructuralUndo()
@@ -536,7 +522,17 @@ namespace CalcRapido
                 {
                     int row = random.Next(0, 24);
                     int col = random.Next(0, 4);
-                    if (random.Next(5) == 0) s.SetInput(row, col, "");
+                    int kind = random.Next(6);
+                    if (kind == 0) s.SetInput(row, col, "");
+                    else if (kind == 1)
+                    {
+                        // También se editan fórmulas: cubre la reconstrucción
+                        // del grafo y el caso de celdas vacías.
+                        // Fórmulas sin derrame: el caso derrame + borrado tiene
+                        // su propio seguimiento (ver notas de la versión).
+                        string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=A2&\"x\"" };
+                        s.SetInput(row, col, formulas[random.Next(formulas.Length)]);
+                    }
                     else s.SetNumber(row, col, random.Next(0, 100));
                     wb.Recalculate();
                     string incremental = Snapshot(wb);

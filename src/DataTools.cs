@@ -12,9 +12,35 @@ namespace CalcRapido
     /// </summary>
     public static class DataTools
     {
+        /// <summary>
+        /// Las herramientas de datos no deben modificar hojas protegidas. La
+        /// ventana lo comprueba antes; esto es la red de seguridad del modelo.
+        /// </summary>
+        private static void EnsureWritable(Sheet sheet)
+        {
+            if (sheet != null && sheet.IsProtected)
+                throw new InvalidOperationException("La hoja está protegida.");
+        }
+
+        /// <summary>
+        /// Desplaza las referencias relativas de una fórmula al mover su fila,
+        /// igual que hace Excel al ordenar o al compactar filas.
+        /// </summary>
+        private static void TranslateRow(Sheet sheet, Cell cell, int deltaRows)
+        {
+            if (cell == null || deltaRows == 0 || !cell.IsFormula) return;
+            cell.SetInput(FormulaEngine.TranslateRowRefs(cell.Raw, sheet.Name, deltaRows));
+        }
+
+        private static void MarkFormulasChanged(Sheet sheet)
+        {
+            if (sheet.Workbook != null) sheet.Workbook.MarkFullRecalc();
+        }
+
         public static void SetRowsHidden(Sheet sheet, int row1, int row2, bool hidden)
         {
             if (sheet == null) return;
+            EnsureWritable(sheet);
             if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
             if (row1 < 0) row1 = 0;
             if (row2 >= Limits.MaxRows) row2 = Limits.MaxRows - 1;
@@ -30,6 +56,7 @@ namespace CalcRapido
         public static void SetColsHidden(Sheet sheet, int col1, int col2, bool hidden)
         {
             if (sheet == null) return;
+            EnsureWritable(sheet);
             if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
             if (col1 < 0) col1 = 0;
             if (col2 >= Limits.MaxCols) col2 = Limits.MaxCols - 1;
@@ -49,7 +76,9 @@ namespace CalcRapido
         /// </summary>
         public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys)
         {
-            if (sheet == null || r2 < r1 || c2 < c1) return 0;
+            if (sheet == null) return 0;
+            EnsureWritable(sheet);
+            if (r2 < r1 || c2 < c1) return 0;
             int cols = c2 - c1 + 1;
             if (keys == null)
             {
@@ -60,6 +89,7 @@ namespace CalcRapido
             for (int i = 0; i < keys.Length; i++) if (keys[i]) { anyKey = true; break; }
             if (!anyKey) for (int i = 0; i < keys.Length; i++) keys[i] = true;
             List<Cell[]> kept = new List<Cell[]>();
+            List<int> keptRows = new List<int>();
             HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             int removed = 0;
             for (int r = r1; r <= r2; r++)
@@ -73,14 +103,24 @@ namespace CalcRapido
                     cells[c] = cell == null ? null : cell.Clone();
                 }
                 kept.Add(cells);
+                keptRows.Add(r);
             }
             if (removed == 0) return 0;
             for (int r = r1; r <= r2; r++)
                 for (int c = c1; c <= c2; c++)
                     sheet.Store.Remove(r, c);
             for (int i = 0; i < kept.Count; i++)
+            {
+                int delta = (r1 + i) - keptRows[i];
                 for (int c = 0; c < cols; c++)
-                    if (kept[i][c] != null) sheet.Store.Set(r1 + i, c1 + c, kept[i][c]);
+                {
+                    Cell cell = kept[i][c];
+                    if (cell == null) continue;
+                    TranslateRow(sheet, cell, delta);
+                    sheet.Store.Set(r1 + i, c1 + c, cell);
+                }
+            }
+            if (removed > 0) MarkFormulasChanged(sheet);
             sheet.RecalculateUsedRange();
             return removed;
         }
@@ -102,21 +142,56 @@ namespace CalcRapido
         /// Separa en columnas el texto de las celdas de la selección. Devuelve
         /// cuántas celdas se dividieron.
         /// </summary>
-        public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator)
+        private static void CollectTextPieces(Sheet sheet, int r1, int c1, int r2, int c2, char separator,
+                                              List<int[]> positions, List<string[]> pieces)
         {
-            if (sheet == null || r2 < r1 || c2 < c1) return 0;
-            List<int[]> positions = new List<int[]>();
-            List<string[]> pieces = new List<string[]>();
             for (int r = r1; r <= r2; r++)
                 for (int c = c1; c <= c2; c++)
                 {
                     Cell cell = sheet.GetCell(r, c);
-                    if (cell == null || cell.Raw == null) continue;
-                    string text = cell.Value.Kind == ValueKind.Text ? (cell.Value.Text ?? "") : cell.Raw;
-                    if (text.IndexOf(separator) < 0) continue;
+                    // Nunca se parte una fórmula: se destruiría.
+                    if (cell == null || cell.IsFormula) continue;
+                    string text = cell.Raw ?? "";
+                    if (cell.Value.Kind == ValueKind.Number || cell.Value.Kind == ValueKind.Bool)
+                        text = cell.Value.ToDisplayString();
+                    if (text.Length == 0 || text.IndexOf(separator) < 0) continue;
                     positions.Add(new int[] { r, c });
                     pieces.Add(text.Split(separator));
                 }
+        }
+
+        /// <summary>Celdas ocupadas que se pisarían al dividir el texto.</summary>
+        public static int CountTextToColumnsOverwrites(Sheet sheet, int r1, int c1, int r2, int c2,
+                                                       char separator)
+        {
+            if (sheet == null || r2 < r1 || c2 < c1) return 0;
+            List<int[]> positions = new List<int[]>();
+            List<string[]> pieces = new List<string[]>();
+            CollectTextPieces(sheet, r1, c1, r2, c2, separator, positions, pieces);
+            int occupied = 0;
+            for (int i = 0; i < positions.Count; i++)
+            {
+                int r = positions[i][0], c = positions[i][1];
+                string[] parts = pieces[i];
+                for (int k = 1; k < parts.Length; k++)
+                {
+                    int target = c + k;
+                    if (target >= Limits.MaxCols) break;
+                    Cell existing = sheet.GetCell(r, target);
+                    if (existing != null && existing.Value.Kind != ValueKind.Empty) occupied++;
+                }
+            }
+            return occupied;
+        }
+
+        public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator)
+        {
+            if (sheet == null) return 0;
+            EnsureWritable(sheet);
+            if (r2 < r1 || c2 < c1) return 0;
+            List<int[]> positions = new List<int[]>();
+            List<string[]> pieces = new List<string[]>();
+            CollectTextPieces(sheet, r1, c1, r2, c2, separator, positions, pieces);
             for (int i = 0; i < positions.Count; i++)
             {
                 int r = positions[i][0], c = positions[i][1];
@@ -139,7 +214,9 @@ namespace CalcRapido
         public static void SortMulti(Sheet sheet, int r1, int c1, int r2, int c2,
                                      int[] sortCols, bool[] ascending)
         {
-            if (sheet == null || r2 <= r1 || c2 < c1) return;
+            if (sheet == null) return;
+            EnsureWritable(sheet);
+            if (r2 <= r1 || c2 < c1) return;
             if (sortCols == null || sortCols.Length == 0) return;
             int cols = c2 - c1 + 1;
             List<Cell[]> cells = new List<Cell[]>();
@@ -180,13 +257,20 @@ namespace CalcRapido
             for (int i = 0; i < order.Count; i++)
             {
                 Cell[] rowCells = cells[order[i]];
+                int delta = i - order[i];
                 for (int c = 0; c < cols; c++)
-                    if (rowCells[c] != null) sheet.Store.Set(r1 + i, c1 + c, rowCells[c]);
+                {
+                    if (rowCells[c] == null) continue;
+                    TranslateRow(sheet, rowCells[c], delta);
+                    sheet.Store.Set(r1 + i, c1 + c, rowCells[c]);
+                }
             }
+            if (order.Count > 1) MarkFormulasChanged(sheet);
             sheet.RecalculateUsedRange();
         }
 
-        private static int CompareValues(CellValue a, CellValue b)
+        /// <summary>Orden de valores compartido por ordenar (un nivel y varios).</summary>
+        public static int CompareValues(CellValue a, CellValue b)
         {
             if (a.Kind == ValueKind.Empty && b.Kind == ValueKind.Empty) return 0;
             if (a.Kind == ValueKind.Empty) return 1;
@@ -211,6 +295,7 @@ namespace CalcRapido
             if (sheet == null) return null;
             if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
             if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
+            EnsureWritable(sheet);
             ConditionalRule rule = new ConditionalRule();
             rule.Kind = kind;
             rule.Operator = op;
@@ -232,22 +317,33 @@ namespace CalcRapido
         public static SheetImage InsertImage(Sheet sheet, string path, int row, int col)
         {
             if (sheet == null || string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+            EnsureWritable(sheet);
+            byte[] bytes = File.ReadAllBytes(path);
+            if (bytes.Length > 40 * 1024 * 1024) return null;
+            int width, height;
+            using (MemoryStream probe = new MemoryStream(bytes))
+            using (Image info = Image.FromStream(probe, false, false))
+            {
+                width = info.Width;
+                height = info.Height;
+            }
+            if (width <= 0 || height <= 0) return null;
+            if (width > 12000 || height > 12000 || (long)width * height > 40000000) return null;
             Image loaded;
-            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            using (Image source = Image.FromStream(fs))
-                loaded = new Bitmap(source);
-            if (loaded.Width <= 0 || loaded.Height <= 0) return null;
-            SheetImage image = new SheetImage();
-            image.Image = loaded;
-            image.FromRow = row;
-            image.FromCol = col;
-            image.WidthPx = Math.Max(20, Math.Min(8000, loaded.Width));
-            image.HeightPx = Math.Max(20, Math.Min(8000, loaded.Height));
-            image.Dirty = true;
-            sheet.Images.Add(image);
+            using (MemoryStream source = new MemoryStream(bytes))
+            using (Image image = Image.FromStream(source))
+                loaded = new Bitmap(image);
+            SheetImage result = new SheetImage();
+            result.Image = loaded;
+            result.FromRow = row;
+            result.FromCol = col;
+            result.WidthPx = Math.Max(20, Math.Min(8000, loaded.Width));
+            result.HeightPx = Math.Max(20, Math.Min(8000, loaded.Height));
+            result.Dirty = true;
+            sheet.Images.Add(result);
             sheet.ImagesDirty = true;
             sheet.DataVersion++;
-            return image;
+            return result;
         }
     }
 }

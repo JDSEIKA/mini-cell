@@ -31,8 +31,10 @@ namespace CalcRapido
     public sealed class RemoveDuplicatesDialog : Form
     {
         private readonly List<CheckBox> _boxes = new List<CheckBox>();
+        private readonly CheckBox _headers;
 
         public bool[] Keys { get; private set; }
+        public bool HasHeaders { get { return _headers.Checked; } }
 
         public RemoveDuplicatesDialog(string[] columnNames)
         {
@@ -42,15 +44,22 @@ namespace CalcRapido
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(360, 90 + Math.Min(columnNames.Length, 12) * 24);
+            ClientSize = new Size(360, 118 + Math.Min(columnNames.Length, 12) * 24);
             Font = Theme.Font(9f);
 
             Label hint = new Label();
             hint.Text = "Columnas que forman la clave (si no marcas ninguna se usan todas):";
-            hint.SetBounds(12, 10, 336, 32);
+            hint.SetBounds(12, 6, 336, 22);
             Controls.Add(hint);
 
-            int y = 44;
+            CheckBox headers = new CheckBox();
+            headers.Text = "Mis datos tienen encabezados";
+            headers.Checked = true;
+            headers.SetBounds(14, 30, 300, 20);
+            Controls.Add(headers);
+            _headers = headers;
+
+            int y = 56;
             foreach (string name in columnNames)
             {
                 if (_boxes.Count >= 12) break;
@@ -135,21 +144,32 @@ namespace CalcRapido
 
     public sealed class SortLevelsDialog : Form
     {
-        private readonly ComboBox[] _column;
-        private readonly ComboBox[] _order;
+        private const int MaxLevels = 6;
+        private const int RowHeight = 34;
+
+        private readonly string[] _names;
+        private readonly List<ComboBox> _column = new List<ComboBox>();
+        private readonly List<ComboBox> _order = new List<ComboBox>();
+        private readonly List<Label> _labels = new List<Label>();
+        private readonly CheckBox _headers;
+        private readonly Button _add;
+        private Button _ok;
+        private Button _cancel;
 
         public int[] Columns { get; private set; }
         public bool[] Ascending { get; private set; }
+        public bool HasHeaders { get { return _headers.Checked; } }
 
         public SortLevelsDialog(string[] columnNames)
         {
+            _names = columnNames ?? new string[0];
             Text = "Ordenar por varios niveles";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(400, 186);
+            ClientSize = new Size(400, 220);
             Font = Theme.Font(9f);
 
             Label hint = new Label();
@@ -157,37 +177,83 @@ namespace CalcRapido
             hint.SetBounds(12, 10, 376, 20);
             Controls.Add(hint);
 
-            _column = new ComboBox[3];
-            _order = new ComboBox[3];
+            _add = new Button();
+            _add.Text = "+ Añadir nivel";
+            _add.SetBounds(12, 0, 130, 26);
+            _add.Click += delegate { AddLevel(); };
+            Controls.Add(_add);
+
+            _headers = new CheckBox();
+            _headers.Text = "Mis datos tienen encabezados";
+            _headers.Checked = true;
+            Controls.Add(_headers);
+
+            AddLevel();
+            AddLevel();
+            LayoutDialog();
+        }
+
+        private void AddLevel()
+        {
+            if (_column.Count >= MaxLevels) return;
+            int index = _column.Count;
+            Label label = new Label();
+            label.Text = "Nivel " + (index + 1).ToString() + ":";
+            label.SetBounds(12, 0, 60, 20);
+            Controls.Add(label);
+            _labels.Add(label);
+
+            ComboBox column = new ComboBox();
+            column.DropDownStyle = ComboBoxStyle.DropDownList;
+            column.Items.Add("(ninguna)");
+            foreach (string name in _names) column.Items.Add(name);
+            column.SetBounds(76, 0, 180, 24);
+            Controls.Add(column);
+            _column.Add(column);
+            column.SelectedIndex = 0;
+
+            ComboBox order = new ComboBox();
+            order.DropDownStyle = ComboBoxStyle.DropDownList;
+            order.Items.AddRange(new object[] { "Ascendente", "Descendente" });
+            order.SelectedIndex = 0;
+            order.SetBounds(264, 0, 124, 24);
+            Controls.Add(order);
+            _order.Add(order);
+
+            if (_column.Count == 1 && column.Items.Count > 1) column.SelectedIndex = 1;
+            LayoutDialog();
+        }
+
+        private void LayoutDialog()
+        {
             int y = 40;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < _column.Count; i++)
             {
-                Label label = new Label();
-                label.Text = "Nivel " + (i + 1).ToString() + ":";
-                label.SetBounds(12, y + 3, 60, 20);
-                Controls.Add(label);
-
-                ComboBox column = new ComboBox();
-                column.DropDownStyle = ComboBoxStyle.DropDownList;
-                column.Items.Add("(ninguna)");
-                foreach (string name in columnNames) column.Items.Add(name);
-                column.SelectedIndex = i == 0 && column.Items.Count > 1 ? 1 : 0;
-                column.SetBounds(76, y, 180, 24);
-                Controls.Add(column);
-                _column[i] = column;
-
-                ComboBox order = new ComboBox();
-                order.DropDownStyle = ComboBoxStyle.DropDownList;
-                order.Items.AddRange(new object[] { "Ascendente", "Descendente" });
-                order.SelectedIndex = 0;
-                order.SetBounds(264, y, 124, 24);
-                Controls.Add(order);
-                _order[i] = order;
-
-                y += 34;
+                _labels[i].Top = y + 3;
+                _column[i].Top = y;
+                _order[i].Top = y;
+                y += RowHeight;
             }
-
-            DialogChrome.AddButtons(this, 148);
+            _headers.SetBounds(14, y + 6, 300, 20);
+            _add.SetBounds(12, y + 6, 130, 26);
+            y += 42;
+            int width = ClientSize.Width;
+            if (_ok == null)
+            {
+                _ok = new Button();
+                _ok.Text = "Aceptar";
+                _ok.DialogResult = DialogResult.OK;
+                Controls.Add(_ok);
+                _cancel = new Button();
+                _cancel.Text = "Cancelar";
+                _cancel.DialogResult = DialogResult.Cancel;
+                Controls.Add(_cancel);
+                AcceptButton = _ok;
+                CancelButton = _cancel;
+            }
+            _ok.SetBounds(width - 190, y, 84, 26);
+            _cancel.SetBounds(width - 100, y, 84, 26);
+            ClientSize = new Size(width, y + 40);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -196,7 +262,7 @@ namespace CalcRapido
             if (DialogResult != DialogResult.OK) return;
             List<int> cols = new List<int>();
             List<bool> asc = new List<bool>();
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < _column.Count; i++)
             {
                 int index = _column[i].SelectedIndex;
                 if (index <= 0) continue;

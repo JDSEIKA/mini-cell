@@ -1994,6 +1994,16 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
+            // Si el portapapeles del sistema cambió, el bloque interno ya no
+            // representa lo que el usuario tiene copiado.
+            string external = null;
+            try { external = Clipboard.GetText(); } catch { }
+            if (!string.IsNullOrEmpty(external) && block.Text != null && external != block.Text)
+            {
+                MessageBox.Show(this, "El portapapeles cambió desde la última copia. Vuelve a copiar el rango.",
+                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             OnBeforeChange();
             FullRecalcMark();
             int bottom = _activeRow;
@@ -2008,13 +2018,11 @@ namespace CalcRapido
                     if (values)
                     {
                         CellValue v = block.Values == null ? CellValue.Empty : block.Values[r, c];
-                        Cell cell = Sheet.GetOrCreate(tr, tc);
-                        if (v.Kind == ValueKind.Number) cell.SetNumber(v.Number);
-                        else if (v.Kind == ValueKind.Text) cell.SetTextLiteral(v.Text ?? "");
-                        else if (v.Kind == ValueKind.Bool) cell.SetInput(v.Bool ? "VERDADERO" : "FALSO");
-                        else if (v.Kind == ValueKind.Error) cell.SetError(v.Error);
-                        else cell.ClearContents();
-                        if (cell.Raw == null && cell.Style == null) Sheet.Store.Remove(tr, tc);
+                        if (v.Kind == ValueKind.Number) Sheet.SetNumber(tr, tc, v.Number);
+                        else if (v.Kind == ValueKind.Text) Sheet.SetTextLiteral(tr, tc, v.Text ?? "");
+                        else if (v.Kind == ValueKind.Bool) Sheet.SetInput(tr, tc, v.Bool ? "VERDADERO" : "FALSO");
+                        else if (v.Kind == ValueKind.Error) Sheet.SetError(tr, tc, v.Error);
+                        else Sheet.ClearContents(tr, tc);
                     }
                     if (styles)
                     {
@@ -2348,6 +2356,7 @@ namespace CalcRapido
                 RowData rd = new RowData();
                 rd.Cells = new Cell[right - left + 1];
                 rd.Key = CellValue.Empty;
+                rd.Index = rows.Count;
                 for (int c = left; c <= right; c++)
                 {
                     Cell cell = Sheet.GetCell(r, c);
@@ -2356,7 +2365,11 @@ namespace CalcRapido
                 }
                 rows.Add(rd);
             }
-            rows.Sort(delegate(RowData a, RowData b) { return CompareRows(a.Key, b.Key, ascending); });
+            rows.Sort(delegate(RowData a, RowData b)
+            {
+                int cmp = DataTools.CompareValues(a.Key, b.Key);
+                return ascending ? cmp : -cmp;
+            });
             OnBeforeChange();
             for (int r = top; r <= bottom; r++)
                 for (int c = left; c <= right; c++)
@@ -2364,10 +2377,13 @@ namespace CalcRapido
             for (int i = 0; i < rows.Count; i++)
             {
                 int r = top + i;
+                int delta = i - rows[i].Index;
                 for (int j = 0; j < rows[i].Cells.Length; j++)
                 {
                     Cell cell = rows[i].Cells[j];
                     if (cell == null) continue;
+                    if (delta != 0 && cell.IsFormula)
+                        cell.SetInput(FormulaEngine.TranslateRowRefs(cell.Raw, Sheet.Name, delta));
                     Sheet.Store.Set(r, left + j, cell);
                 }
             }
@@ -2380,21 +2396,7 @@ namespace CalcRapido
         {
             public Cell[] Cells;
             public CellValue Key;
-        }
-
-        private static int CompareRows(CellValue a, CellValue b, bool ascending)
-        {
-            if (a.Kind == ValueKind.Empty && b.Kind == ValueKind.Empty) return 0;
-            if (a.Kind == ValueKind.Empty) return 1;
-            if (b.Kind == ValueKind.Empty) return -1;
-            int cmp;
-            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) cmp = a.Number.CompareTo(b.Number);
-            else if (a.Kind == ValueKind.Text && b.Kind == ValueKind.Text)
-                cmp = string.Compare(a.Text ?? "", b.Text ?? "", StringComparison.CurrentCultureIgnoreCase);
-            else if (a.Kind == ValueKind.Number) cmp = -1;
-            else if (b.Kind == ValueKind.Number) cmp = 1;
-            else cmp = string.Compare(a.ToDisplayString(), b.ToDisplayString(), StringComparison.CurrentCultureIgnoreCase);
-            return ascending ? cmp : -cmp;
+            public int Index;
         }
 
         private void FindCurrentRegion(out int top, out int left, out int bottom, out int right)

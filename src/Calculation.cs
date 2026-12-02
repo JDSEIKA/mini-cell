@@ -14,6 +14,7 @@ namespace CalcRapido
     internal sealed class DependencyGraph
     {
         private const int MaxIndexedColumnsPerRange = 1024;
+        private const int MaxPrecedentRangeArea = 1000;
 
         internal struct CellKey : IEquatable<CellKey>
         {
@@ -79,6 +80,7 @@ namespace CalcRapido
 
         public readonly List<CellLocation> Formulas = new List<CellLocation>();
         public readonly List<CellLocation> Volatiles = new List<CellLocation>();
+        private readonly HashSet<CellLocation> _volatileSet = new HashSet<CellLocation>();
         public bool Unsafe;
 
         public static DependencyGraph Build(Workbook wb)
@@ -198,7 +200,7 @@ namespace CalcRapido
                 if (upper == "INDIRECT" || upper == "INDIRECTO" ||
                     upper == "OFFSET" || upper == "DESREF")
                     Unsafe = true;
-                else if (IsVolatile(upper) && !Volatiles.Contains(target))
+                else if (IsVolatile(upper) && _volatileSet.Add(target))
                     Volatiles.Add(target);
                 foreach (FormulaNode arg in function.Args) Collect(arg, currentSheet, target);
                 return;
@@ -293,7 +295,11 @@ namespace CalcRapido
             }
 
             // Precedentes para el orden topológico: solo las fórmulas que caen
-            // dentro del rango, localizadas por columna.
+            // dentro del rango, localizadas por columna. En un rango enorme el
+            // coste sería O(fórmulas × celdas): no se registran y se confía en
+            // la evaluación bajo demanda, que sigue dando el mismo resultado.
+            long area = (long)(row2 - row1 + 1) * (col2 - col1 + 1);
+            if (area > MaxPrecedentRangeArea) return;
             Dictionary<int, List<CellLocation>> columns;
             if (!_formulasByColumn.TryGetValue(sheet, out columns)) return;
             foreach (KeyValuePair<int, List<CellLocation>> pair in columns)

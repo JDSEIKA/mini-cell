@@ -113,7 +113,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de validación/strict no compilaro
 & $featureExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de validación/strict (código $LASTEXITCODE)." }
 
-$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'FormulaProgram.cs', 'Undo.cs', 'Functions.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs') |
+$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'FormulaProgram.cs', 'Undo.cs', 'Functions.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $gridTestExe = Join-Path $root 'tests\bin\GridLogicTest.exe'
 $gargs = @('/target:exe', ('/out:' + $gridTestExe), '/r:System.Windows.Forms.dll') + $common + $gridTestFiles + @((Join-Path $root 'tests\GridLogicTest.cs'))
@@ -124,7 +124,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de cuadrÃ­cula no compilaron (c�
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de cuadrÃ­cula (cÃ³digo $LASTEXITCODE)." }
 
 $auditFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'FormulaProgram.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs',
-    'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs') |
+    'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $auditExe = Join-Path $root 'tests\bin\AuditRegressionTest.exe'
 $aargs = @('/target:exe', ('/out:' + $auditExe), '/main:AuditRegressionTest') + $common +

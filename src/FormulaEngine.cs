@@ -1036,6 +1036,9 @@ namespace CalcRapido
         public int CurrentCol;
         private readonly Dictionary<Cell, CellValue> _cache = new Dictionary<Cell, CellValue>();
         private readonly HashSet<Cell> _visiting = new HashSet<Cell>();
+        /// <summary>Celdas recién derramadas, para avisar a sus dependientes.</summary>
+        public readonly List<DependencyGraph.CellLocation> SpillTouched =
+            new List<DependencyGraph.CellLocation>();
         private readonly Dictionary<string, CellValue> _nameCache = new Dictionary<string, CellValue>(StringComparer.OrdinalIgnoreCase);
         public readonly Dictionary<string, CellValue> Variables =
             new Dictionary<string, CellValue>(StringComparer.OrdinalIgnoreCase);
@@ -1474,6 +1477,7 @@ namespace CalcRapido
 
             public void Complete()
             {
+                RecalculateSpillDependents(_wb, _ctx, CancellationToken.None);
                 if (_full)
                     foreach (Sheet sheet in _wb.Sheets) sheet.RecalculateUsedRange();
                 _wb.CompleteRecalc();
@@ -1502,8 +1506,40 @@ namespace CalcRapido
                 if ((i & 255) == 0) token.ThrowIfCancellationRequested();
                 EvaluateOne(order[i], ctx);
             }
+            RecalculateSpillDependents(wb, ctx, token);
             wb.CompleteRecalc();
             TouchSheets(wb);
+        }
+
+        /// <summary>
+        /// Recalcula las fórmulas que dependen de celdas derramadas. Sin esto,
+        /// cambiar el dueño de un derrame deja viejos a sus dependientes.
+        /// </summary>
+        private static void RecalculateSpillDependents(Workbook wb, EvalContext ctx,
+                                                       CancellationToken token)
+        {
+            if (ctx.SpillTouched.Count == 0) return;
+            HashSet<DependencyGraph.CellLocation> visited = new HashSet<DependencyGraph.CellLocation>();
+            for (int round = 0; round < 10; round++)
+            {
+                List<DependencyGraph.CellLocation> seeds =
+                    new List<DependencyGraph.CellLocation>(ctx.SpillTouched);
+                ctx.SpillTouched.Clear();
+                if (seeds.Count == 0) return;
+                HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(seeds);
+                List<DependencyGraph.CellLocation> pending = new List<DependencyGraph.CellLocation>();
+                foreach (DependencyGraph.CellLocation location in affected)
+                {
+                    if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
+                    if (visited.Add(location)) pending.Add(location);
+                }
+                if (pending.Count == 0) return;
+                token.ThrowIfCancellationRequested();
+                List<DependencyGraph.CellLocation> order = wb.Dependencies.TopologicalOrder(pending);
+                for (int i = 0; i < order.Count; i++) EvaluateOne(order[i], ctx);
+                if (ctx.SpillTouched.Count == 0) return;
+            }
+            ctx.SpillTouched.Clear();
         }
 
         private static void EvaluateOne(DependencyGraph.CellLocation location, EvalContext ctx)
@@ -1516,7 +1552,7 @@ namespace CalcRapido
                 ctx.GetCell(location.Sheet, location.Row, location.Col);
                 CellValue value = location.Cell.Value;
                 if (value.Kind == ValueKind.Array)
-                    Spill(location.Sheet, location.Row, location.Col, ownerKey, value);
+                    Spill(ctx, location.Sheet, location.Row, location.Col, ownerKey, value);
             }
             catch
             {
@@ -1529,7 +1565,7 @@ namespace CalcRapido
             foreach (Sheet sheet in wb.Sheets) sheet.DataVersion++;
         }
 
-        private static void Spill(Sheet sheet, int row, int col, long ownerKey, CellValue value)
+        private static void Spill(EvalContext ctx, Sheet sheet, int row, int col, long ownerKey, CellValue value)
         {
             int rows = value.ArrayRows;
             int cols = value.ArrayCols;
@@ -1568,7 +1604,35 @@ namespace CalcRapido
                     target.SpillOwner = ownerKey;
                     target.Dirty = false;
                     sheet.RegisterSpill(ownerKey, row + r, col + c);
+                    // Las celdas derramadas pueden ser precedente de otra
+                    // fórmula: se anotan para recalcular a sus dependientes.
+                    DependencyGraph.CellLocation touched = new DependencyGraph.CellLocation();
+                    touched.Sheet = sheet;
+                    touched.Row = row + r;
+                    touched.Col = col + c;
+                    ctx.SpillTouched.Add(touched);
                 }
+        }
+
+        /// <summary>
+        /// Desplaza las referencias relativas de la propia hoja (al mover o
+        /// eliminar filas, como hace Excel). Las referencias a otras hojas y
+        /// las absolutas se quedan como están.
+        /// </summary>
+        public static string TranslateRowRefs(string formula, string sheetName, int deltaRows)
+        {
+            if (string.IsNullOrEmpty(formula) || deltaRows == 0) return formula;
+            return RewriteRefs(formula, delegate(RefToken r)
+            {
+                if (!string.IsNullOrEmpty(r.SheetName) &&
+                    !string.Equals(r.SheetName, sheetName, StringComparison.OrdinalIgnoreCase))
+                    return r.Original;
+                if (r.AbsRow) return r.Original;
+                int row = r.Row + deltaRows;
+                if (row < 0 || row >= Limits.MaxRows) return "#REF!";
+                r.Row = row;
+                return r.Build();
+            });
         }
 
         public static string TranslateFormula(string formula, int dRow, int dCol)
