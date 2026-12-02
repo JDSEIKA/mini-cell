@@ -30,6 +30,7 @@ namespace CalcRapido
             TestParsing();
             TestIo();
             TestOdsIo();
+            TestCellStoreApi();
             Console.WriteLine();
             Console.WriteLine("Pruebas: " + _passed + " correctas, " + _failed + " fallidas.");
             foreach (string f in _failures) Console.WriteLine("  FALLO: " + f);
@@ -251,6 +252,26 @@ namespace CalcRapido
                 nuevo == null ? "" : nuevo.Value.ToDisplayString());
             undo.Redo(wb);
             Check("redo estructural: estado posterior", "dos", wb.Sheets[0].GetCell(1, 0).Value.Text);
+        }
+
+        private static void TestCellStoreApi()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(2, 3, 7);
+            s.SetNumber(4, 3, 9);
+            Cell value;
+            Check("cellstore: TryGet coordenadas", "True", s.Cells.TryGet(2, 3, out value).ToString());
+            CheckNum("cellstore: valor", 7, value.Value);
+            Check("cellstore: Get ausente", "True", (s.Cells.Get(0, 0) == null).ToString());
+            long key = CellStore.Key(4, 3);
+            Check("cellstore: clave", key.ToString(CultureInfo.InvariantCulture),
+                s.Cells.Keys.Contains(key) ? key.ToString(CultureInfo.InvariantCulture) : "no");
+            int rows = 0;
+            s.Cells.ForEachInRange(0, 0, 10, 10, delegate(int row, int col, Cell cell) { rows++; });
+            Check("cellstore: rango", "2", rows.ToString(CultureInfo.InvariantCulture));
+            IReadOnlyDictionary<long, Cell> readOnly = s.Cells;
+            Check("cellstore: IReadOnlyDictionary", "2", readOnly.Count.ToString(CultureInfo.InvariantCulture));
         }
 
         private static void TestErrorsAndCycles()

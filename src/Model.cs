@@ -1252,15 +1252,13 @@ namespace CalcRapido
 
         public static long Key(int row, int col)
         {
-            return ((long)row << 14) | (uint)col;
+            return CellStore.Key(row, col);
         }
 
         public Cell GetCell(int row, int col)
         {
             if (row < 0 || col < 0 || row >= Limits.MaxRows || col >= Limits.MaxCols) return null;
-            Cell c;
-            Cells.TryGetValue(Key(row, col), out c);
-            return c;
+            return Cells.Get(row, col);
         }
 
         public Cell GetOrCreate(int row, int col)

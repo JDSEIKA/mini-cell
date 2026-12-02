@@ -9,7 +9,7 @@ namespace CalcRapido
     /// bloques para las zonas que contienen celdas; las celdas vacías no
     /// consumen una entrada de diccionario ni un bloque.
     /// </summary>
-    public sealed class CellStore : IDictionary<long, Cell>
+    public sealed class CellStore : IDictionary<long, Cell>, IReadOnlyDictionary<long, Cell>
     {
         private const int BlockBits = 8;
         private const int BlockSize = 1 << BlockBits; // 256
@@ -101,39 +101,87 @@ namespace CalcRapido
         private readonly SortedDictionary<int, Column> _columns =
             new SortedDictionary<int, Column>();
         private int _count;
+        private int _version;
+        private readonly KeyView _keys;
+        private readonly ValueView _values;
 
-        private static void Decode(long key, out int row, out int col)
+        public CellStore()
+        {
+            _keys = new KeyView(this);
+            _values = new ValueView(this);
+        }
+
+        public static long Key(int row, int col)
+        {
+            return ((long)row << 14) | (uint)col;
+        }
+
+        public static void DecodeKey(long key, out int row, out int col)
         {
             row = (int)(key >> 14);
             col = (int)(key & (MaxColumns - 1));
         }
 
-        private static long Encode(int row, int col)
+        internal static void Decode(long key, out int row, out int col)
         {
-            return ((long)row << 14) | (uint)col;
+            DecodeKey(key, out row, out col);
         }
+
+        public Cell Get(int row, int col)
+        {
+            if (row < 0 || col < 0 || col >= MaxColumns) return null;
+            Column column;
+            return _columns.TryGetValue(col, out column) ? column.Get(row) : null;
+        }
+
+        public bool TryGet(int row, int col, out Cell value)
+        {
+            value = Get(row, col);
+            return value != null;
+        }
+
+        public void Set(int row, int col, Cell value)
+        {
+            if (value == null) { Remove(row, col); return; }
+            if (row < 0 || col < 0 || col >= MaxColumns)
+                throw new ArgumentOutOfRangeException("row/col", "Coordenada de celda fuera de rango.");
+            Column column;
+            if (!_columns.TryGetValue(col, out column))
+            {
+                column = new Column();
+                _columns[col] = column;
+            }
+            if (column.Set(row, value)) { _count++; _version++; }
+            else _version++;
+        }
+
+        public bool Remove(int row, int col)
+        {
+            if (row < 0 || col < 0 || col >= MaxColumns) return false;
+            Column column;
+            if (!_columns.TryGetValue(col, out column) || !column.Remove(row)) return false;
+            _count--;
+            _version++;
+            if (column.Count == 0) _columns.Remove(col);
+            return true;
+        }
+
+        public int Version { get { return _version; } }
 
         public Cell this[long key]
         {
             get
             {
                 int row, col;
-                Decode(key, out row, out col);
-                Column column;
-                return _columns.TryGetValue(col, out column) ? column.Get(row) : null;
+                DecodeKey(key, out row, out col);
+                return Get(row, col);
             }
             set
             {
                 if (value == null) { Remove(key); return; }
                 int row, col;
-                Decode(key, out row, out col);
-                Column column;
-                if (!_columns.TryGetValue(col, out column))
-                {
-                    column = new Column();
-                    _columns[col] = column;
-                }
-                if (column.Set(row, value)) _count++;
+                DecodeKey(key, out row, out col);
+                Set(row, col, value);
             }
         }
 
@@ -156,9 +204,14 @@ namespace CalcRapido
             public bool Remove(long item) { throw new NotSupportedException(); }
             public IEnumerator<long> GetEnumerator()
             {
+                int version = _store._version;
                 foreach (KeyValuePair<int, Column> column in _store._columns)
                     foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
-                        yield return Encode(row.Key, column.Key);
+                    {
+                        if (version != _store._version)
+                            throw new InvalidOperationException("La colección cambió durante la enumeración.");
+                        yield return Key(row.Key, column.Key);
+                    }
             }
             IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
         }
@@ -183,24 +236,39 @@ namespace CalcRapido
             public bool Remove(Cell item) { throw new NotSupportedException(); }
             public IEnumerator<Cell> GetEnumerator()
             {
+                int version = _store._version;
                 foreach (KeyValuePair<int, Column> column in _store._columns)
                     foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
+                    {
+                        if (version != _store._version)
+                            throw new InvalidOperationException("La colección cambió durante la enumeración.");
                         yield return row.Value;
+                    }
             }
             IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
         }
 
-        public ICollection<long> Keys { get { return new KeyView(this); } }
-        public ICollection<Cell> Values { get { return new ValueView(this); } }
+        public ICollection<long> Keys { get { return _keys; } }
+        public ICollection<Cell> Values { get { return _values; } }
+
+        IEnumerable<long> IReadOnlyDictionary<long, Cell>.Keys { get { return _keys; } }
+        IEnumerable<Cell> IReadOnlyDictionary<long, Cell>.Values { get { return _values; } }
 
         public void ForEachInRange(int row1, int col1, int row2, int col2, Action<Cell> action)
+        {
+            if (action == null) return;
+            ForEachInRange(row1, col1, row2, col2, delegate(int row, int col, Cell cell) { action(cell); });
+        }
+
+        public void ForEachInRange(int row1, int col1, int row2, int col2,
+                                   Action<int, int, Cell> action)
         {
             if (action == null || row1 > row2 || col1 > col2) return;
             foreach (KeyValuePair<int, Column> column in _columns)
             {
                 if (column.Key < col1 || column.Key > col2) continue;
                 foreach (KeyValuePair<int, Cell> row in column.Value.EnumerateRange(row1, row2))
-                    action(row.Value);
+                    action(row.Key, column.Key, row.Value);
             }
         }
 
@@ -217,6 +285,7 @@ namespace CalcRapido
             }
             if (!column.Set(row, value)) throw new ArgumentException("La celda ya existe.", "key");
             _count++;
+            _version++;
         }
 
         public void Add(KeyValuePair<long, Cell> item) { Add(item.Key, item.Value); }
@@ -251,6 +320,7 @@ namespace CalcRapido
             Column column;
             if (!_columns.TryGetValue(col, out column) || !column.Remove(row)) return false;
             _count--;
+            _version++;
             if (column.Count == 0) _columns.Remove(col);
             return true;
         }
@@ -265,19 +335,27 @@ namespace CalcRapido
         {
             _columns.Clear();
             _count = 0;
+            _version++;
         }
 
         public void CopyTo(KeyValuePair<long, Cell>[] array, int arrayIndex)
         {
             if (array == null) throw new ArgumentNullException("array");
+            if (arrayIndex < 0 || arrayIndex > array.Length) throw new ArgumentOutOfRangeException("arrayIndex");
+            if (array.Length - arrayIndex < _count) throw new ArgumentException("El destino es demasiado pequeño.", "array");
             foreach (KeyValuePair<long, Cell> pair in this) array[arrayIndex++] = pair;
         }
 
         public IEnumerator<KeyValuePair<long, Cell>> GetEnumerator()
         {
+            int version = _version;
             foreach (KeyValuePair<int, Column> column in _columns)
                 foreach (KeyValuePair<int, Cell> row in column.Value.Enumerate())
-                    yield return new KeyValuePair<long, Cell>(Encode(row.Key, column.Key), row.Value);
+                {
+                    if (version != _version)
+                        throw new InvalidOperationException("La colección cambió durante la enumeración.");
+                    yield return new KeyValuePair<long, Cell>(Key(row.Key, column.Key), row.Value);
+                }
         }
 
         IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
