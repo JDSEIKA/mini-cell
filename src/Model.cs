@@ -1266,13 +1266,12 @@ namespace CalcRapido
         {
             if (row < 0 || col < 0 || row >= Limits.MaxRows || col >= Limits.MaxCols)
                 throw new ArgumentOutOfRangeException("row/col", "Referencia de celda fuera de rango.");
-            long key = Key(row, col);
             Cell c;
-            if (!Cells.TryGetValue(key, out c))
+            if (!Cells.TryGet(row, col, out c))
             {
                 c = new Cell();
                 c.Value = CellValue.Empty;
-                Store[key] = c;
+                Store.Set(row, col, c);
             }
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;

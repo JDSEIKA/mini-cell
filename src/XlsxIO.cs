@@ -3562,13 +3562,6 @@ namespace CalcRapido
             return total;
         }
 
-        private static void CopyStream(Stream input, Stream output)
-        {
-            byte[] buffer = new byte[81920];
-            int n;
-            while ((n = input.Read(buffer, 0, buffer.Length)) > 0) output.Write(buffer, 0, n);
-        }
-
         private static void ReplaceAtomically(string temp, string path)
         {
             IOException last = null;
@@ -4053,87 +4046,6 @@ namespace CalcRapido
                 column.Add(filters);
                 autoFilter.Add(column);
             }
-        }
-
-        private static XElement BuildSheetXml(Sheet sheet, StyleCollector styles)
-        {
-            int maxRow = Math.Max(0, sheet.UsedMaxRow);
-            int maxCol = Math.Max(0, sheet.UsedMaxCol);
-            XElement worksheet = new XElement(Ns + "worksheet",
-                new XElement(Ns + "dimension", new XAttribute("ref", "A1:" + AddressUtil.CellName(maxRow, maxCol))),
-                new XElement(Ns + "sheetViews",
-                    new XElement(Ns + "sheetView", new XAttribute("workbookViewId", "0"))),
-                new XElement(Ns + "sheetFormatPr", new XAttribute("defaultRowHeight", "15")));
-
-            XElement cols = new XElement(Ns + "cols");
-            for (int c = 0; c <= maxCol; c++)
-            {
-                float px = sheet.GetColWidth(c);
-                double width = Math.Max(3.0, Math.Min(100.0, px / 7.0));
-                cols.Add(new XElement(Ns + "col", new XAttribute("min", c + 1), new XAttribute("max", c + 1),
-                    new XAttribute("width", width.ToString("0.##", CultureInfo.InvariantCulture)),
-                    new XAttribute("customWidth", "1")));
-            }
-            worksheet.Add(cols);
-
-            XElement sheetData = new XElement(Ns + "sheetData");
-            List<CellEntry> entries = new List<CellEntry>(sheet.Cells.Entries);
-            entries.Sort(delegate(CellEntry a, CellEntry b)
-            {
-                int cmp = a.Row.CompareTo(b.Row);
-                return cmp != 0 ? cmp : a.Col.CompareTo(b.Col);
-            });
-            int currentRow = -1;
-            XElement rowEl = null;
-            foreach (CellEntry entry in entries)
-            {
-                int row = entry.Row;
-                int col = entry.Col;
-                if (row != currentRow)
-                {
-                    rowEl = new XElement(Ns + "row", new XAttribute("r", row + 1));
-                    sheetData.Add(rowEl);
-                    currentRow = row;
-                }
-                Cell cell = entry.Cell;
-                string reference = AddressUtil.CellName(row, col);
-                XElement cEl = new XElement(Ns + "c", new XAttribute("r", reference));
-                int styleIndex = styles.IndexFor(cell.EffectiveStyle);
-                if (styleIndex > 0) cEl.Add(new XAttribute("s", styleIndex));
-
-                if (cell.IsFormula)
-                {
-                    string f = FormulaExport.ToExcel(cell.Formula);
-                    cEl.Add(new XElement(Ns + "f", f));
-                    AddCachedValue(cEl, cell.Value);
-                }
-                else if (cell.Value.Kind == ValueKind.Text)
-                {
-                    cEl.Add(new XAttribute("t", "inlineStr"));
-                    cEl.Add(new XElement(Ns + "is", new XElement(Ns + "t",
-                        new XAttribute(XNamespace.Xml + "space", "preserve"), cell.Value.Text ?? "")));
-                }
-                else if (cell.Value.Kind == ValueKind.Number)
-                {
-                    cEl.Add(new XElement(Ns + "v", cell.Value.Number.ToString("G17", CultureInfo.InvariantCulture)));
-                }
-                else if (cell.Value.Kind == ValueKind.Bool)
-                {
-                    cEl.Add(new XAttribute("t", "b"));
-                    cEl.Add(new XElement(Ns + "v", cell.Value.Bool ? "1" : "0"));
-                }
-                else if (cell.Value.Kind == ValueKind.Error)
-                {
-                    cEl.Add(new XAttribute("t", "e"));
-                    cEl.Add(new XElement(Ns + "v", ToEnglishError(cell.Value.Error)));
-                }
-                else if (cell.Style == null) continue;
-                rowEl.Add(cEl);
-            }
-            worksheet.Add(sheetData);
-            XElement validations = BuildDataValidations(sheet);
-            if (validations != null) worksheet.Add(validations);
-            return worksheet;
         }
 
         private static string XmlSafe(string text)

@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.18**
+> **Mini Excel Beta 0.0.19**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 584 KB** (597.504 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 582 KB** (595.456 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -320,7 +320,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 ## Arquitectura de cálculo
 
 - **`CellStore` columnar por bloques:** almacena las celdas en columnas y bloques de 256 filas; las zonas vacías no asignan bloques ni entradas por celda.
-- **API de celdas:** `ICellStore` es la API primaria por coordenadas (`Get/TryGet/Set/Remove`, `Entries`, rangos); `Sheet.Cells` expone solo `IReadOnlyCellStore` y el almacén mutable es interno. `CellStore` ya no implementa `IDictionary` directamente: `AsDictionary()` devuelve el adaptador de compatibilidad y `IReadOnlyDictionary` queda para lectores. Las mutaciones externas solo pueden pasar por los métodos de `Sheet`.
+- **API de celdas:** `ICellStore` es la API primaria por coordenadas (`Get/TryGet/Set/Remove`, `Entries`, rangos). `Sheet.Cells` expone solo `IReadOnlyCellStore`; `CellStore` es interno y el adaptador `IDictionary` también. La API pública no permite mutar el almacén: las escrituras pasan por los métodos de `Sheet`.
 - **`FormulaProgram`:** compila el AST a un programa RPN y lo evalúa con una pila explícita. Las funciones perezosas (`IF`, `LET`, `FILTER`, etc.) conservan el evaluador AST para no alterar su semántica.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
@@ -332,7 +332,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 597.504 bytes (584 KB) |
+| Ejecutable | 595.456 bytes (582 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |

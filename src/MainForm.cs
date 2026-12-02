@@ -492,7 +492,8 @@ namespace CalcRapido
 
         private void RecoveryTick()
         {
-            if (_recoveryBusy || _closing || _syncing || _workbook == null || _grid == null) return;
+            if (_recoveryBusy || _closing || _syncing || _backgroundCalc != null ||
+                _backgroundCloning || _workbook == null || _grid == null) return;
             if (!string.IsNullOrEmpty(RecoveryManager.LastError) && !_recoveryErrorWarned)
             {
                 _recoveryErrorWarned = true;
@@ -597,6 +598,7 @@ namespace CalcRapido
 
         private void OpenPath(string path)
         {
+            InvalidateBackgroundCalculation();
             if (!ConfirmSave()) return;
             try
             {
@@ -727,6 +729,7 @@ namespace CalcRapido
 
         private bool SaveStrictAs()
         {
+            InvalidateBackgroundCalculation();
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Guardar copia OOXML strict";
@@ -757,6 +760,8 @@ namespace CalcRapido
 
         private bool ExportCsv()
         {
+            InvalidateBackgroundCalculation();
+            if (_workbook != null) _workbook.Recalculate();
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Exportar a CSV";
@@ -973,6 +978,8 @@ namespace CalcRapido
         private void ShowPrintDialog()
         {
             if (_workbook == null) return;
+            InvalidateBackgroundCalculation();
+            _workbook.Recalculate();
             if (_grid.IsEditing && !_grid.CommitEdit()) return;
             using (PrintOptionsDialog dlg = new PrintOptionsDialog(_workbook, _workbook.ActiveSheetIndex))
             {
@@ -1844,6 +1851,7 @@ namespace CalcRapido
                 case "fnMAX": InsertFunctionText("=MAX("); break;
                 case "fnCOUNT": InsertFunctionText("=CONTAR("); break;
                 case "recalc":
+                    InvalidateBackgroundCalculation();
                     _workbook.Recalculate();
                     _grid.Invalidate();
                     _statusLabel.Text = "Fórmulas recalculadas";

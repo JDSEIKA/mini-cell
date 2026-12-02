@@ -49,7 +49,7 @@ namespace CalcRapido
     /// bloques para las zonas que contienen celdas; las celdas vacías no
     /// consumen una entrada de diccionario ni un bloque.
     /// </summary>
-    public sealed class CellStore : ICellStore, IReadOnlyDictionary<long, Cell>
+    internal sealed class CellStore : ICellStore, IReadOnlyDictionary<long, Cell>
     {
         private const int BlockBits = 8;
         private const int BlockSize = 1 << BlockBits; // 256
@@ -228,7 +228,6 @@ namespace CalcRapido
         }
 
         public int Count { get { return _count; } }
-        public bool IsReadOnly { get { return false; } }
 
         private sealed class KeyView : ICollection<long>
         {
@@ -341,6 +340,8 @@ namespace CalcRapido
             if (value == null) throw new ArgumentNullException("value");
             int row, col;
             Decode(key, out row, out col);
+            if (row < 0 || col < 0 || col >= MaxColumns)
+                throw new ArgumentOutOfRangeException("key", "Coordenada de celda fuera de rango.");
             Column column;
             if (!_columns.TryGetValue(col, out column))
             {
@@ -426,7 +427,7 @@ namespace CalcRapido
     }
 
     /// <summary>Adaptador IDictionary de compatibilidad sobre la API por coordenadas.</summary>
-    public sealed class CellDictionaryAdapter : IDictionary<long, Cell>
+    internal sealed class CellDictionaryAdapter : IDictionary<long, Cell>
     {
         private readonly CellStore _store;
         public CellDictionaryAdapter(CellStore store) { _store = store; }

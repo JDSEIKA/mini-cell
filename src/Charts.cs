@@ -500,41 +500,6 @@ namespace CalcRapido
             return ChartKind.Column;
         }
 
-        private static ChartKind ParseKind(XElement plot)
-        {
-            if (First(plot, "barChart") != null)
-            {
-                XElement dir = First(First(plot, "barChart"), "barDir");
-                return dir != null && string.Equals(Attr(dir, "val"), "bar", StringComparison.OrdinalIgnoreCase)
-                    ? ChartKind.Bar : ChartKind.Column;
-            }
-            if (First(plot, "lineChart") != null) return ChartKind.Line;
-            if (First(plot, "areaChart") != null) return ChartKind.Area;
-            if (First(plot, "pieChart") != null || First(plot, "ofPieChart") != null)
-                return ChartKind.Pie;
-            if (First(plot, "doughnutChart") != null) return ChartKind.Doughnut;
-            if (First(plot, "scatterChart") != null) return ChartKind.Scatter;
-            if (First(plot, "radarChart") != null) return ChartKind.Radar;
-            if (First(plot, "comboChart") != null) return ChartKind.Combo;
-            return ChartKind.Unknown;
-        }
-
-        private static string KindElement(ChartKind kind)
-        {
-            switch (kind)
-            {
-                case ChartKind.Bar:
-                case ChartKind.Column: return "barChart";
-                case ChartKind.Line: return "lineChart";
-                case ChartKind.Area: return "areaChart";
-                case ChartKind.Pie: return "pieChart";
-                case ChartKind.Doughnut: return "doughnutChart";
-                case ChartKind.Scatter: return "scatterChart";
-                case ChartKind.Radar: return "radarChart";
-                default: return "";
-            }
-        }
-
         private static List<double> CachedNumbers(XElement ser, string name)
         {
             List<double> list = new List<double>();

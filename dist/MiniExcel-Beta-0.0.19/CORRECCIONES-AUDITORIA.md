@@ -1,7 +1,7 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-11-17
-Base: Mini Excel Beta 0.0.18
+Base: Mini Excel Beta 0.0.19
 
 ## Corregido
 
@@ -116,12 +116,12 @@ Total:      330 comprobaciones, 0 fallidas
 
 ```text
 MiniExcel.exe
-596.992 bytes
-SHA-256: EFAF5B4E56A6D3BBFCB519D9EE9B34CCE2D083263DA555E05A5D34752ED17ADA
+597.504 bytes
+SHA-256: 567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48
 
 MiniExcel-Beta-0.0.11.zip
-303324 bytes
-SHA-256: 878C2818EF150C1D67272103F05923E0C877C976F015C7CB741F01951E0DD8A5
+303587 bytes
+SHA-256: 73066F40744D77DEFE26E18ED976BDD77D3CB2CAB43C82E4FC44043F1CD6A3B9
 ```
 
 
@@ -139,7 +139,7 @@ SHA-256: 878C2818EF150C1D67272103F05923E0C877C976F015C7CB741F01951E0DD8A5
 - Pruebas de aislamiento de clones añadidas: 330 comprobaciones.
 
 
-## Ronda Beta 0.0.18 — auditoría de 0.0.5
+## Ronda Beta 0.0.19 — auditoría de 0.0.5
 
 - H1: CSV ya no antepone apóstrofo a números negativos; se añadieron pruebas con -5 y -1234,5.
 - H2: recuperación por sesión con PID, exclusión de sesiones activas y borrado de la sesión restaurada/descartada.
@@ -150,3 +150,14 @@ SHA-256: 878C2818EF150C1D67272103F05923E0C877C976F015C7CB741F01951E0DD8A5
 - H9: exportación CSV rechaza una carpeta de destino inexistente.
 - H10: solo los teléfonos con espacios/guiones se fuerzan a texto; `+5` sigue siendo numérico.
 - Pendiente: P1 (límite 512), P2 (DOM XML), P3 (trabajo pesado en UI), P4 (guardado nativo no unificado).
+
+
+## Auditoría Beta 0.0.19 — cierre de encapsulación
+
+- `CellStore` y `CellDictionaryAdapter` pasan a `internal`; ya no se puede obtener una instancia mutable desde `Sheet.Cells`.
+- `Sheet.Cells` queda como `IReadOnlyCellStore`.
+- Se eliminaron métodos privados muertos: `BuildSheetXml`, `CopyStream`, `ParseKind` y `KindElement`.
+- Se añadió invalidación del cálculo en segundo plano a abrir, exportar CSV, imprimir, guardar strict y recalcular.
+- La recuperación automática se omite mientras hay cálculo en segundo plano.
+- `GetOrCreate` usa la API por coordenadas.
+- 330 comprobaciones.
