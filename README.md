@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.19**
+> **Mini Excel Beta 0.0.20**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,22 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.20
+
+- **Corrección:** el recálculo incremental ya no deja resultados viejos cuando
+  una fórmula apunta a una celda vacía (grafo de dependencias por coordenada).
+- **Corrección:** los resultados derramados sobreviven a ediciones ajenas; ya no
+  se borran todos los derrames del libro en cada recálculo.
+- **Corrección:** los `.ods` guardados por LibreOffice abren (las filas vacías
+  repetidas ya no agotan el tope de celdas).
+- **Rendimiento:** el incremental sigue activo con `A:A`, `HOY()` y libros
+  grandes; el cálculo largo se hace por tandas sobre el propio libro, sin clonarlo.
+- **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
+  `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
+- **Herramientas de datos:** quitar duplicados, texto en columnas, ordenar por
+  varios niveles, crear formato condicional, ocultar y mostrar filas o columnas,
+  copiar formato, pegado especial (valores o formato) e insertar imágenes.
 
 ## Inicio rápido
 

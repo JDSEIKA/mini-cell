@@ -1,7 +1,30 @@
 # Correcciones de la auditoría estricta
 
-Fecha: 2026-11-17
-Base: Mini Excel Beta 0.0.19
+Fecha: 2026-12-01
+Base: Mini Excel Beta 0.0.20
+
+## Ronda Beta 0.0.20 — auditoría de 0.0.19 y parches propuestos
+
+- **Recálculo incremental con celdas vacías:** el grafo de dependencias guarda
+  aristas por coordenada (hoja, fila, columna), así que crear o borrar una celda
+  propaga el cambio a las fórmulas que la referenciaban estando vacía.
+- **Derrames:** cada fórmula dueña tiene su propio índice de desbordes; solo se
+  limpian los de las fórmulas recalculadas y escribir encima avisa con
+  `#¡DESBORDAMIENTO!`.
+- **`.ods` de LibreOffice:** las filas y columnas vacías repetidas se saltan y no
+  consumen el presupuesto de 2.000.000 de celdas.
+- **Incremental con `A:A` y volátiles:** los rangos se recortan al área usada y se
+  indexan por columna; `HOY()`, `AHORA()` y `ALEATORIO()` se recalculan siempre sin
+  desactivar el incremental.
+- **Libros grandes:** el cálculo largo se hace por tandas sobre el propio libro
+  (sin clonarlo) y el incremental en vivo cubre hasta 5.000 fórmulas afectadas.
+- **CSV:** decimal acorde con el separador y sin el ajuste de calendario 1904
+  aplicado solo a las fórmulas.
+- **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
+  `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
+- **Herramientas de datos:** quitar duplicados, texto en columnas, ordenar por
+  varios niveles, formato condicional, ocultar/mostrar filas y columnas, copiar
+  formato, pegado especial e insertar imágenes.
 
 ## Corregido
 

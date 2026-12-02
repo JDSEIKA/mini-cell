@@ -1,22 +1,59 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace CalcRapido
 {
     /// <summary>
-    /// Índice de precedentes de las fórmulas. No guarda un nodo por celda:
-    /// guarda una arista por celda referenciada y una arista por rango, de modo
-    /// que una edición solo propaga el subgrafo afectado.
+    /// Índice de precedentes de las fórmulas. Las aristas se guardan por
+    /// coordenada (hoja, fila, columna) y no por objeto <see cref="Cell"/>: así
+    /// una fórmula que apunta a una celda vacía se entera de cuándo esa celda
+    /// se crea o se borra. Los rangos se indexan por columna y se recortan al
+    /// rango usado, de modo que una referencia como A:A no obliga a un
+    /// recálculo completo.
     /// </summary>
     internal sealed class DependencyGraph
     {
+        private const int MaxIndexedColumnsPerRange = 1024;
+
+        internal struct CellKey : IEquatable<CellKey>
+        {
+            public readonly Sheet Sheet;
+            public readonly int Row;
+            public readonly int Col;
+
+            public CellKey(Sheet sheet, int row, int col)
+            {
+                Sheet = sheet; Row = row; Col = col;
+            }
+
+            public bool Equals(CellKey other)
+            {
+                return ReferenceEquals(Sheet, other.Sheet) && Row == other.Row && Col == other.Col;
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is CellKey && Equals((CellKey)obj);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int hash = Sheet == null ? 0 : Sheet.GetHashCode();
+                    hash = hash * 397 + Row;
+                    hash = hash * 397 + Col;
+                    return hash;
+                }
+            }
+        }
+
         internal sealed class CellLocation
         {
             public Sheet Sheet;
             public int Row;
             public int Col;
             public Cell Cell;
-            public readonly List<Cell> PrecedentCells = new List<Cell>();
             public readonly List<CellLocation> Precedents = new List<CellLocation>();
         }
 
@@ -27,12 +64,21 @@ namespace CalcRapido
             public CellLocation Target;
         }
 
-        private readonly Dictionary<Cell, List<CellLocation>> _cellEdges =
-            new Dictionary<Cell, List<CellLocation>>();
-        private readonly List<RangeEdge> _rangeEdges = new List<RangeEdge>();
-        private readonly Dictionary<Cell, CellLocation> _locations =
-            new Dictionary<Cell, CellLocation>();
+        private readonly Dictionary<CellKey, List<CellLocation>> _cellEdges =
+            new Dictionary<CellKey, List<CellLocation>>();
+        private readonly Dictionary<CellKey, CellLocation> _locations =
+            new Dictionary<CellKey, CellLocation>();
+        private readonly Dictionary<Sheet, Dictionary<int, List<RangeEdge>>> _rangesByColumn =
+            new Dictionary<Sheet, Dictionary<int, List<RangeEdge>>>();
+        private readonly Dictionary<Sheet, List<RangeEdge>> _wideRanges =
+            new Dictionary<Sheet, List<RangeEdge>>();
+        private readonly Dictionary<Sheet, Dictionary<int, List<CellLocation>>> _formulasByColumn =
+            new Dictionary<Sheet, Dictionary<int, List<CellLocation>>>();
+        private readonly Dictionary<Sheet, int> _clipRows = new Dictionary<Sheet, int>();
+        private readonly Dictionary<Sheet, int> _clipCols = new Dictionary<Sheet, int>();
+
         public readonly List<CellLocation> Formulas = new List<CellLocation>();
+        public readonly List<CellLocation> Volatiles = new List<CellLocation>();
         public bool Unsafe;
 
         public static DependencyGraph Build(Workbook wb)
@@ -41,28 +87,65 @@ namespace CalcRapido
             if (wb == null) return graph;
             foreach (Sheet sheet in wb.Sheets)
             {
+                int clipRow = sheet.UsedMaxRow;
+                int clipCol = sheet.UsedMaxCol;
+                if (clipRow < 0) clipRow = 0;
+                if (clipCol < 0) clipCol = 0;
+                graph._clipRows[sheet] = clipRow;
+                graph._clipCols[sheet] = clipCol;
                 foreach (CellEntry entry in sheet.Cells.Entries)
                 {
                     Cell cell = entry.Cell;
                     if (cell == null || !cell.IsFormula) continue;
-                    CellLocation location = new CellLocation
-                    {
-                        Sheet = sheet, Row = entry.Row, Col = entry.Col, Cell = cell
-                    };
+                    CellLocation location = new CellLocation();
+                    location.Sheet = sheet;
+                    location.Row = entry.Row;
+                    location.Col = entry.Col;
+                    location.Cell = cell;
                     graph.Formulas.Add(location);
-                    graph._locations[cell] = location;
+                    graph._locations[new CellKey(sheet, entry.Row, entry.Col)] = location;
+                    Dictionary<int, List<CellLocation>> byCol;
+                    if (!graph._formulasByColumn.TryGetValue(sheet, out byCol))
+                    {
+                        byCol = new Dictionary<int, List<CellLocation>>();
+                        graph._formulasByColumn[sheet] = byCol;
+                    }
+                    List<CellLocation> column;
+                    if (!byCol.TryGetValue(entry.Col, out column))
+                    {
+                        column = new List<CellLocation>();
+                        byCol[entry.Col] = column;
+                    }
+                    column.Add(location);
                 }
             }
-            foreach (CellLocation location in graph.Formulas)
-                graph.CollectFormula(location);
-            foreach (CellLocation location in graph.Formulas)
-                foreach (Cell precedent in location.PrecedentCells)
-                {
-                    CellLocation target;
-                    if (graph._locations.TryGetValue(precedent, out target))
-                        location.Precedents.Add(target);
-                }
+            foreach (Dictionary<int, List<CellLocation>> byCol in graph._formulasByColumn.Values)
+                foreach (List<CellLocation> column in byCol.Values)
+                    column.Sort(delegate(CellLocation a, CellLocation b) { return a.Row.CompareTo(b.Row); });
+            foreach (CellLocation location in graph.Formulas) graph.CollectFormula(location);
             return graph;
+        }
+
+        /// <summary>Mayor fila del rango usado que se modeló para esa hoja.</summary>
+        public int ClipRow(Sheet sheet)
+        {
+            int value;
+            return _clipRows.TryGetValue(sheet, out value) ? value : Limits.MaxRows - 1;
+        }
+
+        public int ClipCol(Sheet sheet)
+        {
+            int value;
+            return _clipCols.TryGetValue(sheet, out value) ? value : Limits.MaxCols - 1;
+        }
+
+        /// <summary>
+        /// Cierto cuando la celda cae fuera del rango usado con el que se
+        /// construyó el grafo: hay que reconstruirlo para no perder aristas.
+        /// </summary>
+        public bool IsOutsideModel(Sheet sheet, int row, int col)
+        {
+            return row > ClipRow(sheet) || col > ClipCol(sheet);
         }
 
         private void CollectFormula(CellLocation target)
@@ -78,17 +161,15 @@ namespace CalcRapido
             Collect(node, target.Sheet, target);
         }
 
-        private void AddCellEdge(Cell cell, CellLocation target)
+        private void AddCellEdge(CellKey key, CellLocation target)
         {
-            if (cell == null) return;
             List<CellLocation> list;
-            if (!_cellEdges.TryGetValue(cell, out list))
+            if (!_cellEdges.TryGetValue(key, out list))
             {
                 list = new List<CellLocation>();
-                _cellEdges[cell] = list;
+                _cellEdges[key] = list;
             }
             list.Add(target);
-            target.PrecedentCells.Add(cell);
         }
 
         private void Collect(FormulaNode node, Sheet currentSheet, CellLocation target)
@@ -100,37 +181,14 @@ namespace CalcRapido
                 Sheet sheet = string.IsNullOrEmpty(reference.SheetName)
                     ? currentSheet : target.Sheet.Workbook.FindSheet(reference.SheetName);
                 if (sheet == null) { Unsafe = true; return; }
-                AddCellEdge(sheet.GetCell(reference.Row, reference.Col), target);
+                CellKey key = new CellKey(sheet, reference.Row, reference.Col);
+                AddCellEdge(key, target);
+                CellLocation precedent;
+                if (_locations.TryGetValue(key, out precedent)) target.Precedents.Add(precedent);
                 return;
             }
             RangeNode range = node as RangeNode;
-            if (range != null)
-            {
-                Sheet sheet = string.IsNullOrEmpty(range.SheetName)
-                    ? currentSheet : target.Sheet.Workbook.FindSheet(range.SheetName);
-                if (sheet == null || (!string.IsNullOrEmpty(range.EndSheetName) && range.EndSheetName != range.SheetName))
-                {
-                    Unsafe = true;
-                    return;
-                }
-                _rangeEdges.Add(new RangeEdge
-                {
-                    Sheet = sheet, Row1 = range.R1, Col1 = range.C1,
-                    Row2 = range.R2, Col2 = range.C2, Target = target
-                });
-                long area = (long)(range.R2 - range.R1 + 1) * (range.C2 - range.C1 + 1);
-                if (area <= 200000)
-                {
-                    for (int row = range.R1; row <= range.R2; row++)
-                        for (int col = range.C1; col <= range.C2; col++)
-                        {
-                            Cell cell = sheet.GetCell(row, col);
-                            if (cell != null && cell.IsFormula) target.PrecedentCells.Add(cell);
-                        }
-                }
-                else Unsafe = true;
-                return;
-            }
+            if (range != null) { CollectRange(range, currentSheet, target); return; }
             NameNode name = node as NameNode;
             if (name != null) { Unsafe = true; return; }
             FunctionNode function = node as FunctionNode;
@@ -138,11 +196,10 @@ namespace CalcRapido
             {
                 string upper = (function.Name ?? "").ToUpperInvariant();
                 if (upper == "INDIRECT" || upper == "INDIRECTO" ||
-                    upper == "OFFSET" || upper == "DESREF" ||
-                    upper == "RAND" || upper == "RANDOM" ||
-                    upper == "NOW" || upper == "AHORA" ||
-                    upper == "TODAY" || upper == "HOY")
+                    upper == "OFFSET" || upper == "DESREF")
                     Unsafe = true;
+                else if (IsVolatile(upper) && !Volatiles.Contains(target))
+                    Volatiles.Add(target);
                 foreach (FormulaNode arg in function.Args) Collect(arg, currentSheet, target);
                 return;
             }
@@ -157,6 +214,109 @@ namespace CalcRapido
                 Collect(binary.Right, currentSheet, target);
                 return;
             }
+        }
+
+        /// <summary>
+        /// Funciones que Excel recalcula en cada edición. Se marcan como
+        /// sucias siempre, en vez de desactivar el recálculo incremental.
+        /// </summary>
+        public static bool IsVolatile(string upperName)
+        {
+            switch (upperName)
+            {
+                case "HOY":
+                case "TODAY":
+                case "AHORA":
+                case "NOW":
+                case "ALEATORIO":
+                case "RAND":
+                case "RANDOM":
+                case "ALEATORIO.ENTRE":
+                case "RANDBETWEEN":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private void CollectRange(RangeNode range, Sheet currentSheet, CellLocation target)
+        {
+            Sheet sheet = string.IsNullOrEmpty(range.SheetName)
+                ? currentSheet : target.Sheet.Workbook.FindSheet(range.SheetName);
+            if (sheet == null ||
+                (!string.IsNullOrEmpty(range.EndSheetName) &&
+                 !string.Equals(range.EndSheetName, range.SheetName, StringComparison.OrdinalIgnoreCase)))
+            {
+                Unsafe = true;
+                return;
+            }
+            int row1 = Math.Max(0, Math.Min(range.R1, range.R2));
+            int row2 = Math.Min(ClipRow(sheet), Math.Max(range.R1, range.R2));
+            int col1 = Math.Max(0, Math.Min(range.C1, range.C2));
+            int col2 = Math.Min(ClipCol(sheet), Math.Max(range.C1, range.C2));
+            if (row1 > row2 || col1 > col2) return;
+
+            RangeEdge edge = new RangeEdge();
+            edge.Sheet = sheet;
+            edge.Row1 = row1; edge.Col1 = col1;
+            edge.Row2 = row2; edge.Col2 = col2;
+            edge.Target = target;
+
+            if (col2 - col1 + 1 <= MaxIndexedColumnsPerRange)
+            {
+                Dictionary<int, List<RangeEdge>> byCol;
+                if (!_rangesByColumn.TryGetValue(sheet, out byCol))
+                {
+                    byCol = new Dictionary<int, List<RangeEdge>>();
+                    _rangesByColumn[sheet] = byCol;
+                }
+                for (int col = col1; col <= col2; col++)
+                {
+                    List<RangeEdge> list;
+                    if (!byCol.TryGetValue(col, out list))
+                    {
+                        list = new List<RangeEdge>();
+                        byCol[col] = list;
+                    }
+                    list.Add(edge);
+                }
+            }
+            else
+            {
+                List<RangeEdge> wide;
+                if (!_wideRanges.TryGetValue(sheet, out wide))
+                {
+                    wide = new List<RangeEdge>();
+                    _wideRanges[sheet] = wide;
+                }
+                wide.Add(edge);
+            }
+
+            // Precedentes para el orden topológico: solo las fórmulas que caen
+            // dentro del rango, localizadas por columna.
+            Dictionary<int, List<CellLocation>> columns;
+            if (!_formulasByColumn.TryGetValue(sheet, out columns)) return;
+            foreach (KeyValuePair<int, List<CellLocation>> pair in columns)
+            {
+                if (pair.Key < col1 || pair.Key > col2) continue;
+                List<CellLocation> list = pair.Value;
+                int index = LowerBound(list, row1);
+                for (; index < list.Count && list[index].Row <= row2; index++)
+                    target.Precedents.Add(list[index]);
+            }
+        }
+
+        private static int LowerBound(List<CellLocation> list, int row)
+        {
+            int low = 0;
+            int high = list.Count;
+            while (low < high)
+            {
+                int mid = low + ((high - low) >> 1);
+                if (list[mid].Row < row) low = mid + 1;
+                else high = mid;
+            }
+            return low;
         }
 
         public List<CellLocation> TopologicalOrder(IEnumerable<CellLocation> subset)
@@ -207,26 +367,41 @@ namespace CalcRapido
             Queue<CellLocation> queue = new Queue<CellLocation>();
             foreach (CellLocation location in dirty)
             {
-                if (location == null || location.Cell == null) continue;
+                if (location == null) continue;
                 queue.Enqueue(location);
                 CellLocation own;
-                if (_locations.TryGetValue(location.Cell, out own)) affected.Add(own);
+                if (_locations.TryGetValue(new CellKey(location.Sheet, location.Row, location.Col), out own))
+                    affected.Add(own);
             }
             while (queue.Count > 0)
             {
                 CellLocation dirtyCell = queue.Dequeue();
                 List<CellLocation> direct;
-                if (_cellEdges.TryGetValue(dirtyCell.Cell, out direct))
+                if (_cellEdges.TryGetValue(new CellKey(dirtyCell.Sheet, dirtyCell.Row, dirtyCell.Col), out direct))
                 {
                     foreach (CellLocation target in direct)
                         if (affected.Add(target)) queue.Enqueue(target);
                 }
-                foreach (RangeEdge edge in _rangeEdges)
+                Dictionary<int, List<RangeEdge>> byCol;
+                if (_rangesByColumn.TryGetValue(dirtyCell.Sheet, out byCol))
                 {
-                    if (edge.Sheet != dirtyCell.Sheet) continue;
-                    if (dirtyCell.Row >= edge.Row1 && dirtyCell.Row <= edge.Row2 &&
-                        dirtyCell.Col >= edge.Col1 && dirtyCell.Col <= edge.Col2)
+                    List<RangeEdge> edges;
+                    if (byCol.TryGetValue(dirtyCell.Col, out edges))
                     {
+                        foreach (RangeEdge edge in edges)
+                        {
+                            if (dirtyCell.Row < edge.Row1 || dirtyCell.Row > edge.Row2) continue;
+                            if (affected.Add(edge.Target)) queue.Enqueue(edge.Target);
+                        }
+                    }
+                }
+                List<RangeEdge> wide;
+                if (_wideRanges.TryGetValue(dirtyCell.Sheet, out wide))
+                {
+                    foreach (RangeEdge edge in wide)
+                    {
+                        if (dirtyCell.Col < edge.Col1 || dirtyCell.Col > edge.Col2) continue;
+                        if (dirtyCell.Row < edge.Row1 || dirtyCell.Row > edge.Row2) continue;
                         if (affected.Add(edge.Target)) queue.Enqueue(edge.Target);
                     }
                 }

@@ -47,14 +47,16 @@ namespace CalcRapido
         private FindDialog _findDialog;
         private readonly List<string> _recentFiles = new List<string>();
         private Timer _recoveryTimer;
+        private Timer _calcTimer;
         private DateTime _lastRecoveryAttempt = DateTime.MinValue;
         private volatile bool _recoveryBusy;
         private bool _largeRecoveryWarned;
         private const int BackgroundCalculationCellThreshold = 30000;
-        private Task<Workbook> _backgroundCalc;
-        private System.Threading.CancellationTokenSource _backgroundCalcCts;
-        private int _backgroundCalcEpoch;
-        private bool _backgroundCloning;
+        private const int SmallRecalculationCellLimit = 5000;
+        private const int CalculationBatchSize = 400;
+        private Timer _calcPump;
+        private FormulaEngine.CalculationJob _calcJob;
+        private long _calcJobVersion;
         private bool _recoveryErrorWarned;
         private const long MaxRecoveryCells = 300000;
         private bool _startupComplete;
@@ -492,8 +494,8 @@ namespace CalcRapido
 
         private void RecoveryTick()
         {
-            if (_recoveryBusy || _closing || _syncing || _backgroundCalc != null ||
-                _backgroundCloning || _workbook == null || _grid == null) return;
+            if (_recoveryBusy || _closing || _syncing || _calcJob != null ||
+                _workbook == null || _grid == null) return;
             if (!string.IsNullOrEmpty(RecoveryManager.LastError) && !_recoveryErrorWarned)
             {
                 _recoveryErrorWarned = true;
@@ -892,6 +894,166 @@ namespace CalcRapido
             }
         }
 
+        private void HideRowsTool(bool hidden) { HideLines(hidden, true); }
+
+        private void HideColsTool(bool hidden) { HideLines(hidden, false); }
+
+        private void HideLines(bool hidden, bool rows)
+        {
+            if (_workbook == null) return;
+            Sheet sheet = _workbook.ActiveSheet;
+            if (sheet.IsProtected)
+            {
+                MessageBox.Show(this, "La hoja está protegida. Quita la protección para cambiarla.",
+                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            int from = rows ? _grid.SelectionTop : _grid.SelectionLeft;
+            int to = rows ? _grid.SelectionBottom : _grid.SelectionRight;
+            _undo.PushStructure(_workbook, sheet);
+            if (rows) DataTools.SetRowsHidden(sheet, from, to, hidden);
+            else DataTools.SetColsHidden(sheet, from, to, hidden);
+            _grid.AfterDataTool();
+            _dirty = true;
+            UpdateTitle();
+            _statusLabel.Text = (hidden ? "Ocultas " : "Mostradas ") + (to - from + 1) +
+                (rows ? " filas" : " columnas");
+        }
+
+        private void SortMultiLevelsTool()
+        {
+            if (_workbook == null) return;
+            Sheet sheet = _workbook.ActiveSheet;
+            int top = _grid.SelectionTop, left = _grid.SelectionLeft;
+            int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
+            if (bottom <= top)
+            {
+                MessageBox.Show(this, "Selecciona al menos dos filas para ordenarlas.",
+                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string[] names = new string[right - left + 1];
+            for (int c = 0; c < names.Length; c++) names[c] = AddressUtil.ColumnName(left + c);
+            using (SortLevelsDialog dlg = new SortLevelsDialog(names))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (dlg.Columns == null || dlg.Columns.Length == 0)
+                {
+                    MessageBox.Show(this, "Elige al menos un nivel.", "Mini Excel",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                _undo.PushStructure(_workbook, sheet);
+                DataTools.SortMulti(sheet, top, left, bottom, right, dlg.Columns, dlg.Ascending);
+                _grid.AfterDataTool();
+                _dirty = true;
+                UpdateTitle();
+                _statusLabel.Text = "Ordenado por " + dlg.Columns.Length + " nivel(es)";
+            }
+        }
+
+        private void RemoveDuplicatesTool()
+        {
+            if (_workbook == null) return;
+            Sheet sheet = _workbook.ActiveSheet;
+            int top = _grid.SelectionTop, left = _grid.SelectionLeft;
+            int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
+            if (bottom <= top)
+            {
+                MessageBox.Show(this, "Selecciona el rango con encabezado para quitar duplicados.",
+                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string[] names = new string[right - left + 1];
+            for (int c = 0; c < names.Length; c++) names[c] = AddressUtil.ColumnName(left + c);
+            using (RemoveDuplicatesDialog dlg = new RemoveDuplicatesDialog(names))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                _undo.PushStructure(_workbook, sheet);
+                int removed = DataTools.RemoveDuplicates(sheet, top + 1, left, bottom, right, dlg.Keys);
+                _grid.AfterDataTool();
+                _dirty = true;
+                UpdateTitle();
+                _statusLabel.Text = removed == 0 ? "No había duplicados" :
+                    "Filas duplicadas quitadas: " + removed;
+            }
+        }
+
+        private void TextToColumnsTool()
+        {
+            if (_workbook == null) return;
+            Sheet sheet = _workbook.ActiveSheet;
+            int top = _grid.SelectionTop, left = _grid.SelectionLeft;
+            int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
+            using (TextToColumnsDialog dlg = new TextToColumnsDialog())
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                _undo.PushStructure(_workbook, sheet);
+                int changed = DataTools.TextToColumns(sheet, top, left, bottom, right, dlg.Separator);
+                _grid.AfterDataTool();
+                _dirty = true;
+                UpdateTitle();
+                _statusLabel.Text = changed == 0 ? "No se encontró el separador" :
+                    "Celdas divididas: " + changed;
+            }
+        }
+
+        private void ConditionalFormatTool()
+        {
+            if (_workbook == null) return;
+            Sheet sheet = _workbook.ActiveSheet;
+            using (ConditionalFormatDialog dlg = new ConditionalFormatDialog())
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (string.IsNullOrEmpty(dlg.Value))
+                {
+                    MessageBox.Show(this, "Escribe el valor de la regla.", "Mini Excel",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                PushUndo(true);
+                DataTools.AddConditionalFormat(sheet, _grid.SelectionTop, _grid.SelectionLeft,
+                    _grid.SelectionBottom, _grid.SelectionRight, dlg.Kind, dlg.Operator, dlg.Value, dlg.Style);
+                _dirty = true;
+                _grid.Invalidate();
+                UpdateTitle();
+                _statusLabel.Text = "Formato condicional aplicado";
+            }
+        }
+
+        private void InsertImageTool()
+        {
+            if (_workbook == null) return;
+            using (OpenFileDialog dlg = new OpenFileDialog())
+            {
+                dlg.Title = "Insertar imagen";
+                dlg.Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.bmp;*.gif|Todos los archivos|*.*";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                Sheet sheet = _workbook.ActiveSheet;
+                try
+                {
+                    _undo.PushStructure(_workbook, sheet);
+                    SheetImage image = DataTools.InsertImage(sheet, dlg.FileName,
+                        _grid.ActiveRow, _grid.ActiveCol);
+                    if (image == null)
+                    {
+                        MessageBox.Show(this, "El archivo no es una imagen válida.", "Mini Excel",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+                    _grid.AfterDataTool();
+                    _dirty = true;
+                    UpdateTitle();
+                    _statusLabel.Text = "Imagen insertada";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudo insertar la imagen:\n" + ex.Message,
+                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
         private void ShowFilter()
         {
             if (_grid.SelectionTop != _grid.SelectionBottom)
@@ -1049,10 +1211,23 @@ namespace CalcRapido
         {
             if (_workbook == null) return;
             _undo.Commit(_workbook);
+            // Una edición invalida cualquier cálculo por tandas en curso.
+            if (_calcJob != null) InvalidateBackgroundCalculation();
             if (HasFormulas(_workbook))
             {
                 if (CountCells(_workbook) >= BackgroundCalculationCellThreshold)
-                    ScheduleBackgroundCalculation();
+                {
+                    // Si lo afectado es pequeño, recalcular aquí mismo evita
+                    // clonar el libro entero por cada edición.
+                    bool done = false;
+                    try { done = FormulaEngine.TryRecalculateSmall(_workbook, SmallRecalculationCellLimit); }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                    if (!done) ScheduleBackgroundCalculationDebounced();
+                }
                 else
                 {
                     try { _workbook.Recalculate(); }
@@ -1080,120 +1255,87 @@ namespace CalcRapido
 
         private void InvalidateBackgroundCalculation()
         {
-            _backgroundCalcEpoch++;
-            _backgroundCalc = null;
-            if (_backgroundCalcCts != null)
-            {
-                try { _backgroundCalcCts.Cancel(); } catch { }
-                _backgroundCalcCts = null;
-            }
-            if (_backgroundCloning)
-            {
-                _backgroundCloning = false;
-                SetCalculationInputEnabled(true);
-            }
+            if (_calcTimer != null) _calcTimer.Stop();
+            if (_calcPump != null) _calcPump.Stop();
+            CancelCalculationJob();
         }
 
-        private void SetCalculationInputEnabled(bool enabled)
+        private void CancelCalculationJob()
         {
-            if (IsDisposed) return;
-            _grid.Enabled = enabled;
-            _ribbon.Enabled = enabled;
-            _formulaBox.Enabled = enabled;
-            _nameBox.Enabled = enabled;
-            _tabs.Enabled = enabled;
+            if (_calcJob == null) return;
+            try { _calcJob.Cancel(); } catch { }
+            _calcJob = null;
         }
 
+        /// <summary>
+        /// Calcula por tandas sobre el propio libro: no se clona nada y la
+        /// interfaz sigue respondiendo entre tanda y tanda. Antes se copiaba el
+        /// libro entero (RAM duplicada) y se recalculaba sobre la copia.
+        /// </summary>
         private void ScheduleBackgroundCalculation()
         {
-            if (_workbook == null || _closing || _backgroundCalc != null) return;
-            long version = _workbook.Version;
-            int epoch = ++_backgroundCalcEpoch;
-            Workbook workbook = _workbook;
-            System.Threading.CancellationTokenSource cts =
-                new System.Threading.CancellationTokenSource();
-            _backgroundCalcCts = cts;
-            _backgroundCloning = true;
-            SetCalculationInputEnabled(false);
-            _statusLabel.Text = "Preparando cálculo en segundo plano…";
-            Task<Workbook> task = Task.Factory.StartNew(delegate
+            if (_workbook == null || _closing || _calcJob != null) return;
+            try
             {
-                bool enabled = false;
-                try
-                {
-                    Workbook snapshot = workbook.Clone();
-                    try
-                    {
-                        BeginInvoke(new MethodInvoker(delegate
-                        {
-                            _backgroundCloning = false;
-                            SetCalculationInputEnabled(true);
-                            _statusLabel.Text = "Calculando en segundo plano…";
-                        }));
-                        enabled = true;
-                    }
-                    catch { }
-                    snapshot.Recalculate(cts.Token);
-                    return snapshot;
-                }
-                finally
-                {
-                    if (!enabled)
-                    {
-                        try
-                        {
-                            BeginInvoke(new MethodInvoker(delegate
-                            {
-                                _backgroundCloning = false;
-                                SetCalculationInputEnabled(true);
-                            }));
-                        }
-                        catch { }
-                    }
-                }
-            }, cts.Token);
-            _backgroundCalc = task;
-            task.ContinueWith(delegate(Task<Workbook> completed)
+                _calcJob = FormulaEngine.BeginCalculation(_workbook);
+            }
+            catch (Exception ex)
             {
-                if (!IsHandleCreated || IsDisposed) return;
-                try
-                {
-                    BeginInvoke(new MethodInvoker(delegate
-                    {
-                        FinishBackgroundCalculation(task, completed, version, epoch);
-                    }));
-                }
-                catch { }
-            });
+                _calcJob = null;
+                _statusLabel.Text = "No se pudo preparar el cálculo: " + ex.Message;
+                return;
+            }
+            if (_calcJob == null)
+            {
+                _statusLabel.Text = "Cálculo actualizado";
+                return;
+            }
+            _calcJobVersion = _workbook.Version;
+            _statusLabel.Text = "Calculando…";
+            if (_calcPump == null)
+            {
+                _calcPump = new Timer();
+                _calcPump.Interval = 30;
+                _calcPump.Tick += delegate { PumpCalculation(); };
+            }
+            _calcPump.Start();
         }
 
-        private void FinishBackgroundCalculation(Task<Workbook> task, Task<Workbook> completed,
-                                                long version, int epoch)
+        private void PumpCalculation()
         {
-            if (!ReferenceEquals(_backgroundCalc, task)) return;
-            _backgroundCalc = null;
-            _backgroundCalcCts = null;
-            _backgroundCloning = false;
-            SetCalculationInputEnabled(true);
-            if (_closing || IsDisposed) return;
-            if (epoch != _backgroundCalcEpoch || _workbook == null || _workbook.Version != version)
+            if (_calcJob == null)
             {
-                _statusLabel.Text = "Cálculo descartado por cambios durante el proceso";
-                if (!_closing && _workbook != null && HasFormulas(_workbook))
-                    ScheduleBackgroundCalculation();
+                if (_calcPump != null) _calcPump.Stop();
                 return;
             }
-            if (completed.IsCanceled)
+            if (_closing || IsDisposed || _workbook == null)
             {
-                _statusLabel.Text = "Cálculo en segundo plano cancelado";
+                CancelCalculationJob();
+                if (_calcPump != null) _calcPump.Stop();
                 return;
             }
-            if (completed.IsFaulted || completed.Result == null)
+            if (_workbook.Version != _calcJobVersion)
             {
-                _statusLabel.Text = "No se pudo completar el cálculo en segundo plano";
+                // Hubo ediciones mientras se calculaba: se descarta la tanda y
+                // se vuelve a empezar con lo que quede pendiente.
+                CancelCalculationJob();
+                if (_calcPump != null) _calcPump.Stop();
+                ScheduleBackgroundCalculationDebounced();
                 return;
             }
-            _workbook.AdoptCalculatedSnapshot(completed.Result);
+            bool done;
+            try { done = _calcJob.Step(CalculationBatchSize); }
+            catch (Exception ex)
+            {
+                CancelCalculationJob();
+                if (_calcPump != null) _calcPump.Stop();
+                _statusLabel.Text = "No se pudo completar el cálculo: " + ex.Message;
+                return;
+            }
+            if (!done) return;
+            _calcJob.Complete();
+            _calcJob = null;
+            if (_calcPump != null) _calcPump.Stop();
             _grid.Invalidate();
             UpdateSelectionUi();
             UpdateStats();
@@ -1203,10 +1345,36 @@ namespace CalcRapido
 
         private static bool HasFormulas(Workbook wb)
         {
+            // Con el grafo de dependencias al día no hace falta recorrer el
+            // libro: su lista de fórmulas ya responde la pregunta.
+            if (wb.Dependencies != null && !wb.FormulaGraphDirty && !wb.ForceFullRecalc)
+                return wb.Dependencies.Formulas.Count > 0;
             foreach (Sheet sheet in wb.Sheets)
                 foreach (Cell cell in sheet.Cells.Values)
                     if (cell.IsFormula) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Agrupa una ráfaga de ediciones en un solo cálculo en segundo plano:
+        /// antes se clonaba el libro una vez por pulsación y casi todos los
+        /// resultados se descartaban.
+        /// </summary>
+        private void ScheduleBackgroundCalculationDebounced()
+        {
+            if (IsDisposed) return;
+            if (_calcTimer == null)
+            {
+                _calcTimer = new Timer();
+                _calcTimer.Interval = 180;
+                _calcTimer.Tick += delegate
+                {
+                    _calcTimer.Stop();
+                    ScheduleBackgroundCalculation();
+                };
+            }
+            _calcTimer.Stop();
+            _calcTimer.Start();
         }
 
         private void UpdateSelectionUi()
@@ -1838,6 +2006,21 @@ namespace CalcRapido
                 case "autosum": _grid.AutoSum(); break;
                 case "sortasc": _grid.SortSelection(true); break;
                 case "sortdesc": _grid.SortSelection(false); break;
+                case "sortmulti": SortMultiLevelsTool(); break;
+                case "removedup": RemoveDuplicatesTool(); break;
+                case "textcolumns": TextToColumnsTool(); break;
+                case "condformat": ConditionalFormatTool(); break;
+                case "hiderows": HideRowsTool(true); break;
+                case "showrows": HideRowsTool(false); break;
+                case "hidecols": HideColsTool(true); break;
+                case "showcols": HideColsTool(false); break;
+                case "insertimage": InsertImageTool(); break;
+                case "formatpainter":
+                    _grid.StartFormatPainter();
+                    _statusLabel.Text = "Copiar formato: elige el destino";
+                    break;
+                case "pastvalues": _grid.PasteSpecial(true, false); break;
+                case "pastformats": _grid.PasteSpecial(false, true); break;
                 case "insertrow": _grid.InsertRow(); break;
                 case "insertcol": _grid.InsertColumn(); break;
                 case "deleterow": _grid.DeleteRow(); break;
@@ -1878,7 +2061,6 @@ namespace CalcRapido
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (_backgroundCloning) return true;
             Keys key = keyData & Keys.KeyCode;
             bool ctrl = (keyData & Keys.Control) != 0;
             bool shift = (keyData & Keys.Shift) != 0;

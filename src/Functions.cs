@@ -200,6 +200,10 @@ namespace CalcRapido
             AddAlias(d, "VALUE", "VALOR");
             AddAlias(d, "REPT", "REPETIR");
             AddAlias(d, "SUBSTITUTE", "SUSTITUIR");
+            AddAlias(d, "REPLACE", "REEMPLAZAR");
+            AddAlias(d, "CLEAN", "LIMPIAR");
+            AddAlias(d, "FACT");
+            AddAlias(d, "ISOWEEKNUM", "NUM.DE.SEMANA.ISO");
             AddAlias(d, "FIND", "ENCONTRAR");
             AddAlias(d, "SEARCH", "HALLAR");
             AddAlias(d, "EXACT", "IGUAL");
@@ -253,6 +257,11 @@ namespace CalcRapido
             AddAlias(d, "HYPERLINK", "HIPERVINCULO");
             AddAlias(d, "MODE", "MODA");
             AddAlias(d, "WEEKNUM", "NUM.DE.SEMANA");
+            AddAlias(d, "RATE", "TASA");
+            AddAlias(d, "DAYS360", "DIAS360");
+            AddAlias(d, "FREQUENCY", "FRECUENCIA");
+            AddAlias(d, "FORECAST", "PRONOSTICO");
+            AddAlias(d, "FORECAST.LINEAR", "PRONOSTICO.LINEAL");
             AddAlias(d, "SUMSQ", "SUMA.CUADRADOS");
             AddAlias(d, "CORREL", "COEF.DE.CORREL");
             AddAlias(d, "CHOOSE", "ELEGIR");
@@ -517,6 +526,10 @@ namespace CalcRapido
                 case "VALUE": return FnValue(n, ctx);
                 case "REPT": return FnRept(n, ctx);
                 case "SUBSTITUTE": return FnSubstitute(n, ctx);
+                case "REPLACE": return FnReplace(n, ctx);
+                case "CLEAN": return FnClean(n, ctx);
+                case "FACT": return FnFact(n, ctx);
+                case "ISOWEEKNUM": return FnIsoWeekNum(n, ctx);
                 case "FIND": return FnFind(n, ctx, true);
                 case "SEARCH": return FnFind(n, ctx, false);
                 case "EXACT": return FnExact(n, ctx);
@@ -570,10 +583,86 @@ namespace CalcRapido
                 case "HYPERLINK": return FnHyperlink(n, ctx);
                 case "MODE": return FnMode(n, ctx);
                 case "WEEKNUM": return FnWeekNum(n, ctx);
+                case "RATE": return FnRate(n, ctx);
+                case "DAYS360": return FnDays360(n, ctx);
+                case "FREQUENCY": return FnFrequency(n, ctx);
+                case "FORECAST":
+                case "FORECAST.LINEAR": return FnForecast(n, ctx);
                 case "SUMSQ": return FnSumSq(n, ctx);
                 case "CORREL": return FnCorrel(n, ctx);
                 default: return CellValue.FromError(Errors.Name);
             }
+        }
+
+        /// <summary>
+        /// REEMPLAZAR(texto; posición; núm_caracteres; nuevo_texto)
+        /// </summary>
+        private static CellValue FnReplace(FunctionNode n, EvalContext ctx)
+        {
+            string text, newText;
+            double start, count;
+            CellValue err = CellValue.Empty;
+            if (WrongArgs(n, 4, 4) ||
+                !GetText(n, 0, ctx, out text, out err) ||
+                !GetNumber(n, 1, ctx, out start, out err) ||
+                !GetNumber(n, 2, ctx, out count, out err) ||
+                !GetText(n, 3, ctx, out newText, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            int position = (int)Math.Truncate(start);
+            int length = (int)Math.Truncate(count);
+            if (position < 1 || length < 0) return CellValue.FromError(Errors.Value);
+            int index = Math.Min(position - 1, text.Length);
+            int remove = Math.Min(length, text.Length - index);
+            return CellValue.FromText(text.Substring(0, index) + newText + text.Substring(index + remove));
+        }
+
+        /// <summary>LIMPIAR(texto): quita los caracteres de control (0-31).</summary>
+        private static CellValue FnClean(FunctionNode n, EvalContext ctx)
+        {
+            string text;
+            CellValue err = CellValue.Empty;
+            if (WrongArgs(n, 1, 1) || !GetText(n, 0, ctx, out text, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            StringBuilder sb = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+                if (text[i] >= 32) sb.Append(text[i]);
+            return CellValue.FromText(sb.ToString());
+        }
+
+        /// <summary>FACT(número): factorial exacto hasta 170.</summary>
+        private static CellValue FnFact(FunctionNode n, EvalContext ctx)
+        {
+            double value;
+            CellValue err = CellValue.Empty;
+            if (WrongArgs(n, 1, 1) || !GetNumber(n, 0, ctx, out value, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            int k = (int)Math.Truncate(value);
+            if (k < 0 || k > 170) return CellValue.FromError(Errors.Num);
+            double result = 1;
+            for (int i = 2; i <= k; i++) result *= i;
+            return CellValue.FromNumber(result);
+        }
+
+        /// <summary>NUM.DE.SEMANA.ISO(fecha): semana ISO 8601 (lunes a domingo).</summary>
+        private static CellValue FnIsoWeekNum(FunctionNode n, EvalContext ctx)
+        {
+            double serial;
+            CellValue err = CellValue.Empty;
+            if (WrongArgs(n, 1, 1) || !GetNumber(n, 0, ctx, out serial, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            double day = Math.Floor(serial);
+            if (day < 1 || day > 2958465) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(IsoWeekNumber(DateTime.FromOADate(day)));
+        }
+
+        private static int IsoWeekNumber(DateTime date)
+        {
+            int dow = ((int)date.DayOfWeek + 6) % 7;              // lunes = 0
+            DateTime thursday = date.AddDays(3 - dow);            // el jueves fija la semana
+            DateTime firstJanuary = new DateTime(thursday.Year, 1, 1);
+            int firstDow = ((int)firstJanuary.DayOfWeek + 6) % 7;
+            DateTime firstThursday = firstJanuary.AddDays((3 - firstDow + 7) % 7);
+            return ((thursday - firstThursday).Days / 7) + 1;
         }
 
         private static CellValue FnIf(FunctionNode n, EvalContext ctx)
@@ -2630,6 +2719,170 @@ namespace CalcRapido
             return CellValue.FromNumber(num / Math.Sqrt(dx * dy));
         }
 
+        /// <summary>TASA(nper; pago; va; [vf]; [tipo]; [estimación]): tipo de interés por periodo.</summary>
+        private static CellValue FnRate(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 3, 6)) return CellValue.FromError(Errors.Value);
+            double nper, pmt, pv, fv = 0, type = 0, guess = 0.1;
+            CellValue err = CellValue.Empty;
+            if (!GetNumber(n, 0, ctx, out nper, out err) ||
+                !GetNumber(n, 1, ctx, out pmt, out err) ||
+                !GetNumber(n, 2, ctx, out pv, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            if (n.Args.Count >= 4 && !GetNumber(n, 3, ctx, out fv, out err)) return err;
+            if (n.Args.Count >= 5 && !GetNumber(n, 4, ctx, out type, out err)) return err;
+            if (n.Args.Count >= 6 && !GetNumber(n, 5, ctx, out guess, out err)) return err;
+            if (nper <= 0) return CellValue.FromError(Errors.Num);
+            double rate;
+            if (!TrySolveRate(nper, pmt, pv, fv, type, guess, out rate))
+                return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(rate);
+        }
+
+        private static double RateEquation(double rate, double nper, double pmt, double pv, double fv, double type)
+        {
+            if (Math.Abs(rate) < 1e-12) return pv + pmt * nper + fv;
+            double growth = Math.Pow(1 + rate, nper);
+            return pv * growth + pmt * (1 + rate * type) * (growth - 1) / rate + fv;
+        }
+
+        private static bool TrySolveRate(double nper, double pmt, double pv, double fv, double type,
+                                         double guess, out double rate)
+        {
+            rate = guess;
+            if (rate <= -0.999999 || double.IsNaN(rate)) rate = 0.1;
+            // Newton con derivada numérica.
+            for (int i = 0; i < 80; i++)
+            {
+                double f = RateEquation(rate, nper, pmt, pv, fv, type);
+                if (double.IsNaN(f) || double.IsInfinity(f)) break;
+                if (Math.Abs(f) < 1e-10) return true;
+                double step = Math.Max(1e-7, Math.Abs(rate) * 1e-6);
+                double f2 = RateEquation(rate + step, nper, pmt, pv, fv, type);
+                double derivative = (f2 - f) / step;
+                if (double.IsNaN(derivative) || Math.Abs(derivative) < 1e-14) break;
+                double next = rate - f / derivative;
+                if (next <= -0.999999) next = (rate - 0.999999) / 2;
+                if (double.IsNaN(next) || double.IsInfinity(next)) break;
+                bool converged = Math.Abs(next - rate) < 1e-12;
+                rate = next;
+                if (converged) return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < 1e-6;
+            }
+            // Bisección de respaldo entre -99,99 % y un valor absurdo alto.
+            double low = -0.999999, high = 1.0;
+            double fLow = RateEquation(low, nper, pmt, pv, fv, type);
+            double fHigh = RateEquation(high, nper, pmt, pv, fv, type);
+            for (int i = 0; i < 32 && !(fLow < 0 != fHigh < 0); i++)
+            {
+                high *= 10;
+                fHigh = RateEquation(high, nper, pmt, pv, fv, type);
+            }
+            if (double.IsNaN(fLow) || double.IsNaN(fHigh) || (fLow < 0) == (fHigh < 0)) return false;
+            for (int i = 0; i < 200; i++)
+            {
+                double mid = (low + high) / 2;
+                double fMid = RateEquation(mid, nper, pmt, pv, fv, type);
+                if (Math.Abs(fMid) < 1e-10) { rate = mid; return true; }
+                if ((fMid < 0) == (fLow < 0)) { low = mid; fLow = fMid; }
+                else { high = mid; fHigh = fMid; }
+            }
+            rate = (low + high) / 2;
+            return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < 1e-6;
+        }
+
+        /// <summary>DIAS360(inicio; fin; [método]): días entre fechas con año de 360 días.</summary>
+        private static CellValue FnDays360(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            double startSerial, endSerial;
+            bool european = false;
+            CellValue err = CellValue.Empty;
+            if (!GetNumber(n, 0, ctx, out startSerial, out err) ||
+                !GetNumber(n, 1, ctx, out endSerial, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            if (n.Args.Count >= 3 && !GetBool(n, 2, ctx, out european, out err)) return err;
+            DateTime start = DateTime.FromOADate(Math.Floor(startSerial));
+            DateTime end = DateTime.FromOADate(Math.Floor(endSerial));
+            int startDay = start.Day;
+            int endDay = end.Day;
+            if (european)
+            {
+                if (startDay == 31) startDay = 30;
+                if (endDay == 31) endDay = 30;
+            }
+            else
+            {
+                bool startIsLast = startDay == DateTime.DaysInMonth(start.Year, start.Month);
+                if (startIsLast) startDay = 30;
+                if (endDay == 31 && startDay >= 30) endDay = 30;
+            }
+            int days = (end.Year - start.Year) * 360 + (end.Month - start.Month) * 30 + (endDay - startDay);
+            return CellValue.FromNumber(days);
+        }
+
+        /// <summary>FRECUENCIA(datos; grupos): cuenta valores por intervalos (matriz vertical).</summary>
+        private static CellValue FnFrequency(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue data = Arg(n, 0, ctx);
+            if (data.IsError) return data;
+            CellValue binsValue = Arg(n, 1, ctx);
+            if (binsValue.IsError) return binsValue;
+            Matrix dataMatrix = ToMatrix(data, ctx);
+            Matrix binsMatrix = ToMatrix(binsValue, ctx);
+            List<double> values = new List<double>();
+            foreach (CellValue v in dataMatrix.Cells)
+                if (v.Kind == ValueKind.Number) values.Add(v.Number);
+            List<double> bounds = new List<double>();
+            foreach (CellValue v in binsMatrix.Cells)
+                if (v.Kind == ValueKind.Number) bounds.Add(v.Number);
+            if (bounds.Count == 0 || bounds.Count > 1000) return CellValue.FromError(Errors.Value);
+            bounds.Sort();
+            List<CellValue> result = new List<CellValue>(bounds.Count + 1);
+            for (int i = 0; i <= bounds.Count; i++)
+            {
+                double low = i == 0 ? double.NegativeInfinity : bounds[i - 1];
+                double high = i == bounds.Count ? double.PositiveInfinity : bounds[i];
+                int count = 0;
+                foreach (double v in values)
+                    if (v > low && v <= high) count++;
+                result.Add(CellValue.FromNumber(count));
+            }
+            return CellValue.FromArray(result, result.Count, 1);
+        }
+
+        /// <summary>PRONOSTICO(x; valores_y_conocidos; valores_x_conocidos): regresión lineal.</summary>
+        private static CellValue FnForecast(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            double x;
+            CellValue err = CellValue.Empty;
+            if (!GetNumber(n, 0, ctx, out x, out err))
+                return err.IsError ? err : CellValue.FromError(Errors.Value);
+            CellValue ysValue = Arg(n, 1, ctx);
+            if (ysValue.IsError) return ysValue;
+            CellValue xsValue = Arg(n, 2, ctx);
+            if (xsValue.IsError) return xsValue;
+            Matrix ys = ToMatrix(ysValue, ctx);
+            Matrix xs = ToMatrix(xsValue, ctx);
+            if (ys.Cells.Count != xs.Cells.Count) return CellValue.FromError(Errors.NA);
+            double sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            int count = 0;
+            for (int i = 0; i < ys.Cells.Count; i++)
+            {
+                if (ys.Cells[i].Kind != ValueKind.Number || xs.Cells[i].Kind != ValueKind.Number) continue;
+                double xv = xs.Cells[i].Number, yv = ys.Cells[i].Number;
+                sumX += xv; sumY += yv; sumXY += xv * yv; sumXX += xv * xv;
+                count++;
+            }
+            if (count < 2) return CellValue.FromError(Errors.NA);
+            double denominator = count * sumXX - sumX * sumX;
+            if (Math.Abs(denominator) < 1e-12) return CellValue.FromError(Errors.Div0);
+            double slope = (count * sumXY - sumX * sumY) / denominator;
+            double intercept = (sumY - slope * sumX) / count;
+            return CellValue.FromNumber(slope * x + intercept);
+        }
+
         private static bool ValuesEqual(CellValue a, CellValue b)
         {
             if (a.IsError || b.IsError) return false;
@@ -3092,6 +3345,14 @@ namespace CalcRapido
             Add(l, "NUM.DE.SEMANA", "NUM.DE.SEMANA(fecha; [tipo])", "Fecha", "Devuelve el número de semana.");
             Add(l, "SUMA.CUADRADOS", "SUMA.CUADRADOS(número1; ...)", "Matemáticas", "Suma los cuadrados.");
             Add(l, "COEF.DE.CORREL", "COEF.DE.CORREL(matriz1; matriz2)", "Estadística", "Calcula la correlación.");
+            Add(l, "REEMPLAZAR", "REEMPLAZAR(texto; posición; núm_caracteres; nuevo_texto)", "Texto", "Sustituye caracteres de un texto por otro texto.");
+            Add(l, "LIMPIAR", "LIMPIAR(texto)", "Texto", "Quita del texto los caracteres no imprimibles.");
+            Add(l, "FACT", "FACT(número)", "Matemáticas", "Devuelve el factorial de un número.");
+            Add(l, "NUM.DE.SEMANA.ISO", "NUM.DE.SEMANA.ISO(fecha)", "Fecha", "Devuelve el número de semana ISO 8601.");
+            Add(l, "TASA", "TASA(nper; pago; va; [vf]; [tipo]; [estimación])", "Financiera", "Calcula el tipo de interés de una inversión.");
+            Add(l, "DIAS360", "DIAS360(inicio; fin; [método])", "Fecha", "Días entre fechas con año de 360 días.");
+            Add(l, "FRECUENCIA", "FRECUENCIA(datos; grupos)", "Estadística", "Cuenta valores por intervalos.");
+            Add(l, "PRONOSTICO", "PRONOSTICO(x; valores_y; valores_x)", "Estadística", "Calcula un valor por regresión lineal.");
             return l;
         }
     }

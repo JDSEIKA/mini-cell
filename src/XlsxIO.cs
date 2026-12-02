@@ -347,14 +347,8 @@ namespace CalcRapido
             try
             {
                 byte[] bytes = ReadEntryBytes(entry, MaxEntryBytes);
-                XmlReaderSettings settings = new XmlReaderSettings();
-                settings.DtdProcessing = DtdProcessing.Prohibit;
-                settings.XmlResolver = null;
-                settings.MaxCharactersInDocument = MaxXmlCharacters;
-                settings.MaxCharactersFromEntities = 0;
                 using (MemoryStream s = new MemoryStream(bytes, false))
-                using (XmlReader reader = XmlReader.Create(s, settings))
-                    return XDocument.Load(reader, LoadOptions.None);
+                    return SafeXml.Load(s, MaxXmlCharacters);
             }
             catch (XmlException ex)
             {
@@ -834,13 +828,8 @@ namespace CalcRapido
             Sheet sheet = new Sheet(wb, MakeUniqueName(wb, name));
             try
             {
-                XmlReaderSettings settings = new XmlReaderSettings();
-                settings.DtdProcessing = DtdProcessing.Prohibit;
-                settings.XmlResolver = null;
-                settings.MaxCharactersInDocument = MaxXmlCharacters;
-                settings.MaxCharactersFromEntities = 0;
                 using (Stream input = entry.Open())
-                using (XmlReader reader = XmlReader.Create(input, settings))
+                using (XmlReader reader = SafeXml.CreateReader(input, MaxXmlCharacters))
                 {
                     int rowIndex = 0;
                     int cells = 0;

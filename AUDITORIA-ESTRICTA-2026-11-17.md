@@ -1,4 +1,4 @@
-# Auditoría estricta — Mini Excel Beta 0.0.19
+# Auditoría estricta — instantánea de Mini Excel Beta 0.0.19
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  

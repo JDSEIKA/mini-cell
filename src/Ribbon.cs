@@ -712,6 +712,22 @@ namespace CalcRapido
             AddButton(dataTools, "clearformat", "Borrar formato", IconKind.Close, false, 2, 0, 1, 1);
             dataTools.Finish();
 
+            RibbonGroup advanced = NewGroup(data, "Herramientas de datos");
+            AddButton(advanced, "sortmulti", "Ordenar por niveles", IconKind.SortAsc, true, 0, 0, 2, 3);
+            AddButton(advanced, "removedup", "Quitar duplicados", IconKind.Table, false, 2, 0, 1, 1);
+            AddButton(advanced, "textcolumns", "Texto en columnas", IconKind.Grid, false, 2, 1, 1, 1);
+            AddButton(advanced, "condformat", "Formato condicional", IconKind.Filter, false, 2, 2, 1, 1);
+            AddButton(advanced, "hiderows", "Ocultar filas", IconKind.DeleteRow, false, 3, 0, 1, 1);
+            AddButton(advanced, "showrows", "Mostrar filas", IconKind.InsertRow, false, 3, 1, 1, 1);
+            AddButton(advanced, "hidecols", "Ocultar columnas", IconKind.DeleteCol, false, 3, 2, 1, 1);
+            AddButton(advanced, "showcols", "Mostrar columnas", IconKind.InsertCol, false, 4, 0, 1, 1);
+            AddButton(advanced, "insertimage", "Insertar imagen", IconKind.None, false, 4, 1, 1, 1,
+                false, false, "IMG");
+            AddButton(advanced, "formatpainter", "Copiar formato", IconKind.FormatPainter, false, 4, 2, 1, 1);
+            AddButton(advanced, "pastvalues", "Pegar solo valores", IconKind.Paste, false, 5, 0, 1, 1);
+            AddButton(advanced, "pastformats", "Pegar solo formato", IconKind.Copy, false, 5, 1, 1, 1);
+            advanced.Finish();
+
             List<RibbonGroup> view = new List<RibbonGroup>();
             _tabGroups[4] = view;
             RibbonGroup show = NewGroup(view, "Mostrar");
@@ -844,9 +860,9 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.19\r\n" +
+                "Mini Excel · Beta 0.0.20\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
-                "Arranque típico: 0,3 s · 457 KB · sin dependencias externas\r\n" +
+                "Arranque típico: 0,3 s · 606 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +
                 "Atajos principales\r\n" +
                 "Ctrl+S  Guardar          Ctrl+O  Abrir\r\n" +

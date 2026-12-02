@@ -21,6 +21,14 @@ namespace CalcRapido
             TestLookup();
             TestDates();
             TestIncrementalCalculation();
+            TestIncrementalMatchesFull();
+            TestCalculationJob();
+            TestSpillRetention();
+            TestOdsTrailingEmptyRows();
+            TestNewFunctions();
+            TestFinancialAndRangeFunctions();
+            TestDataTools();
+            TestCsvDate1904();
             TestDeltaUndo();
             TestSnapshotAdoption();
             TestStructuralUndo();
@@ -53,10 +61,11 @@ namespace CalcRapido
 
         private static CellValue Calc(Workbook wb, string formula)
         {
-            Cell c = wb.ActiveSheet.GetOrCreate(500, 20);
-            c.SetInput(formula);
+            // Se pasa por Sheet.SetInput (no por Cell.SetInput) para que el
+            // grafo de dependencias se entere del cambio de fórmula.
+            wb.ActiveSheet.SetInput(500, 20, formula);
             wb.Recalculate();
-            return c.Value;
+            return wb.ActiveSheet.GetCell(500, 20).Value;
         }
 
         private static void Check(string name, string expected, string actual)
@@ -433,6 +442,323 @@ namespace CalcRapido
             {
                 try { Directory.Delete(dir, true); } catch { }
             }
+        }
+
+        /// <summary>
+        /// Hallazgo 2 de la auditoría: una edición ajena no debe borrar los
+        /// resultados derramados de otras fórmulas.
+        /// </summary>
+        private static void TestSpillRetention()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=SECUENCIA(3)");
+            s.SetNumber(0, 3, 10);
+            s.SetInput(1, 3, "=D1+1");
+            wb.Recalculate();
+            Check("derrame: primera celda", "1", s.GetCell(0, 0).Value.ToDisplayString());
+            CheckNum("derrame: segunda celda", 2, s.GetCell(1, 0).Value);
+            CheckNum("derrame: tercera celda", 3, s.GetCell(2, 0).Value);
+            s.SetNumber(0, 3, 20);
+            wb.Recalculate();
+            CheckNum("derrame: sobrevive a una edición ajena", 3, s.GetCell(2, 0).Value);
+            CheckNum("derrame: fórmula ajena recalculada", 21, s.GetCell(1, 3).Value);
+            s.SetNumber(1, 0, 99);
+            wb.Recalculate();
+            CheckErr("derrame: escribir encima avisa del conflicto", Errors.Spill, s.GetCell(0, 0).Value);
+        }
+
+        /// <summary>
+        /// El cálculo por tandas (el que usa la ventana para libros grandes) debe
+        /// dar exactamente lo mismo que un recálculo completo.
+        /// </summary>
+        private static void TestCalculationJob()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 10; r++) s.SetNumber(r, 0, r + 1);
+            s.SetInput(0, 1, "=A1*2");
+            s.SetInput(1, 1, "=SUMA(A1:A10)");
+            s.SetInput(2, 1, "=B1+B2");
+            s.SetInput(3, 1, "=B3*3");
+            wb.Recalculate();
+            s.SetNumber(4, 0, 100);
+            FormulaEngine.CalculationJob job = FormulaEngine.BeginCalculation(wb);
+            Check("job: se prepara", "True", (job != null).ToString());
+            if (job != null)
+            {
+                int guard = 0;
+                bool finished = false;
+                while (!finished && guard++ < 1000) finished = job.Step(2);
+                job.Complete();
+            }
+            Workbook copy = wb.Clone();
+            copy.Recalculate();
+            Check("job == recálculo completo", Snapshot(copy), Snapshot(wb));
+
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetNumber(0, 0, 1);
+            s2.SetInput(0, 1, "=A1+1");
+            wb2.Recalculate();
+            s2.SetNumber(0, 0, 5);
+            FormulaEngine.CalculationJob pending = FormulaEngine.BeginCalculation(wb2);
+            if (pending != null) pending.Step(0);
+            if (pending != null) pending.Cancel();
+            wb2.Recalculate();
+            CheckNum("job cancelado y recalculado", 6, s2.GetCell(0, 1).Value);
+        }
+
+        /// <summary>
+        /// Hallazgo 1: tras ediciones aleatorias el resultado incremental debe
+        /// ser idéntico al del recálculo completo.
+        /// </summary>
+        private static void TestIncrementalMatchesFull()
+        {
+            int mismatches = 0;
+            string firstMismatch = null;
+            for (int seed = 0; seed < 25 && firstMismatch == null; seed++)
+            {
+                Workbook wb = Book();
+                Sheet s = wb.Sheets[0];
+                for (int row = 0; row < 8; row++)
+                    for (int col = 0; col < 4; col++)
+                        s.SetNumber(row, col, (row + 1) * 10 + col);
+                s.SetInput(0, 5, "=A1*2");
+                s.SetInput(1, 5, "=A9+1");
+                s.SetInput(2, 5, "=SUMA(A1:A20)");
+                s.SetInput(3, 5, "=SUMA(A:A)");
+                s.SetInput(4, 5, "=F1+F2+F3+F4");
+                s.SetInput(7, 7, "=SECUENCIA(3)");
+                wb.Recalculate();
+                Random random = new Random(seed);
+                for (int step = 0; step < 60; step++)
+                {
+                    int row = random.Next(0, 24);
+                    int col = random.Next(0, 4);
+                    if (random.Next(5) == 0) s.SetInput(row, col, "");
+                    else s.SetNumber(row, col, random.Next(0, 100));
+                    wb.Recalculate();
+                    string incremental = Snapshot(wb);
+                    Workbook copy = wb.Clone();
+                    copy.Recalculate();
+                    string full = Snapshot(copy);
+                    if (incremental != full)
+                    {
+                        mismatches++;
+                        firstMismatch = "semilla " + seed + ", paso " + step +
+                            "\n    incremental: " + incremental +
+                            "\n    completo:    " + full;
+                        break;
+                    }
+                }
+            }
+            Check("incremental == completo", "0", mismatches.ToString());
+            if (firstMismatch != null) _failures.Add("incremental == completo -> " + firstMismatch);
+        }
+
+        private static string Snapshot(Workbook wb)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            foreach (Sheet sheet in wb.Sheets)
+            {
+                sb.Append(sheet.Name).Append('|');
+                foreach (CellEntry entry in sheet.Cells.Entries)
+                {
+                    string text = entry.Cell.Value.ToDisplayString();
+                    if (text.Length == 0) continue;
+                    sb.Append(entry.Row).Append(',').Append(entry.Col).Append('=').Append(text).Append(';');
+                }
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Hallazgo 3: LibreOffice termina las hojas con filas vacías
+        /// repetidas; no deben agotar el presupuesto de celdas del lector.
+        /// </summary>
+        private static void TestOdsTrailingEmptyRows()
+        {
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mini-ods-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(dir);
+                string path = Path.Combine(dir, "repetido.ods");
+                string xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                    "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\"" +
+                    " xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\"" +
+                    " xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" office:version=\"1.2\">" +
+                    "<office:body><office:spreadsheet><table:table table:name=\"Hoja1\">" +
+                    "<table:table-row><table:table-cell office:value-type=\"float\" office:value=\"42\">" +
+                    "<text:p>42</text:p></table:table-cell></table:table-row>" +
+                    "<table:table-row table:number-rows-repeated=\"1048576\">" +
+                    "<table:table-cell table:number-columns-repeated=\"16384\"/></table:table-row>" +
+                    "</table:table></office:spreadsheet></office:body></office:document-content>";
+                using (System.IO.Compression.ZipArchive zip =
+                    System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create))
+                {
+                    System.IO.Compression.ZipArchiveEntry entry = zip.CreateEntry("content.xml");
+                    using (Stream stream = entry.Open())
+                    {
+                        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(xml);
+                        stream.Write(bytes, 0, bytes.Length);
+                    }
+                }
+                Workbook loaded = OdsIO.Load(path);
+                CheckNum("ods: filas vacías repetidas no agotan el tope", 42,
+                    loaded.Sheets[0].GetCell(0, 0).Value);
+            }
+            catch (Exception ex)
+            {
+                _failed++;
+                _failures.Add("ODS filas repetidas: " + ex.Message);
+            }
+            finally
+            {
+                try { Directory.Delete(dir, true); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// Funciones que faltaban según la auditoría: REEMPLAZAR, LIMPIAR,
+        /// FACT y NUM.DE.SEMANA.ISO.
+        /// </summary>
+        private static void TestNewFunctions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            Check("REEMPLAZAR en medio", "aXef", Calc(wb, "=REEMPLAZAR(\"abcdef\";2;3;\"X\")").ToDisplayString());
+            Check("REEMPLAZAR al final", "abcx", Calc(wb, "=REEMPLAZAR(\"abc\";5;1;\"x\")").ToDisplayString());
+            Check("REEMPLAZAR borrando", "adef", Calc(wb, "=REEMPLAZAR(\"abcdef\";2;2;\"\")").ToDisplayString());
+            s.SetTextLiteral(10, 0, "a\tb\nc");
+            Check("LIMPIAR", "abc", Calc(wb, "=LIMPIAR(A11)").ToDisplayString());
+            CheckNum("FACT 5", 120, Calc(wb, "=FACT(5)"));
+            CheckNum("FACT 0", 1, Calc(wb, "=FACT(0)"));
+            CheckErr("FACT negativo", Errors.Num, Calc(wb, "=FACT(-1)"));
+            CheckNum("semana ISO 2021-01-03", 53, Calc(wb, "=NUM.DE.SEMANA.ISO(FECHA(2021;1;3))"));
+            CheckNum("semana ISO 2021-01-04", 1, Calc(wb, "=NUM.DE.SEMANA.ISO(FECHA(2021;1;4))"));
+            CheckNum("semana ISO 2022-01-01", 52, Calc(wb, "=NUM.DE.SEMANA.ISO(FECHA(2022;1;1))"));
+        }
+
+        /// <summary>
+        /// El CSV no debe corregir el calendario 1904 solo en las fórmulas: en
+        /// memoria los seriales ya están en el calendario de 1900.
+        /// </summary>
+        private static void TestCsvDate1904()
+        {
+            Workbook wb = Book();
+            wb.Date1904 = true;
+            Sheet s = wb.Sheets[0];
+            CellStyle date = new CellStyle();
+            date.Format = NumberFormatKind.Date;
+            s.SetNumber(0, 0, 1462);
+            s.SetStyle(0, 0, date);
+            s.SetInput(1, 0, "=A1+1");
+            s.SetStyle(1, 0, date);
+            wb.Recalculate();
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-1904-" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                FileIO.Save(wb, path);
+                string[] lines = File.ReadAllLines(path);
+                Check("csv 1904: fecha literal", "1904-01-01", lines.Length > 0 ? lines[0] : "");
+                Check("csv 1904: fórmula de fecha", "1904-01-02", lines.Length > 1 ? lines[1] : "");
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// TASA, DIAS360, FRECUENCIA y PRONOSTICO, las que faltaban según la
+        /// auditoría.
+        /// </summary>
+        private static void TestFinancialAndRangeFunctions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(20, 0, 12);
+            s.SetInput(20, 1, "=PAGO(0.03;12;1000)");
+            s.SetNumber(20, 2, 1000);
+            CheckNum("TASA recupera el 3 %", 0.03, Calc(wb, "=TASA(A21;B21;C21)"));
+            CheckNum("DIAS360 31-ene a 31-mar", 60,
+                Calc(wb, "=DIAS360(FECHA(2024;1;31);FECHA(2024;3;31))"));
+            CheckNum("DIAS360 EE. UU. 29-feb a 31-mar", 30,
+                Calc(wb, "=DIAS360(FECHA(2024;2;29);FECHA(2024;3;31))"));
+            CheckNum("DIAS360 europeo 29-feb a 31-mar", 31,
+                Calc(wb, "=DIAS360(FECHA(2024;2;29);FECHA(2024;3;31);1)"));
+
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            for (int i = 0; i < 6; i++) s2.SetNumber(i, 1, i + 1);
+            s2.SetNumber(0, 2, 2);
+            s2.SetNumber(1, 2, 4);
+            s2.SetInput(0, 4, "=FRECUENCIA(B1:B6;C1:C2)");
+            for (int i = 0; i < 4; i++)
+            {
+                s2.SetNumber(i, 6, i + 1);
+                s2.SetNumber(i, 7, (i + 1) * 2);
+            }
+            wb2.Recalculate();
+            Check("FRECUENCIA: primer grupo", "2", s2.GetCell(0, 4).Value.ToDisplayString());
+            CheckNum("FRECUENCIA: segundo grupo", 2, s2.GetCell(1, 4).Value);
+            CheckNum("FRECUENCIA: tercer grupo", 2, s2.GetCell(2, 4).Value);
+            CheckNum("PRONOSTICO", 10, Calc(wb2, "=PRONOSTICO(5;H1:H4;G1:G4)"));
+        }
+
+        /// <summary>
+        /// Herramientas de datos: quitar duplicados, texto en columnas, ordenar
+        /// por varios niveles, ocultar filas y crear formato condicional.
+        /// </summary>
+        private static void TestDataTools()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(1, 0, "uno"); s.SetNumber(1, 1, 1);
+            s.SetInput(2, 0, "dos"); s.SetNumber(2, 1, 2);
+            s.SetInput(3, 0, "uno"); s.SetNumber(3, 1, 3);
+            int removed = DataTools.RemoveDuplicates(s, 1, 0, 3, 1, new bool[] { true, false });
+            Check("duplicados: filas quitadas", "1", removed.ToString());
+            Check("duplicados: queda la primera", "uno", s.GetCell(1, 0).Value.ToDisplayString());
+            Check("duplicados: la tercera sube", "dos", s.GetCell(2, 0).Value.ToDisplayString());
+
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetInput(0, 0, "Luis;32;Bogotá");
+            s2.SetInput(1, 0, "Ana;28;Cali");
+            int split = DataTools.TextToColumns(s2, 0, 0, 1, 0, ';');
+            Check("texto en columnas: celdas", "2", split.ToString());
+            Check("texto en columnas: tercera parte", "Bogotá", s2.GetCell(0, 2).Value.Text);
+
+            Workbook wb3 = Book();
+            Sheet s3 = wb3.Sheets[0];
+            s3.SetInput(0, 0, "b"); s3.SetNumber(0, 1, 2);
+            s3.SetInput(1, 0, "a"); s3.SetNumber(1, 1, 2);
+            s3.SetInput(2, 0, "a"); s3.SetNumber(2, 1, 1);
+            DataTools.SortMulti(s3, 0, 0, 2, 1, new int[] { 0, 1 }, new bool[] { true, true });
+            Check("orden multinivel: primera", "a", s3.GetCell(0, 0).Value.ToDisplayString());
+            Check("orden multinivel: segunda", "a", s3.GetCell(1, 0).Value.ToDisplayString());
+            Check("orden multinivel: tercera", "b", s3.GetCell(2, 0).Value.ToDisplayString());
+            CheckNum("orden multinivel: clave numérica", 1, s3.GetCell(0, 1).Value);
+
+            DataTools.SetRowsHidden(s3, 0, 1, true);
+            Check("ocultar filas", "True",
+                (s3.HiddenRows.Contains(0) && s3.HiddenRows.Contains(1)).ToString());
+            DataTools.SetRowsHidden(s3, 0, 1, false);
+            Check("mostrar filas", "False", s3.HiddenRows.Contains(0).ToString());
+
+            DataTools.SetColsHidden(s3, 1, 1, true);
+            Check("ocultar columna", "True", s3.HiddenCols.Contains(1).ToString());
+            DataTools.SetColsHidden(s3, 1, 1, false);
+
+            ConditionalFormat cf = DataTools.AddConditionalFormat(s3, 0, 0, 2, 0,
+                "cellIs", "greaterThan", "5", null);
+            Check("formato condicional: creado", "True",
+                (cf != null && s3.ConditionalFormats.Count == 1).ToString());
+            Check("formato condicional: operador", "greaterThan",
+                s3.ConditionalFormats[0].Rules[0].Operator);
         }
 
         private static void TestFormatting()

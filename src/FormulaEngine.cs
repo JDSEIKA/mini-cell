@@ -1350,89 +1350,183 @@ namespace CalcRapido
             List<DependencyGraph.CellLocation> dirty = wb.TakeDirtyCells();
             if (canIncremental && dirty.Count > 0 && dirty.Count <= 20000)
             {
-                HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(dirty);
+                List<DependencyGraph.CellLocation> seeds =
+                    new List<DependencyGraph.CellLocation>(dirty);
+                // Las funciones volátiles se recalculan siempre, sin renunciar
+                // al cálculo incremental del resto.
+                seeds.AddRange(wb.Dependencies.Volatiles);
+                HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(seeds);
                 if (affected.Count > 0)
                 {
-                    RecalculateIncremental(wb, affected, token);
+                    Calculate(wb, affected, token);
                     return;
                 }
+                // Nada depende de lo editado: no hay fórmulas que recalcular.
+                wb.CompleteRecalc();
+                TouchSheets(wb);
+                return;
             }
             RecalculateFull(wb, token);
         }
 
+        /// <summary>
+        /// Recálculo incremental en vivo para libros grandes: si lo afectado es
+        /// pequeño se calcula aquí mismo, sin clonar el libro ni esperar al
+        /// cálculo en segundo plano. Devuelve false si no se puede (grafo sucio
+        /// o demasiadas celdas afectadas).
+        /// </summary>
+        public static bool TryRecalculateSmall(Workbook wb, int maxAffected)
+        {
+            if (wb == null || wb.ForceFullRecalc || wb.FormulaGraphDirty ||
+                wb.Dependencies == null || wb.Dependencies.Unsafe) return false;
+            List<DependencyGraph.CellLocation> seeds =
+                new List<DependencyGraph.CellLocation>(wb.PeekDirtyCells());
+            seeds.AddRange(wb.Dependencies.Volatiles);
+            HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(seeds);
+            if (affected.Count > maxAffected) return false;
+            wb.TakeDirtyCells();
+            if (affected.Count == 0)
+            {
+                wb.CompleteRecalc();
+                TouchSheets(wb);
+                return true;
+            }
+            Calculate(wb, affected, CancellationToken.None);
+            return true;
+        }
+
         private static void RecalculateFull(Workbook wb, CancellationToken token)
         {
-            foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
+            foreach (Sheet sheet in wb.Sheets)
+            {
+                sheet.RebuildSpillIndex();
+                sheet.RemoveAllSpills();
+            }
             wb.Dependencies = DependencyGraph.Build(wb);
-            EvalContext ctx = new EvalContext(wb);
-            List<DependencyGraph.CellLocation> order =
-                wb.Dependencies.TopologicalOrder(wb.Dependencies.Formulas);
-            int checkedCount = 0;
-            foreach (DependencyGraph.CellLocation location in order)
+            Calculate(wb, new HashSet<DependencyGraph.CellLocation>(wb.Dependencies.Formulas), token);
+            foreach (Sheet sheet in wb.Sheets) sheet.RecalculateUsedRange();
+        }
+
+        /// <summary>
+        /// Prepara un cálculo por tandas sobre el propio libro. Devuelve null
+        /// cuando no hay nada que recalcular.
+        /// </summary>
+        public static CalculationJob BeginCalculation(Workbook wb)
+        {
+            if (wb == null) return null;
+            bool canIncremental = !wb.ForceFullRecalc && !wb.FormulaGraphDirty &&
+                wb.Dependencies != null && !wb.Dependencies.Unsafe;
+            if (canIncremental)
             {
-                if ((++checkedCount & 255) == 0) token.ThrowIfCancellationRequested();
-                if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
-                try
+                List<DependencyGraph.CellLocation> seeds =
+                    new List<DependencyGraph.CellLocation>(wb.PeekDirtyCells());
+                seeds.AddRange(wb.Dependencies.Volatiles);
+                HashSet<DependencyGraph.CellLocation> affected = wb.Dependencies.Expand(seeds);
+                if (affected.Count == 0)
                 {
-                    ctx.GetCell(location.Sheet, location.Row, location.Col);
-                    CellValue value = location.Cell.Value;
-                    if (value.Kind == ValueKind.Array)
-                        Spill(location.Sheet, location.Row, location.Col,
-                            Sheet.Key(location.Row, location.Col) + 1, value);
+                    wb.CompleteRecalc();
+                    TouchSheets(wb);
+                    return null;
                 }
-                catch
-                {
-                    location.Cell.Value = CellValue.FromError(Errors.Value);
-                }
+                return new CalculationJob(wb, wb.Dependencies.TopologicalOrder(affected), false);
             }
             foreach (Sheet sheet in wb.Sheets)
             {
-                sheet.RecalculateUsedRange();
-                sheet.DataVersion++;
+                sheet.RebuildSpillIndex();
+                sheet.RemoveAllSpills();
             }
-            wb.CompleteRecalc();
+            wb.Dependencies = DependencyGraph.Build(wb);
+            return new CalculationJob(wb,
+                wb.Dependencies.TopologicalOrder(wb.Dependencies.Formulas), true);
         }
 
-        private static void RecalculateIncremental(Workbook wb,
-            HashSet<DependencyGraph.CellLocation> affected, CancellationToken token)
+        /// <summary>
+        /// Cálculo reanudable: la interfaz lo avanza por tandas sin clonar el
+        /// libro. Si se cancela a medias, el siguiente recálculo es completo.
+        /// </summary>
+        public sealed class CalculationJob
         {
-            foreach (Sheet sheet in wb.Sheets) RemoveSpills(sheet);
+            private readonly Workbook _wb;
+            private readonly List<DependencyGraph.CellLocation> _order;
+            private readonly EvalContext _ctx;
+            private readonly bool _full;
+            private int _index;
+
+            internal CalculationJob(Workbook wb, List<DependencyGraph.CellLocation> order, bool full)
+            {
+                _wb = wb;
+                _order = order;
+                _full = full;
+                _ctx = new EvalContext(wb);
+            }
+
+            public int Total { get { return _order.Count; } }
+
+            /// <summary>Evalúa hasta <paramref name="budget"/> fórmulas; true si terminó.</summary>
+            public bool Step(int budget)
+            {
+                if (budget < 1) budget = 1;
+                int limit = _index + budget;
+                while (_index < _order.Count && _index < limit)
+                    EvaluateOne(_order[_index++], _ctx);
+                return _index >= _order.Count;
+            }
+
+            public void Complete()
+            {
+                if (_full)
+                    foreach (Sheet sheet in _wb.Sheets) sheet.RecalculateUsedRange();
+                _wb.CompleteRecalc();
+                TouchSheets(_wb);
+            }
+
+            public void Cancel()
+            {
+                // No hace falta nada: BeginCalculation no consume la lista de
+                // celdas sucias (usa PeekDirtyCells), así que el siguiente
+                // cálculo vuelve a cubrir todo lo que quedó a medias.
+            }
+        }
+
+        /// <summary>
+        /// Única rutina de cálculo: sirve para el recálculo completo y para el
+        /// incremental. Solo toca los desbordes de las fórmulas que recalcula.
+        /// </summary>
+        private static void Calculate(Workbook wb, HashSet<DependencyGraph.CellLocation> subset,
+                                      CancellationToken token)
+        {
             EvalContext ctx = new EvalContext(wb);
-            List<DependencyGraph.CellLocation> order =
-                wb.Dependencies.TopologicalOrder(affected);
-            int checkedCount = 0;
-            foreach (DependencyGraph.CellLocation location in order)
+            List<DependencyGraph.CellLocation> order = wb.Dependencies.TopologicalOrder(subset);
+            for (int i = 0; i < order.Count; i++)
             {
-                if ((++checkedCount & 255) == 0) token.ThrowIfCancellationRequested();
-                if (location == null || location.Cell == null || !location.Cell.IsFormula) continue;
-                try
-                {
-                    ctx.GetCell(location.Sheet, location.Row, location.Col);
-                    CellValue value = location.Cell.Value;
-                    if (value.Kind == ValueKind.Array)
-                        Spill(location.Sheet, location.Row, location.Col,
-                            Sheet.Key(location.Row, location.Col) + 1, value);
-                }
-                catch
-                {
-                    location.Cell.Value = CellValue.FromError(Errors.Value);
-                }
-            }
-            foreach (Sheet sheet in wb.Sheets)
-            {
-                sheet.RecalculateUsedRange();
-                sheet.DataVersion++;
+                if ((i & 255) == 0) token.ThrowIfCancellationRequested();
+                EvaluateOne(order[i], ctx);
             }
             wb.CompleteRecalc();
+            TouchSheets(wb);
         }
 
-        private static void RemoveSpills(Sheet sheet)
+        private static void EvaluateOne(DependencyGraph.CellLocation location, EvalContext ctx)
         {
-            List<long> spillKeys = new List<long>();
-            List<CellEntry> spillCells = new List<CellEntry>();
-            foreach (CellEntry entry in sheet.Cells.Entries)
-                if (entry.Cell.SpillOwner != 0) spillCells.Add(entry);
-            foreach (CellEntry entry in spillCells) sheet.Store.Remove(entry.Row, entry.Col);
+            if (location == null || location.Cell == null || !location.Cell.IsFormula) return;
+            long ownerKey = Sheet.Key(location.Row, location.Col) + 1;
+            if (location.Sheet != null) location.Sheet.RemoveSpillsOf(ownerKey);
+            try
+            {
+                ctx.GetCell(location.Sheet, location.Row, location.Col);
+                CellValue value = location.Cell.Value;
+                if (value.Kind == ValueKind.Array)
+                    Spill(location.Sheet, location.Row, location.Col, ownerKey, value);
+            }
+            catch
+            {
+                location.Cell.Value = CellValue.FromError(Errors.Value);
+            }
+        }
+
+        private static void TouchSheets(Workbook wb)
+        {
+            foreach (Sheet sheet in wb.Sheets) sheet.DataVersion++;
         }
 
         private static void Spill(Sheet sheet, int row, int col, long ownerKey, CellValue value)
@@ -1473,6 +1567,7 @@ namespace CalcRapido
                     target.HasCachedValue = true;
                     target.SpillOwner = ownerKey;
                     target.Dirty = false;
+                    sheet.RegisterSpill(ownerKey, row + r, col + c);
                 }
         }
 

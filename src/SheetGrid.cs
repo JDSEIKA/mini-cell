@@ -107,6 +107,7 @@ namespace CalcRapido
         private bool _fillVertical;
 
         private ClipboardBlock _clipboard;
+        private CellStyle _painterStyle;
         private Timer _blink;
         private bool _blinkOn;
         private Timer _autoScroll;
@@ -1635,6 +1636,15 @@ namespace CalcRapido
             return false;
         }
 
+        /// <summary>
+        /// Marca el libro para recálculo completo si hay hoja y libro. Antes
+        /// esta comprobación estaba copiada en seis métodos.
+        /// </summary>
+        private void FullRecalcMark()
+        {
+            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+        }
+
         public bool ApplyCellText(string text, out string error)
         {
             error = null;
@@ -1912,10 +1922,122 @@ namespace CalcRapido
             RaiseSelectionChanged();
         }
 
+        /// <summary>Activa el pincel de formato: el siguiente clic aplica el estilo.</summary>
+        public bool HasFormatPainter { get { return _painterStyle != null; } }
+
+        public void StartFormatPainter()
+        {
+            if (Sheet == null) return;
+            Cell cell = Sheet.GetCell(_activeRow, _activeCol);
+            _painterStyle = cell == null || cell.Style == null ? new CellStyle() : cell.Style.Clone();
+            Cursor = Cursors.Cross;
+        }
+
+        public void CancelFormatPainter()
+        {
+            if (_painterStyle == null) return;
+            _painterStyle = null;
+            Cursor = Cursors.Default;
+        }
+
+        private void ApplyPainterTo(int row, int col)
+        {
+            if (_painterStyle == null || Sheet == null) return;
+            if (!EnsureWritable()) { CancelFormatPainter(); return; }
+            OnBeforeChange();
+            int r1, c1, r2, c2;
+            bool inside = row >= _selTop && row <= _selBottom && col >= _selLeft && col <= _selRight;
+            if (inside)
+            {
+                r1 = _selTop; c1 = _selLeft; r2 = _selBottom; c2 = _selRight;
+            }
+            else
+            {
+                r1 = r2 = row;
+                c1 = c2 = col;
+            }
+            for (int r = r1; r <= r2; r++)
+                for (int c = c1; c <= c2; c++)
+                    Sheet.SetStyle(r, c, _painterStyle == null ? null : _painterStyle.Clone());
+            CancelFormatPainter();
+            OnChanged();
+        }
+
+        /// <summary>Rehace la geometría tras ocultar o mostrar filas o columnas.</summary>
+        public void RefreshLayoutAfterHide()
+        {
+            RebuildMetrics();
+            Invalidate();
+            EnsureVisible(_activeRow, _activeCol);
+        }
+
+        /// <summary>Refresca la vista después de una herramienta de datos.</summary>
+        public void AfterDataTool()
+        {
+            RebuildMetrics();
+            OnChanged();
+            RaiseSelectionChanged();
+        }
+
+        /// <summary>
+        /// Pegado especial sobre el bloque copiado: solo valores o solo formato.
+        /// </summary>
+        public void PasteSpecial(bool values, bool styles)
+        {
+            if (!EnsureWritable()) return;
+            if (Sheet == null) return;
+            if (IsEditing && !CommitEdit()) return;
+            ClipboardBlock block = _clipboard;
+            if (block == null)
+            {
+                MessageBox.Show(this, "Primero copia un rango.", "Mini Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            OnBeforeChange();
+            FullRecalcMark();
+            int bottom = _activeRow;
+            int right = _activeCol;
+            for (int r = 0; r < block.Rows; r++)
+            {
+                for (int c = 0; c < block.Cols; c++)
+                {
+                    int tr = _activeRow + r;
+                    int tc = _activeCol + c;
+                    if (tr >= Limits.MaxRows || tc >= Limits.MaxCols) continue;
+                    if (values)
+                    {
+                        CellValue v = block.Values == null ? CellValue.Empty : block.Values[r, c];
+                        Cell cell = Sheet.GetOrCreate(tr, tc);
+                        if (v.Kind == ValueKind.Number) cell.SetNumber(v.Number);
+                        else if (v.Kind == ValueKind.Text) cell.SetTextLiteral(v.Text ?? "");
+                        else if (v.Kind == ValueKind.Bool) cell.SetInput(v.Bool ? "VERDADERO" : "FALSO");
+                        else if (v.Kind == ValueKind.Error) cell.SetError(v.Error);
+                        else cell.ClearContents();
+                        if (cell.Raw == null && cell.Style == null) Sheet.Store.Remove(tr, tc);
+                    }
+                    if (styles)
+                    {
+                        CellStyle style = block.Styles == null ? null : block.Styles[r, c];
+                        Sheet.SetStyle(tr, tc, style == null ? null : style.Clone());
+                    }
+                    if (tr > bottom) bottom = tr;
+                    if (tc > right) right = tc;
+                }
+            }
+            _selTop = _activeRow; _selLeft = _activeCol;
+            _selBottom = bottom; _selRight = right;
+            _anchorRow = _activeRow; _anchorCol = _activeCol;
+            ExpandTo(bottom, right);
+            EnsureVisible(_activeRow, _activeCol);
+            OnChanged();
+            RaiseSelectionChanged();
+        }
+
         private void PasteBlock(ClipboardBlock block)
         {
             if (block == null) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             int dr = _activeRow - block.R1;
             int dc = _activeCol - block.C1;
             Sheet sourceSheet = block.SourceSheet ?? Sheet;
@@ -2202,7 +2324,7 @@ namespace CalcRapido
         public void SortSelection(bool ascending)
         {
             if (!EnsureWritable()) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             if (Sheet == null) return;
             int top, left, bottom, right;
             if (_selBottom > _selTop)
@@ -2328,7 +2450,7 @@ namespace CalcRapido
         private void InsertRows(int at, int count)
         {
             if (!EnsureWritable()) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxRow + count >= Limits.MaxRows - 1)
             {
@@ -2360,7 +2482,7 @@ namespace CalcRapido
         private void InsertCols(int at, int count)
         {
             if (!EnsureWritable()) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxCol + count >= Limits.MaxCols - 1)
             {
@@ -2392,7 +2514,7 @@ namespace CalcRapido
         private void DeleteRows(int at, int count)
         {
             if (!EnsureWritable()) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxRows - at) count = Limits.MaxRows - at;
             OnBeforeChangeStructure();
@@ -2424,7 +2546,7 @@ namespace CalcRapido
         private void DeleteCols(int at, int count)
         {
             if (!EnsureWritable()) return;
-            if (Sheet != null && Sheet.Workbook != null) Sheet.Workbook.MarkFullRecalc();
+            FullRecalcMark();
             if (Sheet == null || count < 1) return;
             if (count > Limits.MaxCols - at) count = Limits.MaxCols - at;
             OnBeforeChangeStructure();
@@ -2559,6 +2681,13 @@ namespace CalcRapido
             if (_editing)
             {
                 if (!CommitEdit()) return;
+            }
+            if (_painterStyle != null && e.Button == MouseButtons.Left &&
+                e.X > _headerWidth && e.Y > _headerHeight)
+            {
+                int col = ColAtX(_scrollX + e.X - _headerWidth);
+                int row = RowAtY(_scrollY + e.Y - _headerHeight);
+                if (row >= 0 && col >= 0) { ApplyPainterTo(row, col); return; }
             }
             if (e.Button != MouseButtons.Left && e.Button != MouseButtons.Right) return;
             if (e.Button == MouseButtons.Left)

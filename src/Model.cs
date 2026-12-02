@@ -614,6 +614,7 @@ namespace CalcRapido
             Ast = null;
             AstReady = false;
             Dirty = true;
+            SpillOwner = 0;
             Formula = null;
             FormulaDirty = false;
             CachedValue = CellValue.Empty;
@@ -637,6 +638,7 @@ namespace CalcRapido
             Ast = null;
             AstReady = false;
             Dirty = true;
+            SpillOwner = 0;
             Formula = null;
             FormulaDirty = false;
             CachedValue = CellValue.Empty;
@@ -654,6 +656,7 @@ namespace CalcRapido
             Ast = null;
             AstReady = false;
             Dirty = true;
+            SpillOwner = 0;
             Formula = null;
             FormulaDirty = false;
             CachedValue = CellValue.Empty;
@@ -1169,6 +1172,21 @@ namespace CalcRapido
             if (cells == null) return;
             Store = cells;
             DataVersion++;
+            _spillIndex.Clear();
+        }
+
+        /// <summary>
+        /// Adopta las celdas ya calculadas de otra hoja (cálculo en segundo
+        /// plano) junto con su índice de desbordes, que va por coordenadas.
+        /// </summary>
+        internal void AdoptCells(Sheet source)
+        {
+            if (source == null || source.Store == null) return;
+            Store = source.Store;
+            _spillIndex.Clear();
+            foreach (KeyValuePair<long, List<long>> pair in source._spillIndex)
+                _spillIndex[pair.Key] = new List<long>(pair.Value);
+            DataVersion++;
         }
 
         public readonly Dictionary<int, float> ColWidths = new Dictionary<int, float>();
@@ -1243,6 +1261,8 @@ namespace CalcRapido
         public bool ChartsDirty;
         public int UsedMaxRow = -1;
         public int UsedMaxCol = -1;
+        private readonly Dictionary<long, List<long>> _spillIndex =
+            new Dictionary<long, List<long>>();
 
         public Sheet(Workbook wb, string name)
         {
@@ -1283,11 +1303,72 @@ namespace CalcRapido
             DataVersion++;
         }
 
+        internal void RegisterSpill(long ownerKey, int row, int col)
+        {
+            List<long> list;
+            if (!_spillIndex.TryGetValue(ownerKey, out list))
+            {
+                list = new List<long>();
+                _spillIndex[ownerKey] = list;
+            }
+            list.Add(Key(row, col));
+        }
+
+        /// <summary>
+        /// Quita solo las celdas derramadas de una fórmula concreta; el resto
+        /// del libro conserva sus resultados.
+        /// </summary>
+        internal void RemoveSpillsOf(long ownerKey)
+        {
+            List<long> list;
+            if (!_spillIndex.TryGetValue(ownerKey, out list)) return;
+            _spillIndex.Remove(ownerKey);
+            foreach (long key in list)
+            {
+                int row, col;
+                CellStore.DecodeKey(key, out row, out col);
+                Cell cell = Store.Get(row, col);
+                if (cell == null || cell.SpillOwner != ownerKey) continue;
+                Store.Remove(row, col);
+            }
+        }
+
+        internal void RemoveAllSpills()
+        {
+            List<long> owners = new List<long>(_spillIndex.Keys);
+            foreach (long ownerKey in owners) RemoveSpillsOf(ownerKey);
+        }
+
+        /// <summary>
+        /// Rehace el índice recorriendo las celdas. Solo se usa al comienzo de
+        /// un recálculo completo, cuando ya hay que recorrer el libro entero.
+        /// </summary>
+        internal void RebuildSpillIndex()
+        {
+            _spillIndex.Clear();
+            foreach (CellEntry entry in Store.Entries)
+                if (entry.Cell != null && entry.Cell.SpillOwner != 0)
+                    RegisterSpill(entry.Cell.SpillOwner, entry.Row, entry.Col);
+        }
+
         private void MarkChanged(Cell cell, int row, int col, bool formulaChanged)
         {
             if (Workbook == null || cell == null) return;
             Workbook.MarkDirty(this, row, col, cell);
             if (formulaChanged) Workbook.MarkFormulaGraphDirty();
+        }
+
+        /// <summary>
+        /// Si se escribe encima de una celda derramada, la fórmula dueña debe
+        /// recalcularse para avisar con #¡DESBORDAMIENTO!.
+        /// </summary>
+        private void MarkSpillOwnerDirty(long ownerKey)
+        {
+            if (ownerKey == 0 || Workbook == null) return;
+            int row, col;
+            CellStore.DecodeKey(ownerKey - 1, out row, out col);
+            Cell owner = GetCell(row, col);
+            if (owner != null && owner.IsFormula) Workbook.MarkDirty(this, row, col, owner);
         }
 
         public void SetInput(int row, int col, string text)
@@ -1297,8 +1378,10 @@ namespace CalcRapido
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
+            long spillOwner = c.SpillOwner;
             c.SetInput(text);
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
+            MarkSpillOwnerDirty(spillOwner);
             if ((c.Raw == null) && c.Style == null)
             {
                 Store.Remove(Key(row, col));
@@ -1314,8 +1397,10 @@ namespace CalcRapido
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
+            long spillOwner = c.SpillOwner;
             c.SetTextLiteral(text);
             MarkChanged(c, row, col, wasFormula);
+            MarkSpillOwnerDirty(spillOwner);
             if (c.Raw == null && c.Style == null) Store.Remove(Key(row, col));
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1328,8 +1413,10 @@ namespace CalcRapido
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
+            long spillOwner = c.SpillOwner;
             c.SetNumber(value);
             MarkChanged(c, row, col, wasFormula);
+            MarkSpillOwnerDirty(spillOwner);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1341,8 +1428,10 @@ namespace CalcRapido
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
+            long spillOwner = c.SpillOwner;
             c.SetError(error);
             MarkChanged(c, row, col, wasFormula);
+            MarkSpillOwnerDirty(spillOwner);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1351,11 +1440,13 @@ namespace CalcRapido
         {
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
+            long spillOwner = c.SpillOwner;
             if (style == null || style.IsDefault()) c.Style = null;
             else c.Style = style;
             c.StyleDirty = true;
             c.Dirty = true;
             MarkChanged(c, row, col, false);
+            MarkSpillOwnerDirty(spillOwner);
             if ((c.Raw == null) && c.Style == null)
                 Store.Remove(Key(row, col));
         }
@@ -1367,8 +1458,10 @@ namespace CalcRapido
             if (c == null) return;
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
+            long spillOwner = c.SpillOwner;
             c.ClearContents();
             MarkChanged(c, row, col, wasFormula);
+            MarkSpillOwnerDirty(spillOwner);
             if (c.Style == null) Store.Remove(Key(row, col));
         }
 
@@ -1778,8 +1871,8 @@ namespace CalcRapido
         internal bool FormulaGraphDirty = true;
         internal bool ForceFullRecalc = true;
         internal long Version;
-        private readonly Dictionary<Cell, DependencyGraph.CellLocation> _dirtyCells =
-            new Dictionary<Cell, DependencyGraph.CellLocation>();
+        private readonly Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation> _dirtyCells =
+            new Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation>();
         private ChangeSet _activeChange;
 
         public Workbook()
@@ -1817,11 +1910,30 @@ namespace CalcRapido
         {
             if (cell == null) return;
             Version++;
-            DependencyGraph.CellLocation location = new DependencyGraph.CellLocation
-            {
-                Sheet = sheet, Row = row, Col = col, Cell = cell
-            };
-            _dirtyCells[cell] = location;
+            DependencyGraph.CellLocation location = new DependencyGraph.CellLocation();
+            location.Sheet = sheet;
+            location.Row = row;
+            location.Col = col;
+            location.Cell = cell;
+            _dirtyCells[new DependencyGraph.CellKey(sheet, row, col)] = location;
+            // Si la edición cae fuera del rango usado que modela el grafo de
+            // dependencias, este deja de ser fiable: se reconstruye.
+            if (Dependencies != null && !Dependencies.Unsafe && !FormulaGraphDirty &&
+                Dependencies.IsOutsideModel(sheet, row, col))
+                FormulaGraphDirty = true;
+        }
+
+        /// <summary>
+        /// Marca la fórmula dueña de una celda derramada para que se recalcule
+        /// (por ejemplo si el usuario escribe encima del derrame).
+        /// </summary>
+        internal void MarkSpillOwnerDirty(Sheet sheet, long ownerKey)
+        {
+            if (sheet == null || ownerKey == 0) return;
+            int row, col;
+            CellStore.DecodeKey(ownerKey - 1, out row, out col);
+            Cell owner = sheet.GetCell(row, col);
+            if (owner != null && owner.IsFormula) MarkDirty(sheet, row, col, owner);
         }
 
         internal void MarkFormulaGraphDirty()
@@ -1844,6 +1956,15 @@ namespace CalcRapido
             return list;
         }
 
+        /// <summary>
+        /// Celdas sucias sin vaciar la lista: permite decidir si el recálculo
+        /// incremental en vivo basta antes de comprometerse.
+        /// </summary>
+        internal List<DependencyGraph.CellLocation> PeekDirtyCells()
+        {
+            return new List<DependencyGraph.CellLocation>(_dirtyCells.Values);
+        }
+
         internal void CompleteRecalc()
         {
             _dirtyCells.Clear();
@@ -1855,7 +1976,7 @@ namespace CalcRapido
         {
             if (snapshot == null || snapshot.Sheets.Count != Sheets.Count) return;
             for (int i = 0; i < Sheets.Count; i++)
-                Sheets[i].ReplaceCells(snapshot.Sheets[i].Store);
+                Sheets[i].AdoptCells(snapshot.Sheets[i]);
             _dirtyCells.Clear();
             Dependencies = null;
             FormulaGraphDirty = true;

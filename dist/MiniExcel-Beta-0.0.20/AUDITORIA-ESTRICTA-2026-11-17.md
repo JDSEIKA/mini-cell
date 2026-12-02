@@ -1,9 +1,9 @@
-# Auditoría estricta — Mini Excel Beta 0.0.19
+# Auditoría estricta — instantánea de Mini Excel Beta 0.0.19
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
-Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 597.504 bytes, SHA-256 `567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48`.
-Artefacto corregido: `dist/MiniExcel.exe`, 597.504 bytes, SHA-256 `567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48`.
+Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
+Artefacto corregido: `dist/MiniExcel.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
 
 ## Veredicto
 
@@ -254,8 +254,8 @@ Las macros se detectan y no se ejecutan; los vínculos externos se advierten per
 Compilación:    OK, sin errores ni advertencias
 Pruebas:        91 + 47 + 33 + 7 + 4 + 5 + 7 + 5 + 18 + 45 + 32
 Total:          330 correctas, 0 fallidas
-Artefacto:      597.504 bytes
-SHA-256:        567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48
+Artefacto:      595.456 bytes
+SHA-256:        6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173
 ```
 
 Pruebas dinámicas adicionales:

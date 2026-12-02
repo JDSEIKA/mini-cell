@@ -1,7 +1,30 @@
 # Correcciones de la auditoría estricta
 
-Fecha: 2026-11-17
-Base: Mini Excel Beta 0.0.19
+Fecha: 2026-12-01
+Base: Mini Excel Beta 0.0.20
+
+## Ronda Beta 0.0.20 — auditoría de 0.0.19 y parches propuestos
+
+- **Recálculo incremental con celdas vacías:** el grafo de dependencias guarda
+  aristas por coordenada (hoja, fila, columna), así que crear o borrar una celda
+  propaga el cambio a las fórmulas que la referenciaban estando vacía.
+- **Derrames:** cada fórmula dueña tiene su propio índice de desbordes; solo se
+  limpian los de las fórmulas recalculadas y escribir encima avisa con
+  `#¡DESBORDAMIENTO!`.
+- **`.ods` de LibreOffice:** las filas y columnas vacías repetidas se saltan y no
+  consumen el presupuesto de 2.000.000 de celdas.
+- **Incremental con `A:A` y volátiles:** los rangos se recortan al área usada y se
+  indexan por columna; `HOY()`, `AHORA()` y `ALEATORIO()` se recalculan siempre sin
+  desactivar el incremental.
+- **Libros grandes:** el cálculo largo se hace por tandas sobre el propio libro
+  (sin clonarlo) y el incremental en vivo cubre hasta 5.000 fórmulas afectadas.
+- **CSV:** decimal acorde con el separador y sin el ajuste de calendario 1904
+  aplicado solo a las fórmulas.
+- **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
+  `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
+- **Herramientas de datos:** quitar duplicados, texto en columnas, ordenar por
+  varios niveles, formato condicional, ocultar/mostrar filas y columnas, copiar
+  formato, pegado especial e insertar imágenes.
 
 ## Corregido
 
@@ -116,12 +139,12 @@ Total:      330 comprobaciones, 0 fallidas
 
 ```text
 MiniExcel.exe
-597.504 bytes
-SHA-256: 567881DB22B1D4246D327EF0D5272C6BC905EF7C1F8A5C7598F55CBEF1250E48
+595.456 bytes
+SHA-256: 6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173
 
 MiniExcel-Beta-0.0.11.zip
-303587 bytes
-SHA-256: 73066F40744D77DEFE26E18ED976BDD77D3CB2CAB43C82E4FC44043F1CD6A3B9
+303152 bytes
+SHA-256: 15517FD3591C94D4CC6692A7B8008739000874942B1CD9BE375FDF1F81ED540F
 ```
 
 

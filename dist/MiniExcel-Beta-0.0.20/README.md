@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.19**
+> **Mini Excel Beta 0.0.20**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -9,7 +9,7 @@ interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la id
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 584 KB** (597.504 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 582 KB** (595.456 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
@@ -67,6 +67,22 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.20
+
+- **Corrección:** el recálculo incremental ya no deja resultados viejos cuando
+  una fórmula apunta a una celda vacía (grafo de dependencias por coordenada).
+- **Corrección:** los resultados derramados sobreviven a ediciones ajenas; ya no
+  se borran todos los derrames del libro en cada recálculo.
+- **Corrección:** los `.ods` guardados por LibreOffice abren (las filas vacías
+  repetidas ya no agotan el tope de celdas).
+- **Rendimiento:** el incremental sigue activo con `A:A`, `HOY()` y libros
+  grandes; el cálculo largo se hace por tandas sobre el propio libro, sin clonarlo.
+- **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
+  `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
+- **Herramientas de datos:** quitar duplicados, texto en columnas, ordenar por
+  varios niveles, crear formato condicional, ocultar y mostrar filas o columnas,
+  copiar formato, pegado especial (valores o formato) e insertar imágenes.
 
 ## Inicio rápido
 
@@ -332,7 +348,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 
 | Métrica | Valor |
 |---|---|
-| Ejecutable | 597.504 bytes (584 KB) |
+| Ejecutable | 595.456 bytes (582 KB) |
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |

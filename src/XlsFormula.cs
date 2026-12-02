@@ -418,16 +418,8 @@ namespace CalcRapido
             return d;
         }
 
-        private static ushort U16(byte[] b, int p)
-        {
-            if (p < 0 || p + 2 > b.Length) return 0;
-            return (ushort)(b[p] | (b[p + 1] << 8));
-        }
+        private static ushort U16(byte[] b, int p) { return (ushort)ByteReader.U16(b, p); }
 
-        private static uint U32(byte[] b, int p)
-        {
-            if (p < 0 || p + 4 > b.Length) return 0;
-            return (uint)(b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24));
-        }
+        private static uint U32(byte[] b, int p) { return ByteReader.U32(b, p); }
     }
 }

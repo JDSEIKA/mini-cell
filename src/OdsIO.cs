@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -55,29 +55,40 @@ namespace CalcRapido
                         int row = 0;
                         foreach (XElement rowElement in table.Elements(Table + "table-row"))
                         {
+                            if (row >= Limits.MaxRows) break;
                             int rowRepeat = Repeat(rowElement.Attribute(Table + "number-rows-repeated"), 1);
-                            for (int rr = 0; rr < rowRepeat; rr++)
+                            // LibreOffice rellena el final de la hoja con miles de
+                            // filas vacías repetidas: se saltan sin contarlas.
+                            if (rowRepeat > 1 && !RowHasContent(rowElement))
+                            {
+                                row = (int)Math.Min((long)Limits.MaxRows, (long)row + rowRepeat);
+                                continue;
+                            }
+                            for (int rr = 0; rr < rowRepeat && row < Limits.MaxRows; rr++)
                             {
                                 int col = 0;
                                 foreach (XElement cell in rowElement.Elements())
                                 {
                                     if (cell.Name != Table + "table-cell" &&
                                         cell.Name != Table + "covered-table-cell") continue;
+                                    if (col >= Limits.MaxCols) break;
                                     int colRepeat = Repeat(cell.Attribute(Table + "number-columns-repeated"), 1);
                                     bool covered = cell.Name == Table + "covered-table-cell";
-                                    for (int cc = 0; cc < colRepeat; cc++)
+                                    bool blank = IsBlankCell(cell);
+                                    if ((covered || blank) && colRepeat > 1)
+                                    {
+                                        col = (int)Math.Min((long)Limits.MaxCols, (long)col + colRepeat);
+                                        continue;
+                                    }
+                                    for (int cc = 0; cc < colRepeat && col < Limits.MaxCols; cc++)
                                     {
                                         if (++cells > MaxCells) throw new FileFormatException("El ODS tiene demasiadas celdas.");
                                         if (!covered) ReadCell(sheet, row, col, cell);
                                         col++;
-                                        if (col >= Limits.MaxCols) break;
                                     }
-                                    if (col >= Limits.MaxCols) break;
                                 }
                                 row++;
-                                if (row >= Limits.MaxRows) break;
                             }
-                            if (row >= Limits.MaxRows) break;
                         }
                         sheet.RecalculateUsedRange();
                     }
@@ -95,14 +106,8 @@ namespace CalcRapido
 
         private static XDocument ReadXml(ZipArchiveEntry entry)
         {
-            XmlReaderSettings settings = new XmlReaderSettings();
-            settings.DtdProcessing = DtdProcessing.Prohibit;
-            settings.XmlResolver = null;
-            settings.MaxCharactersInDocument = 64L * 1024 * 1024;
-            settings.MaxCharactersFromEntities = 0;
             using (Stream input = entry.Open())
-            using (XmlReader reader = XmlReader.Create(input, settings))
-                return XDocument.Load(reader, LoadOptions.None);
+                return SafeXml.Load(input, 64L * 1024 * 1024);
         }
 
         private static int Repeat(XAttribute attribute, int fallback)
@@ -111,6 +116,35 @@ namespace CalcRapido
             int value;
             return int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out value) && value > 0
                 ? Math.Min(value, 100000) : fallback;
+        }
+
+        /// <summary>
+        /// Celda sin contenido: solo lleva repeticiones o estilo, de modo que
+        /// no aporta datos y no debe consumir el presupuesto de celdas.
+        /// </summary>
+        private static bool IsBlankCell(XElement cell)
+        {
+            foreach (XAttribute attribute in cell.Attributes())
+            {
+                if (attribute.Name == Table + "style-name" ||
+                    attribute.Name == Table + "number-columns-repeated" ||
+                    attribute.Name == Table + "number-columns-spanned" ||
+                    attribute.Name == Table + "number-rows-spanned") continue;
+                return false;
+            }
+            if (cell.HasElements) return false;
+            return string.IsNullOrEmpty(cell.Value);
+        }
+
+        private static bool RowHasContent(XElement rowElement)
+        {
+            foreach (XElement cell in rowElement.Elements())
+            {
+                if (cell.Name != Table + "table-cell" &&
+                    cell.Name != Table + "covered-table-cell") continue;
+                if (!IsBlankCell(cell)) return true;
+            }
+            return false;
         }
 
         private static void ReadCell(Sheet sheet, int row, int col, XElement cell)

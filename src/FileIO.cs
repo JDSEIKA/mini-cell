@@ -526,6 +526,13 @@ namespace CalcRapido
             string listSeparator = CultureInfo.CurrentCulture.TextInfo.ListSeparator;
             char separator = string.IsNullOrEmpty(listSeparator) || listSeparator.Length != 1
                 ? ',' : listSeparator[0];
+            // Con separador de lista «;» (es-CO, es-ES…) Excel espera coma
+            // decimal; con «,» el punto. Nunca se escribe el mismo carácter dos
+            // veces con significados distintos.
+            CultureInfo numbers = CultureInfo.CurrentCulture;
+            if (numbers.NumberFormat.NumberDecimalSeparator.Length == 1 &&
+                numbers.NumberFormat.NumberDecimalSeparator[0] == separator)
+                numbers = CultureInfo.InvariantCulture;
             StringBuilder sb = new StringBuilder();
             for (int row = 0; row <= maxRow; row++)
             {
@@ -534,7 +541,7 @@ namespace CalcRapido
                     if (col > 0) sb.Append(separator);
                     Cell c = s.GetCell(row, col);
                     if (c == null) continue;
-                    string text = CsvText(c, separator, s.Workbook != null && s.Workbook.Date1904);
+                    string text = CsvText(c, separator, numbers);
                     if (text.IndexOfAny(new char[] { separator, '"', '\r', '\n' }) >= 0)
                     {
                         sb.Append('"');
@@ -554,10 +561,11 @@ namespace CalcRapido
             });
         }
 
-        private static string CsvText(Cell cell, char separator, bool date1904)
+        private static string CsvText(Cell cell, char separator, CultureInfo numbers)
         {
             if (cell == null) return "";
             CellValue value = cell.Value;
+            if (numbers == null) numbers = CultureInfo.InvariantCulture;
             string text;
             if (value.Kind == ValueKind.Number)
             {
@@ -574,9 +582,10 @@ namespace CalcRapido
                 {
                     try
                     {
-                        double serial = value.Number;
-                        if (date1904 && cell.IsFormula) serial += 1462;
-                        DateTime dt = DateTime.FromOADate(serial);
+                        // Los seriales en memoria están siempre en el calendario
+                        // de 1900 (XlsxIO y XlsIO convierten al abrir), así que
+                        // no se corrige aquí según el calendario del libro.
+                        DateTime dt = DateTime.FromOADate(value.Number);
                         if (wantsDate && wantsTime)
                             text = dt.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
                         else if (wantsDate)
@@ -584,10 +593,10 @@ namespace CalcRapido
                         else
                             text = dt.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
                     }
-                    catch { text = value.Number.ToString("R", CultureInfo.InvariantCulture); }
+                    catch { text = value.Number.ToString("R", numbers); }
                 }
                 else
-                    text = value.Number.ToString("R", CultureInfo.InvariantCulture);
+                    text = value.Number.ToString("R", numbers);
             }
             else if (value.Kind == ValueKind.Empty) text = "";
             else text = value.ToDisplayString();
@@ -702,24 +711,22 @@ namespace CalcRapido
 
         private static char DetectDelimiter(string text)
         {
-            int lineEnd = text.IndexOf('\n');
-            if (lineEnd < 0) lineEnd = text.Length;
-            string first = text.Substring(0, lineEnd);
-            int commas = 0, semis = 0, tabs = 0;
+            int commas = 0, semis = 0, tabs = 0, lines = 0;
             bool quotes = false;
-            for (int i = 0; i < first.Length; i++)
+            for (int i = 0; i < text.Length && lines < 10; i++)
             {
-                char ch = first[i];
-                if (ch == '"') quotes = !quotes;
-                else if (!quotes)
-                {
-                    if (ch == ',') commas++;
-                    else if (ch == ';') semis++;
-                    else if (ch == '\t') tabs++;
-                }
+                char ch = text[i];
+                if (ch == '"') { quotes = !quotes; continue; }
+                if (quotes) continue;
+                if (ch == '\n') { lines++; continue; }
+                if (ch == ',') commas++;
+                else if (ch == ';') semis++;
+                else if (ch == '\t') tabs++;
             }
             if (tabs > commas && tabs > semis) return '\t';
-            if (semis > commas) return ';';
+            // El punto y coma gana también en empate: en español la coma es el
+            // separador decimal y no debe confundirse con el de campos.
+            if (semis >= commas && semis > 0) return ';';
             return ',';
         }
 
