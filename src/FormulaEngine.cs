@@ -1595,6 +1595,12 @@ namespace CalcRapido
                         (existing.IsFormula || existing.SpillOwner != 0 ||
                          existing.Value.Kind != ValueKind.Empty || !string.IsNullOrEmpty(existing.Comment)))
                     {
+                        sheet.RegisterSpillBlocker(row + r, col + c, ownerKey);
+                    }
+                    if (existing != null && existing.SpillOwner != ownerKey &&
+                        (existing.IsFormula || existing.SpillOwner != 0 ||
+                         existing.Value.Kind != ValueKind.Empty || !string.IsNullOrEmpty(existing.Comment)))
+                    {
                         Cell owner = sheet.GetCell(row, col);
                         if (owner != null) owner.Value = CellValue.FromError(Errors.Spill);
                         return;

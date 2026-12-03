@@ -1249,6 +1249,8 @@ namespace CalcRapido
         public int UsedMaxCol = -1;
         private readonly Dictionary<long, List<long>> _spillIndex =
             new Dictionary<long, List<long>>();
+        private readonly Dictionary<long, List<long>> _spillBlockers =
+            new Dictionary<long, List<long>>();
 
         public Sheet(Workbook wb, string name)
         {
@@ -1319,6 +1321,31 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>
+        /// Un derrame bloqueado recuerda qué celdas lo bloquean; si alguna
+        /// cambia, el dueño debe recalcularse para volver a intentarlo.
+        /// </summary>
+        internal void RegisterSpillBlocker(int row, int col, long ownerKey)
+        {
+            long key = Key(row, col);
+            List<long> list;
+            if (!_spillBlockers.TryGetValue(key, out list))
+            {
+                list = new List<long>();
+                _spillBlockers[key] = list;
+            }
+            if (!list.Contains(ownerKey)) list.Add(ownerKey);
+        }
+
+        private void MarkSpillBlockersDirty(int row, int col)
+        {
+            long key = Key(row, col);
+            List<long> list;
+            if (!_spillBlockers.TryGetValue(key, out list)) return;
+            _spillBlockers.Remove(key);
+            foreach (long owner in list) MarkSpillOwnerDirty(owner);
+        }
+
         internal void RemoveAllSpills()
         {
             List<long> owners = new List<long>(_spillIndex.Keys);
@@ -1368,6 +1395,7 @@ namespace CalcRapido
             c.SetInput(text);
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if ((c.Raw == null) && c.Style == null)
             {
                 Store.Remove(Key(row, col));
@@ -1387,6 +1415,7 @@ namespace CalcRapido
             c.SetTextLiteral(text);
             MarkChanged(c, row, col, wasFormula);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if (c.Raw == null && c.Style == null) Store.Remove(Key(row, col));
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1403,6 +1432,7 @@ namespace CalcRapido
             c.SetNumber(value);
             MarkChanged(c, row, col, wasFormula);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1418,6 +1448,7 @@ namespace CalcRapido
             c.SetError(error);
             MarkChanged(c, row, col, wasFormula);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1433,6 +1464,7 @@ namespace CalcRapido
             c.Dirty = true;
             MarkChanged(c, row, col, false);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if ((c.Raw == null) && c.Style == null)
                 Store.Remove(Key(row, col));
         }
@@ -1448,6 +1480,7 @@ namespace CalcRapido
             c.ClearContents();
             MarkChanged(c, row, col, wasFormula);
             MarkSpillOwnerDirty(spillOwner);
+            MarkSpillBlockersDirty(row, col);
             if (c.Style == null) Store.Remove(Key(row, col));
         }
 
