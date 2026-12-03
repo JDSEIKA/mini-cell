@@ -528,8 +528,8 @@ namespace CalcRapido
                     {
                         // También se editan fórmulas: cubre la reconstrucción
                         // del grafo y el caso de celdas vacías.
-                        // Fórmulas sin derrame: el caso derrame + borrado tiene
-                        // su propio seguimiento (ver notas de la versión).
+                        // Fórmulas sin derrame: el caso derrame + borrado sigue
+                        // abierto y se reproduce por separado.
                         string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=A2&\"x\"" };
                         s.SetInput(row, col, formulas[random.Next(formulas.Length)]);
                     }
@@ -755,6 +755,61 @@ namespace CalcRapido
                 (cf != null && s3.ConditionalFormats.Count == 1).ToString());
             Check("formato condicional: operador", "greaterThan",
                 s3.ConditionalFormats[0].Rules[0].Operator);
+
+            // Dependiente de un derrame (solo celdas derramadas, sin el ancla).
+            Workbook wb4 = Book();
+            Sheet s4 = wb4.Sheets[0];
+            s4.SetInput(0, 3, "=SECUENCIA(3)");
+            s4.SetInput(0, 4, "=SUMA(D2:D3)");
+            wb4.Recalculate();
+            CheckNum("derrame: dependiente de las celdas derramadas", 5, s4.GetCell(0, 4).Value);
+            s4.SetInput(0, 3, "=SECUENCIA(3)+10");
+            wb4.Recalculate();
+            CheckNum("derrame: dependiente tras cambiar el dueño", 25, s4.GetCell(0, 4).Value);
+
+            // Ordenar y quitar duplicados traducen las fórmulas.
+            Workbook wb5 = Book();
+            Sheet s5 = wb5.Sheets[0];
+            s5.SetNumber(0, 0, 3); s5.SetInput(0, 1, "=A1*10");
+            s5.SetNumber(1, 0, 1); s5.SetInput(1, 1, "=A2*10");
+            s5.SetNumber(2, 0, 2); s5.SetInput(2, 1, "=A3*10");
+            wb5.Recalculate();
+            DataTools.SortMulti(s5, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true });
+            wb5.Recalculate();
+            CheckNum("ordenar: fórmula traducida 1", 10, s5.GetCell(0, 1).Value);
+            CheckNum("ordenar: fórmula traducida 2", 20, s5.GetCell(1, 1).Value);
+            CheckNum("ordenar: fórmula traducida 3", 30, s5.GetCell(2, 1).Value);
+
+            Workbook wb6 = Book();
+            Sheet s6 = wb6.Sheets[0];
+            s6.SetInput(0, 0, "x"); s6.SetInput(0, 1, "=A1&\"!\"");
+            s6.SetInput(1, 0, "x"); s6.SetInput(1, 1, "=A2&\"!\"");
+            s6.SetInput(2, 0, "y"); s6.SetInput(2, 1, "=A3&\"!\"");
+            wb6.Recalculate();
+            int quitadas = DataTools.RemoveDuplicates(s6, 0, 0, 2, 1, new bool[] { true, false });
+            wb6.Recalculate();
+            Check("duplicados: una fila", "1", quitadas.ToString());
+            Check("duplicados: fórmula traducida", "y!", s6.GetCell(1, 1).Value.ToDisplayString());
+
+            // Texto en columnas no toca las fórmulas.
+            Workbook wb7 = Book();
+            Sheet s7 = wb7.Sheets[0];
+            s7.SetInput(0, 0, "=SUMA(1;2)");
+            s7.SetInput(1, 0, "Luis;32");
+            wb7.Recalculate();
+            DataTools.TextToColumns(s7, 0, 0, 1, 0, ';');
+            Check("texto en columnas: fórmula intacta", "=SUMA(1;2)", s7.GetCell(0, 0).Raw ?? "");
+            Check("texto en columnas: se dividió", "32", s7.GetCell(1, 1).Value.ToDisplayString());
+
+            // Protección de hoja.
+            Workbook wb8 = Book();
+            Sheet s8 = wb8.Sheets[0];
+            s8.SetNumber(0, 0, 2); s8.SetNumber(1, 0, 1);
+            s8.IsProtected = true;
+            string protegida = "sin error";
+            try { DataTools.SortMulti(s8, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }); }
+            catch (InvalidOperationException) { protegida = "bloqueado"; }
+            Check("protección: herramienta bloqueada", "bloqueado", protegida);
         }
 
         private static void TestFormatting()

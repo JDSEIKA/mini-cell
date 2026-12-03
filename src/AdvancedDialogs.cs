@@ -235,8 +235,8 @@ namespace CalcRapido
                 y += RowHeight;
             }
             _headers.SetBounds(14, y + 6, 300, 20);
-            _add.SetBounds(12, y + 6, 130, 26);
-            y += 42;
+            _add.SetBounds(12, y + 30, 130, 26);
+            y += 66;
             int width = ClientSize.Width;
             if (_ok == null)
             {

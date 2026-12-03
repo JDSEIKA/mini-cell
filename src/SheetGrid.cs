@@ -2368,7 +2368,9 @@ namespace CalcRapido
             rows.Sort(delegate(RowData a, RowData b)
             {
                 int cmp = DataTools.CompareValues(a.Key, b.Key);
-                return ascending ? cmp : -cmp;
+                if (cmp != 0) return ascending ? cmp : -cmp;
+                // Desempate estable: las filas con la misma clave conservan su orden.
+                return a.Index.CompareTo(b.Index);
             });
             OnBeforeChange();
             for (int r = top; r <= bottom; r++)

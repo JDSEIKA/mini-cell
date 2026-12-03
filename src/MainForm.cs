@@ -995,6 +995,12 @@ namespace CalcRapido
             Sheet sheet = _workbook.ActiveSheet;
             int top = _grid.SelectionTop, left = _grid.SelectionLeft;
             int bottom = _grid.SelectionBottom, right = _grid.SelectionRight;
+            if (left != right)
+            {
+                MessageBox.Show(this, "Selecciona una sola columna para dividir el texto.",
+                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             using (TextToColumnsDialog dlg = new TextToColumnsDialog())
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;

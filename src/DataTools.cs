@@ -339,6 +339,14 @@ namespace CalcRapido
             result.FromCol = col;
             result.WidthPx = Math.Max(20, Math.Min(8000, loaded.Width));
             result.HeightPx = Math.Max(20, Math.Min(8000, loaded.Height));
+            // Si no cabe en pantalla se muestra más pequeña, conservando proporción.
+            const int MaxShown = 480;
+            if (result.WidthPx > MaxShown || result.HeightPx > MaxShown)
+            {
+                double scale = Math.Min((double)MaxShown / result.WidthPx, (double)MaxShown / result.HeightPx);
+                result.WidthPx = Math.Max(20, (int)Math.Round(result.WidthPx * scale));
+                result.HeightPx = Math.Max(20, (int)Math.Round(result.HeightPx * scale));
+            }
             result.Dirty = true;
             sheet.Images.Add(result);
             sheet.ImagesDirty = true;

@@ -1119,6 +1119,12 @@ namespace CalcRapido
             return value;
         }
 
+        /// <summary>Descarta el valor memorizado de una celda antes de reevaluarla.</summary>
+        public void Invalidate(Cell cell)
+        {
+            if (cell != null) _cache.Remove(cell);
+        }
+
         public CellValue GetCell(Sheet sheet, int row, int col)
         {
             Cell cell = sheet.GetCell(row, col);
@@ -1536,7 +1542,13 @@ namespace CalcRapido
                 if (pending.Count == 0) return;
                 token.ThrowIfCancellationRequested();
                 List<DependencyGraph.CellLocation> order = wb.Dependencies.TopologicalOrder(pending);
-                for (int i = 0; i < order.Count; i++) EvaluateOne(order[i], ctx);
+                for (int i = 0; i < order.Count; i++)
+                {
+                    // Sin invalidar, GetCell devolvería el valor memorizado de
+                    // la pasada anterior y el dependiente seguiría viejo.
+                    if (order[i] != null) ctx.Invalidate(order[i].Cell);
+                    EvaluateOne(order[i], ctx);
+                }
                 if (ctx.SpillTouched.Count == 0) return;
             }
             ctx.SpillTouched.Clear();
@@ -1615,9 +1627,9 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Desplaza las referencias relativas de la propia hoja (al mover o
-        /// eliminar filas, como hace Excel). Las referencias a otras hojas y
-        /// las absolutas se quedan como están.
+        /// Desplaza las referencias relativas de la propia hoja al mover o
+        /// eliminar filas, como hace Excel. Las absolutas y las de otras hojas
+        /// no cambian: esas hojas no se han movido.
         /// </summary>
         public static string TranslateRowRefs(string formula, string sheetName, int deltaRows)
         {
