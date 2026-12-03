@@ -74,6 +74,24 @@ namespace CalcRapido
         /// marcadas (o todas si <paramref name="keys"/> es null). Devuelve el
         /// número de filas eliminadas.
         /// </summary>
+        /// <summary>
+        /// Heurística de encabezado: la primera fila es texto y la segunda tiene
+        /// algún número. Solo decide el valor inicial de la casilla.
+        /// </summary>
+        public static bool LooksLikeHeaders(Sheet sheet, int top, int left, int bottom, int right)
+        {
+            if (sheet == null || bottom <= top) return true;
+            bool firstText = false, secondNumber = false;
+            for (int c = left; c <= right; c++)
+            {
+                Cell first = sheet.GetCell(top, c);
+                if (first != null && first.Value.Kind == ValueKind.Text) firstText = true;
+                Cell second = sheet.GetCell(top + 1, c);
+                if (second != null && second.Value.Kind == ValueKind.Number) secondNumber = true;
+            }
+            return firstText && secondNumber;
+        }
+
         public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys)
         {
             if (sheet == null) return 0;

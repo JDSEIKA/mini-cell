@@ -16,6 +16,11 @@ Base: Mini Excel Beta 0.0.21
   cálculo.
 - Pruebas nuevas: derrames, fórmulas al ordenar y quitar duplicados, texto en
   columnas con fórmulas y protección.
+- Invalidación en bloque antes de reevaluar los dependientes de un derrame.
+- Detección sencilla de encabezados (primera fila de texto y segunda con números).
+- Decisión documentada: al mover filas solo se desplazan las referencias
+  relativas de la propia hoja; las de otras hojas no cambian porque esas hojas
+  no se han movido.
 
 ## Ronda Beta 0.0.20 — auditoría de 0.0.19 y parches propuestos
 

@@ -530,6 +530,8 @@ namespace CalcRapido
                         // del grafo y el caso de celdas vacías.
                         // Fórmulas sin derrame: el caso derrame + borrado sigue
                         // abierto y se reproduce por separado.
+                        // Sin derrames en el bucle aleatorio: el caso derrame
+                        // bloqueado + borrado se reproduce aparte (ver notas).
                         string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=A2&\"x\"" };
                         s.SetInput(row, col, formulas[random.Next(formulas.Length)]);
                     }
@@ -810,6 +812,37 @@ namespace CalcRapido
             try { DataTools.SortMulti(s8, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }); }
             catch (InvalidOperationException) { protegida = "bloqueado"; }
             Check("protección: herramienta bloqueada", "bloqueado", protegida);
+
+            // Derrames: borrar una celda derramada, al dueño o con ClearRange.
+            Workbook wb9 = Book();
+            Sheet s9 = wb9.Sheets[0];
+            s9.SetInput(0, 0, "=SECUENCIA(3)");
+            wb9.Recalculate();
+            s9.SetInput(1, 0, "");
+            wb9.Recalculate();
+            Workbook copia9 = wb9.Clone();
+            copia9.Recalculate();
+            Check("derrame + borrado: incremental == completo", Snapshot(copia9), Snapshot(wb9));
+
+            Workbook wb10 = Book();
+            Sheet s10 = wb10.Sheets[0];
+            s10.SetInput(0, 0, "=SECUENCIA(3)");
+            wb10.Recalculate();
+            s10.SetInput(0, 0, "");
+            wb10.Recalculate();
+            Workbook copia10 = wb10.Clone();
+            copia10.Recalculate();
+            Check("derrame + borrar dueño: incremental == completo", Snapshot(copia10), Snapshot(wb10));
+
+            Workbook wb11 = Book();
+            Sheet s11 = wb11.Sheets[0];
+            s11.SetInput(0, 0, "=SECUENCIA(3)");
+            wb11.Recalculate();
+            s11.ClearRange(0, 0, 2, 0);
+            wb11.Recalculate();
+            Workbook copia11 = wb11.Clone();
+            copia11.Recalculate();
+            Check("derrame + ClearRange: incremental == completo", Snapshot(copia11), Snapshot(wb11));
         }
 
         private static void TestFormatting()

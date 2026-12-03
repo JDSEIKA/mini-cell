@@ -940,7 +940,7 @@ namespace CalcRapido
             }
             string[] names = new string[right - left + 1];
             for (int c = 0; c < names.Length; c++) names[c] = AddressUtil.ColumnName(left + c);
-            using (SortLevelsDialog dlg = new SortLevelsDialog(names))
+            using (SortLevelsDialog dlg = new SortLevelsDialog(names, DataTools.LooksLikeHeaders(sheet, top, left, bottom, right)))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (dlg.Columns == null || dlg.Columns.Length == 0)
@@ -974,7 +974,7 @@ namespace CalcRapido
             }
             string[] names = new string[right - left + 1];
             for (int c = 0; c < names.Length; c++) names[c] = AddressUtil.ColumnName(left + c);
-            using (RemoveDuplicatesDialog dlg = new RemoveDuplicatesDialog(names))
+            using (RemoveDuplicatesDialog dlg = new RemoveDuplicatesDialog(names, DataTools.LooksLikeHeaders(sheet, top, left, bottom, right)))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 int first = dlg.HasHeaders ? top + 1 : top;

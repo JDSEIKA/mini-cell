@@ -1543,10 +1543,11 @@ namespace CalcRapido
                 token.ThrowIfCancellationRequested();
                 List<DependencyGraph.CellLocation> order = wb.Dependencies.TopologicalOrder(pending);
                 for (int i = 0; i < order.Count; i++)
-                {
-                    // Sin invalidar, GetCell devolvería el valor memorizado de
-                    // la pasada anterior y el dependiente seguiría viejo.
                     if (order[i] != null) ctx.Invalidate(order[i].Cell);
+                for (int i = 0; i < order.Count; i++)
+                {
+                    // Se invalida todo antes de empezar: si falta una arista, una
+                    // fórmula puede leer a otra que aún no se ha invalidado.
                     EvaluateOne(order[i], ctx);
                 }
                 if (ctx.SpillTouched.Count == 0) return;

@@ -36,7 +36,7 @@ namespace CalcRapido
         public bool[] Keys { get; private set; }
         public bool HasHeaders { get { return _headers.Checked; } }
 
-        public RemoveDuplicatesDialog(string[] columnNames)
+        public RemoveDuplicatesDialog(string[] columnNames, bool headers)
         {
             Text = "Quitar duplicados";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -52,12 +52,12 @@ namespace CalcRapido
             hint.SetBounds(12, 6, 336, 22);
             Controls.Add(hint);
 
-            CheckBox headers = new CheckBox();
-            headers.Text = "Mis datos tienen encabezados";
-            headers.Checked = true;
-            headers.SetBounds(14, 30, 300, 20);
-            Controls.Add(headers);
-            _headers = headers;
+            CheckBox headersBox = new CheckBox();
+            headersBox.Text = "Mis datos tienen encabezados";
+            headersBox.Checked = headers;
+            headersBox.SetBounds(14, 30, 300, 20);
+            Controls.Add(headersBox);
+            _headers = headersBox;
 
             int y = 56;
             foreach (string name in columnNames)
@@ -160,7 +160,7 @@ namespace CalcRapido
         public bool[] Ascending { get; private set; }
         public bool HasHeaders { get { return _headers.Checked; } }
 
-        public SortLevelsDialog(string[] columnNames)
+        public SortLevelsDialog(string[] columnNames, bool headers)
         {
             _names = columnNames ?? new string[0];
             Text = "Ordenar por varios niveles";
@@ -185,7 +185,7 @@ namespace CalcRapido
 
             _headers = new CheckBox();
             _headers.Text = "Mis datos tienen encabezados";
-            _headers.Checked = true;
+            _headers.Checked = headers;
             Controls.Add(_headers);
 
             AddLevel();
