@@ -1,4 +1,4 @@
-﻿# Mini Excel Beta 0.0.21
+﻿# Mini Excel Beta 0.0.22
 
 Hoja de cÃ¡lculo nativa para Windows, parte de la idea **Mini Office**: rÃ¡pida, pequeÃ±a y capaz de
 abrir y guardar los `.xlsx` que envÃ­an otras suites.

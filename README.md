@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.21**
+> **Mini Excel Beta 0.0.22**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,14 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.22
+
+- **Derrames bloqueados:** el dueño se recalcula al liberar la celda que lo
+  bloqueaba, y también cuando otro derrame escribe encima del bloqueador.
+- **Limitación conocida:** con dos derrames que se solapan, el recálculo
+  incremental y el completo pueden discrepar (el completo avisa con
+  `#¡DESBORDAMIENTO!`); se corrige en la próxima ronda.
 
 ## Novedades de la Beta 0.0.21
 

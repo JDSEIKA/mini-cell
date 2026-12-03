@@ -1,7 +1,14 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-01
-Base: Mini Excel Beta 0.0.21
+Base: Mini Excel Beta 0.0.22
+
+## Ronda Beta 0.0.22 — derrames bloqueados
+
+- El dueño de un derrame bloqueado se recalcula al liberar la celda que lo
+  bloquea y cuando otro derrame escribe sobre el bloqueador.
+- Limitación conocida: con derrames solapados, incremental y completo pueden
+  discrepar; el completo es el que avisa con #¡DESBORDAMIENTO!.
 
 ## Ronda Beta 0.0.21 — segunda auditoría de hallazgos
 
