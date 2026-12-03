@@ -1,4 +1,4 @@
-﻿# Mini Excel Beta 0.0.20
+﻿# Mini Excel Beta 0.0.21
 
 Hoja de cÃ¡lculo nativa para Windows, parte de la idea **Mini Office**: rÃ¡pida, pequeÃ±a y capaz de
 abrir y guardar los `.xlsx` que envÃ­an otras suites.
@@ -8,7 +8,7 @@ abrir y guardar los `.xlsx` que envÃ­an otras suites.
 > definidos, imÃ¡genes, macros o comentarios. Los `.xlsx` strict se abren y se
 > pueden exportar como copia OOXML strict desde el menÃº Archivo.
 
-- **Ejecutable de 606 KB**, sin instalador, sin Electron y sin dependencias de terceros.
+- **Ejecutable de 610 KB**, sin instalador, sin Electron y sin dependencias de terceros.
 - **Avisos al abrir** documentos con funciones no soportadas, grÃ¡ficos, imÃ¡genes,
   tablas dinÃ¡micas o macros, explicando los alcances de esta versiÃ³n bÃ¡sica.
 - **ImpresiÃ³n con vista previa** (`Ctrl+P`): selecciÃ³n, hoja activa, varias hojas o todo

@@ -1,7 +1,21 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-01
-Base: Mini Excel Beta 0.0.20
+Base: Mini Excel Beta 0.0.21
+
+## Ronda Beta 0.0.21 — segunda auditoría de hallazgos
+
+- Dependientes de celdas derramadas: se invalida la caché de evaluación antes
+  de reevaluarlos.
+- Orden de un nivel estable (desempate por índice original).
+- Protección de hoja en todas las herramientas de datos.
+- Texto en columnas: no parte fórmulas, avisa antes de sobrescribir y exige una
+  sola columna.
+- Pegado especial sincronizado con el portapapeles; imágenes con tope de tamaño.
+- Precedentes de rangos grandes fuera del grafo; aviso antes de preparar el
+  cálculo.
+- Pruebas nuevas: derrames, fórmulas al ordenar y quitar duplicados, texto en
+  columnas con fórmulas y protección.
 
 ## Ronda Beta 0.0.20 — auditoría de 0.0.19 y parches propuestos
 

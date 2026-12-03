@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.20**
+> **Mini Excel Beta 0.0.21**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,22 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.21
+
+- **Derrames:** los dependientes de celdas derramadas se recalculan de verdad
+  (antes podían quedarse con el valor viejo por la caché de evaluación).
+- **Ordenar:** el orden de un nivel es estable; las filas con la misma clave ya
+  no se rebarajan.
+- **Fórmulas al mover filas:** ordenar y quitar duplicados desplazan las
+  referencias relativas de la propia hoja.
+- **Protección de hoja:** todas las herramientas de datos la respetan.
+- **Texto en columnas:** no parte fórmulas, avisa antes de pisar y exige una
+  sola columna.
+- **Rendimiento:** los rangos grandes ya no registran precedentes (adiós al
+  crecimiento cuadrático de memoria) y el aviso de cálculo se pinta antes.
+- **Pegado especial** con el portapapeles sincronizado e **imágenes** con límite
+  de tamaño y escala al insertarlas.
 
 ## Novedades de la Beta 0.0.20
 
