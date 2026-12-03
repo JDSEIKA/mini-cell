@@ -1337,7 +1337,7 @@ namespace CalcRapido
             if (!list.Contains(ownerKey)) list.Add(ownerKey);
         }
 
-        private void MarkSpillBlockersDirty(int row, int col)
+        internal void MarkSpillBlockersDirty(int row, int col)
         {
             long key = Key(row, col);
             List<long> list;

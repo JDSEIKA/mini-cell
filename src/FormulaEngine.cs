@@ -1623,6 +1623,8 @@ namespace CalcRapido
                     target.SpillOwner = ownerKey;
                     target.Dirty = false;
                     sheet.RegisterSpill(ownerKey, row + r, col + c);
+                    // Si esa celda bloqueaba otro derrame, aquel dueno debe reintentar.
+                    sheet.MarkSpillBlockersDirty(row + r, col + c);
                     // Las celdas derramadas pueden ser precedente de otra
                     // fórmula: se anotan para recalcular a sus dependientes.
                     DependencyGraph.CellLocation touched = new DependencyGraph.CellLocation();
