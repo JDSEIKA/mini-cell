@@ -169,6 +169,24 @@ edición estructural en un libro grande sin fórmulas cuesta O(n) por pulsación
 La ronda A es la de mejor relación ganancia/esfuerzo y no toca el modelo de
 datos: se puede hacer y medir con la misma batería de pruebas.
 
+## Estado de implementación (Beta 0.0.27)
+
+Hecho en esta ronda:
+
+- **A1** formato cacheado por decimales: moneda 232 B/971 ns → **48 B/789 ns**
+  por celda (medido); porcentaje 152 B → 48 B.
+- **A2** caché de ancho de texto por fuente y de fuentes reducidas en
+  `SheetGrid`.
+- **E9** `CellStyle.Default` pasa a `internal`.
+- **E11** pruebas aisladas (un fallo no aborta la tanda) y filtro por nombre.
+- Además, los dos hallazgos del ciclo CSV: apóstrofo literal reversible y
+  estimación por conteo de celdas en vez de recorte por bytes.
+
+Pendiente para las próximas rondas: **B3** (grafo por tandas), **C5** (CSV en
+streaming), **C6** (escáner de compatibilidad sobre el AST), **D4** (deshacer por
+rangos), **D12** (contador de fórmulas), **E8** (paleta de gráficos en el libro)
+y **E10** (registro de capturas vacías).
+
 ## Anexo: cómo se midió
 
 - Formato: `NumberFormatter.Format` con 200.000 llamadas, midiendo

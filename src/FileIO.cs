@@ -656,7 +656,7 @@ namespace CalcRapido
                     string value = fields[c];
                     if (value == null || value.Length == 0) continue;
                     string unguarded;
-                    bool guarded = CsvGuard.IsGuarded(value, out unguarded);
+                    bool guarded = CsvGuard.TryUnprotect(value, out unguarded);
                     if (guarded) value = unguarded;
                     if (++cells > 2000000)
                         throw new FileFormatException("El CSV contiene demasiadas celdas.");
@@ -790,7 +790,8 @@ namespace CalcRapido
     /// Regla compartida por la exportación y la importación CSV: un texto que
     /// empiece (saltando espacios) por un carácter que puede iniciar una fórmula
     /// se exporta con apóstrofo delante, y al importar ese apóstrofo se quita.
-    /// Tenerla en un solo sitio evita que el ida y vuelta cambie el dato.
+    /// Un apóstrofo literal al principio se duplica para que el ida y vuelta sea
+    /// reversible: "'=1+1" viaja como "''=1+1" y vuelve igual.
     /// </summary>
     internal static class CsvGuard
     {
@@ -805,20 +806,32 @@ namespace CalcRapido
             return i < text.Length && Dangerous.IndexOf(text[i]) >= 0;
         }
 
-        /// <summary>Texto listo para el CSV: con apóstrofo si hace falta.</summary>
+        /// <summary>
+        /// Texto listo para el CSV: con apóstrofo si puede leerse como fórmula y
+        /// con un apóstrofo extra si ya empieza por uno (escape reversible).
+        /// </summary>
         public static string Protect(string text)
         {
-            return StartsDangerous(text) ? "'" + text : text;
+            if (string.IsNullOrEmpty(text)) return text;
+            if (StartsDangerous(text) || text[0] == '\'') return "'" + text;
+            return text;
         }
 
         /// <summary>
-        /// ¿El valor viene protegido? Devuelve el texto sin el apóstrofo cuando
-        /// lo está.
+        /// Deshace la protección. Devuelve true si el valor traía guarda (de
+        /// fórmula o apóstrofo escapado) y deja el texto original en
+        /// <paramref name="unguarded"/>.
         /// </summary>
-        public static bool IsGuarded(string text, out string unguarded)
+        public static bool TryUnprotect(string text, out string unguarded)
         {
             unguarded = text;
             if (string.IsNullOrEmpty(text) || text[0] != '\'' || text.Length < 2) return false;
+            // Apóstrofo literal duplicado: se devuelve uno solo.
+            if (text[1] == '\'')
+            {
+                unguarded = text.Substring(1);
+                return true;
+            }
             string rest = text.Substring(1);
             if (!StartsDangerous(rest)) return false;
             unguarded = rest;

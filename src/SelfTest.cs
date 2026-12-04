@@ -15,50 +15,51 @@ namespace CalcRapido
 
         public static int Run()
         {
+            return Run(null);
+        }
+
+        /// <summary>
+        /// Ejecuta la batería. Cada prueba va aislada: un fallo inesperado se
+        /// anota y la tanda sigue. <paramref name="filter"/> permite ejecutar
+        /// solo las pruebas cuyo método contenga ese texto.
+        /// </summary>
+        public static int Run(string filter)
+        {
             _passed = 0; _failed = 0; _failures.Clear();
-            TestArithmetic();
-            TestAggregates();
-            TestLogic();
-            TestText();
-            TestLookup();
-            TestDates();
-            TestIncrementalCalculation();
-            TestIncrementalMatchesFull();
-            TestSpillBlockedPaths();
-            TestSpillBlockersCleanup();
-            TestNumericFidelity();
-            TestYearFracBases();
-            TestLookupIndex();
-            TestLookupFidelity();
-            TestAggregateIndex();
-            TestYearFracEdges();
-            TestSortComparer();
-            TestCalculationJob();
-            TestSpillRetention();
-            TestOdsTrailingEmptyRows();
-            TestNewFunctions();
-            TestFinancialAndRangeFunctions();
-            TestFinanceReference();
-            TestHeaderDetection();
-            TestDataTools();
-            TestCsvDate1904();
-            TestCsvInjection();
-            TestCsvRoundTrip();
-            TestLargeBookEstimate();
-            TestSparseEstimate();
-            TestChartSheetEstimate();
-            TestDate1904();
-            TestDeltaUndo();
-            TestStructuralUndo();
-            TestErrorsAndCycles();
-            TestRefsAndTranslation();
-            TestFormatting();
-            TestParsing();
-            TestIo();
-            TestOdsIo();
-            TestCellStoreApi();
+            Action[] tests =
+            {
+                TestArithmetic, TestAggregates, TestLogic, TestText, TestLookup, TestDates,
+                TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
+                TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
+                TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
+                TestSortComparer, TestCalculationJob, TestSpillRetention, TestOdsTrailingEmptyRows,
+                TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
+                TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestCsvRoundTrip, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
+                TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
+                TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
+                TestCellStoreApi
+            };
+            int executed = 0;
+            foreach (Action test in tests)
+            {
+                string name = test.Method.Name;
+                if (!string.IsNullOrEmpty(filter) &&
+                    name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+                executed++;
+                try
+                {
+                    test();
+                }
+                catch (Exception ex)
+                {
+                    _failed++;
+                    _failures.Add(name + " lanzó " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
             Console.WriteLine();
-            Console.WriteLine("Pruebas: " + _passed + " correctas, " + _failed + " fallidas.");
+            Console.WriteLine("Pruebas: " + _passed + " correctas, " + _failed + " fallidas." +
+                (string.IsNullOrEmpty(filter) ? "" : " (" + executed + " de " + tests.Length + " ejecutadas)"));
             foreach (string f in _failures) Console.WriteLine("  FALLO: " + f);
             return _failed == 0 ? 0 : 1;
         }
@@ -1118,7 +1119,8 @@ namespace CalcRapido
             string[] values =
             {
                 "=1+1", " =1+1", "\t=1+1", "+1", " -5", "@SUM(A1)",
-                "normal", "con \"comillas\"", "texto ' suelto"
+                "normal", "con \"comillas\"", "texto ' suelto",
+                "'=1+1", "''texto", "'texto", "'"
             };
             for (int i = 0; i < values.Length; i++) s.SetTextLiteral(i, 0, values[i]);
             string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
@@ -1184,23 +1186,22 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// La estimación no debe dispararse con hojas dispersas: el área de
-        /// dimension cuenta celdas vacías y se recorta con el tamaño del XML.
+        /// La estimación no debe dispararse con hojas dispersas: cuando el área
+        /// de dimension pasa del umbral se cuentan las celdas reales del XML.
         /// </summary>
         private static void TestSparseEstimate()
         {
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             s.SetNumber(0, 0, 1);
-            s.SetNumber(999, 1, 2);          // área A1:B1000 = 2000, con 2 celdas
+            s.SetNumber(1048575, 16383, 2);   // A1 y XFD1048576: área enorme, 2 celdas
             string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
                 "mini-sparse-" + Guid.NewGuid().ToString("N") + ".xlsx");
             try
             {
                 XlsxIO.Save(wb, path);
                 long estimate = XlsxIO.EstimateCells(path);
-                Check("estimación dispersa: no usa el área entera", "True",
-                    (estimate > 0 && estimate < 2000).ToString());
+                Check("estimación dispersa: cuenta celdas reales", "2", estimate.ToString());
             }
             finally
             {

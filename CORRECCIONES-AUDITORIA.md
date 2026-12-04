@@ -1,7 +1,27 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-03
-Base: Mini Excel Beta 0.0.26
+Base: Mini Excel Beta 0.0.27
+
+## Ronda Beta 0.0.27 — auditoría de implementación (rondas A y E)
+
+- **CSV reversible:** `CsvGuard.Protect` duplica el apóstrofo inicial y
+  `TryUnprotect` lo recupera; `'=1+1`, `''texto`, `'texto` y `'` vuelven
+  idénticos. Pruebas nuevas en el ciclo completo.
+- **Estimación de celdas sin recortes heurísticos:** si el área de `dimension`
+  cabe bajo el umbral se usa como cota superior; si no (o falta), se cuentan los
+  elementos `<c>` de la hoja con `XmlReader` hasta el umbral, sin construir el
+  modelo. Devuelve el umbral+1 cuando se supera, y el aviso dice «más de un
+  millón de celdas». Las hojas de gráfico siguen contando 0.
+- **Formato cacheado (A1):** `Model.cs` guarda los patrones por decimales.
+  Medido: moneda 232 B/971 ns → 48 B/789 ns; porcentaje 152 B → 48 B por celda.
+- **Pintado (A2):** `SheetGrid` cachea el ancho de cada texto por fuente
+  (`MeasureCellText`) y las fuentes reducidas de fechas estrechas; antes medía
+  cada celda en cada frame.
+- **Pruebas aisladas y con filtro (E11):** cada prueba va en su `try/catch` y
+  `SelfTest.Run(filtro)` permite ejecutar un subconjunto.
+- **`CellStyle.Default` pasa a `internal` (E9)**: ya no se puede mutar el estilo
+  por defecto desde fuera del ensamblado.
 
 ## Ronda Beta 0.0.26 — hojas de gráfico en la estimación
 

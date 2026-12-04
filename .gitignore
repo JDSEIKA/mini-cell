@@ -1,4 +1,4 @@
-﻿# Generated files
+# Generated files
 *.log
 *.user
 *.suo
@@ -15,3 +15,9 @@ obj/
 # Local runtime
 .mini-excel-recovery/
 recent.txt
+# Salidas de compilación de las pruebas (los fixtures viven en tests/corpus)
+tests/bin/*.exe
+tests/bin/*.pdb
+tests/bin/*.xlsx
+tests/bin/*.xls
+tests/bin/*.crb

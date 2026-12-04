@@ -211,9 +211,17 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Estima las celdas del libro leyendo solo la etiqueta dimension de cada
-        /// hoja (unos pocos KB). Devuelve -1 si no se puede saber; sirve para
-        /// avisar antes de abrir un libro grande, no como límite.
+        /// Umbral a partir del cual la interfaz pide confirmación antes de abrir.
+        /// </summary>
+        public const long WarningCellCount = 1000000;
+
+        /// <summary>
+        /// Celdas del libro para avisar antes de abrir. La etiqueta dimension da
+        /// un área que es cota superior: si esa cota ya es pequeña no hace falta
+        /// contar. Cuando el área no es fiable (grande, dispersa o ausente) se
+        /// cuentan los elementos &lt;c&gt; de la hoja hasta el umbral, sin
+        /// construir el modelo. Devuelve -1 si no se puede saber y
+        /// WarningCellCount + 1 si se supera el umbral.
         /// </summary>
         public static long EstimateCells(string path)
         {
@@ -239,9 +247,18 @@ namespace CalcRapido
                         if (string.IsNullOrEmpty(target))
                             target = "worksheets/sheet" + sheets + ".xml";
                         string part = ResolvePart(wbDir, target);
-                        long cells;
-                        if (!EstimateSheetCells(zip, part, out cells)) return -1;
-                        total += cells;
+                        long area;
+                        bool known;
+                        if (!ReadDimensionArea(zip, part, out area, out known)) return -1;
+                        if (known && total + area <= WarningCellCount)
+                        {
+                            total += area;          // cota superior pequeña
+                            continue;
+                        }
+                        long counted = CountCells(zip, part, WarningCellCount - total);
+                        if (counted < 0) return -1;
+                        total += counted;
+                        if (total > WarningCellCount) return WarningCellCount + 1;
                     }
                     return sheets == 0 ? -1 : total;
                 }
@@ -253,16 +270,15 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Área usada de una hoja según su etiqueta dimension. Devuelve false si
-        /// es una hoja de cálculo que no declara dimension (no se puede estimar).
-        /// Las partes sin sheetData (hoja de gráfico, de diálogo o de macros)
-        /// cuentan 0. La cifra es una cota: el área de dimension cuenta también
-        /// las celdas vacías, así que se recorta con el tamaño del XML (una celda
-        /// ocupa al menos ~20 bytes).
+        /// Área de la etiqueta dimension. known=false si la hoja no la declara
+        /// (hay que contar). Las partes sin sheetData (hoja de gráfico, de
+        /// diálogo o de macros) devuelven área 0 conocida. false = no se pudo
+        /// leer la parte.
         /// </summary>
-        private static bool EstimateSheetCells(ZipArchive zip, string part, out long cells)
+        private static bool ReadDimensionArea(ZipArchive zip, string part, out long area, out bool known)
         {
-            cells = 0;
+            area = 0;
+            known = false;
             ZipArchiveEntry entry = zip.GetEntry(part);
             if (entry == null) return false;
             if (entry.Length > MaxEntryBytes) return false;
@@ -276,14 +292,12 @@ namespace CalcRapido
                         if (reader.NodeType != XmlNodeType.Element) continue;
                         string local = reader.LocalName;
                         if (string.Equals(local, "sheetData", StringComparison.OrdinalIgnoreCase))
-                            return false;   // hoja sin dimension: desconocido
+                            return true;        // hoja sin dimension: hay que contar
                         if (!string.Equals(local, "dimension", StringComparison.OrdinalIgnoreCase)) continue;
-                        string reference = reader.GetAttribute("ref");
-                        if (string.IsNullOrEmpty(reference)) return false;
-                        long area = CellsInRange(reference);
-                        if (area <= 0) return false;
-                        long cap = entry.Length > 0 ? entry.Length / 20 : area;
-                        cells = cap > 0 && cap < area ? cap : area;
+                        long parsed = CellsInRange(reader.GetAttribute("ref"));
+                        if (parsed <= 0) return true;
+                        area = parsed;
+                        known = true;
                         return true;
                     }
                 }
@@ -293,7 +307,39 @@ namespace CalcRapido
                 return false;
             }
             // Sin sheetData: no es una hoja de cálculo (gráfico, diálogo, macros).
+            known = true;
             return true;
+        }
+
+        /// <summary>
+        /// Cuenta elementos &lt;c&gt; de una hoja hasta <paramref name="limit"/>;
+        /// devuelve limit+1 si lo supera y -1 si no se pudo leer.
+        /// </summary>
+        private static long CountCells(ZipArchive zip, string part, long limit)
+        {
+            if (limit < 0) limit = 0;
+            ZipArchiveEntry entry = zip.GetEntry(part);
+            if (entry == null) return -1;
+            long count = 0;
+            try
+            {
+                using (Stream stream = entry.Open())
+                using (XmlReader reader = SafeXml.CreateReader(stream, MaxXmlCharacters))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.NodeType != XmlNodeType.Element) continue;
+                        if (!string.Equals(reader.LocalName, "c", StringComparison.OrdinalIgnoreCase)) continue;
+                        count++;
+                        if (count > limit) return limit + 1;
+                    }
+                }
+            }
+            catch
+            {
+                return -1;
+            }
+            return count;
         }
 
         private static long CellsInRange(string reference)

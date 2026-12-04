@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.26**
+> **Mini Excel Beta 0.0.27**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,20 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.27
+
+- **CSV reversible:** un apóstrofo literal al principio se duplica al exportar y
+  se recupera al importar, así que `'=1+1`, `''texto` y `'` vuelven idénticos.
+- **Estimación de libros grandes sin heurísticas:** si el área de `dimension` es
+  pequeña se usa como cota; si no, se cuentan las celdas reales del XML hasta el
+  umbral. Ya no hay un recorte por bytes que pudiera quedarse corto, y el aviso
+  dice «más de un millón de celdas» en vez de «hasta N».
+- **Pintado más ligero:** los patrones de formato se cachean por decimales
+  (moneda pasa de 232 B a 48 B por celda) y el ancho de cada texto se mide una
+  sola vez por fuente y contenido.
+- **Pruebas aisladas:** un fallo inesperado se anota y la tanda sigue; `--filtro`
+  permite ejecutar solo las pruebas que interesan.
 
 ## Novedades de la Beta 0.0.26
 

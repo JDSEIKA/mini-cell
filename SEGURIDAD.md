@@ -117,8 +117,10 @@ Los archivos de prueba no forman parte del paquete distribuible.
   quedan protegidas. Los números no se tocan.
 - La **importación usa la misma regla**: quita ese apóstrofo y carga el valor
   como texto, de modo que guardar y volver a cargar no cambia el dato (ni
-  convierte en fórmula lo que era texto). Los campos con tabulador se
-  entrecomillan para que no se confundan con un archivo separado por tabuladores.
+  convierte en fórmula lo que era texto). Un apóstrofo literal al principio se
+  duplica al exportar (`'=1+1` → `''=1+1`) para que el ciclo sea reversible. Los
+  campos con tabulador se entrecomillan para que no se confundan con un archivo
+  separado por tabuladores.
 - Comprobado con Excel 2007 y LibreOffice: sin la protección, `=1+1` se evalúa
   (2) y `" +1"` / `" -5"` entran como fórmula o como número; con ella, todos los
   casos se importan como texto (el apóstrofo queda visible en la celda).
@@ -133,10 +135,10 @@ Los archivos de prueba no forman parte del paquete distribuible.
   avisa al abrir y, por encima de un millón, la interfaz pide confirmación
   antes de cargar.
 - La estimación previa sale de la etiqueta `dimension` de cada hoja (resuelta
-  por las relaciones del libro). Las partes que no son hojas de cálculo (gráfico,
-  diálogo, macros) cuentan 0. Si una hoja de cálculo no declara `dimension`, se
-  devuelve «desconocido» y se avisa por tamaño del archivo (≥ 8 MB); en hojas
-  dispersas el área se recorta con el tamaño del XML para no exagerar.
+  por las relaciones del libro) y, si esa cota no basta (área grande, dispersa o
+  ausente), se cuentan las celdas reales del XML hasta el umbral. Las partes que
+  no son hojas de cálculo (gráfico, diálogo, macros) cuentan 0. Si no se puede
+  estimar, se devuelve «desconocido» y se avisa por tamaño del archivo (≥ 8 MB).
 
 ## Limitaciones de seguridad
 

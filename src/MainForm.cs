@@ -608,10 +608,11 @@ namespace CalcRapido
             {
                 long estimate = XlsxIO.EstimateCells(path);
                 string question = null;
-                if (estimate > 1000000)
+                if (estimate > XlsxIO.WarningCellCount)
                 {
-                    question = "El libro puede tener hasta " + estimate.ToString("N0", CultureInfo.CurrentCulture) +
-                        " celdas.\n\nAbrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria." +
+                    question = "El libro tiene más de " +
+                        XlsxIO.WarningCellCount.ToString("N0", CultureInfo.CurrentCulture) + " celdas.\n\n" +
+                        "Abrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria." +
                         "\n\n¿Continuar?";
                 }
                 else if (estimate < 0)

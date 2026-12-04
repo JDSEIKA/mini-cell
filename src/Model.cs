@@ -239,7 +239,7 @@ namespace CalcRapido
         public string FontName = "Segoe UI";
         public string CustomFormat;
 
-        public static readonly CellStyle Default = new CellStyle();
+        internal static readonly CellStyle Default = new CellStyle();
 
         public CellStyle Clone()
         {
@@ -808,17 +808,10 @@ namespace CalcRapido
                     {
                         if (!string.IsNullOrEmpty(style.CustomFormat))
                             return ExcelNumberFormat.Format(v.Number, style.CustomFormat, dateOffset);
-                        string zeros = new string('0', Math.Max(0, style.Decimals));
-                        string body = "#,##0" + (style.Decimals > 0 ? "." + zeros : "");
-                        string fmt = "$ " + body + ";-$ " + body;
-                        return SafeFormat(v.Number, fmt);
+                        return SafeFormat(v.Number, CurrencyPattern(style.Decimals));
                     }
                 case NumberFormatKind.Percent:
-                    {
-                        string zeros = new string('0', Math.Max(0, style.Decimals));
-                        string fmt = "0" + (style.Decimals > 0 ? "." + zeros : "") + "%";
-                        return SafeFormat(v.Number, fmt);
-                    }
+                    return SafeFormat(v.Number, PercentPattern(style.Decimals));
                 case NumberFormatKind.Date:
                     return string.IsNullOrEmpty(style.CustomFormat)
                         ? FormatDate(v.Number, false, dateOffset)
@@ -836,12 +829,62 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>
+        /// Patrones de formato cacheados por decimales. Construirlos en cada
+        /// celda costaba ~136 B y ~700 ns por llamada (medido), y el pintado los
+        /// pide miles de veces por frame.
+        /// </summary>
+        private const int MaxCachedDecimals = 10;
+        private static readonly string[] NumberFormats = new string[MaxCachedDecimals + 1];
+        private static readonly string[] GroupedFormats = new string[MaxCachedDecimals + 1];
+        private static readonly string[] PercentFormats = new string[MaxCachedDecimals + 1];
+        private static readonly string[] CurrencyFormats = new string[MaxCachedDecimals + 1];
+
+        private static string NumberPattern(int decimals, bool grouping)
+        {
+            if (decimals < 0) decimals = 0;
+            if (decimals > MaxCachedDecimals) return (grouping ? "#,##0" : "0") + "." + new string('0', decimals);
+            string[] table = grouping ? GroupedFormats : NumberFormats;
+            string fmt = table[decimals];
+            if (fmt != null) return fmt;
+            fmt = (grouping ? "#,##0" : "0") + (decimals > 0 ? "." + new string('0', decimals) : "");
+            table[decimals] = fmt;
+            return fmt;
+        }
+
+        private static string PercentPattern(int decimals)
+        {
+            if (decimals < 0) decimals = 0;
+            if (decimals > MaxCachedDecimals) return "0." + new string('0', decimals) + "%";
+            string fmt = PercentFormats[decimals];
+            if (fmt != null) return fmt;
+            fmt = "0" + (decimals > 0 ? "." + new string('0', decimals) : "") + "%";
+            PercentFormats[decimals] = fmt;
+            return fmt;
+        }
+
+        private static string CurrencyPattern(int decimals)
+        {
+            if (decimals < 0) decimals = 0;
+            if (decimals > MaxCachedDecimals)
+            {
+                string zeros = decimals > 0 ? "." + new string('0', decimals) : "";
+                string body = "#,##0" + zeros;
+                return "$ " + body + ";-$ " + body;
+            }
+            string fmt = CurrencyFormats[decimals];
+            if (fmt != null) return fmt;
+            string zeroes = decimals > 0 ? "." + new string('0', decimals) : "";
+            string body2 = "#,##0" + zeroes;
+            fmt = "$ " + body2 + ";-$ " + body2;
+            CurrencyFormats[decimals] = fmt;
+            return fmt;
+        }
+
         public static string FormatNumber(double d, int decimals, bool grouping)
         {
-            decimals = Math.Max(0, Math.Min(10, decimals));
-            string zeros = decimals > 0 ? "." + new string('0', decimals) : "";
-            string fmt = (grouping ? "#,##0" : "0") + zeros;
-            return SafeFormat(d, fmt);
+            decimals = Math.Max(0, Math.Min(MaxCachedDecimals, decimals));
+            return SafeFormat(d, NumberPattern(decimals, grouping));
         }
 
         public static string SafeFormat(double d, string fmt)

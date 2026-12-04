@@ -113,6 +113,9 @@ namespace CalcRapido
         private Timer _autoScroll;
         private Point _lastMouse;
         private readonly Dictionary<string, Font> _fontCache = new Dictionary<string, Font>();
+        private readonly Dictionary<string, Font> _scaledFonts = new Dictionary<string, Font>();
+        private readonly Dictionary<string, int> _textWidthCache = new Dictionary<string, int>();
+        private const int MaxTextWidthEntries = 6000;
 
         private sealed class CellEditor : TextBox
         {
@@ -653,6 +656,40 @@ namespace CalcRapido
         {
             foreach (Font f in _fontCache.Values) f.Dispose();
             _fontCache.Clear();
+            foreach (Font f in _scaledFonts.Values) f.Dispose();
+            _scaledFonts.Clear();
+            _textWidthCache.Clear();
+        }
+
+        /// <summary>Fuente reducida (para fechas estrechas) cacheada por tamaño.</summary>
+        private Font GetScaledFont(Font baseFont, float size)
+        {
+            string key = baseFont.FontFamily.Name + "|" + baseFont.Style + "|" +
+                Math.Round(size, 1).ToString(CultureInfo.InvariantCulture);
+            Font font;
+            if (_scaledFonts.TryGetValue(key, out font)) return font;
+            try { font = new Font(baseFont.FontFamily, size, baseFont.Style, GraphicsUnit.Point); }
+            catch { font = new Font("Segoe UI", size, baseFont.Style, GraphicsUnit.Point); }
+            _scaledFonts[key] = font;
+            return font;
+        }
+
+        /// <summary>
+        /// Ancho de un texto con una fuente, cacheado: el pintado pedía una
+        /// medida GDI por celda y por frame.
+        /// </summary>
+        private int MeasureCellText(Graphics g, string text, Font font)
+        {
+            if (string.IsNullOrEmpty(text)) return 0;
+            string key = font.Name + "\u0001" + font.SizeInPoints.ToString(CultureInfo.InvariantCulture) +
+                "\u0001" + (int)font.Style + "\u0001" + text;
+            int width;
+            if (_textWidthCache.TryGetValue(key, out width)) return width;
+            width = TextRenderer.MeasureText(g, text, font, new Size(int.MaxValue, int.MaxValue),
+                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+            if (_textWidthCache.Count >= MaxTextWidthEntries) _textWidthCache.Clear();
+            _textWidthCache[key] = width;
+            return width;
         }
 
         private Font GetFont(CellStyle st)
@@ -3647,10 +3684,9 @@ namespace CalcRapido
             int pad = 3;
             if (!forceText && cell.Value.Kind == ValueKind.Number && st.Align < 0 &&
                 DrawAccounting(g, text, font, color, cr, st)) return;
-            Size measured = TextRenderer.MeasureText(g, text, font, new Size(int.MaxValue, int.MaxValue),
-                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            int measuredWidth = MeasureCellText(g, text, font);
             int avail = cr.Width - pad * 2;
-            if (align == 0 && measured.Width > avail)
+            if (align == 0 && measuredWidth > avail)
             {
                 int endX = cr.Right - 2;
                 for (int cc = col + 1; cc < _colCount && cc < col + 30; cc++)
@@ -3668,7 +3704,7 @@ namespace CalcRapido
                 (st.Format == NumberFormatKind.Custom && !string.IsNullOrEmpty(st.CustomFormat) &&
                  (st.CustomFormat.IndexOf('y') >= 0 || st.CustomFormat.IndexOf('d') >= 0 ||
                   st.CustomFormat.IndexOf("mmm", StringComparison.Ordinal) >= 0));
-            if (measured.Width > avail && cell.Value.Kind == ValueKind.Number && !forceText &&
+            if (measuredWidth > avail && cell.Value.Kind == ValueKind.Number && !forceText &&
                 dateLikeFormat)
             {
                 // Excel reduce la fecha en lugar de mostrar #### en columnas
@@ -3676,26 +3712,21 @@ namespace CalcRapido
                 float size = font.SizeInPoints;
                 for (float factor = 0.9f; factor >= 0.55f; factor -= 0.1f)
                 {
-                    using (Font small = new Font(font.FontFamily,
-                        Math.Max(5f, size * factor), font.Style, GraphicsUnit.Point))
-                    {
-                        Size m = TextRenderer.MeasureText(g, text, small,
-                            new Size(int.MaxValue, int.MaxValue),
-                            TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-                        if (m.Width > avail) continue;
-                        TextFormatFlags df = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine |
-                            TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
-                        if (align == 1) df |= TextFormatFlags.HorizontalCenter;
-                        else if (align == 2) df |= TextFormatFlags.Right;
-                        TextRenderer.DrawText(g, text, small, cr, color, df);
-                        return;
-                    }
+                    Font small = GetScaledFont(font, Math.Max(5f, size * factor));
+                    int m = MeasureCellText(g, text, small);
+                    if (m > avail) continue;
+                    TextFormatFlags df = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine |
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
+                    if (align == 1) df |= TextFormatFlags.HorizontalCenter;
+                    else if (align == 2) df |= TextFormatFlags.Right;
+                    TextRenderer.DrawText(g, text, small, cr, color, df);
+                    return;
                 }
             }
-            if (measured.Width > avail && cell.Value.Kind == ValueKind.Number && !forceText)
+            if (measuredWidth > avail && cell.Value.Kind == ValueKind.Number && !forceText)
             {
                 text = "#####";
-                measured = TextRenderer.MeasureText(g, text, font);
+                measuredWidth = MeasureCellText(g, text, font);
             }
             if (st.WrapText && !isError)
             {
@@ -3715,7 +3746,7 @@ namespace CalcRapido
             if (align == 1) flags |= TextFormatFlags.HorizontalCenter;
             else if (align == 2) flags |= TextFormatFlags.Right;
             else flags |= TextFormatFlags.Left;
-            if (align == 0 && measured.Width > cr.Width - pad * 2)
+            if (align == 0 && measuredWidth > cr.Width - pad * 2)
                 flags &= ~TextFormatFlags.EndEllipsis;
             TextRenderer.DrawText(g, text, font, tr, color, flags);
         }
