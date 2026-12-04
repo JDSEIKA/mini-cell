@@ -2079,7 +2079,8 @@ namespace CalcRapido
             double d;
             if (NumberParser.TryParse(s, out d)) return CellValue.FromNumber(d);
             DateTime dt;
-            if (DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
+            if (DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.None, out dt) ||
+                DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
                 return CellValue.FromNumber(ToSerial(ctx, dt));
             return CellValue.FromError(Errors.Value);
@@ -2228,9 +2229,11 @@ namespace CalcRapido
             if (WrongArgs(n, 1, 1) || !GetText(n, 0, ctx, out s, out err)) return err;
             DateTime dt;
             string[] formats = new string[] { "H:mm", "H:mm:ss", "HH:mm", "HH:mm:ss", "h:mm tt", "h:mm:ss tt" };
-            if (DateTime.TryParseExact(s.Trim(), formats, CultureInfo.GetCultureInfo("es-CO"),
+            if (DateTime.TryParseExact(s.Trim(), formats, CultureInfo.CurrentCulture,
                 DateTimeStyles.None, out dt) ||
-                DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
+                DateTime.TryParseExact(s.Trim(), formats, CultureInfo.GetCultureInfo("es-CO"),
+                DateTimeStyles.None, out dt) ||
+                DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
                 return CellValue.FromNumber(dt.TimeOfDay.TotalDays);
             return CellValue.FromError(Errors.Value);
@@ -2549,8 +2552,9 @@ namespace CalcRapido
             if (WrongArgs(n, 1, 1) || !GetText(n, 0, ctx, out s, out err)) return err.IsError ? err : CellValue.FromError(Errors.Value);
             DateTime dt;
             string[] formats = new string[] { "d/M/yyyy", "dd/MM/yyyy", "d-M-yyyy", "yyyy-M-d", "yyyy/MM/dd", "d/M/yy" };
-            if (DateTime.TryParseExact(s, formats, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
-                DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
+            if (DateTime.TryParseExact(s, formats, CultureInfo.CurrentCulture, DateTimeStyles.None, out dt) ||
+                DateTime.TryParseExact(s, formats, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
+                DateTime.TryParse(s, CultureInfo.CurrentCulture, DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
                 return CellValue.FromNumber(ToSerial(ctx, dt.Date));
             return CellValue.FromError(Errors.Value);

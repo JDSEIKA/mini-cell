@@ -19,17 +19,21 @@ namespace CalcRapido
             serial = 0; kind = NumberFormatKind.Date;
             string s = (text ?? "").Trim();
             if (s.Length < 3 || s.Length > 40) return false;
-            DateTime dt;
-            if (DateTime.TryParseExact(s, DateFormats, Es, DateTimeStyles.None, out dt))
+            CultureInfo[] cultures = { CultureInfo.CurrentCulture, Es, CultureInfo.InvariantCulture };
+            foreach (CultureInfo culture in cultures)
             {
-                serial = dt.ToOADate();
-                return true;
-            }
-            if (DateTime.TryParseExact(s, TimeFormats, Es, DateTimeStyles.None, out dt))
-            {
-                serial = dt.TimeOfDay.TotalDays;
-                kind = NumberFormatKind.Time;
-                return true;
+                DateTime dt;
+                if (DateTime.TryParseExact(s, DateFormats, culture, DateTimeStyles.None, out dt))
+                {
+                    serial = dt.ToOADate();
+                    return true;
+                }
+                if (DateTime.TryParseExact(s, TimeFormats, culture, DateTimeStyles.None, out dt))
+                {
+                    serial = dt.TimeOfDay.TotalDays;
+                    kind = NumberFormatKind.Time;
+                    return true;
+                }
             }
             return false;
         }

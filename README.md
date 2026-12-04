@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.38**
+> **Mini Excel Beta 0.0.39**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,13 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.39
+
+- La cultura actual se prueba antes que `es-CO` al reconocer fechas y horas; `es-CO` queda como respaldo.
+- `VALUE`, `TIMEVALUE` y `DATEVALUE` también prueban la cultura actual.
+- `CellStyle.Default` es ahora de solo lectura: mutarlo lanza una excepción y no contamina el estilo de todas las celdas vacías.
+- Se mantienen las pruebas de persistencia de estilo y fechas de 0.0.38.
 
 ## Novedades de la Beta 0.0.38
 

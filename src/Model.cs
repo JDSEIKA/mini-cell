@@ -238,21 +238,44 @@ namespace CalcRapido
             FontName = "Segoe UI";
         }
 
-        public bool Bold { get; internal set; }
-        public bool Italic { get; internal set; }
-        public bool Underline { get; internal set; }
-        public bool WrapText { get; internal set; }
-        public int Align { get; internal set; } // -1 general, 0 izquierda, 1 centro, 2 derecha
-        public NumberFormatKind Format { get; internal set; }
-        public int Decimals { get; internal set; }
-        public Color FontColor { get; internal set; }
-        public Color FillColor { get; internal set; }
-        public BorderFlags Borders { get; internal set; }
-        public float FontSize { get; internal set; }
-        public string FontName { get; internal set; }
-        public string CustomFormat { get; internal set; }
+        private bool _bold, _italic, _underline, _wrapText;
+        private int _align;
+        private NumberFormatKind _format;
+        private int _decimals;
+        private Color _fontColor, _fillColor;
+        private BorderFlags _borders;
+        private float _fontSize;
+        private string _fontName, _customFormat;
+        private bool _readOnly;
 
-        internal static readonly CellStyle Default = new CellStyle();
+        public bool Bold { get { return _bold; } internal set { Set(ref _bold, value); } }
+        public bool Italic { get { return _italic; } internal set { Set(ref _italic, value); } }
+        public bool Underline { get { return _underline; } internal set { Set(ref _underline, value); } }
+        public bool WrapText { get { return _wrapText; } internal set { Set(ref _wrapText, value); } }
+        public int Align { get { return _align; } internal set { Set(ref _align, value); } }
+        public NumberFormatKind Format { get { return _format; } internal set { Set(ref _format, value); } }
+        public int Decimals { get { return _decimals; } internal set { Set(ref _decimals, value); } }
+        public Color FontColor { get { return _fontColor; } internal set { Set(ref _fontColor, value); } }
+        public Color FillColor { get { return _fillColor; } internal set { Set(ref _fillColor, value); } }
+        public BorderFlags Borders { get { return _borders; } internal set { Set(ref _borders, value); } }
+        public float FontSize { get { return _fontSize; } internal set { Set(ref _fontSize, value); } }
+        public string FontName { get { return _fontName; } internal set { Set(ref _fontName, value); } }
+        public string CustomFormat { get { return _customFormat; } internal set { Set(ref _customFormat, value); } }
+
+        private void Set<T>(ref T field, T value)
+        {
+            if (_readOnly) throw new InvalidOperationException("El estilo por defecto es de solo lectura.");
+            field = value;
+        }
+
+        internal static readonly CellStyle Default = CreateDefault();
+
+        private static CellStyle CreateDefault()
+        {
+            CellStyle s = new CellStyle();
+            s._readOnly = true;
+            return s;
+        }
 
         public CellStyle Clone()
         {
