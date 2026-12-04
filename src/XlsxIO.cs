@@ -254,9 +254,11 @@ namespace CalcRapido
 
         /// <summary>
         /// Área usada de una hoja según su etiqueta dimension. Devuelve false si
-        /// la hoja no la declara (no se puede estimar). La cifra es una cota: el
-        /// área de dimension cuenta también las celdas vacías, así que se recorta
-        /// con el tamaño del XML (una celda ocupa al menos ~20 bytes).
+        /// es una hoja de cálculo que no declara dimension (no se puede estimar).
+        /// Las partes sin sheetData (hoja de gráfico, de diálogo o de macros)
+        /// cuentan 0. La cifra es una cota: el área de dimension cuenta también
+        /// las celdas vacías, así que se recorta con el tamaño del XML (una celda
+        /// ocupa al menos ~20 bytes).
         /// </summary>
         private static bool EstimateSheetCells(ZipArchive zip, string part, out long cells)
         {
@@ -273,7 +275,8 @@ namespace CalcRapido
                     {
                         if (reader.NodeType != XmlNodeType.Element) continue;
                         string local = reader.LocalName;
-                        if (string.Equals(local, "sheetData", StringComparison.OrdinalIgnoreCase)) return false;
+                        if (string.Equals(local, "sheetData", StringComparison.OrdinalIgnoreCase))
+                            return false;   // hoja sin dimension: desconocido
                         if (!string.Equals(local, "dimension", StringComparison.OrdinalIgnoreCase)) continue;
                         string reference = reader.GetAttribute("ref");
                         if (string.IsNullOrEmpty(reference)) return false;
@@ -289,7 +292,8 @@ namespace CalcRapido
             {
                 return false;
             }
-            return false;
+            // Sin sheetData: no es una hoja de cálculo (gráfico, diálogo, macros).
+            return true;
         }
 
         private static long CellsInRange(string reference)

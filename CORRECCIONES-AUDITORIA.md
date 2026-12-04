@@ -1,7 +1,16 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-03
-Base: Mini Excel Beta 0.0.25
+Base: Mini Excel Beta 0.0.26
+
+## Ronda Beta 0.0.26 — hojas de gráfico en la estimación
+
+- `EstimateSheetCells` distingue una hoja de cálculo sin `dimension`
+  («desconocido») de una parte que no es hoja de cálculo: si el XML termina sin
+  `sheetData` (hoja de gráfico, de diálogo o de macros) cuenta 0 y la estimación
+  sigue adelante. Antes, un libro con un gráfico quedaba como «desconocido» y
+  solo se avisaba por tamaño. Prueba nueva con una parte reescrita sin
+  `sheetData`.
 
 ## Ronda Beta 0.0.25 — ida y vuelta de CSV y estimación de libros
 

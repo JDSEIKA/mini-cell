@@ -133,9 +133,10 @@ Los archivos de prueba no forman parte del paquete distribuible.
   avisa al abrir y, por encima de un millón, la interfaz pide confirmación
   antes de cargar.
 - La estimación previa sale de la etiqueta `dimension` de cada hoja (resuelta
-  por las relaciones del libro). Si falta, se devuelve «desconocido» y se avisa
-  por tamaño del archivo (≥ 8 MB); en hojas dispersas el área se recorta con el
-  tamaño del XML para no exagerar.
+  por las relaciones del libro). Las partes que no son hojas de cálculo (gráfico,
+  diálogo, macros) cuentan 0. Si una hoja de cálculo no declara `dimension`, se
+  devuelve «desconocido» y se avisa por tamaño del archivo (≥ 8 MB); en hojas
+  dispersas el área se recorta con el tamaño del XML para no exagerar.
 
 ## Limitaciones de seguridad
 

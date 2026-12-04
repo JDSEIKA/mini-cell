@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.25**
+> **Mini Excel Beta 0.0.26**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,14 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.26
+
+- **Estimación con hojas de gráfico:** una parte sin `sheetData` (hoja de
+  gráfico, de diálogo o de macros) cuenta 0 celdas en vez de dejar la estimación
+  entera como «desconocida». Así un libro con gráficos y una hoja grande sigue
+  avisando por número de celdas, no solo por tamaño del archivo. Si una hoja de
+  cálculo no declara `dimension`, se mantiene «desconocido» a propósito.
 
 ## Novedades de la Beta 0.0.25
 

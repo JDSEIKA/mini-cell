@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
+using System.Text;
 
 namespace CalcRapido
 {
@@ -44,6 +46,7 @@ namespace CalcRapido
             TestCsvRoundTrip();
             TestLargeBookEstimate();
             TestSparseEstimate();
+            TestChartSheetEstimate();
             TestDate1904();
             TestDeltaUndo();
             TestStructuralUndo();
@@ -1131,6 +1134,52 @@ namespace CalcRapido
             finally
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// Una parte sin sheetData (hoja de gráfico, de diálogo o de macros) no
+        /// debe hacer que la estimación sea «desconocida»: cuenta 0 y el libro
+        /// sigue estimándose por sus hojas de cálculo.
+        /// </summary>
+        private static void TestChartSheetEstimate()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetNumber(0, 0, 1);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-chart-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            string charted = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-chart2-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                using (ZipArchive input = ZipFile.OpenRead(path))
+                using (ZipArchive output = ZipFile.Open(charted, ZipArchiveMode.Create))
+                {
+                    foreach (ZipArchiveEntry entry in input.Entries)
+                    {
+                        ZipArchiveEntry copy = output.CreateEntry(entry.FullName);
+                        using (Stream source = entry.Open())
+                        using (Stream target = copy.Open())
+                        {
+                            if (entry.FullName == "xl/worksheets/sheet1.xml")
+                            {
+                                byte[] replacement = Encoding.UTF8.GetBytes(
+                                    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+                                    "<chartsheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">" +
+                                    "<sheetPr/></chartsheet>");
+                                target.Write(replacement, 0, replacement.Length);
+                            }
+                            else source.CopyTo(target);
+                        }
+                    }
+                }
+                Check("estimación con hoja de gráfico", "0", XlsxIO.EstimateCells(charted).ToString());
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(charted)) File.Delete(charted); } catch { }
             }
         }
 
