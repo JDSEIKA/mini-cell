@@ -697,7 +697,7 @@ namespace CalcRapido
 
                         if (cell != null && cell.Value.Kind != ValueKind.Empty)
                         {
-                            string text = NumberFormatter.Format(cell.Value, st);
+                            string text = NumberFormatter.Format(cell.Value, st, page.Sheet.Workbook.DateOffset);
                             if (!string.IsNullOrEmpty(text))
                             {
                                 Color color = cell.Value.IsError ? Color.Firebrick : st.FontColor;

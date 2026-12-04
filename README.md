@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.22**
+> **Mini Excel Beta 0.0.23**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,49 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.23
+
+- **Derrames bloqueados en las tres rutas:** al bloquearse un derrame, sus celdas
+  se retiran y los dependientes se recalculan también en el cálculo en vivo y en
+  el cálculo por tandas, no solo en el recálculo completo. La bandera ya no se
+  queda pegada: no se repite un cálculo completo en cada edición.
+- **Matrices evaluadas como precedente:** una fórmula matricial que se evalúa
+  porque otra la referencia también se derrama (o avisa con
+  `#¡DESBORDAMIENTO!`), en vez de mostrar su primer elemento.
+- **Comparación numérica:** se compara con 15 cifras significativas, así
+  `=0,1+0,2=0,3` es VERDADERO, y las cancelaciones (`=0,1+0,2-0,3`) dan 0.
+- **`FRAC.AÑO`:** las bases 0 y 4 usan 30/360 (EE.UU. y europea) y la base 1
+  respeta los años bisiestos.
+- **`0^0`** da `#¡NUM!` y **`0^-1`** da `#¡DIV/0!`, como Excel.
+- **BUSCARV/COINCIDIR exactos:** índice por rango; dejan de recorrer la tabla
+  entera en cada búsqueda. Una búsqueda fallida es directa (#N/A) y no cuesta un
+  barrido: los números se indexan ya redondeados a 15 cifras.
+- **Comodines en la coincidencia exacta:** `BUSCARV("cod3*";…;FALSO)` y
+  `COINCIDIR` con tipo 0 aceptan `*`, `?` y `~`, como Excel.
+- **Índice en los agregados:** `SUMAR.SI`, `CONTAR.SI`, `SUMAR.SI.CONJUNTO`,
+  `CONTAR.SI.CONJUNTO` y `BUSCARX` exactos usan un índice por rango; 2.000
+  fórmulas sobre 20.000 filas pasan de segundos a milisegundos.
+- **`FRAC.AÑO` en los bordes:** base 1 con el 29 de febrero dentro del periodo y
+  base 0 con la regla del último día de febrero.
+- **Calendario 1904 de Excel:** los libros con `date1904` guardan los seriales
+  en su propio calendario y solo se convierten al mostrar o interpretar fechas,
+  así que `=B9*24`, `=B2+1`, `AÑO`, `FECHA` y `FRAC.AÑO` dan lo mismo que en
+  Excel (antes se desplazaban 1462 días al abrir y las fórmulas cambiaban).
+- **Formatos con `mm`:** en `dd/mm/yyyy hh:mm` el primer `mm` es mes y el
+  segundo minuto, como en Excel (antes el minuto se pintaba como mes).
+- **Un solo evaluador de fórmulas:** se retiró el programa RPN y el AST es la
+  única ruta de cálculo (además resultó algo más rápido: 20.000 fórmulas pasan
+  de ~800 ms a ~650 ms).
+- **Encabezados en tablas solo de texto:** la casilla «Mis datos tienen
+  encabezados» ya no exige números debajo; mira el formato (negrita, relleno,
+  borde), los huecos y si la primera fila es única y abajo se repite algo.
+- **Tolerancias financieras centralizadas:** TIR y TASA usan constantes con
+  nombre (`FinanceTolerance`) y una batería de 11 casos con los ejemplos de
+  Excel (VNA, TIR, TASA, PAGO, VF, VA) para que un cambio no mueva los
+  resultados sin avisar.
+- **Comparador de texto único** en todo el motor (orden incluido) y registro de
+  bloqueadores de derrame sin fugas.
 
 ## Novedades de la Beta 0.0.22
 
@@ -361,10 +404,10 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 
 - **`CellStore` columnar por bloques:** almacena las celdas en columnas y bloques de 256 filas; las zonas vacías no asignan bloques ni entradas por celda.
 - **API de celdas:** `ICellStore` es la API primaria por coordenadas (`Get/TryGet/Set/Remove`, `Entries`, rangos). `Sheet.Cells` expone solo `IReadOnlyCellStore`; `CellStore` es interno y el adaptador `IDictionary` también. La API pública no permite mutar el almacén: las escrituras pasan por los métodos de `Sheet`.
-- **`FormulaProgram`:** compila el AST a un programa RPN y lo evalúa con una pila explícita. Las funciones perezosas (`IF`, `LET`, `FILTER`, etc.) conservan el evaluador AST para no alterar su semántica.
+- **Un solo evaluador de fórmulas:** el AST se evalúa directamente (con el árbol ya analizado y cacheado por celda). Antes convivía con un programa RPN compilado que duplicaba la semántica; se retiró porque además resultaba algo más lento por instrucción y pila.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
-- El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `FormulaProgram`, `Functions`) no depende de WinForms.
+- El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `Functions`) no depende de WinForms.
 - **Cálculo en segundo plano:** por encima de 30.000 celdas, la instantánea se crea en un hilo de trabajo (con la entrada deshabilitada mientras se copia), el cálculo se ejecuta con cancelación cooperativa y el resultado solo se adopta si el libro no cambió. La interfaz sigue respondiendo.
 - **Undo estructural:** insertar/eliminar filas y columnas guarda el estado de celdas y metadatos de la hoja afectada (altos, anchos, combinaciones, tablas, validaciones y paneles) y las fórmulas de las demás hojas; no reemplaza la hoja ni clona el libro. Agregar/eliminar hojas conserva la instantánea completa.
 

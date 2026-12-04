@@ -590,7 +590,7 @@ namespace CalcRapido
             {
                 CellValue v = _style.Format == NumberFormatKind.Date || _style.Format == NumberFormatKind.Time
                     ? CellValue.FromNumber(DateTime.Today.ToOADate()) : CellValue.FromNumber(1234.5);
-                string text = NumberFormatter.Format(v, _style);
+                string text = NumberFormatter.Format(v, _style, 0.0);
                 if (_style.Borders != BorderFlags.None)
                 {
                     using (Pen p = new Pen(Color.FromArgb(110, 110, 110)))

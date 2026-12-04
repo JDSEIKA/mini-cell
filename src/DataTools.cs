@@ -70,28 +70,79 @@ namespace CalcRapido
         }
 
         /// <summary>
+        /// Heurística de encabezado para el valor inicial de la casilla:
+        ///  1) una fila de cabecera no tiene huecos;
+        ///  2) manda el formato: negrita, relleno o borde inferior en la mayoría;
+        ///  3) si la primera fila es toda texto y la segunda trae números, es
+        ///     cabecera;
+        ///  4) en tablas solo de texto, si la primera fila es única y alguna
+        ///     columna de abajo repite valores.
+        /// Solo decide el valor inicial de la casilla; el usuario puede cambiarlo.
+        /// </summary>
+        public static bool LooksLikeHeaders(Sheet sheet, int top, int left, int bottom, int right)
+        {
+            if (sheet == null || bottom <= top || right < left) return true;
+            int cols = right - left + 1;
+            int text = 0, numeric = 0, empty = 0, bold = 0, filled = 0, ruled = 0, unique = 0;
+            HashSet<string> keys = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+            for (int c = left; c <= right; c++)
+            {
+                Cell cell = sheet.GetCell(top, c);
+                if (cell == null || cell.Value.Kind == ValueKind.Empty) { empty++; continue; }
+                if (cell.Value.Kind == ValueKind.Text) text++;
+                else if (cell.Value.Kind == ValueKind.Number) numeric++;
+                CellStyle style = cell.EffectiveStyle;
+                if (style != null)
+                {
+                    if (style.Bold) bold++;
+                    if (style.FillColor.A != 0) filled++;
+                    if ((style.Borders & BorderFlags.Bottom) != 0) ruled++;
+                }
+                if (keys.Add(cell.Value.ToDisplayString())) unique++;
+            }
+            if (empty > 0) return false;
+            // Formato de cabecera: basta con que la mitad tenga negrita, relleno
+            // o borde inferior.
+            if (bold * 2 >= cols || filled * 2 >= cols || ruled * 2 >= cols) return true;
+            if (text == cols && numeric == 0)
+            {
+                int secondNumber = 0;
+                for (int c = left; c <= right; c++)
+                {
+                    Cell second = sheet.GetCell(top + 1, c);
+                    if (second != null && second.Value.Kind == ValueKind.Number) secondNumber++;
+                }
+                if (secondNumber > 0) return true;
+                // Solo texto: la primera fila es única y abajo se repite algo.
+                if (unique == cols && bottom - top >= 2 && HasRepeatedText(sheet, top + 1, left, bottom, right))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>¿Alguna columna del bloque repite un valor de texto?</summary>
+        private static bool HasRepeatedText(Sheet sheet, int top, int left, int bottom, int right)
+        {
+            for (int c = left; c <= right; c++)
+            {
+                HashSet<string> seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+                for (int r = top; r <= bottom; r++)
+                {
+                    Cell cell = sheet.GetCell(r, c);
+                    if (cell == null || cell.Value.Kind != ValueKind.Text) continue;
+                    string text = cell.Value.Text ?? "";
+                    if (text.Length == 0) continue;
+                    if (!seen.Add(text)) return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Quita las filas duplicadas de la selección. La clave son las columnas
         /// marcadas (o todas si <paramref name="keys"/> es null). Devuelve el
         /// número de filas eliminadas.
         /// </summary>
-        /// <summary>
-        /// Heurística de encabezado: la primera fila es texto y la segunda tiene
-        /// algún número. Solo decide el valor inicial de la casilla.
-        /// </summary>
-        public static bool LooksLikeHeaders(Sheet sheet, int top, int left, int bottom, int right)
-        {
-            if (sheet == null || bottom <= top) return true;
-            bool firstText = false, secondNumber = false;
-            for (int c = left; c <= right; c++)
-            {
-                Cell first = sheet.GetCell(top, c);
-                if (first != null && first.Value.Kind == ValueKind.Text) firstText = true;
-                Cell second = sheet.GetCell(top + 1, c);
-                if (second != null && second.Value.Kind == ValueKind.Number) secondNumber = true;
-            }
-            return firstText && secondNumber;
-        }
-
         public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys)
         {
             if (sheet == null) return 0;
@@ -287,18 +338,23 @@ namespace CalcRapido
             sheet.RecalculateUsedRange();
         }
 
-        /// <summary>Orden de valores compartido por ordenar (un nivel y varios).</summary>
+        /// <summary>
+        /// Orden de valores compartido por ordenar (un nivel y varios). Usa los
+        /// mismos criterios que el motor (15 cifras y un único comparador de
+        /// texto); solo los vacíos van al final, que es lo que espera al ordenar.
+        /// </summary>
         public static int CompareValues(CellValue a, CellValue b)
         {
             if (a.Kind == ValueKind.Empty && b.Kind == ValueKind.Empty) return 0;
             if (a.Kind == ValueKind.Empty) return 1;
             if (b.Kind == ValueKind.Empty) return -1;
-            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) return a.Number.CompareTo(b.Number);
+            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number)
+                return EvalUtil.CompareNumbers(a.Number, b.Number);
             if (a.Kind == ValueKind.Text && b.Kind == ValueKind.Text)
-                return string.Compare(a.Text ?? "", b.Text ?? "", StringComparison.CurrentCultureIgnoreCase);
+                return EvalUtil.TextComparer.Compare(a.Text ?? "", b.Text ?? "");
             if (a.Kind == ValueKind.Number) return -1;
             if (b.Kind == ValueKind.Number) return 1;
-            return string.Compare(a.ToDisplayString(), b.ToDisplayString(), StringComparison.CurrentCultureIgnoreCase);
+            return EvalUtil.TextComparer.Compare(a.ToDisplayString(), b.ToDisplayString());
         }
 
         /// <summary>

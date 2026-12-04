@@ -541,7 +541,8 @@ namespace CalcRapido
                     if (col > 0) sb.Append(separator);
                     Cell c = s.GetCell(row, col);
                     if (c == null) continue;
-                    string text = CsvText(c, separator, numbers);
+                    string text = CsvText(c, separator, numbers,
+                        s.Workbook != null ? s.Workbook.DateOffset : 0.0);
                     if (text.IndexOfAny(new char[] { separator, '"', '\r', '\n' }) >= 0)
                     {
                         sb.Append('"');
@@ -561,7 +562,7 @@ namespace CalcRapido
             });
         }
 
-        private static string CsvText(Cell cell, char separator, CultureInfo numbers)
+        private static string CsvText(Cell cell, char separator, CultureInfo numbers, double dateOffset)
         {
             if (cell == null) return "";
             CellValue value = cell.Value;
@@ -582,10 +583,9 @@ namespace CalcRapido
                 {
                     try
                     {
-                        // Los seriales en memoria están siempre en el calendario
-                        // de 1900 (XlsxIO y XlsIO convierten al abrir), así que
-                        // no se corrige aquí según el calendario del libro.
-                        DateTime dt = DateTime.FromOADate(value.Number);
+                        // El serial está en el calendario del libro; se lleva al
+                        // 1900 solo para escribir la fecha ISO.
+                        DateTime dt = DateTime.FromOADate(value.Number + dateOffset);
                         if (wantsDate && wantsTime)
                             text = dt.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
                         else if (wantsDate)

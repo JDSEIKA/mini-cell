@@ -308,7 +308,7 @@ namespace CalcRapido
                             {
                                 Cell cell = Sheet.GetCell(r, c);
                                 if (cell == null || cell.Value.Kind == ValueKind.Empty) continue;
-                                string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                                string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                                 if (!string.IsNullOrEmpty(text)) rule.Items.Add(text);
                             }
                     }
@@ -386,7 +386,7 @@ namespace CalcRapido
                 for (int r = r1 + 1; r <= r2; r++)
                 {
                     Cell cell = Sheet.GetCell(r, column);
-                    string text = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                    string text = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                     if (!string.Equals(text, value ?? "", StringComparison.CurrentCultureIgnoreCase))
                         Sheet.HiddenRows.Add(r);
                 }
@@ -458,7 +458,7 @@ namespace CalcRapido
             for (int r = r1 + 1; r <= r2; r++)
             {
                 Cell cell = Sheet.GetCell(r, col);
-                string text = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                string text = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                 if (!seen.Add(text)) continue;
                 string value = text;
                 menu.Items.Add(value.Length == 0 ? "(Vacías)" : value, null,
@@ -481,7 +481,7 @@ namespace CalcRapido
             for (int r = first + 1; r <= last; r++)
             {
                 Cell cell = Sheet.GetCell(r, c);
-                string value = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                string value = cell == null ? "" : NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                 bool match;
                 if (op == 2) match = !string.IsNullOrEmpty(value);
                 else if (op == 3) match = string.IsNullOrEmpty(value);
@@ -1583,7 +1583,9 @@ namespace CalcRapido
         public void InsertDateTime(bool timeOnly)
         {
             if (!EnsureWritable() || Sheet == null) return;
-            double serial = timeOnly ? DateTime.Now.TimeOfDay.TotalDays : DateTime.Today.ToOADate();
+            double serial = timeOnly
+                ? DateTime.Now.TimeOfDay.TotalDays
+                : DateTime.Today.ToOADate() - Sheet.Workbook.DateOffset;
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000) return;
             OnBeforeChange(false);
             for (int r = _selTop; r <= _selBottom; r++)
@@ -2669,8 +2671,6 @@ namespace CalcRapido
                         cell.Raw = f;
                         cell.Ast = null;
                         cell.AstReady = false;
-                        cell.Program = null;
-                        cell.ProgramReady = false;
                         cell.FormulaDirty = true;
                         cell.Dirty = true;
                     }
@@ -3239,7 +3239,7 @@ namespace CalcRapido
                 {
                     Cell cell = Sheet.GetCell(r, col);
                     if (cell == null || cell.Value.Kind == ValueKind.Empty) continue;
-                    string text = ShowFormulas && cell.IsFormula ? cell.Raw : NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                    string text = ShowFormulas && cell.IsFormula ? cell.Raw : NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                     Size sz = TextRenderer.MeasureText(g, text, GetFont(cell.EffectiveStyle));
                     if (sz.Width + 12 > max) max = sz.Width + 12;
                 }
@@ -3730,7 +3730,7 @@ namespace CalcRapido
             if (v.Kind == ValueKind.Error) { isError = true; return v.Error; }
             if (v.Kind == ValueKind.Text) { forceText = true; return v.Text; }
             if (v.Kind == ValueKind.Empty) return "";
-            return NumberFormatter.Format(v, cell.EffectiveStyle);
+            return NumberFormatter.Format(v, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
         }
 
         private bool TryImageRect(SheetImage image, out Rectangle rect)
@@ -4425,7 +4425,7 @@ namespace CalcRapido
             {
                 long key = keys[(startIndex + k) % keys.Count];
                 Cell cell = Sheet.Cells[key];
-                string display = NumberFormatter.Format(cell.Value, cell.EffectiveStyle);
+                string display = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
                 string raw = cell.Raw ?? display;
                 bool hit;
                 if (wholeCell)

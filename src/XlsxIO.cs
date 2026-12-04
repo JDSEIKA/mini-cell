@@ -172,7 +172,6 @@ namespace CalcRapido
                     wb.XlsxSource.ThemePart = themePath;
                     wb.XlsxSource.SharedStringsPart = sharedPath;
                     wb.XlsxSource.Date1904 = wb.Date1904;
-                    if (wb.Date1904) AdjustDate1904(wb, 1462);
                     TranslateStructuredFormulas(wb, tables);
                     foreach (DefinedName dn in wb.DefinedNames)
                     {
@@ -1158,7 +1157,8 @@ namespace CalcRapido
                 f = ConvertExcelSeparators(f);
                 sheet.SetInput(rec.Row, rec.Col, "=" + f);
                 Cell formulaCell = sheet.GetCell(rec.Row, rec.Col);
-                CellValue cached = CachedValueOf(rec, shared);
+                CellValue cached = CachedValueOf(rec, shared,
+                    sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0);
                 if (formulaCell != null && cached.Kind != ValueKind.Empty)
                 {
                     formulaCell.CachedValue = cached;
@@ -2119,7 +2119,7 @@ namespace CalcRapido
                    (r1 == r2 && c1 == c2 ? "" : ":$" + AddressUtil.ColumnName(c2) + "$" + (r2 + 1));
         }
 
-        private static CellValue CachedValueOf(XlsxCell rec, List<string> shared)
+        private static CellValue CachedValueOf(XlsxCell rec, List<string> shared, double dateOffset)
         {
             string t = rec.Type ?? "";
             string text = ValueToText(rec, shared);
@@ -2135,7 +2135,7 @@ namespace CalcRapido
             {
                 DateTime dt;
                 if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out dt))
-                    return CellValue.FromNumber(dt.ToOADate());
+                    return CellValue.FromNumber(dt.ToOADate() - dateOffset);
                 return CellValue.Empty;
             }
             if (string.IsNullOrEmpty(text)) return CellValue.Empty;
@@ -3086,7 +3086,6 @@ namespace CalcRapido
                     break;
                 case ValueKind.Number:
                     double number = cell.Value.Number;
-                    if (date1904 && IsDateStyle(cell.EffectiveStyle)) number -= 1462;
                     c.Add(new XElement(Ns + "v", number.ToString("G17", CultureInfo.InvariantCulture)));
                     break;
                 case ValueKind.Bool:

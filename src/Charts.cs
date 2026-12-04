@@ -318,7 +318,7 @@ namespace CalcRapido
                     if (visibleOnly && r.Sheet.HiddenCols.Contains(col)) continue;
                     Cell c = r.Sheet.GetCell(row, col);
                     if (c == null || c.Value.Kind == ValueKind.Empty) list.Add("");
-                    else list.Add(NumberFormatter.Format(c.Value, c.EffectiveStyle));
+                    else list.Add(NumberFormatter.Format(c.Value, c.EffectiveStyle, r.Sheet.Workbook.DateOffset));
                 }
             }
             return list.ToArray();
@@ -353,7 +353,7 @@ namespace CalcRapido
                 {
                     Cell c = r.Sheet.GetCell(r.Row1, r.Col1);
                     if (c != null && c.Value.Kind != ValueKind.Empty)
-                        return NumberFormatter.Format(c.Value, c.EffectiveStyle);
+                        return NumberFormatter.Format(c.Value, c.EffectiveStyle, r.Sheet.Workbook.DateOffset);
                 }
             }
             return "Serie " + (index + 1);

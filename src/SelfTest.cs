@@ -22,13 +22,25 @@ namespace CalcRapido
             TestDates();
             TestIncrementalCalculation();
             TestIncrementalMatchesFull();
+            TestSpillBlockedPaths();
+            TestSpillBlockersCleanup();
+            TestNumericFidelity();
+            TestYearFracBases();
+            TestLookupIndex();
+            TestLookupFidelity();
+            TestAggregateIndex();
+            TestYearFracEdges();
+            TestSortComparer();
             TestCalculationJob();
             TestSpillRetention();
             TestOdsTrailingEmptyRows();
             TestNewFunctions();
             TestFinancialAndRangeFunctions();
+            TestFinanceReference();
+            TestHeaderDetection();
             TestDataTools();
             TestCsvDate1904();
+            TestDate1904();
             TestDeltaUndo();
             TestStructuralUndo();
             TestErrorsAndCycles();
@@ -98,6 +110,18 @@ namespace CalcRapido
             {
                 _failed++;
                 _failures.Add(name + " -> esperado error [" + expected + "] obtenido [" + v.ToDisplayString() + "]");
+            }
+        }
+
+        private static void CheckClose(string name, double expected, CellValue v, double tolerance)
+        {
+            if (v.Kind == ValueKind.Number && Math.Abs(v.Number - expected) <= tolerance) _passed++;
+            else
+            {
+                _failed++;
+                _failures.Add(name + " -> esperado [" + expected.ToString("G", CultureInfo.InvariantCulture) +
+                              " ± " + tolerance.ToString("G", CultureInfo.InvariantCulture) + "] obtenido [" +
+                              v.ToDisplayString() + "]");
             }
         }
 
@@ -339,7 +363,7 @@ namespace CalcRapido
             CheckNum("porcentaje automático", 0.125, c.Value);
             Check("formato porcentaje automático", "Percent", c.EffectiveStyle.Format.ToString());
             Check("decimales porcentaje", "1", c.EffectiveStyle.Decimals.ToString());
-            Check("texto porcentaje", "12,5%", NumberFormatter.Format(c.Value, c.EffectiveStyle));
+            Check("texto porcentaje", "12,5%", NumberFormatter.Format(c.Value, c.EffectiveStyle, 0.0));
         }
 
         private static void TestIo()
@@ -527,11 +551,9 @@ namespace CalcRapido
                     else if (kind == 1)
                     {
                         // También se editan fórmulas: cubre la reconstrucción
-                        // del grafo y el caso de celdas vacías.
-                        // Fórmulas sin derrame: el caso derrame + borrado sigue
-                        // abierto y se reproduce por separado.
-                        // Sin derrames en el bucle aleatorio: el caso derrame
-                        // bloqueado + borrado se reproduce aparte (ver notas).
+                        // del grafo y el caso de celdas vacías. El bucle incluye
+                        // a propósito una fórmula que derrama (SECUENCIA(2)+A1),
+                        // que es la que provoca derrames bloqueados.
                         string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=SECUENCIA(2)+A1", "=A2&\"x\"" };
                         s.SetInput(row, col, formulas[random.Next(formulas.Length)]);
                     }
@@ -553,6 +575,280 @@ namespace CalcRapido
             }
             Check("incremental == completo", "0", mismatches.ToString());
             if (firstMismatch != null) _failures.Add("incremental == completo -> " + firstMismatch);
+        }
+
+        private static Workbook SpillBlockedBook()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=SECUENCIA(3)");   // derrama A1:A3
+            wb.Recalculate();
+            s.SetInput(0, 5, "=A3+1");           // F1 depende de una celda derramada
+            wb.Recalculate();
+            return wb;
+        }
+
+        /// <summary>
+        /// Al bloquearse un derrame sus celdas se retiran y los dependientes
+        /// deben recalcularse en las tres rutas, no solo en el completo. Antes de
+        /// 0.0.23 la bandera SpillBlocked lo tapaba en Recalculate y las otras dos
+        /// rutas se quedaban con el valor viejo.
+        /// </summary>
+        private static void TestSpillBlockedPaths()
+        {
+            Workbook wb1 = SpillBlockedBook();
+            wb1.Sheets[0].SetInput(1, 0, "99");
+            wb1.Recalculate();
+            Workbook full1 = wb1.Clone();
+            full1.Recalculate();
+            Check("derrame bloqueado: Recalculate == completo", Snapshot(full1), Snapshot(wb1));
+
+            Workbook wb2 = SpillBlockedBook();
+            wb2.Sheets[0].SetInput(1, 0, "99");
+            FormulaEngine.TryRecalculateSmall(wb2, 5000);
+            Workbook full2 = wb2.Clone();
+            full2.Recalculate();
+            Check("derrame bloqueado: TryRecalculateSmall == completo", Snapshot(full2), Snapshot(wb2));
+
+            Workbook wb3 = SpillBlockedBook();
+            wb3.Sheets[0].SetInput(1, 0, "99");
+            FormulaEngine.CalculationJob job = FormulaEngine.BeginCalculation(wb3);
+            if (job != null)
+            {
+                while (!job.Step(1000)) { }
+                job.Complete();
+            }
+            Workbook full3 = wb3.Clone();
+            full3.Recalculate();
+            Check("derrame bloqueado: por tandas == completo", Snapshot(full3), Snapshot(wb3));
+        }
+
+        private static void TestSpillBlockersCleanup()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(1, 0, 5);                 // A2 ocupada: el derrame se bloquea
+            s.SetInput(0, 0, "=SECUENCIA(3)");
+            wb.Recalculate();
+            Check("bloqueadores: se registran", "True", (s.SpillBlockerCount > 0).ToString());
+            wb.MarkFullRecalc();
+            wb.Recalculate();
+            Check("bloqueadores: un completo no los acumula", "1", s.SpillBlockerCount.ToString());
+            s.SetInput(1, 0, "");                  // se libera el bloqueo
+            wb.Recalculate();
+            Check("bloqueadores: se limpian al liberar", "0", s.SpillBlockerCount.ToString());
+        }
+
+        /// <summary>
+        /// Excel compara con 15 cifras significativas y redondea las
+        /// cancelaciones: 0,1+0,2 es 0,3 y 0,1+0,2-0,3 es 0.
+        /// </summary>
+        private static void TestNumericFidelity()
+        {
+            Workbook wb = Book();
+            Check("0,1+0,2 = 0,3", "VERDADERO", Calc(wb, "=0,1+0,2=0,3").ToDisplayString());
+            Check("0,1+0,2-0,3 = 0", "VERDADERO", Calc(wb, "=(0.1+0.2-0.3)=0").ToDisplayString());
+            Check("comparación de 15 cifras", "VERDADERO", Calc(wb, "=1/3*3=1").ToDisplayString());
+            CheckErr("0^0", Errors.Num, Calc(wb, "=0^0"));
+            CheckErr("0^-1", Errors.Div0, Calc(wb, "=0^-1"));
+            CheckErr("negativo^fracción", Errors.Num, Calc(wb, "=(-2)^0,5"));
+            CheckNum("potencia normal", 8, Calc(wb, "=2^3"));
+        }
+
+        /// <summary>
+        /// FRAC.AÑO: la base 0 es 30/360 estadounidense (no días/365), la 4 es
+        /// 30/360 europea y la 1 usa el año real en los bisiestos.
+        /// </summary>
+        private static void TestYearFracBases()
+        {
+            Workbook wb = Book();
+            CheckNum("FRAC.AÑO base 0 (30/360 EE.UU.)", 0.5,
+                Calc(wb, "=FRAC.AÑO(DATE(2020;1;1);DATE(2020;7;1);0)"));
+            CheckNum("FRAC.AÑO base 4 (30/360 europeo)", 0.5,
+                Calc(wb, "=FRAC.AÑO(DATE(2020;1;1);DATE(2020;7;1);4)"));
+            CheckNum("FRAC.AÑO base 1 (bisiesto)", 182.0 / 366.0,
+                Calc(wb, "=FRAC.AÑO(DATE(2020;1;1);DATE(2020;7;1);1)"));
+            CheckNum("FRAC.AÑO base 1 (año normal)", 181.0 / 365.0,
+                Calc(wb, "=FRAC.AÑO(DATE(2026;1;1);DATE(2026;7;1);1)"));
+            CheckNum("DIAS360 no cambia", 180,
+                Calc(wb, "=DIAS360(DATE(2020;1;1);DATE(2020;7;1))"));
+        }
+
+        /// <summary>
+        /// BUSCARV/COINCIDIR exactos usan un índice por rango; debe devolver lo
+        /// mismo que el barrido (primera aparición, texto y número, y #N/A).
+        /// </summary>
+        private static void TestLookupIndex()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 500; r++)
+            {
+                s.SetTextLiteral(r, 0, "cod" + r.ToString());
+                s.SetNumber(r, 1, r * 10);
+                s.SetNumber(r, 3, r);
+                s.SetNumber(r, 4, r * 100);
+            }
+            s.SetInput(0, 6, "=BUSCARV(\"cod317\";A1:B500;2;FALSO)");
+            s.SetInput(1, 6, "=COINCIDIR(\"cod450\";A1:A500;0)");
+            s.SetInput(2, 6, "=BUSCARV(230;D1:E500;2;FALSO)");
+            s.SetInput(3, 6, "=COINCIDIR(230;D1:D500;0)");
+            s.SetInput(4, 6, "=BUSCARV(\"noexiste\";A1:B500;2;FALSO)");
+            wb.Recalculate();
+            CheckNum("BUSCARV exacto: texto", 3170, s.GetCell(0, 6).Value);
+            CheckNum("COINCIDIR exacto: texto", 451, s.GetCell(1, 6).Value);
+            CheckNum("BUSCARV exacto: número", 23000, s.GetCell(2, 6).Value);
+            CheckNum("COINCIDIR exacto: número", 231, s.GetCell(3, 6).Value);
+            CheckErr("BUSCARV exacto: no está", Errors.NA, s.GetCell(4, 6).Value);
+
+            // Primera aparición, como Excel.
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetTextLiteral(0, 0, "x"); s2.SetNumber(0, 1, 1);
+            s2.SetTextLiteral(1, 0, "x"); s2.SetNumber(1, 1, 2);
+            s2.SetInput(0, 2, "=BUSCARV(\"x\";A1:B2;2;FALSO)");
+            wb2.Recalculate();
+            CheckNum("BUSCARV exacto: primera aparición", 1, s2.GetCell(0, 2).Value);
+
+            // La aproximada sigue usando el barrido ordenado.
+            Workbook wb3 = Book();
+            Sheet s3 = wb3.Sheets[0];
+            for (int r = 0; r < 5; r++) { s3.SetNumber(r, 0, r * 10); s3.SetNumber(r, 1, r); }
+            s3.SetInput(0, 3, "=BUSCARV(25;A1:B5;2)");
+            wb3.Recalculate();
+            CheckNum("BUSCARV aproximado", 2, s3.GetCell(0, 3).Value);
+        }
+
+        /// <summary>
+        /// El índice numérico usa 15 cifras (una búsqueda fallida es definitiva) y
+        /// la coincidencia exacta acepta comodines como Excel. BUSCARX entra por
+        /// el mismo índice.
+        /// </summary>
+        private static void TestLookupFidelity()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=0.1+0.2");            // 0,30000000000000004
+            s.SetNumber(0, 1, 42);
+            s.SetInput(0, 3, "=BUSCARV(0.3;A1:B1;2;FALSO)");
+            wb.Recalculate();
+            CheckNum("BUSCARV exacto: 0,3 encuentra 0,1+0,2", 42, s.GetCell(0, 3).Value);
+
+            // Comodines * y ? en la coincidencia exacta.
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetTextLiteral(0, 0, "cod-100"); s2.SetNumber(0, 1, 1);
+            s2.SetTextLiteral(1, 0, "cod-200"); s2.SetNumber(1, 1, 2);
+            s2.SetTextLiteral(2, 0, "otro");    s2.SetNumber(2, 1, 3);
+            s2.SetInput(0, 3, "=BUSCARV(\"cod-*2*\";A1:B3;2;FALSO)");
+            s2.SetInput(1, 3, "=COINCIDIR(\"cod-2??\";A1:A3;0)");
+            s2.SetInput(2, 3, "=BUSCARV(\"nada*\";A1:B3;2;FALSO)");
+            s2.SetInput(3, 3, "=COINCIDIR(\"cod-1?0\";A1:A3;0)");
+            wb2.Recalculate();
+            CheckNum("BUSCARV con comodín", 2, s2.GetCell(0, 3).Value);
+            CheckNum("COINCIDIR con ?", 2, s2.GetCell(1, 3).Value);
+            CheckErr("BUSCARV con comodín sin coincidencia", Errors.NA, s2.GetCell(2, 3).Value);
+            CheckNum("COINCIDIR con ? (fila 1)", 1, s2.GetCell(3, 3).Value);
+
+            // Una celda vacía se compara con 0 y con "": el índice debe seguir
+            // encontrándola.
+            Workbook wb4 = Book();
+            Sheet s4 = wb4.Sheets[0];
+            s4.SetTextLiteral(0, 0, "a"); s4.SetNumber(0, 1, 10);
+            s4.SetNumber(1, 1, 20);                     // A2 queda vacía
+            s4.SetTextLiteral(2, 0, "b"); s4.SetNumber(2, 1, 30);
+            s4.SetInput(0, 3, "=BUSCARV(0;A1:B3;2;FALSO)");
+            s4.SetInput(1, 3, "=COINCIDIR(\"\";A1:A3;0)");
+            s4.SetInput(2, 3, "=BUSCARV(0.1+0.2;D1:E1;2;FALSO)");
+            s4.SetNumber(0, 4, 99);
+            wb4.Recalculate();
+            CheckNum("BUSCARV 0 encuentra la celda vacía", 20, s4.GetCell(0, 3).Value);
+            CheckNum("COINCIDIR \"\" encuentra la celda vacía", 2, s4.GetCell(1, 3).Value);
+            CheckErr("BUSCARV 0,3 no inventa coincidencias", Errors.NA, s4.GetCell(2, 3).Value);
+
+            // BUSCARX exacto por índice y con valor si no encuentra.
+            Workbook wb3 = Book();
+            Sheet s3 = wb3.Sheets[0];
+            for (int r = 0; r < 600; r++) { s3.SetTextLiteral(r, 0, "k" + r); s3.SetNumber(r, 1, r); }
+            s3.SetInput(0, 3, "=BUSCARX(\"k321\";A1:A600;B1:B600)");
+            s3.SetInput(1, 3, "=BUSCARX(\"zz\";A1:A600;B1:B600;\"no\")");
+            wb3.Recalculate();
+            CheckNum("BUSCARX exacto", 321, s3.GetCell(0, 3).Value);
+            Check("BUSCARX sin coincidencia", "no", s3.GetCell(1, 3).Value.ToDisplayString());
+        }
+
+        /// <summary>
+        /// SUMAR.SI/CONTAR.SI y sus variantes con varios criterios usan un índice
+        /// por rango. Deben dar exactamente lo mismo que el barrido.
+        /// </summary>
+        private static void TestAggregateIndex()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            string[] cats = { "norte", "sur", "este", "oeste" };
+            for (int r = 0; r < 600; r++)
+            {
+                s.SetTextLiteral(r, 0, cats[r % 4]);
+                s.SetNumber(r, 1, r + 1);
+            }
+            s.SetInput(0, 3, "=SUMAR.SI(A1:A600;\"sur\";B1:B600)");
+            s.SetInput(1, 3, "=CONTAR.SI(A1:A600;\"sur\")");
+            s.SetInput(2, 3, "=SUMAR.SI(A1:A600;\"NORTE\";B1:B600)");
+            s.SetInput(3, 3, "=SUMAR.SI.CONJUNTO(B1:B600;A1:A600;\"este\";B1:B600;\">300\")");
+            s.SetInput(4, 3, "=CONTAR.SI.CONJUNTO(A1:A600;\"oeste\";B1:B600;\">100\")");
+            s.SetInput(5, 3, "=SUMAR.SI(B1:B600;\">500\")");
+            wb.Recalculate();
+
+            double surSum = 0, norteSum = 0, esteSum = 0, bigSum = 0;
+            int surCount = 0, oesteCount = 0;
+            for (int r = 0; r < 600; r++)
+            {
+                int v = r + 1;
+                if (r % 4 == 0) norteSum += v;
+                if (r % 4 == 1) { surSum += v; surCount++; }
+                if (r % 4 == 2 && v > 300) esteSum += v;
+                if (r % 4 == 3 && v > 100) oesteCount++;
+                if (v > 500) bigSum += v;
+            }
+            CheckNum("SUMAR.SI con índice", surSum, s.GetCell(0, 3).Value);
+            CheckNum("CONTAR.SI con índice", surCount, s.GetCell(1, 3).Value);
+            CheckNum("SUMAR.SI sin distinguir mayúsculas", norteSum, s.GetCell(2, 3).Value);
+            CheckNum("SUMAR.SI.CONJUNTO con índice", esteSum, s.GetCell(3, 3).Value);
+            CheckNum("CONTAR.SI.CONJUNTO con índice", oesteCount, s.GetCell(4, 3).Value);
+            CheckNum("SUMAR.SI con criterio de comparación", bigSum, s.GetCell(5, 3).Value);
+        }
+
+        /// <summary>
+        /// FRAC.AÑO: la base 1 usa 366 solo si el 29 de febrero cae en el periodo
+        /// (cuando cruza de año sin llegar a un año) y la base 0 aplica la regla
+        /// del último día de febrero.
+        /// </summary>
+        private static void TestYearFracEdges()
+        {
+            Workbook wb = Book();
+            CheckNum("FRAC.AÑO base 1: 29-feb dentro", 91.0 / 366.0,
+                Calc(wb, "=FRAC.AÑO(DATE(2019;12;1);DATE(2020;3;1);1)"));
+            CheckNum("FRAC.AÑO base 1: sin 29-feb", 122.0 / 365.0,
+                Calc(wb, "=FRAC.AÑO(DATE(2019;9;1);DATE(2020;1;1);1)"));
+            CheckNum("FRAC.AÑO base 0: inicio último día de febrero", 30.0 / 360.0,
+                Calc(wb, "=FRAC.AÑO(DATE(2020;2;29);DATE(2020;3;31);0)"));
+            CheckNum("DIAS360: inicio último día de febrero", 30,
+                Calc(wb, "=DIAS360(DATE(2020;2;29);DATE(2020;3;31))"));
+        }
+
+        /// <summary>Al ordenar, 0,1+0,2 y 0,3 son el mismo valor y el orden es estable.</summary>
+        private static void TestSortComparer()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=0.1+0.2"); s.SetTextLiteral(0, 1, "primero");
+            s.SetNumber(1, 0, 0.3);       s.SetTextLiteral(1, 1, "segundo");
+            s.SetNumber(2, 0, 0.1);       s.SetTextLiteral(2, 1, "tercero");
+            wb.Recalculate();
+            DataTools.SortMulti(s, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true });
+            Check("ordenar: el menor primero", "tercero", s.GetCell(0, 1).Value.ToDisplayString());
+            Check("ordenar: empate estable 1", "primero", s.GetCell(1, 1).Value.ToDisplayString());
+            Check("ordenar: empate estable 2", "segundo", s.GetCell(2, 1).Value.ToDisplayString());
         }
 
         private static string Snapshot(Workbook wb)
@@ -649,7 +945,8 @@ namespace CalcRapido
             Sheet s = wb.Sheets[0];
             CellStyle date = new CellStyle();
             date.Format = NumberFormatKind.Date;
-            s.SetNumber(0, 0, 1462);
+            // En un libro de 1904 el serial 0 es el 1/1/1904 (no 1462).
+            s.SetNumber(0, 0, 0);
             s.SetStyle(0, 0, date);
             s.SetInput(1, 0, "=A1+1");
             s.SetStyle(1, 0, date);
@@ -667,6 +964,140 @@ namespace CalcRapido
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
             }
+        }
+
+        /// <summary>
+        /// Calendario 1904: los seriales se guardan en el calendario del libro y
+        /// solo se convierten al mostrar o interpretar fechas. Las fórmulas que
+        /// operan con el serial (B*24, +1) deben dar lo mismo que en Excel.
+        /// </summary>
+        private static void TestDate1904()
+        {
+            Workbook wb = Book();
+            wb.Date1904 = true;
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 0);                    // 1904-01-01
+            s.SetNumber(1, 0, 0.5);                  // 1904-01-01 12:00
+            s.SetInput(0, 1, "=A1+1");
+            s.SetInput(1, 1, "=A2*24");
+            s.SetInput(2, 1, "=YEAR(A1)");
+            s.SetInput(3, 1, "=MONTH(A1)");
+            s.SetInput(4, 1, "=DATE(1904;1;1)");
+            s.SetInput(5, 1, "=FRAC.AÑO(DATE(1904;1;1);DATE(1904;7;1);0)");
+            wb.Recalculate();
+            CheckNum("1904: +1 día", 1, s.GetCell(0, 1).Value);
+            CheckNum("1904: serial por 24", 12, s.GetCell(1, 1).Value);
+            CheckNum("1904: YEAR del serial 0", 1904, s.GetCell(2, 1).Value);
+            CheckNum("1904: MONTH del serial 0", 1, s.GetCell(3, 1).Value);
+            CheckNum("1904: DATE(1904;1;1) es 0", 0, s.GetCell(4, 1).Value);
+            CheckNum("1904: FRAC.AÑO con fechas del libro", 0.5, s.GetCell(5, 1).Value);
+        }
+
+        /// <summary>
+        /// La detección de encabezados no debe depender de que la segunda fila
+        /// traiga números: en tablas solo de texto mandan el formato y la
+        /// repetición de valores debajo.
+        /// </summary>
+        private static void TestHeaderDetection()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Producto"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "A"); s.SetNumber(1, 1, 10);
+            s.SetTextLiteral(2, 0, "B"); s.SetNumber(2, 1, 20);
+            Check("encabezados: texto y números", "True",
+                DataTools.LooksLikeHeaders(s, 0, 0, 2, 1).ToString());
+
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetTextLiteral(0, 0, "Nombre"); s2.SetTextLiteral(0, 1, "Ciudad");
+            s2.SetTextLiteral(1, 0, "Ana"); s2.SetTextLiteral(1, 1, "Bogotá");
+            s2.SetTextLiteral(2, 0, "Luis"); s2.SetTextLiteral(2, 1, "Cali");
+            s2.SetTextLiteral(3, 0, "Ana"); s2.SetTextLiteral(3, 1, "Medellín");
+            Check("encabezados: solo texto con repetición", "True",
+                DataTools.LooksLikeHeaders(s2, 0, 0, 3, 1).ToString());
+
+            Workbook wb3 = Book();
+            Sheet s3 = wb3.Sheets[0];
+            s3.SetTextLiteral(0, 0, "Ana"); s3.SetTextLiteral(0, 1, "Bogotá");
+            s3.SetTextLiteral(1, 0, "Luis"); s3.SetTextLiteral(1, 1, "Cali");
+            s3.SetTextLiteral(2, 0, "Eva"); s3.SetTextLiteral(2, 1, "Pasto");
+            Check("encabezados: texto único sin formato", "False",
+                DataTools.LooksLikeHeaders(s3, 0, 0, 2, 1).ToString());
+
+            Workbook wb4 = Book();
+            Sheet s4 = wb4.Sheets[0];
+            CellStyle bold = new CellStyle(); bold.Bold = true;
+            s4.SetTextLiteral(0, 0, "Nombre"); s4.SetTextLiteral(0, 1, "Ciudad");
+            s4.SetStyle(0, 0, bold); s4.SetStyle(0, 1, bold);
+            s4.SetTextLiteral(1, 0, "Ana"); s4.SetTextLiteral(1, 1, "Bogotá");
+            Check("encabezados: negrita manda", "True",
+                DataTools.LooksLikeHeaders(s4, 0, 0, 1, 1).ToString());
+
+            Workbook wb5 = Book();
+            Sheet s5 = wb5.Sheets[0];
+            s5.SetTextLiteral(0, 0, "Nombre");
+            s5.SetTextLiteral(1, 0, "Ana"); s5.SetTextLiteral(1, 1, "Bogotá");
+            Check("encabezados: hueco descarta", "False",
+                DataTools.LooksLikeHeaders(s5, 0, 0, 1, 1).ToString());
+        }
+
+        /// <summary>
+        /// Batería de referencia de las funciones financieras con los ejemplos
+        /// publicados de Excel. Fija el comportamiento que regulan las constantes
+        /// de FinanceTolerance.
+        /// </summary>
+        private static void TestFinanceReference()
+        {
+            Workbook wb = Book();
+            CheckClose("VNA: ejemplo de Excel", 1188.44,
+                Calc(wb, "=NPV(0.1;-10000;3000;4200;6800)"), 0.01);
+            CheckClose("PAGO: ejemplo de Excel", -1037.03,
+                Calc(wb, "=PMT(0.08/12;10;10000)"), 0.01);
+            CheckClose("VF: ejemplo de Excel", 2581.40,
+                Calc(wb, "=FV(0.06/12;10;-200;-500;1)"), 0.01);
+            CheckClose("VA: ejemplo de Excel", -59777.15,
+                Calc(wb, "=PV(0.08/12;240;500)"), 0.01);
+            CheckClose("PAGO con tasa 0", -100,
+                Calc(wb, "=PMT(0;10;1000)"), 1e-9);
+            CheckClose("TIR: ejemplo de Excel", 0.08663,
+                Calc(wb, "=IRR({-70000;12000;15000;18000;21000;26000})"), 1e-4);
+            CheckClose("TIR: segundo flujo", 0.2488833,
+                Calc(wb, "=IRR({-1000;300;400;500;600})"), 1e-6);
+            CheckClose("TASA: ejemplo de Excel", 0.0077015,
+                Calc(wb, "=RATE(48;-200;8000)"), 1e-6);
+
+            // La TIR devuelta debe anular el VNA, y la TASA su ecuación.
+            CellValue irr = Calc(wb, "=IRR({-70000;12000;15000;18000;21000;26000})");
+            if (irr.Kind == ValueKind.Number)
+            {
+                double[] flows = { -70000, 12000, 15000, 18000, 21000, 26000 };
+                double npv = 0;
+                for (int i = 0; i < flows.Length; i++) npv += flows[i] / Math.Pow(1 + irr.Number, i);
+                CheckClose("TIR: residuo del VNA", 0, CellValue.FromNumber(npv), 1e-6);
+            }
+            else
+            {
+                _failed++;
+                _failures.Add("TIR: residuo del VNA -> no devolvió número");
+            }
+
+            CellValue rate = Calc(wb, "=RATE(48;-200;8000)");
+            if (rate.Kind == ValueKind.Number)
+            {
+                double growth = Math.Pow(1 + rate.Number, 48);
+                double equation = 8000 * growth + (-200) * (growth - 1) / rate.Number;
+                CheckClose("TASA: residuo de la ecuación", 0, CellValue.FromNumber(equation), 1e-6);
+            }
+            else
+            {
+                _failed++;
+                _failures.Add("TASA: residuo de la ecuación -> no devolvió número");
+            }
+
+            // Un préstamo que se devuelve justo (suma 0) da tasa 0.
+            CellValue zero = Calc(wb, "=RATE(10;-100;1000)");
+            CheckClose("TASA: préstamo sin interés", 0, zero, 1e-6);
         }
 
         /// <summary>
@@ -849,11 +1280,11 @@ namespace CalcRapido
         {
             CellValue v = CellValue.FromNumber(1234.5);
             CellStyle c = new CellStyle(); c.Format = NumberFormatKind.Currency; c.Decimals = 2;
-            Check("moneda", "$ 1.234,50", NumberFormatter.Format(v, c));
+            Check("moneda", "$ 1.234,50", NumberFormatter.Format(v, c, 0.0));
             c = new CellStyle(); c.Format = NumberFormatKind.Percent; c.Decimals = 1;
-            Check("porcentaje", "50,0%", NumberFormatter.Format(CellValue.FromNumber(0.5), c));
+            Check("porcentaje", "50,0%", NumberFormatter.Format(CellValue.FromNumber(0.5), c, 0.0));
             c = new CellStyle(); c.Format = NumberFormatKind.Number; c.Decimals = 0;
-            Check("miles", "12.346", NumberFormatter.Format(CellValue.FromNumber(12345.6), c));
+            Check("miles", "12.346", NumberFormatter.Format(CellValue.FromNumber(12345.6), c, 0.0));
         }
     }
 }

@@ -385,7 +385,7 @@ namespace CalcRapido
             double serial;
             if (!NumberAt(sheet, row, col, out serial)) return false;
             DateTime date;
-            try { date = DateTime.FromOADate(serial).Date; }
+            try { date = DateTime.FromOADate(serial + (sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0)).Date; }
             catch { return false; }
             DateTime today = DateTime.Today;
             string p = rule.TimePeriod ?? "";

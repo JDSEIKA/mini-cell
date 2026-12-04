@@ -808,7 +808,7 @@ namespace CalcRapido
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 PushUndo();
-                bool header = r2 > r1 && IsTextCell(sheet, r1, c1) && IsNumberCell(sheet, r1 + 1, c1);
+                bool header = r2 > r1 && DataTools.LooksLikeHeaders(sheet, r1, c1, r2, c2);
                 int dataRow1 = header ? r1 + 1 : r1;
                 SheetChart chart = new SheetChart();
                 chart.ThemePalette = _workbook.ThemePalette == null
@@ -1142,18 +1142,6 @@ namespace CalcRapido
                 UpdateTitle();
                 _statusLabel.Text = "Gráfico actualizado";
             }
-        }
-
-        private static bool IsTextCell(Sheet sheet, int row, int col)
-        {
-            Cell c = sheet.GetCell(row, col);
-            return c != null && c.Value.Kind == ValueKind.Text;
-        }
-
-        private static bool IsNumberCell(Sheet sheet, int row, int col)
-        {
-            Cell c = sheet.GetCell(row, col);
-            return c != null && c.Value.Kind == ValueKind.Number;
         }
 
         private static string RangeFormula(Sheet sheet, int r1, int c1, int r2, int c2)

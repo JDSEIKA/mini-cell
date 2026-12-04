@@ -1,14 +1,105 @@
 # Correcciones de la auditoría estricta
 
-Fecha: 2026-12-01
-Base: Mini Excel Beta 0.0.22
+Fecha: 2026-12-03
+Base: Mini Excel Beta 0.0.23
+
+## Ronda Beta 0.0.23 — deuda estructural
+
+- **Un solo evaluador:** se eliminó `FormulaProgram` (RPN) y `Cell.Program`; el
+  AST cacheado por celda es la única ruta de evaluación. Además de quitar la
+  duplicación, la medida dio mejor: 20.000 fórmulas `=A+B*C` bajan de ~800 ms a
+  ~650 ms (el programa asignaba instrucciones y una pila por evaluación).
+- **Encabezados:** `DataTools.LooksLikeHeaders` ya no exige números en la
+  segunda fila. Descarta filas con huecos, acepta formato de cabecera (negrita,
+  relleno o borde inferior en la mayoría) y, en tablas solo de texto, acepta si
+  la primera fila es única y alguna columna repite valores debajo. La creación
+  de gráficos usa la misma heurística (antes miraba solo la primera celda).
+- **Tolerancias financieras:** los valores sueltos (1e-6, 1e-7, 1e-9, 1e-10,
+  1e-12, 1e-14) pasan a `FinanceTolerance` con nombre y comentario. Se añadió
+  una batería de referencia con los ejemplos de Excel: VNA 1188,44; TIR 8,66 %;
+  TASA 0,77 %; PAGO -1037,03; VF 2581,40; VA -59777,15, más los residuos de TIR
+  y TASA y el caso de tasa cero (PAGO(0;10;1000) = -100).
+- **Pruebas nuevas (16):** 5 de encabezados y 11 financieras.
+
+## Ronda Beta 0.0.23 — calendario 1904 y formatos de fecha
+
+- **Calendario 1904:** los lectores ya no desplazan los seriales 1462 días al
+  abrir. El valor se guarda en el calendario del libro y el desplazamiento se
+  aplica solo al mostrar (`NumberFormatter`/`ExcelNumberFormat`) y al
+  interpretar fechas (`TryDate`/`ToSerial`), incluidas `AÑO`, `MES`, `DÍA`,
+  `HOY`, `AHORA`, `FECHA`, `FECHANUMERO`, `DIA.LAB`, `DIAS.LAB`, `FIN.MES`,
+  `FECHA.MES`, `NUM.DE.SEMANA`, `DIAS360` y `FRAC.AÑO`. Así `=B9*24` sobre un
+  serial 0,5 da 12 y no 35100, y las fechas siguen saliendo bien. Se ajustaron
+  también `.xls`, `.xlsx`, `.ods`, CSV, formato condicional y el botón de fecha
+  rápida.
+- **`mm` en formatos:** `dd/mm/yyyy hh:mm` pintaba el minuto como mes (18:04 en
+  vez de 18:00, 12:01 en vez de 12:00). Ahora `m` es minuto detrás de la hora o
+  delante de los segundos, y mes en el resto.
+- **Pruebas nuevas (6):** serial 0 → 1/1/1904, `+1`, `*24`, `AÑO`, `MES`,
+  `FECHA(1904;1;1)=0` y `FRAC.AÑO` con fechas del libro; más el CSV de 1904
+  corregido a la semántica nueva.
+
+## Ronda Beta 0.0.23 — pendientes menores (segunda pasada)
+
+- **Búsquedas fallidas:** el índice numérico usa la misma canónica de 15 cifras
+  que la comparación, así que una clave ausente es `#N/A` definitivo y se quitó
+  el barrido de respaldo. `SI.ERROR(BUSCARV(…);"")` sobre tablas grandes deja de
+  costar un recorrido por fórmula.
+- **Comodines:** `BUSCARV`/`COINCIDIR` exactos aceptan `*`, `?` y `~` sobre texto
+  (misma semántica que `CONTAR.SI`, ahora sin regex por comparación).
+- **Agregados con índice:** `SUMAR.SI`, `CONTAR.SI`, `PROMEDIO.SI`,
+  `SUMAR.SI.CONJUNTO`, `CONTAR.SI.CONJUNTO`, `MIN/MAX.SI.CONJUNTO` y `BUSCARX`
+  exacto construyen un índice valor → posiciones por rango y pasada. Medido:
+  2.000 fórmulas sobre 20.000 filas, 175 ms el primer recálculo y 58 ms el
+  siguiente (antes eran decenas de millones de comparaciones).
+- **Comparador único también al ordenar:** `DataTools.CompareValues` usa
+  `CompareNumbers` y `TextComparer`; los vacíos siguen al final. La canónica es
+  un redondeo, no una tolerancia, así que el orden es transitivo y `List.Sort` no
+  puede quedar inconsistente.
+- **`FRAC.AÑO` fino:** base 1 usa 366 solo si el 29 de febrero cae en el periodo
+  cuando cruza de año sin llegar a un año; base 0 aplica la regla NASD del último
+  día de febrero (compartida con `DIAS360`).
+- **Pruebas nuevas (20):** comodines, índice numérico de 15 cifras, `BUSCARX`,
+  agregados indexados (incluidos varios criterios), orden estable con empates
+  numéricos y bordes de `FRAC.AÑO`.
+
+## Ronda Beta 0.0.23 — correcciones de la revisión
+
+- **Derrames bloqueados en las tres rutas:** al retirarse las celdas de un
+  derrame, sus dependientes se recalculan en `Recalculate`, en
+  `TryRecalculateSmall` y en el cálculo por tandas, no solo en el completo.
+  `SpillBlocked` se limpia tras cada recálculo completo y `_spillBlockers` se
+  reconstruye en cada uno, así que un derrame bloqueado ya no obliga a repetir
+  el cálculo completo en cada edición.
+- **Matrices evaluadas como precedente:** una fórmula matricial que se evalúa
+  porque otra la referencia se derrama al final de la pasada
+  (`FlushPendingSpills`). Era la causa de que el incremental mostrara el primer
+  elemento donde el completo avisaba con `#¡DESBORDAMIENTO!`; la prueba aleatoria
+  no lo veía porque el completo de rescate lo tapaba en cada paso.
+- **Comparación numérica:** `EvalUtil.CompareNumbers` compara con 15 cifras
+  significativas y `Apply` lleva a cero las cancelaciones de suma y resta, así
+  `=0,1+0,2=0,3` es VERDADERO y `=(0,1+0,2-0,3)=0` también.
+- **`FRAC.AÑO`:** las bases 0 y 4 reutilizan la rutina de `DIAS360` (30/360
+  estadounidense y europea) y la base 1 usa el año real o la media de los años
+  abarcados.
+- **`0^0` = `#¡NUM!` y `0^-1` = `#¡DIV/0!`**, como Excel.
+- **BUSCARV/COINCIDIR exactos:** índice de primera aparición por rango en
+  `EvalContext` (se descarta al cambiar un derrame), con barrido de respaldo
+  cuando la igualdad depende de la tolerancia de 15 cifras.
+- **Comparador de texto único** (`EvalUtil.TextComparer`) en comparaciones,
+  orden y `UNICOS`.
+- **Pruebas nuevas (25):** tres rutas de derrame contra el completo, limpieza de
+  bloqueadores, comparación de 15 cifras, `FRAC.AÑO` 0/1/4, índice de búsqueda
+  (texto, número, primera aparición, aproximado y `#N/A`) y potencias.
 
 ## Ronda Beta 0.0.22 — derrames bloqueados
 
 - El dueño de un derrame bloqueado se recalcula al liberar la celda que lo
   bloquea y cuando otro derrame escribe sobre el bloqueador.
 - Limitación conocida: con derrames solapados, incremental y completo pueden
-  discrepar; el completo es el que avisa con #¡DESBORDAMIENTO!.
+  discrepar; el completo es el que avisa con #¡DESBORDAMIENTO!. (Corregido en
+  0.0.23: los dependientes y las matrices evaluadas como precedente se
+  recalculan en la misma pasada.)
 
 ## Ronda Beta 0.0.21 — segunda auditoría de hallazgos
 

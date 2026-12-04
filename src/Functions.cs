@@ -535,8 +535,8 @@ namespace CalcRapido
                 case "EXACT": return FnExact(n, ctx);
                 case "CHAR": return FnChar(n, ctx);
                 case "CODE": return FnCode(n, ctx);
-                case "TODAY": return CellValue.FromNumber(DateTime.Today.ToOADate());
-                case "NOW": return CellValue.FromNumber(DateTime.Now.ToOADate());
+                case "TODAY": return CellValue.FromNumber(ToSerial(ctx, DateTime.Today));
+                case "NOW": return CellValue.FromNumber(ToSerial(ctx, DateTime.Now));
                 case "DATE": return FnDate(n, ctx);
                 case "TIME": return FnTime(n, ctx);
                 case "TIMEVALUE": return FnTimeValue(n, ctx);
@@ -651,8 +651,9 @@ namespace CalcRapido
             if (WrongArgs(n, 1, 1) || !GetNumber(n, 0, ctx, out serial, out err))
                 return err.IsError ? err : CellValue.FromError(Errors.Value);
             double day = Math.Floor(serial);
-            if (day < 1 || day > 2958465) return CellValue.FromError(Errors.Num);
-            return CellValue.FromNumber(IsoWeekNumber(DateTime.FromOADate(day)));
+            DateTime weekDate;
+            if (!TryDate(ctx, day, out weekDate)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(IsoWeekNumber(weekDate));
         }
 
         private static int IsoWeekNumber(DateTime date)
@@ -889,8 +890,7 @@ namespace CalcRapido
             bool ba, bb; CellValue err = CellValue.Empty;
             if (EvalUtil.TryBool(a, ctx, out ba, out err) && EvalUtil.TryBool(b, ctx, out bb, out err))
                 return ba.CompareTo(bb);
-            return string.Compare(a.ToDisplayString(), b.ToDisplayString(),
-                StringComparison.CurrentCultureIgnoreCase);
+            return EvalUtil.TextComparer.Compare(a.ToDisplayString(), b.ToDisplayString());
         }
 
         private static CellValue FnUnique(FunctionNode n, EvalContext ctx)
@@ -899,7 +899,7 @@ namespace CalcRapido
             CellValue source = Arg(n, 0, ctx);
             if (source.IsError) return source;
             Matrix m = ToMatrix(source, ctx);
-            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> seen = new HashSet<string>(EvalUtil.TextComparer);
             Matrix result = new Matrix { Rows = 0, Cols = m.Cols };
             for (int r = 0; r < m.Rows; r++)
             {
@@ -1415,6 +1415,89 @@ namespace CalcRapido
             return CellValue.FromNumber(sum);
         }
 
+        private const int AggregateIndexThreshold = 512;
+        private const int AggregateIndexMaxCells = 200000;
+        private static readonly List<int> EmptyPositions = new List<int>();
+
+        /// <summary>
+        /// Posiciones del rango que pueden casar con un criterio de igualdad, o
+        /// null si el criterio no es indexable (comodines, &lt;&gt;, etc.). El
+        /// índice se construye una vez por pasada y convierte el barrido de cada
+        /// SUMAR.SI/CONTAR.SI en una búsqueda directa.
+        /// </summary>
+        private static List<int> MatchPositions(EvalContext ctx, RangeRef r, Criteria criteria)
+        {
+            bool numericKey;
+            string key;
+            if (!criteria.TryIndexKey(out numericKey, out key)) return null;
+            long area = (long)(r.Row2 - r.Row1 + 1) * (r.Col2 - r.Col1 + 1);
+            if (area < AggregateIndexThreshold || area > AggregateIndexMaxCells) return null;
+            string cacheKey = "ci|" + (r.Sheet == null ? "" : r.Sheet.Name) + "|" +
+                r.Row1 + "," + r.Col1 + "," + r.Row2 + "," + r.Col2 + "|" + (numericKey ? "n" : "t");
+            Dictionary<string, List<int>> index = ctx.ValueIndex(cacheKey,
+                delegate { return BuildAggregateIndex(ctx, r, numericKey); }, 32);
+            if (index == null) return null;
+            List<int> list;
+            return index.TryGetValue(key, out list) ? list : EmptyPositions;
+        }
+
+        /// <summary>
+        /// Construye el índice del rango con la misma proyección que usa el
+        /// criterio: numérica (número, vacío como 0, lógico como 1/0) o textual
+        /// (texto tal cual, número formateado, VERDADERO/FALSO).
+        /// </summary>
+        private static Dictionary<string, List<int>> BuildAggregateIndex(EvalContext ctx, RangeRef r, bool numeric)
+        {
+            Dictionary<string, List<int>> index = new Dictionary<string, List<int>>(EvalUtil.TextComparer);
+            int flat = 0;
+            int cols = r.Col2 - r.Col1 + 1;
+            for (int row = r.Row1; row <= r.Row2; row++)
+            {
+                for (int col = r.Col1; col <= r.Col2; col++)
+                {
+                    CellValue v = ctx.GetCell(r.Sheet, row, col);
+                    string key = null;
+                    if (!v.IsError)
+                    {
+                        if (numeric)
+                        {
+                            double d = double.NaN;
+                            if (v.Kind == ValueKind.Number) d = v.Number;
+                            else if (v.Kind == ValueKind.Empty) d = 0;
+                            else if (v.Kind == ValueKind.Bool) d = v.Bool ? 1 : 0;
+                            if (!double.IsNaN(d))
+                            {
+                                double canonical = EvalUtil.Canonical(d);
+                                if (canonical == 0) canonical = 0;
+                                key = "n" + canonical.ToString("R", CultureInfo.InvariantCulture);
+                            }
+                        }
+                        else
+                        {
+                            string text;
+                            if (v.Kind == ValueKind.Text) text = v.Text ?? "";
+                            else if (v.Kind == ValueKind.Empty) text = "";
+                            else if (v.Kind == ValueKind.Number) text = NumberFormatter.FormatGeneral(v.Number);
+                            else text = v.Bool ? "VERDADERO" : "FALSO";
+                            key = "t" + text;
+                        }
+                    }
+                    if (key != null)
+                    {
+                        List<int> list;
+                        if (!index.TryGetValue(key, out list))
+                        {
+                            list = new List<int>(4);
+                            index[key] = list;
+                        }
+                        list.Add(flat);
+                    }
+                    flat++;
+                }
+            }
+            return index;
+        }
+
         private static CellValue FnConditionalAggregate(FunctionNode n, EvalContext ctx, int kind)
         {
             int min = kind == 1 ? 2 : 2;
@@ -1436,10 +1519,15 @@ namespace CalcRapido
             double sum = 0;
             int matches = 0;
             int numeric = 0;
-            for (int row = cr.Row1; row <= cr.Row2; row++)
+            int cols = cr.Col2 - cr.Col1 + 1;
+            List<int> positions = MatchPositions(ctx, cr, criteria);
+            if (positions != null)
             {
-                for (int col = cr.Col1; col <= cr.Col2; col++)
+                for (int i = 0; i < positions.Count; i++)
                 {
+                    int flat = positions[i];
+                    int row = cr.Row1 + flat / cols;
+                    int col = cr.Col1 + flat % cols;
                     CellValue cv = ctx.GetCell(cr.Sheet, row, col);
                     if (cv.IsError) continue;
                     if (!criteria.Matches(cv)) continue;
@@ -1451,6 +1539,26 @@ namespace CalcRapido
                     CellValue sv = ctx.GetCell(sr.Sheet, srRow, srCol);
                     if (sv.IsError) return sv;
                     if (sv.Kind == ValueKind.Number) { sum += sv.Number; numeric++; }
+                }
+            }
+            else
+            {
+                for (int row = cr.Row1; row <= cr.Row2; row++)
+                {
+                    for (int col = cr.Col1; col <= cr.Col2; col++)
+                    {
+                        CellValue cv = ctx.GetCell(cr.Sheet, row, col);
+                        if (cv.IsError) continue;
+                        if (!criteria.Matches(cv)) continue;
+                        matches++;
+                        if (kind == 1) continue;
+                        int srRow = sr.Row1 + (row - cr.Row1);
+                        int srCol = sr.Col1 + (col - cr.Col1);
+                        if (srRow > sr.Row2 || srCol > sr.Col2) continue;
+                        CellValue sv = ctx.GetCell(sr.Sheet, srRow, srCol);
+                        if (sv.IsError) return sv;
+                        if (sv.Kind == ValueKind.Number) { sum += sv.Number; numeric++; }
+                    }
                 }
             }
             if (kind == 1) return CellValue.FromNumber(matches);
@@ -1499,10 +1607,22 @@ namespace CalcRapido
             double sum = 0, minValue = double.MaxValue, maxValue = double.MinValue;
             int matches = 0, numeric = 0;
             RangeRef cr = ranges[0];
-            for (int row = 0; row < cr.Rows; row++)
+            // Con criterios de igualdad se parte de la lista más corta y se
+            // comprueban los demás encima: deja de recorrerse el rango entero por
+            // cada fila.
+            List<int> candidates = null;
+            for (int k = 0; k < ranges.Count; k++)
             {
-                for (int col = 0; col < cr.Cols; col++)
+                List<int> positions = MatchPositions(ctx, ranges[k], criteria[k]);
+                if (positions == null) { candidates = null; break; }
+                if (candidates == null || positions.Count < candidates.Count) candidates = positions;
+            }
+            if (candidates != null)
+            {
+                for (int i = 0; i < candidates.Count; i++)
                 {
+                    int row = candidates[i] / cr.Cols;
+                    int col = candidates[i] % cr.Cols;
                     bool all = true;
                     for (int k = 0; k < ranges.Count; k++)
                     {
@@ -1520,6 +1640,32 @@ namespace CalcRapido
                     sum += sv.Number;
                     if (sv.Number < minValue) minValue = sv.Number;
                     if (sv.Number > maxValue) maxValue = sv.Number;
+                }
+            }
+            else
+            {
+                for (int row = 0; row < cr.Rows; row++)
+                {
+                    for (int col = 0; col < cr.Cols; col++)
+                    {
+                        bool all = true;
+                        for (int k = 0; k < ranges.Count; k++)
+                        {
+                            RangeRef rr = ranges[k];
+                            CellValue cv = ctx.GetCell(rr.Sheet, rr.Row1 + row, rr.Col1 + col);
+                            if (cv.IsError || !criteria[k].Matches(cv)) { all = false; break; }
+                        }
+                        if (!all) continue;
+                        matches++;
+                        if (countOnly) continue;
+                        CellValue sv = ctx.GetCell(sumRange.Sheet, sumRange.Row1 + row, sumRange.Col1 + col);
+                        if (sv.IsError) return sv;
+                        if (sv.Kind != ValueKind.Number) continue;
+                        numeric++;
+                        sum += sv.Number;
+                        if (sv.Number < minValue) minValue = sv.Number;
+                        if (sv.Number > maxValue) maxValue = sv.Number;
+                    }
                 }
             }
             if (kind == 1) return CellValue.FromNumber(matches);
@@ -1908,11 +2054,11 @@ namespace CalcRapido
                             lower.IndexOf("d-", StringComparison.Ordinal) >= 0 ||
                             lower.Trim() == "d";
             if (dateLike)
-                return CellValue.FromText(ExcelNumberFormat.Format(d, fmt));
+                return CellValue.FromText(ExcelNumberFormat.Format(d, fmt, EvalUtil.DateOffset(ctx)));
             if (lower.IndexOf("hh:") >= 0 || lower.IndexOf("mm:") >= 0)
             {
                 st.Format = NumberFormatKind.Time;
-                return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st));
+                return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st, EvalUtil.DateOffset(ctx)));
             }
             int decimals = 0;
             int dot = lower.LastIndexOf('.');
@@ -1923,7 +2069,7 @@ namespace CalcRapido
             else if (lower.IndexOf('$') >= 0) st.Format = NumberFormatKind.Currency;
             else if (lower.IndexOf('#') >= 0 || lower.IndexOf('0') >= 0) st.Format = NumberFormatKind.Number;
             else return CellValue.FromText(NumberFormatter.FormatGeneral(d));
-            return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st));
+            return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st, EvalUtil.DateOffset(ctx)));
         }
 
         private static CellValue FnValue(FunctionNode n, EvalContext ctx)
@@ -2022,12 +2168,27 @@ namespace CalcRapido
             return CellValue.FromNumber((int)s[0]);
         }
 
-        private static bool TryDate(double serial, out DateTime dt)
+        private static bool TryDateAt(double serial, out DateTime dt)
         {
             dt = DateTime.MinValue;
             if (serial < 0 || serial > 2958465) return false;
             try { dt = DateTime.FromOADate(serial); return true; }
             catch { return false; }
+        }
+
+        /// <summary>
+        /// Serial del libro → fecha. En los libros de 1904 el serial se cuenta
+        /// desde el 1/1/1904; se pasa al calendario 1900 solo aquí.
+        /// </summary>
+        private static bool TryDate(EvalContext ctx, double serial, out DateTime dt)
+        {
+            return TryDateAt(serial + EvalUtil.DateOffset(ctx), out dt);
+        }
+
+        /// <summary>Fecha → serial del libro (revierte el desplazamiento 1904).</summary>
+        private static double ToSerial(EvalContext ctx, DateTime dt)
+        {
+            return dt.ToOADate() - EvalUtil.DateOffset(ctx);
         }
 
         private static CellValue FnDate(FunctionNode n, EvalContext ctx)
@@ -2044,7 +2205,7 @@ namespace CalcRapido
             try
             {
                 DateTime dt = new DateTime(year, 1, 1).AddMonths(month - 1).AddDays(day - 1);
-                return CellValue.FromNumber(dt.ToOADate());
+                return CellValue.FromNumber(ToSerial(ctx, dt));
             }
             catch { return CellValue.FromError(Errors.Num); }
         }
@@ -2081,7 +2242,7 @@ namespace CalcRapido
             if (WrongArgs(n, 2, 2) || !GetNumber(n, 0, ctx, out end, out err) ||
                 !GetNumber(n, 1, ctx, out start, out err)) return err;
             DateTime a, b;
-            if (!TryDate(end, out a) || !TryDate(start, out b)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, end, out a) || !TryDate(ctx, start, out b)) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber((a.Date - b.Date).TotalDays);
         }
 
@@ -2092,7 +2253,7 @@ namespace CalcRapido
                 !GetNumber(n, 1, ctx, out end, out err) || !GetText(n, 2, ctx, out unit, out err))
                 return err;
             DateTime a, b;
-            if (!TryDate(start, out a) || !TryDate(end, out b) || b < a) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, start, out a) || !TryDate(ctx, end, out b) || b < a) return CellValue.FromError(Errors.Num);
             string u = (unit ?? "").Trim().ToUpperInvariant();
             int years = b.Year - a.Year;
             int months = years * 12 + b.Month - a.Month;
@@ -2141,13 +2302,13 @@ namespace CalcRapido
             double start, end; CellValue err = CellValue.Empty;
             if (!GetNumber(n, 0, ctx, out start, out err) || !GetNumber(n, 1, ctx, out end, out err)) return err;
             DateTime a, b;
-            if (!TryDate(start, out a) || !TryDate(end, out b)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, start, out a) || !TryDate(ctx, end, out b)) return CellValue.FromError(Errors.Num);
             if (b < a) { DateTime t = a; a = b; b = t; }
             HashSet<int> holidays = HolidaySerials(n, 2, ctx);
             int count = 0;
             for (DateTime d = a.Date; d <= b.Date; d = d.AddDays(1))
                 if (d.DayOfWeek != DayOfWeek.Saturday && d.DayOfWeek != DayOfWeek.Sunday &&
-                    !holidays.Contains((int)d.ToOADate())) count++;
+                    !holidays.Contains((int)ToSerial(ctx, d))) count++;
             return CellValue.FromNumber(count);
         }
 
@@ -2157,21 +2318,21 @@ namespace CalcRapido
             double start, daysD; CellValue err = CellValue.Empty;
             if (!GetNumber(n, 0, ctx, out start, out err) || !GetNumber(n, 1, ctx, out daysD, out err)) return err;
             DateTime d;
-            if (!TryDate(start, out d)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, start, out d)) return CellValue.FromError(Errors.Num);
             int days = (int)Math.Truncate(daysD);
             HashSet<int> holidays = HolidaySerials(n, 2, ctx);
-            if (days == 0) return CellValue.FromNumber(d.ToOADate());
+            if (days == 0) return CellValue.FromNumber(ToSerial(ctx, d));
             int step = days > 0 ? 1 : -1;
             int left = Math.Abs(days);
             for (int guard = 0; guard < 2000000 && left > 0; guard++)
             {
                 d = d.AddDays(step);
                 if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday) continue;
-                if (holidays.Contains((int)d.ToOADate())) continue;
+                if (holidays.Contains((int)ToSerial(ctx, d))) continue;
                 left--;
             }
             if (left != 0) return CellValue.FromError(Errors.Num);
-            return CellValue.FromNumber(d.ToOADate());
+            return CellValue.FromNumber(ToSerial(ctx, d));
         }
 
         private static CellValue FnYearFrac(FunctionNode n, EvalContext ctx)
@@ -2180,23 +2341,86 @@ namespace CalcRapido
             double start, end; CellValue err = CellValue.Empty;
             if (!GetNumber(n, 0, ctx, out start, out err) || !GetNumber(n, 1, ctx, out end, out err)) return err;
             DateTime a, b;
-            if (!TryDate(start, out a) || !TryDate(end, out b)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, start, out a) || !TryDate(ctx, end, out b)) return CellValue.FromError(Errors.Num);
             double basis = 0;
             if (n.Args.Count >= 3 && !GetNumber(n, 2, ctx, out basis, out err)) return err;
             int bs = Math.Max(0, Math.Min(4, (int)Math.Truncate(basis)));
             if (a == b) return CellValue.FromNumber(0);
             double days = (b.Date - a.Date).TotalDays;
-            if (bs == 0)
+            switch (bs)
             {
-                int years = b.Year - a.Year;
-                if (years <= 0) return CellValue.FromNumber(days / 365.0);
-                bool leap = DateTime.IsLeapYear(a.Year) || DateTime.IsLeapYear(b.Year);
-                return CellValue.FromNumber(days / (leap ? 366.0 : 365.0));
+                // Base 0: 30/360 estadounidense, no días reales entre 365/366.
+                case 0: return CellValue.FromNumber(Days360(a, b, false) / 360.0);
+                // Base 1: actual/actual (año real dentro de un año, media entre años).
+                case 1: return CellValue.FromNumber(YearFracActual(a, b, days));
+                case 2: return CellValue.FromNumber(days / 360.0);
+                case 3: return CellValue.FromNumber(days / 365.0);
+                // Base 4: 30/360 europeo.
+                default: return CellValue.FromNumber(Days360(a, b, true) / 360.0);
             }
-            if (bs == 1) return CellValue.FromNumber(days / 365.0);
-            if (bs == 2) return CellValue.FromNumber(days / 360.0);
-            if (bs == 3) return CellValue.FromNumber(days / 365.0);
-            return CellValue.FromNumber(days / 360.0);
+        }
+
+        /// <summary>
+        /// Base 1 de Excel: dentro de un mismo año, la duración real de ese año;
+        /// entre años, la media de los años abarcados. Dividir siempre por 365
+        /// falla en los bisiestos.
+        /// </summary>
+        private static double YearFracActual(DateTime a, DateTime b, double days)
+        {
+            if (a.Year == b.Year)
+                return days / (DateTime.IsLeapYear(a.Year) ? 366.0 : 365.0);
+            if (days <= 366.0)
+            {
+                // Menos de un año entre dos años distintos: Excel usa 366 solo si
+                // el 29 de febrero cae dentro del periodo; si no, 365.
+                return days / (ContainsLeapDay(a, b) ? 366.0 : 365.0);
+            }
+            double full = (new DateTime(b.Year, 1, 1) - new DateTime(a.Year, 1, 1)).TotalDays;
+            double span = full + (DateTime.IsLeapYear(b.Year) ? 366 : 365);
+            double years = b.Year - a.Year + 1;
+            if (years < 1 || span <= 0) return days / 365.0;
+            return days / (span / years);
+        }
+
+        /// <summary>¿Hay un 29 de febrero en [a, b)?</summary>
+        private static bool ContainsLeapDay(DateTime a, DateTime b)
+        {
+            for (int year = a.Year; year <= b.Year; year++)
+            {
+                if (!DateTime.IsLeapYear(year)) continue;
+                DateTime leapDay = new DateTime(year, 2, 29);
+                if (leapDay >= a.Date && leapDay < b.Date) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Días entre dos fechas con año de 360 días, método estadounidense
+        /// (european = false) o europeo. Lo comparten DIAS360 y FRAC.AÑO.
+        /// </summary>
+        private static int Days360(DateTime start, DateTime end, bool european)
+        {
+            int startDay = start.Day;
+            int endDay = end.Day;
+            if (european)
+            {
+                if (startDay == 31) startDay = 30;
+                if (endDay == 31) endDay = 30;
+            }
+            else
+            {
+                bool startIsLast = startDay == DateTime.DaysInMonth(start.Year, start.Month);
+                bool endIsLast = endDay == DateTime.DaysInMonth(end.Year, end.Month);
+                bool startIsLastFeb = start.Month == 2 && startIsLast;
+                bool endIsLastFeb = end.Month == 2 && endIsLast;
+                if (startIsLast) startDay = 30;
+                // Regla NASD: si fin es el último día de febrero y el inicio
+                // también, el fin pasa a 30; si no, el 31 pasa a 30 solo cuando
+                // el inicio ya era 30.
+                if (endIsLastFeb && startIsLastFeb) endDay = 30;
+                else if (endDay == 31 && startDay >= 30) endDay = 30;
+            }
+            return (end.Year - start.Year) * 360 + (end.Month - start.Month) * 30 + (endDay - startDay);
         }
 
         private static CellValue FnRank(FunctionNode n, EvalContext ctx)
@@ -2290,7 +2514,7 @@ namespace CalcRapido
             double serial; CellValue err = CellValue.Empty;
             if (WrongArgs(n, 1, 1) || !GetNumber(n, 0, ctx, out serial, out err)) return err.IsError ? err : CellValue.FromError(Errors.Value);
             DateTime dt;
-            if (!TryDate(serial, out dt)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, serial, out dt)) return CellValue.FromError(Errors.Num);
             switch (part)
             {
                 case "YEAR": return CellValue.FromNumber(dt.Year);
@@ -2308,7 +2532,7 @@ namespace CalcRapido
             if (WrongArgs(n, 1, 2) || !GetNumber(n, 0, ctx, out serial, out err)) return err.IsError ? err : CellValue.FromError(Errors.Value);
             if (n.Args.Count >= 2 && !GetNumber(n, 1, ctx, out type, out err)) return err;
             DateTime dt;
-            if (!TryDate(serial, out dt)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, serial, out dt)) return CellValue.FromError(Errors.Num);
             int dow = (int)dt.DayOfWeek;
             switch ((int)Math.Truncate(type))
             {
@@ -2328,7 +2552,7 @@ namespace CalcRapido
             if (DateTime.TryParseExact(s, formats, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
-                return CellValue.FromNumber(dt.Date.ToOADate());
+                return CellValue.FromNumber(ToSerial(ctx, dt.Date));
             return CellValue.FromError(Errors.Value);
         }
 
@@ -2338,8 +2562,8 @@ namespace CalcRapido
             if (WrongArgs(n, 2, 2) || !GetNumber(n, 0, ctx, out serial, out err) || !GetNumber(n, 1, ctx, out months, out err))
                 return err.IsError ? err : CellValue.FromError(Errors.Value);
             DateTime dt;
-            if (!TryDate(serial, out dt)) return CellValue.FromError(Errors.Num);
-            try { return CellValue.FromNumber(dt.AddMonths((int)Math.Truncate(months)).ToOADate()); }
+            if (!TryDate(ctx, serial, out dt)) return CellValue.FromError(Errors.Num);
+            try { return CellValue.FromNumber(ToSerial(ctx, dt.AddMonths((int)Math.Truncate(months)))); }
             catch { return CellValue.FromError(Errors.Num); }
         }
 
@@ -2349,11 +2573,11 @@ namespace CalcRapido
             if (WrongArgs(n, 2, 2) || !GetNumber(n, 0, ctx, out serial, out err) || !GetNumber(n, 1, ctx, out months, out err))
                 return err.IsError ? err : CellValue.FromError(Errors.Value);
             DateTime dt;
-            if (!TryDate(serial, out dt)) return CellValue.FromError(Errors.Num);
+            if (!TryDate(ctx, serial, out dt)) return CellValue.FromError(Errors.Num);
             try
             {
                 DateTime first = new DateTime(dt.Year, dt.Month, 1).AddMonths((int)Math.Truncate(months) + 1).AddDays(-1);
-                return CellValue.FromNumber(first.ToOADate());
+                return CellValue.FromNumber(ToSerial(ctx, first));
             }
             catch { return CellValue.FromError(Errors.Num); }
         }
@@ -2466,7 +2690,7 @@ namespace CalcRapido
             if (nper <= 0 || double.IsNaN(rate) || rate <= -1) return CellValue.FromError(Errors.Num);
             bool due = Math.Abs(type) > 0.5;
             double result;
-            if (Math.Abs(rate) < 1e-12)
+            if (Math.Abs(rate) < FinanceTolerance.ZeroRate)
             {
                 if (kind == "PMT") result = -(pv + fv) / nper;
                 else if (kind == "PV") result = -(fv + pmt * nper);
@@ -2523,9 +2747,11 @@ namespace CalcRapido
             for (int i = 0; i < 50; i++)
             {
                 double f = NpvAt(flows, rate);
-                double df = (NpvAt(flows, rate + 1e-6) - NpvAt(flows, rate - 1e-6)) / 2e-6;
-                if (Math.Abs(f) < 1e-9) return CellValue.FromNumber(rate);
-                if (Math.Abs(df) < 1e-12) break;
+                double df = (NpvAt(flows, rate + FinanceTolerance.DerivativeStep) -
+                             NpvAt(flows, rate - FinanceTolerance.DerivativeStep)) /
+                            (2 * FinanceTolerance.DerivativeStep);
+                if (Math.Abs(f) < FinanceTolerance.IrrRoot) return CellValue.FromNumber(rate);
+                if (Math.Abs(df) < FinanceTolerance.DerivativeFloor) break;
                 double next = rate - f / df;
                 if (double.IsNaN(next) || next <= -1 || next > 1e9) break;
                 rate = next;
@@ -2537,7 +2763,7 @@ namespace CalcRapido
             {
                 double mid = (lo + hi) / 2;
                 double fm = NpvAt(flows, mid);
-                if (Math.Abs(fm) < 1e-9) return CellValue.FromNumber(mid);
+                if (Math.Abs(fm) < FinanceTolerance.IrrRoot) return CellValue.FromNumber(mid);
                 if (flo * fm <= 0) { hi = mid; fhi = fm; }
                 else { lo = mid; flo = fm; }
             }
@@ -2673,7 +2899,8 @@ namespace CalcRapido
             if (n.Args.Count >= 2 && !GetNumber(n, 1, ctx, out typeD, out err)) return err;
             try
             {
-                DateTime date = DateTime.FromOADate(serial);
+                DateTime date;
+                if (!TryDate(ctx, serial, out date)) return CellValue.FromError(Errors.Num);
                 int type = (int)Math.Truncate(typeD);
                 Calendar cal = CultureInfo.CurrentCulture.Calendar;
                 CalendarWeekRule rule = CalendarWeekRule.FirstDay;
@@ -2741,7 +2968,7 @@ namespace CalcRapido
 
         private static double RateEquation(double rate, double nper, double pmt, double pv, double fv, double type)
         {
-            if (Math.Abs(rate) < 1e-12) return pv + pmt * nper + fv;
+            if (Math.Abs(rate) < FinanceTolerance.ZeroRate) return pv + pmt * nper + fv;
             double growth = Math.Pow(1 + rate, nper);
             return pv * growth + pmt * (1 + rate * type) * (growth - 1) / rate + fv;
         }
@@ -2756,17 +2983,17 @@ namespace CalcRapido
             {
                 double f = RateEquation(rate, nper, pmt, pv, fv, type);
                 if (double.IsNaN(f) || double.IsInfinity(f)) break;
-                if (Math.Abs(f) < 1e-10) return true;
-                double step = Math.Max(1e-7, Math.Abs(rate) * 1e-6);
+                if (Math.Abs(f) < FinanceTolerance.RateRoot) return true;
+                double step = Math.Max(FinanceTolerance.RateStepFloor, Math.Abs(rate) * FinanceTolerance.RateStepRelative);
                 double f2 = RateEquation(rate + step, nper, pmt, pv, fv, type);
                 double derivative = (f2 - f) / step;
-                if (double.IsNaN(derivative) || Math.Abs(derivative) < 1e-14) break;
+                if (double.IsNaN(derivative) || Math.Abs(derivative) < FinanceTolerance.RateDerivativeFloor) break;
                 double next = rate - f / derivative;
                 if (next <= -0.999999) next = (rate - 0.999999) / 2;
                 if (double.IsNaN(next) || double.IsInfinity(next)) break;
-                bool converged = Math.Abs(next - rate) < 1e-12;
+                bool converged = Math.Abs(next - rate) < FinanceTolerance.RateConverged;
                 rate = next;
-                if (converged) return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < 1e-6;
+                if (converged) return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < FinanceTolerance.RateResidual;
             }
             // Bisección de respaldo entre -99,99 % y un valor absurdo alto.
             double low = -0.999999, high = 1.0;
@@ -2782,12 +3009,12 @@ namespace CalcRapido
             {
                 double mid = (low + high) / 2;
                 double fMid = RateEquation(mid, nper, pmt, pv, fv, type);
-                if (Math.Abs(fMid) < 1e-10) { rate = mid; return true; }
+                if (Math.Abs(fMid) < FinanceTolerance.RateRoot) { rate = mid; return true; }
                 if ((fMid < 0) == (fLow < 0)) { low = mid; fLow = fMid; }
                 else { high = mid; fHigh = fMid; }
             }
             rate = (low + high) / 2;
-            return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < 1e-6;
+            return Math.Abs(RateEquation(rate, nper, pmt, pv, fv, type)) < FinanceTolerance.RateResidual;
         }
 
         /// <summary>DIAS360(inicio; fin; [método]): días entre fechas con año de 360 días.</summary>
@@ -2801,23 +3028,11 @@ namespace CalcRapido
                 !GetNumber(n, 1, ctx, out endSerial, out err))
                 return err.IsError ? err : CellValue.FromError(Errors.Value);
             if (n.Args.Count >= 3 && !GetBool(n, 2, ctx, out european, out err)) return err;
-            DateTime start = DateTime.FromOADate(Math.Floor(startSerial));
-            DateTime end = DateTime.FromOADate(Math.Floor(endSerial));
-            int startDay = start.Day;
-            int endDay = end.Day;
-            if (european)
-            {
-                if (startDay == 31) startDay = 30;
-                if (endDay == 31) endDay = 30;
-            }
-            else
-            {
-                bool startIsLast = startDay == DateTime.DaysInMonth(start.Year, start.Month);
-                if (startIsLast) startDay = 30;
-                if (endDay == 31 && startDay >= 30) endDay = 30;
-            }
-            int days = (end.Year - start.Year) * 360 + (end.Month - start.Month) * 30 + (endDay - startDay);
-            return CellValue.FromNumber(days);
+            DateTime start, end;
+            if (!TryDate(ctx, Math.Floor(startSerial), out start) ||
+                !TryDate(ctx, Math.Floor(endSerial), out end))
+                return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Days360(start, end, european));
         }
 
         /// <summary>FRECUENCIA(datos; grupos): cuenta valores por intervalos (matriz vertical).</summary>
@@ -2928,6 +3143,36 @@ namespace CalcRapido
                 if (!GetNumber(n, 5, ctx, out d, out err)) return err;
                 searchMode = (int)Math.Truncate(d);
             }
+            if (matchMode == 0 && searchMode == 1)
+            {
+                if (lookup.Kind == ValueKind.Empty)
+                {
+                    for (int k = 0; k < count; k++)
+                    {
+                        CellValue key = vertical ? ctx.GetCell(lr.Sheet, lr.Row1 + k, lr.Col1)
+                                                 : ctx.GetCell(lr.Sheet, lr.Row1, lr.Col1 + k);
+                        if (key.IsError) continue;
+                        if (!ValuesEqual(key, lookup)) continue;
+                        return vertical ? ctx.GetCell(rr.Sheet, rr.Row1 + k, rr.Col1)
+                                        : ctx.GetCell(rr.Sheet, rr.Row1, rr.Col1 + k);
+                    }
+                    if (n.Args.Count >= 4) return Arg(n, 3, ctx);
+                    return CellValue.FromError(Errors.NA);
+                }
+                // Coincidencia exacta desde el principio: mismo índice que BUSCARV.
+                // Antes recorría el rango entero en cada llamada.
+                Dictionary<string, int> cache = ctx.LookupIndex(
+                    "x|" + (lr.Sheet == null ? "" : lr.Sheet.Name) + "|" + lr.Row1 + "," + lr.Col1 +
+                    "," + lr.Rows + "," + lr.Cols + "|" + (vertical ? "c" : "r"),
+                    delegate { return BuildLookupIndex(ctx, lr, vertical, count); });
+                string lookupKey = EvalUtil.LookupKey(lookup);
+                int hit;
+                if (lookupKey != null && cache.TryGetValue(lookupKey, out hit))
+                    return vertical ? ctx.GetCell(rr.Sheet, rr.Row1 + hit, rr.Col1)
+                                    : ctx.GetCell(rr.Sheet, rr.Row1, rr.Col1 + hit);
+                if (n.Args.Count >= 4) return Arg(n, 3, ctx);
+                return CellValue.FromError(Errors.NA);
+            }
             int best = -1;
             bool exact = false;
             int start = searchMode < 0 ? count - 1 : 0;
@@ -3001,6 +3246,35 @@ namespace CalcRapido
             return CellValue.FromNumber(best + 1);
         }
 
+        /// <summary>
+        /// Índice valor → primera posición de la columna (o fila) buscada, para
+        /// coincidencias exactas. Distingue tipo y texto, y se guarda en la
+        /// pasada de cálculo: se reutiliza entre fórmulas y se descarta al final.
+        /// </summary>
+        private static Dictionary<string, int> BuildLookupIndex(EvalContext ctx, RangeRef r,
+                                                                bool vertical, int limit)
+        {
+            Dictionary<string, int> index = new Dictionary<string, int>(EvalUtil.TextComparer);
+            for (int k = 0; k < limit; k++)
+            {
+                CellValue value = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
+                                           : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
+                if (value.IsError) continue;
+                string key = EvalUtil.LookupKey(value);
+                if (key != null && !index.ContainsKey(key)) index[key] = k;
+                if (value.Kind == ValueKind.Empty)
+                {
+                    // Excel compara la celda vacía con 0, con "" y con FALSO;
+                    // se indexa también bajo esas claves para no perder esas
+                    // coincidencias.
+                    if (!index.ContainsKey("n0")) index["n0"] = k;
+                    if (!index.ContainsKey("t")) index["t"] = k;
+                    if (!index.ContainsKey("b0")) index["b0"] = k;
+                }
+            }
+            return index;
+        }
+
         private static CellValue FnVLookup(FunctionNode n, EvalContext ctx, bool vertical)
         {
             if (WrongArgs(n, 3, 4)) return CellValue.FromError(Errors.Value);
@@ -3024,21 +3298,65 @@ namespace CalcRapido
             int limit = vertical ? r.Rows : r.Cols;
             int indexLimit = vertical ? r.Cols : r.Rows;
             if (index > indexLimit) return CellValue.FromError(Errors.Ref);
+            if (!approximate)
+            {
+                if (lookup.Kind == ValueKind.Empty)
+                {
+                    // Una referencia vacía casa con vacíos, 0, "" y FALSO: no se
+                    // indexa para no multiplicar claves.
+                    for (int k = 0; k < limit; k++)
+                    {
+                        CellValue key = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
+                                                 : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
+                        if (key.IsError) continue;
+                        if (!ValuesEqual(key, lookup)) continue;
+                        if (vertical) return ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1 + index - 1);
+                        return ctx.GetCell(r.Sheet, r.Row1 + index - 1, r.Col1 + k);
+                    }
+                    return CellValue.FromError(Errors.NA);
+                }
+                string pattern = lookup.Kind == ValueKind.Text ? (lookup.Text ?? "") : null;
+                if (pattern != null && Criteria.HasWildcards(pattern))
+                {
+                    // Con comodines no hay índice: barrido con la misma rutina
+                    // que CONTAR.SI. Solo casa contra celdas de texto, como Excel.
+                    for (int k = 0; k < limit; k++)
+                    {
+                        CellValue key = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
+                                                 : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
+                        if (key.IsError || key.Kind != ValueKind.Text) continue;
+                        if (!Criteria.WildcardMatch(pattern, key.Text ?? "")) continue;
+                        if (vertical) return ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1 + index - 1);
+                        return ctx.GetCell(r.Sheet, r.Row1 + index - 1, r.Col1 + k);
+                    }
+                    return CellValue.FromError(Errors.NA);
+                }
+                // Búsqueda exacta con índice de primera aparición. La clave ya
+                // está redondeada a 15 cifras, así que si no está es #N/A seguro:
+                // no hace falta recorrer la tabla otra vez.
+                Dictionary<string, int> cache = ctx.LookupIndex(
+                    "v|" + (r.Sheet == null ? "" : r.Sheet.Name) + "|" + r.Row1 + "," + r.Col1 +
+                    "," + r.Rows + "," + r.Cols + "|" + (vertical ? "c" : "r"),
+                    delegate { return BuildLookupIndex(ctx, r, vertical, limit); });
+                string lookupKey = EvalUtil.LookupKey(lookup);
+                int hit;
+                if (lookupKey != null && cache.TryGetValue(lookupKey, out hit))
+                {
+                    if (vertical) return ctx.GetCell(r.Sheet, r.Row1 + hit, r.Col1 + index - 1);
+                    return ctx.GetCell(r.Sheet, r.Row1 + index - 1, r.Col1 + hit);
+                }
+                return CellValue.FromError(Errors.NA);
+            }
             int best = -1;
             for (int k = 0; k < limit; k++)
             {
                 CellValue key = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
                                          : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
                 if (key.IsError) return key;
-                if (approximate)
                 {
                     int cmp = EvalUtil.Compare(key, lookup);
                     if (cmp <= 0) best = k;
                     else break;
-                }
-                else
-                {
-                    if (ValuesEqual(key, lookup)) { best = k; break; }
                 }
             }
             if (best < 0) return CellValue.FromError(Errors.NA);
@@ -3101,17 +3419,51 @@ namespace CalcRapido
             bool vertical = r.Cols == 1;
             if (!vertical && r.Rows != 1) return CellValue.FromError(Errors.NA);
             int limit = vertical ? r.Rows : r.Cols;
+            if (type == 0)
+            {
+                if (lookup.Kind == ValueKind.Empty)
+                {
+                    for (int k = 0; k < limit; k++)
+                    {
+                        CellValue v = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
+                                               : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
+                        if (v.IsError) continue;
+                        if (ValuesEqual(v, lookup)) return CellValue.FromNumber(k + 1);
+                    }
+                    return CellValue.FromError(Errors.NA);
+                }
+                string pattern = lookup.Kind == ValueKind.Text ? (lookup.Text ?? "") : null;
+                if (pattern != null && Criteria.HasWildcards(pattern))
+                {
+                    for (int k = 0; k < limit; k++)
+                    {
+                        CellValue v = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
+                                               : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
+                        if (v.IsError || v.Kind != ValueKind.Text) continue;
+                        if (Criteria.WildcardMatch(pattern, v.Text ?? ""))
+                            return CellValue.FromNumber(k + 1);
+                    }
+                    return CellValue.FromError(Errors.NA);
+                }
+                // Coincidencia exacta: mismo índice que BUSCARV. Si la clave no
+                // está, es #N/A definitivo.
+                Dictionary<string, int> cache = ctx.LookupIndex(
+                    "m|" + (r.Sheet == null ? "" : r.Sheet.Name) + "|" + r.Row1 + "," + r.Col1 +
+                    "," + r.Rows + "," + r.Cols + "|" + (vertical ? "c" : "r"),
+                    delegate { return BuildLookupIndex(ctx, r, vertical, limit); });
+                string lookupKey = EvalUtil.LookupKey(lookup);
+                int hit;
+                if (lookupKey != null && cache.TryGetValue(lookupKey, out hit))
+                    return CellValue.FromNumber(hit + 1);
+                return CellValue.FromError(Errors.NA);
+            }
             int best = -1;
             for (int k = 0; k < limit; k++)
             {
                 CellValue v = vertical ? ctx.GetCell(r.Sheet, r.Row1 + k, r.Col1)
                                        : ctx.GetCell(r.Sheet, r.Row1, r.Col1 + k);
                 if (v.IsError) continue;
-                if (type == 0)
-                {
-                    if (ValuesEqual(v, lookup)) return CellValue.FromNumber(k + 1);
-                }
-                else if (type > 0)
+                if (type > 0)
                 {
                     if (EvalUtil.Compare(v, lookup) <= 0) best = k;
                     else break;
@@ -3122,7 +3474,7 @@ namespace CalcRapido
                     else break;
                 }
             }
-            if (type != 0 && best >= 0) return CellValue.FromNumber(best + 1);
+            if (best >= 0) return CellValue.FromNumber(best + 1);
             return CellValue.FromError(Errors.NA);
         }
 
@@ -3206,6 +3558,69 @@ namespace CalcRapido
                 return sb.ToString();
             }
 
+            /// <summary>¿El texto trae comodines de Excel (* o ?)?</summary>
+            internal static bool HasWildcards(string s)
+            {
+                if (string.IsNullOrEmpty(s)) return false;
+                for (int i = 0; i < s.Length; i++)
+                    if (s[i] == '*' || s[i] == '?') return true;
+                return false;
+            }
+
+            /// <summary>
+            /// Comodines de Excel sobre texto: * cualquier secuencia, ? un
+            /// carácter, ~ escapa el siguiente. Sin distinguir mayúsculas.
+            /// </summary>
+            internal static bool WildcardMatch(string pattern, string text)
+            {
+                if (pattern == null) return string.IsNullOrEmpty(text);
+                if (text == null) text = "";
+                int p = 0, t = 0, star = -1, mark = 0;
+                while (t < text.Length)
+                {
+                    if (p < pattern.Length)
+                    {
+                        char pc = pattern[p];
+                        if (pc == '~' && p + 1 < pattern.Length)
+                        {
+                            if (SameChar(pattern[p + 1], text[t])) { p += 2; t++; continue; }
+                        }
+                        else if (pc == '?') { p++; t++; continue; }
+                        else if (pc == '*') { star = p++; mark = t; continue; }
+                        else if (SameChar(pc, text[t])) { p++; t++; continue; }
+                    }
+                    if (star >= 0) { p = star + 1; t = ++mark; continue; }
+                    return false;
+                }
+                while (p < pattern.Length && pattern[p] == '*') p++;
+                return p == pattern.Length;
+            }
+
+            private static bool SameChar(char a, char b)
+            {
+                return char.ToUpperInvariant(a) == char.ToUpperInvariant(b);
+            }
+
+            /// <summary>
+            /// Clave para el índice de agregados, o false si el criterio no es una
+            /// igualdad indexable (comodines, &lt;&gt;, etc.).
+            /// </summary>
+            internal bool TryIndexKey(out bool numeric, out string key)
+            {
+                numeric = _numeric;
+                key = null;
+                if (_regex != null || _op != "=") return false;
+                if (_numeric)
+                {
+                    double canonical = EvalUtil.Canonical(_number);
+                    if (canonical == 0) canonical = 0;
+                    key = "n" + canonical.ToString("R", CultureInfo.InvariantCulture);
+                    return true;
+                }
+                key = "t" + (_text ?? "");
+                return true;
+            }
+
             public bool Matches(CellValue v)
             {
                 if (v.IsError) return false;
@@ -3221,7 +3636,7 @@ namespace CalcRapido
                     else if (v.Kind == ValueKind.Empty) d = 0;
                     else if (v.Kind == ValueKind.Bool) d = v.Bool ? 1 : 0;
                     else return _op == "<>";
-                    int cmp = d.CompareTo(_number);
+                    int cmp = EvalUtil.CompareNumbers(d, _number);
                     return Apply(cmp);
                 }
                 string text;
@@ -3241,7 +3656,7 @@ namespace CalcRapido
                         return false;
                     }
                 }
-                int c = string.Compare(text, _text, StringComparison.CurrentCultureIgnoreCase);
+                int c = EvalUtil.TextComparer.Compare(text, _text);
                 return Apply(c);
             }
 
@@ -3355,5 +3770,43 @@ namespace CalcRapido
             Add(l, "PRONOSTICO", "PRONOSTICO(x; valores_y; valores_x)", "Estadística", "Calcula un valor por regresión lineal.");
             return l;
         }
+    }
+
+    /// <summary>
+    /// Tolerancias y pasos de las funciones financieras (TIR/TASA y las que
+    /// comparten la fórmula límite de tasa cero). Antes eran números sueltos
+    /// repartidos por el código; aquí quedan con nombre y con su papel.
+    /// </summary>
+    internal static class FinanceTolerance
+    {
+        /// <summary>|tasa| por debajo de esto se usa la fórmula límite (PAGO/VA/VF/TASA).</summary>
+        public const double ZeroRate = 1e-12;
+
+        /// <summary>Paso de la derivada numérica de la TIR.</summary>
+        public const double DerivativeStep = 1e-6;
+
+        /// <summary>|VNA| que se acepta como raíz de la TIR.</summary>
+        public const double IrrRoot = 1e-9;
+
+        /// <summary>Derivada casi nula en la TIR: se abandona Newton y se biseca.</summary>
+        public const double DerivativeFloor = 1e-12;
+
+        /// <summary>|ecuación| que se acepta como raíz de la TASA.</summary>
+        public const double RateRoot = 1e-10;
+
+        /// <summary>Paso mínimo de la derivada numérica de la TASA.</summary>
+        public const double RateStepFloor = 1e-7;
+
+        /// <summary>Paso relativo de la derivada numérica de la TASA.</summary>
+        public const double RateStepRelative = 1e-6;
+
+        /// <summary>Cambio de tasa que cuenta como convergencia en la TASA.</summary>
+        public const double RateConverged = 1e-12;
+
+        /// <summary>Derivada casi nula en la TASA: se abandona Newton.</summary>
+        public const double RateDerivativeFloor = 1e-14;
+
+        /// <summary>Residuo aceptable tras converger en la TASA.</summary>
+        public const double RateResidual = 1e-6;
     }
 }

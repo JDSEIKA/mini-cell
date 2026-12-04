@@ -188,7 +188,8 @@ namespace CalcRapido
                 if (DateTime.TryParse((string)cell.Attribute(Office + "date-value"), CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out date))
                 {
-                    sheet.SetNumber(row, col, date.ToOADate());
+                    sheet.SetNumber(row, col, date.ToOADate() -
+                        (sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0));
                     Cell c = sheet.GetCell(row, col);
                     if (c != null)
                     {
@@ -322,7 +323,7 @@ namespace CalcRapido
                     for (int col = 0; col <= lastCol; col++)
                     {
                         Cell cell = sheet.GetCell(row, col);
-                        rowElement.Add(BuildCell(cell));
+                        rowElement.Add(BuildCell(cell, sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0));
                     }
                     rows.Add(rowElement);
                     table.Add(rowElement);
@@ -357,7 +358,7 @@ namespace CalcRapido
                 new XElement(Office + "body", spreadsheet)));
         }
 
-        private static XElement BuildCell(Cell cell)
+        private static XElement BuildCell(Cell cell, double dateOffset)
         {
             XElement element = new XElement(Table + "table-cell");
             if (cell == null) return element;
@@ -366,21 +367,21 @@ namespace CalcRapido
             {
                 string formula = FormulaToOdf(cell.Formula);
                 if (formula != null) element.SetAttributeValue(Table + "formula", formula);
-                AddValue(element, value, cell.EffectiveStyle);
+                AddValue(element, value, cell.EffectiveStyle, dateOffset);
                 return element;
             }
-            AddValue(element, value, cell.EffectiveStyle);
+            AddValue(element, value, cell.EffectiveStyle, dateOffset);
             return element;
         }
 
-        private static void AddValue(XElement element, CellValue value, CellStyle style)
+        private static void AddValue(XElement element, CellValue value, CellStyle style, double dateOffset)
         {
             if (value.Kind == ValueKind.Number)
             {
                 if (style != null && style.Format == NumberFormatKind.Date)
                 {
                     element.SetAttributeValue(Office + "value-type", "date");
-                    DateTime date = DateTime.FromOADate(value.Number);
+                    DateTime date = DateTime.FromOADate(value.Number + dateOffset);
                     element.SetAttributeValue(Office + "date-value",
                         date.TimeOfDay.TotalSeconds == 0
                             ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)

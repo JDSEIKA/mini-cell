@@ -994,14 +994,24 @@ namespace CalcRapido
             double r;
             switch (op)
             {
-                case "+": r = x + y; break;
-                case "-": r = x - y; break;
+                case "+":
+                    r = x + y;
+                    r = RoundToFifteenDigits(r, x, y);
+                    break;
+                case "-":
+                    r = x - y;
+                    r = RoundToFifteenDigits(r, x, y);
+                    break;
                 case "*": r = x * y; break;
                 case "/":
                     if (y == 0) return CellValue.FromError(Errors.Div0);
                     r = x / y;
                     break;
                 case "^":
+                    // Excel: 0^0 = #NUM! y 0^negativo = #DIV/0!; Math.Pow daría
+                    // 1 e infinito, que no coinciden.
+                    if (x == 0 && y == 0) return CellValue.FromError(Errors.Num);
+                    if (x == 0 && y < 0) return CellValue.FromError(Errors.Div0);
                     r = Math.Pow(x, y);
                     if (double.IsNaN(r) || double.IsInfinity(r)) return CellValue.FromError(Errors.Num);
                     break;
@@ -1009,6 +1019,20 @@ namespace CalcRapido
             }
             if (double.IsNaN(r) || double.IsInfinity(r)) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(r);
+        }
+
+        /// <summary>
+        /// Excel redondea el resultado de sumas y restas a 15 cifras
+        /// significativas: así 0,1+0,2-0,3 da 0 y no 5,5e-17. Solo actúa
+        /// cuando el resultado es una cancelación (mucho menor que los
+        /// operandos); una suma normal no se toca.
+        /// </summary>
+        internal static double RoundToFifteenDigits(double r, double x, double y)
+        {
+            if (r == 0) return 0;
+            double scale = Math.Max(Math.Abs(x), Math.Abs(y));
+            if (scale > 0 && Math.Abs(r) < scale * 1e-15) return 0;
+            return r;
         }
     }
 
@@ -1036,6 +1060,18 @@ namespace CalcRapido
         public int CurrentCol;
         private readonly Dictionary<Cell, CellValue> _cache = new Dictionary<Cell, CellValue>();
         private readonly HashSet<Cell> _visiting = new HashSet<Cell>();
+        private readonly Dictionary<string, Dictionary<string, int>> _lookupIndex =
+            new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Dictionary<string, List<int>>> _valueIndex =
+            new Dictionary<string, Dictionary<string, List<int>>>(StringComparer.Ordinal);
+        /// <summary>
+        /// Fórmulas que devolvieron una matriz al evaluarlas como precedente de
+        /// otra (no por su turno en el orden). Se derraman al final de la pasada:
+        /// si no, se quedan mostrando el primer elemento aunque su derrame esté
+        /// bloqueado.
+        /// </summary>
+        internal readonly Dictionary<Cell, DependencyGraph.CellLocation> SpillPending =
+            new Dictionary<Cell, DependencyGraph.CellLocation>();
         /// <summary>Celdas recién derramadas, para avisar a sus dependientes.</summary>
         public readonly List<DependencyGraph.CellLocation> SpillTouched =
             new List<DependencyGraph.CellLocation>();
@@ -1169,14 +1205,10 @@ namespace CalcRapido
                 {
                     try
                     {
-                        if (!cell.ProgramReady)
-                        {
-                            cell.Program = FormulaProgram.Compile(cell.Ast);
-                            cell.ProgramReady = true;
-                        }
-                        value = cell.Program != null
-                            ? cell.Program.Evaluate(this)
-                            : cell.Ast.Eval(this);
+                        // Un único evaluador: el AST. El programa RPN que había
+                        // aquí era un segundo camino con la misma semántica (y
+                        // resultó algo más lento por instrucción y pila).
+                        value = cell.Ast.Eval(this);
                     }
                     catch (Exception)
                     {
@@ -1198,8 +1230,64 @@ namespace CalcRapido
             if (value.IsError && cell.HasCachedValue && !cell.CachedValue.IsError)
                 value = cell.CachedValue;
             cell.Value = value;
+            if (value.Kind == ValueKind.Array)
+                QueueSpill(sheet, row, col, cell);
             _cache[cell] = value;
             return value;
+        }
+
+        /// <summary>
+        /// Índice de primera aparición por rango, para búsquedas exactas.
+        /// Se construye una vez por pasada de cálculo y se descarta con ella.
+        /// </summary>
+        internal Dictionary<string, int> LookupIndex(string key, Func<Dictionary<string, int>> build)
+        {
+            Dictionary<string, int> index;
+            if (_lookupIndex.TryGetValue(key, out index)) return index;
+            index = build();
+            _lookupIndex[key] = index;
+            return index;
+        }
+
+        /// <summary>Un derrame pudo cambiar las celdas indexadas: se descarta.</summary>
+        internal void InvalidateLookups()
+        {
+            if (_lookupIndex.Count > 0) _lookupIndex.Clear();
+            if (_valueIndex.Count > 0) _valueIndex.Clear();
+        }
+
+        /// <summary>
+        /// Índice valor → posiciones de un rango, para SUMAR.SI/CONTAR.SI y
+        /// compañía. Se construye una vez por pasada y se descarta con ella.
+        /// </summary>
+        internal Dictionary<string, List<int>> ValueIndex(string key,
+            Func<Dictionary<string, List<int>>> build, int maxEntries)
+        {
+            Dictionary<string, List<int>> index;
+            if (_valueIndex.TryGetValue(key, out index)) return index;
+            // Muchos rangos distintos en un mismo libro: mejor no acumular
+            // índices y volver al barrido que llenar la memoria.
+            if (_valueIndex.Count >= maxEntries) return null;
+            index = build();
+            _valueIndex[key] = index;
+            return index;
+        }
+
+        /// <summary>Anota una fórmula matricial evaluada como precedente.</summary>
+        internal void QueueSpill(Sheet sheet, int row, int col, Cell cell)
+        {
+            if (cell == null || SpillPending.ContainsKey(cell)) return;
+            DependencyGraph.CellLocation location = new DependencyGraph.CellLocation();
+            location.Sheet = sheet;
+            location.Row = row;
+            location.Col = col;
+            SpillPending[cell] = location;
+        }
+
+        /// <summary>Ya se derramó por su turno: no hace falta repetirla al final.</summary>
+        internal void UnqueueSpill(Cell cell)
+        {
+            if (cell != null && SpillPending.Count > 0) SpillPending.Remove(cell);
         }
     }
 
@@ -1275,6 +1363,68 @@ namespace CalcRapido
             return false;
         }
 
+        /// <summary>
+        /// Comparador de texto único del motor. Excel compara sin distinguir
+        /// mayúsculas; tener uno solo evita que cada función decida lo suyo.
+        /// </summary>
+        public static readonly StringComparer TextComparer = StringComparer.CurrentCultureIgnoreCase;
+
+        /// <summary>
+        /// Redondea a 15 cifras significativas, que es como compara Excel. Al ser
+        /// un redondeo (y no una tolerancia) el orden es total y transitivo, así
+        /// que sirve tanto para comparar como para indexar sin ambigüedad.
+        /// </summary>
+        public static double Canonical(double d)
+        {
+            if (d == 0 || double.IsNaN(d) || double.IsInfinity(d)) return d;
+            double magnitude = Math.Floor(Math.Log10(Math.Abs(d)));
+            double scale = Math.Pow(10, 14 - magnitude);
+            if (double.IsInfinity(scale) || scale == 0) return d;
+            double scaled = d * scale;
+            if (double.IsInfinity(scaled) || scaled == 0) return d;
+            return Math.Round(scaled, MidpointRounding.AwayFromZero) / scale;
+        }
+
+        /// <summary>
+        /// Excel compara números con 15 cifras significativas: 0,1+0,2 y 0,3 son
+        /// iguales aunque en coma flotante difieran en el último bit.
+        /// </summary>
+        public static int CompareNumbers(double a, double b)
+        {
+            if (a == b) return 0;
+            double ca = Canonical(a), cb = Canonical(b);
+            if (ca == cb) return 0;
+            return ca < cb ? -1 : 1;
+        }
+
+        /// <summary>Desplazamiento del calendario del libro (1904 → 1462 días).</summary>
+        public static double DateOffset(EvalContext ctx)
+        {
+            return ctx != null && ctx.Workbook != null ? ctx.Workbook.DateOffset : 0.0;
+        }
+
+        /// <summary>
+        /// Clave estable de un valor para los índices de búsqueda: distingue tipo
+        /// y texto. Los números van ya redondeados a 15 cifras, de modo que una
+        /// clave ausente es una respuesta definitiva (#N/A) y no hace falta
+        /// recorrer la tabla otra vez.
+        /// </summary>
+        public static string LookupKey(CellValue v)
+        {
+            switch (v.Kind)
+            {
+                case ValueKind.Number:
+                    // -0 y +0 son el mismo número: mismo índice.
+                    double canonical = Canonical(v.Number);
+                    if (canonical == 0) canonical = 0;
+                    return "n" + canonical.ToString("R", CultureInfo.InvariantCulture);
+                case ValueKind.Bool: return v.Bool ? "b1" : "b0";
+                case ValueKind.Text: return "t" + (v.Text ?? "");
+                case ValueKind.Empty: return "e";
+                default: return null;
+            }
+        }
+
         public static int Compare(CellValue a, CellValue b)
         {
             if (a.IsError || b.IsError) return 0;
@@ -1283,18 +1433,18 @@ namespace CalcRapido
             {
                 if (b.Kind == ValueKind.Number) return 0.0.CompareTo(b.Number);
                 if (b.Kind == ValueKind.Bool) return 0.0.CompareTo(b.Bool ? 1.0 : 0.0);
-                if (b.Kind == ValueKind.Text) return string.Compare("", b.Text ?? "", StringComparison.CurrentCultureIgnoreCase);
+                if (b.Kind == ValueKind.Text) return TextComparer.Compare("", b.Text ?? "");
             }
             if (b.Kind == ValueKind.Empty)
             {
                 if (a.Kind == ValueKind.Number) return a.Number.CompareTo(0.0);
                 if (a.Kind == ValueKind.Bool) return (a.Bool ? 1.0 : 0.0).CompareTo(0.0);
-                if (a.Kind == ValueKind.Text) return string.Compare(a.Text ?? "", "", StringComparison.CurrentCultureIgnoreCase);
+                if (a.Kind == ValueKind.Text) return TextComparer.Compare(a.Text ?? "", "");
             }
-            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) return a.Number.CompareTo(b.Number);
+            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) return CompareNumbers(a.Number, b.Number);
             if (a.Kind == ValueKind.Bool && b.Kind == ValueKind.Bool) return a.Bool.CompareTo(b.Bool);
             if (a.Kind == ValueKind.Text && b.Kind == ValueKind.Text)
-                return string.Compare(a.Text ?? "", b.Text ?? "", StringComparison.CurrentCultureIgnoreCase);
+                return TextComparer.Compare(a.Text ?? "", b.Text ?? "");
             // Excel no convierte texto en número al comparar: el texto siempre
             // es mayor que cualquier número (aunque su contenido sea "10").
             if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Text) return -1;
@@ -1368,11 +1518,18 @@ namespace CalcRapido
                 if (affected.Count > 0)
                 {
                     Calculate(wb, affected, token);
-            if (wb.SpillBlocked)
-            {
-                wb.SpillBlocked = false;
-                RecalculateFull(wb, token);
-            }
+                    if (wb.SpillBlocked)
+                    {
+                        // Un derrame quedó bloqueado. Los dependientes ya se
+                        // recalcularon en Calculate, pero se hace un completo una
+                        // vez por si el grafo se quedó corto. Después se limpia:
+                        // si sigue bloqueado, _spillBlockers lo reintenta cuando
+                        // se libere la celda, sin repetir el completo en cada
+                        // edición (que era el coste del 0.0.22).
+                        wb.SpillBlocked = false;
+                        RecalculateFull(wb, token);
+                        wb.SpillBlocked = false;
+                    }
                     return;
                 }
                 // Nada depende de lo editado: no hay fórmulas que recalcular.
@@ -1381,6 +1538,9 @@ namespace CalcRapido
                 return;
             }
             RecalculateFull(wb, token);
+            // Tras un completo, lo que siga bloqueado queda en _spillBlockers:
+            // la bandera no debe arrastrarse a la siguiente edición.
+            wb.SpillBlocked = false;
         }
 
         /// <summary>
@@ -1406,6 +1566,13 @@ namespace CalcRapido
                 return true;
             }
             Calculate(wb, affected, CancellationToken.None);
+            if (wb.SpillBlocked)
+            {
+                // Aquí no se puede pagar un completo sin congelar la interfaz:
+                // se pide al cálculo por tandas que lo haga él.
+                wb.MarkFullRecalc();
+                return false;
+            }
             return true;
         }
 
@@ -1415,6 +1582,7 @@ namespace CalcRapido
             {
                 sheet.RebuildSpillIndex();
                 sheet.RemoveAllSpills();
+                sheet.ClearSpillBlockers();
             }
             wb.Dependencies = DependencyGraph.Build(wb);
             Calculate(wb, new HashSet<DependencyGraph.CellLocation>(wb.Dependencies.Formulas), token);
@@ -1448,6 +1616,7 @@ namespace CalcRapido
             {
                 sheet.RebuildSpillIndex();
                 sheet.RemoveAllSpills();
+                sheet.ClearSpillBlockers();
             }
             wb.Dependencies = DependencyGraph.Build(wb);
             return new CalculationJob(wb,
@@ -1489,8 +1658,14 @@ namespace CalcRapido
             public void Complete()
             {
                 RecalculateSpillDependents(_wb, _ctx, CancellationToken.None);
+                FlushPendingSpills(_wb, _ctx, CancellationToken.None);
                 if (_full)
+                {
                     foreach (Sheet sheet in _wb.Sheets) sheet.RecalculateUsedRange();
+                    // Tras un completo, lo que siga bloqueado ya está apuntado
+                    // en _spillBlockers: no hace falta repetirlo en cada edición.
+                    _wb.SpillBlocked = false;
+                }
                 _wb.CompleteRecalc();
                 TouchSheets(_wb);
             }
@@ -1518,6 +1693,7 @@ namespace CalcRapido
                 EvaluateOne(order[i], ctx);
             }
             RecalculateSpillDependents(wb, ctx, token);
+            FlushPendingSpills(wb, ctx, token);
             wb.CompleteRecalc();
             TouchSheets(wb);
         }
@@ -1564,13 +1740,30 @@ namespace CalcRapido
         {
             if (location == null || location.Cell == null || !location.Cell.IsFormula) return;
             long ownerKey = Sheet.Key(location.Row, location.Col) + 1;
-            if (location.Sheet != null) location.Sheet.RemoveSpillsOf(ownerKey);
+            if (location.Sheet != null)
+            {
+                List<long> removed = new List<long>();
+                location.Sheet.RemoveSpillsOf(ownerKey, removed);
+                // Las celdas que el derrame deja de ocupar pueden ser precedente
+                // de otras fórmulas. Si no se avisa, al bloquearse un derrame sus
+                // dependientes se quedan con el valor viejo: en la ruta de
+                // Recalculate lo tapaba el recálculo completo de rescate, pero
+                // TryRecalculateSmall y el cálculo por tandas no lo hacían.
+                for (int i = 0; i < removed.Count; i++)
+                {
+                    int r, c;
+                    CellStore.DecodeKey(removed[i], out r, out c);
+                    TouchCell(ctx, location.Sheet, r, c);
+                }
+            }
             try
             {
                 ctx.GetCell(location.Sheet, location.Row, location.Col);
                 CellValue value = location.Cell.Value;
                 if (value.Kind == ValueKind.Array)
                     Spill(ctx, location.Sheet, location.Row, location.Col, ownerKey, value);
+                else
+                    ctx.UnqueueSpill(location.Cell);
             }
             catch
             {
@@ -1591,27 +1784,34 @@ namespace CalcRapido
             if (rows < 1 || cols < 1 || value.Values == null) return;
             if ((long)rows * cols > 100000) return;
             if (row + rows > Limits.MaxRows || col + cols > Limits.MaxCols) return;
+            bool blocked = false;
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
                     if (r == 0 && c == 0) continue;
                     Cell existing = sheet.GetCell(row + r, col + c);
-                    if (existing != null && existing.SpillOwner != ownerKey &&
-                        (existing.IsFormula || existing.SpillOwner != 0 ||
-                         existing.Value.Kind != ValueKind.Empty || !string.IsNullOrEmpty(existing.Comment)))
-                    {
-                        sheet.RegisterSpillBlocker(row + r, col + c, ownerKey);
-                        sheet.Workbook.SpillBlocked = true;
-                    }
-                    if (existing != null && existing.SpillOwner != ownerKey &&
-                        (existing.IsFormula || existing.SpillOwner != 0 ||
-                         existing.Value.Kind != ValueKind.Empty || !string.IsNullOrEmpty(existing.Comment)))
-                    {
-                        Cell owner = sheet.GetCell(row, col);
-                        if (owner != null) owner.Value = CellValue.FromError(Errors.Spill);
-                        return;
-                    }
+                    if (existing == null || existing.SpillOwner == ownerKey) continue;
+                    if (!existing.IsFormula && existing.SpillOwner == 0 &&
+                        existing.Value.Kind == ValueKind.Empty &&
+                        string.IsNullOrEmpty(existing.Comment)) continue;
+                    // Se apuntan todas las celdas que bloquean, no solo la primera:
+                    // si una se libera y otra no, el dueño debe reintentar igual.
+                    sheet.RegisterSpillBlocker(row + r, col + c, ownerKey);
+                    blocked = true;
                 }
+            if (blocked)
+            {
+                sheet.Workbook.SpillBlocked = true;
+                Cell owner = sheet.GetCell(row, col);
+                if (owner != null)
+                {
+                    owner.Value = CellValue.FromError(Errors.Spill);
+                    ctx.UnqueueSpill(owner);
+                }
+                // El dueño pasó de matriz a error: sus dependientes deben verlo.
+                TouchCell(ctx, sheet, row, col);
+                return;
+            }
             for (int r = 0; r < rows; r++)
                 for (int c = 0; c < cols; c++)
                 {
@@ -1633,12 +1833,49 @@ namespace CalcRapido
                     sheet.MarkSpillBlockersDirty(row + r, col + c);
                     // Las celdas derramadas pueden ser precedente de otra
                     // fórmula: se anotan para recalcular a sus dependientes.
-                    DependencyGraph.CellLocation touched = new DependencyGraph.CellLocation();
-                    touched.Sheet = sheet;
-                    touched.Row = row + r;
-                    touched.Col = col + c;
-                    ctx.SpillTouched.Add(touched);
+                    TouchCell(ctx, sheet, row + r, col + c);
                 }
+            // Las celdas cambiaron: cualquier índice de búsqueda de esta pasada
+            // puede haber quedado viejo.
+            ctx.InvalidateLookups();
+        }
+
+        private static void TouchCell(EvalContext ctx, Sheet sheet, int row, int col)
+        {
+            DependencyGraph.CellLocation touched = new DependencyGraph.CellLocation();
+            touched.Sheet = sheet;
+            touched.Row = row;
+            touched.Col = col;
+            ctx.SpillTouched.Add(touched);
+        }
+
+        /// <summary>
+        /// Derrama las fórmulas matriciales que se evaluaron como precedente de
+        /// otra. Sin esto quedan mostrando su primer elemento aunque el derrame
+        /// esté bloqueado, y el incremental no coincide con el completo.
+        /// </summary>
+        private static void FlushPendingSpills(Workbook wb, EvalContext ctx, CancellationToken token)
+        {
+            for (int round = 0; round < 4; round++)
+            {
+                if (ctx.SpillPending.Count == 0) return;
+                List<DependencyGraph.CellLocation> pending =
+                    new List<DependencyGraph.CellLocation>(ctx.SpillPending.Values);
+                ctx.SpillPending.Clear();
+                for (int i = 0; i < pending.Count; i++)
+                {
+                    DependencyGraph.CellLocation location = pending[i];
+                    if (location == null || location.Sheet == null) continue;
+                    Cell cell = location.Sheet.GetCell(location.Row, location.Col);
+                    if (cell == null || !cell.IsFormula) continue;
+                    if (cell.Value.Kind != ValueKind.Array) continue;
+                    long ownerKey = Sheet.Key(location.Row, location.Col) + 1;
+                    location.Sheet.RemoveSpillsOf(ownerKey);
+                    Spill(ctx, location.Sheet, location.Row, location.Col, ownerKey, cell.Value);
+                }
+                RecalculateSpillDependents(wb, ctx, token);
+            }
+            ctx.SpillPending.Clear();
         }
 
         /// <summary>

@@ -568,9 +568,10 @@ namespace CalcRapido
         private static void PutNumber(Sheet sheet, int row, int col, int xf, double value, XlsContext ctx)
         {
             if (!ValidCell(row, col)) return;
-            if (ctx.Date1904 && xf >= 0 && xf < ctx.Styles.Length && ctx.Styles[xf] != null &&
-                XlsFormula.IsDateStyle(ctx.Styles[xf]))
-                value += 1462;
+            // El serial se guarda tal cual, en el calendario del libro: el
+            // desplazamiento de 1904 se aplica solo al mostrar o interpretar la
+            // fecha, no al almacenarla (si no, las fórmulas que operan con el
+            // serial dan otro número).
             sheet.SetNumber(row, col, value);
             ApplyStyle(sheet, row, col, xf, ctx);
         }

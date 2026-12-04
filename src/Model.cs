@@ -479,8 +479,6 @@ namespace CalcRapido
         public CellStyle Style;
         internal FormulaNode Ast;
         internal bool AstReady;
-        internal FormulaProgram Program;
-        internal bool ProgramReady;
         public int SourceStyleIndex = -1;
         public bool StyleDirty;
         public bool FormulaDirty;
@@ -535,8 +533,6 @@ namespace CalcRapido
         {
             Ast = null;
             AstReady = false;
-            Program = null;
-            ProgramReady = false;
             SpillOwner = 0;
             Dirty = true;
             CachedValue = CellValue.Empty;
@@ -684,8 +680,6 @@ namespace CalcRapido
         {
             Ast = null;
             AstReady = false;
-            Program = null;
-            ProgramReady = false;
             Raw = null;
             Formula = null;
             Value = CellValue.Empty;
@@ -793,7 +787,12 @@ namespace CalcRapido
             return s;
         }
 
-        public static string Format(CellValue v, CellStyle style)
+        /// <summary>
+        /// Formatea un valor. <paramref name="dateOffset"/> es 1462 en los libros
+        /// con calendario 1904: los seriales se guardan en el calendario del
+        /// libro y solo se desplazan al convertirlos a fecha.
+        /// </summary>
+        public static string Format(CellValue v, CellStyle style, double dateOffset)
         {
             if (v.Kind == ValueKind.Error) return v.Error;
             if (v.Kind == ValueKind.Empty) return "";
@@ -808,7 +807,7 @@ namespace CalcRapido
                 case NumberFormatKind.Currency:
                     {
                         if (!string.IsNullOrEmpty(style.CustomFormat))
-                            return ExcelNumberFormat.Format(v.Number, style.CustomFormat);
+                            return ExcelNumberFormat.Format(v.Number, style.CustomFormat, dateOffset);
                         string zeros = new string('0', Math.Max(0, style.Decimals));
                         string body = "#,##0" + (style.Decimals > 0 ? "." + zeros : "");
                         string fmt = "$ " + body + ";-$ " + body;
@@ -822,16 +821,16 @@ namespace CalcRapido
                     }
                 case NumberFormatKind.Date:
                     return string.IsNullOrEmpty(style.CustomFormat)
-                        ? FormatDate(v.Number, false)
-                        : ExcelNumberFormat.Format(v.Number, style.CustomFormat);
+                        ? FormatDate(v.Number, false, dateOffset)
+                        : ExcelNumberFormat.Format(v.Number, style.CustomFormat, dateOffset);
                 case NumberFormatKind.Time:
                     return string.IsNullOrEmpty(style.CustomFormat)
-                        ? FormatDate(v.Number, true)
-                        : ExcelNumberFormat.Format(v.Number, style.CustomFormat);
+                        ? FormatDate(v.Number, true, dateOffset)
+                        : ExcelNumberFormat.Format(v.Number, style.CustomFormat, dateOffset);
                 case NumberFormatKind.Text:
                     return FormatGeneral(v.Number);
                 case NumberFormatKind.Custom:
-                    return ExcelNumberFormat.Format(v.Number, style.CustomFormat);
+                    return ExcelNumberFormat.Format(v.Number, style.CustomFormat, dateOffset);
                 default:
                     return FormatGeneral(v.Number);
             }
@@ -859,12 +858,12 @@ namespace CalcRapido
             }
         }
 
-        public static string FormatDate(double serial, bool timeOnly)
+        public static string FormatDate(double serial, bool timeOnly, double dateOffset)
         {
             if (serial < 0 || serial > 2958465) return Errors.Num;
             try
             {
-                DateTime dt = DateTime.FromOADate(serial);
+                DateTime dt = DateTime.FromOADate(serial + dateOffset);
                 return timeOnly ? dt.ToString("HH:mm:ss", Es) : dt.ToString("dd/MM/yyyy", Es);
             }
             catch
@@ -892,7 +891,7 @@ namespace CalcRapido
     {
         private static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-CO");
 
-        public static string Format(double value, string code)
+        public static string Format(double value, string code, double dateOffset)
         {
             if (string.IsNullOrEmpty(code)) return NumberFormatter.FormatGeneral(value);
             if (code.Trim().Equals("General", StringComparison.OrdinalIgnoreCase))
@@ -907,7 +906,7 @@ namespace CalcRapido
             string rawSection = sections[pick];
             string section = CleanSection(rawSection);
             if (section.Length == 0) return "";
-            if (IsDateOrTime(section)) return FormatDate(work, rawSection);
+            if (IsDateOrTime(section)) return FormatDate(work, rawSection, dateOffset);
             return FormatNumber(work, section, value < 0 && sections.Length == 1);
         }
 
@@ -982,13 +981,13 @@ namespace CalcRapido
             return hasDate || hasTime;
         }
 
-        private static string FormatDate(double serial, string code)
+        private static string FormatDate(double serial, string code, double dateOffset)
         {
             DateTime dt;
             try
             {
                 if (serial < 0 || serial > 2958465) return NumberFormatter.FormatGeneral(serial);
-                dt = DateTime.FromOADate(serial);
+                dt = DateTime.FromOADate(serial + dateOffset);
             }
             catch { return NumberFormatter.FormatGeneral(serial); }
             string lower = code.ToLowerInvariant();
@@ -1017,6 +1016,10 @@ namespace CalcRapido
         {
             StringBuilder sb = new StringBuilder();
             int i = 0;
+            // En Excel "m"/"mm" es mes salvo detrÃ¡s de la hora o delante de los
+            // segundos, donde es minuto. Sin esto, "dd/mm/yyyy hh:mm" ponÃ­a el
+            // minuto como mes.
+            bool afterHour = false;
             while (i < code.Length)
             {
                 char c = code[i];
@@ -1058,25 +1061,45 @@ namespace CalcRapido
                 {
                     sb.Append("tt"); i += 5; continue;
                 }
-                if (StartsWith(rest, "yyyy")) { sb.Append("yyyy"); i += 4; continue; }
-                if (StartsWith(rest, "yy")) { sb.Append("yy"); i += 2; continue; }
-                if (StartsWith(rest, "mmmm")) { sb.Append("MMMM"); i += 4; continue; }
-                if (StartsWith(rest, "mmm")) { sb.Append("MMM"); i += 3; continue; }
-                if (StartsWith(rest, "mm")) { sb.Append("MM"); i += 2; continue; }
-                if (StartsWith(rest, "dddd")) { sb.Append("dddd"); i += 4; continue; }
-                if (StartsWith(rest, "ddd")) { sb.Append("ddd"); i += 3; continue; }
-                if (StartsWith(rest, "dd")) { sb.Append("dd"); i += 2; continue; }
-                if (StartsWith(rest, "hh")) { sb.Append("HH"); i += 2; continue; }
-                if (StartsWith(rest, "ss")) { sb.Append("ss"); i += 2; continue; }
-                if (c == 'y') { sb.Append("%y"); i++; continue; }
-                if (c == 'm') { sb.Append("%M"); i++; continue; }
-                if (c == 'd') { sb.Append("%d"); i++; continue; }
-                if (c == 'h') { sb.Append("%H"); i++; continue; }
-                if (c == 's') { sb.Append("%s"); i++; continue; }
+                if (StartsWith(rest, "yyyy")) { sb.Append("yyyy"); afterHour = false; i += 4; continue; }
+                if (StartsWith(rest, "yy")) { sb.Append("yy"); afterHour = false; i += 2; continue; }
+                if (StartsWith(rest, "mmmm")) { sb.Append("MMMM"); afterHour = false; i += 4; continue; }
+                if (StartsWith(rest, "mmm")) { sb.Append("MMM"); afterHour = false; i += 3; continue; }
+                if (StartsWith(rest, "mm"))
+                {
+                    bool minutes = afterHour || NextIsSecond(code, i + 2);
+                    sb.Append(minutes ? "mm" : "MM");
+                    i += 2;
+                    if (!minutes) afterHour = false;
+                    continue;
+                }
+                if (StartsWith(rest, "dddd")) { sb.Append("dddd"); afterHour = false; i += 4; continue; }
+                if (StartsWith(rest, "ddd")) { sb.Append("ddd"); afterHour = false; i += 3; continue; }
+                if (StartsWith(rest, "dd")) { sb.Append("dd"); afterHour = false; i += 2; continue; }
+                if (StartsWith(rest, "hh")) { sb.Append("HH"); afterHour = true; i += 2; continue; }
+                if (StartsWith(rest, "ss")) { sb.Append("ss"); afterHour = false; i += 2; continue; }
+                if (c == 'y') { sb.Append("%y"); afterHour = false; i++; continue; }
+                if (c == 'm')
+                {
+                    bool minutes = afterHour || NextIsSecond(code, i + 1);
+                    sb.Append(minutes ? "%m" : "%M");
+                    i++;
+                    if (!minutes) afterHour = false;
+                    continue;
+                }
+                if (c == 'd') { sb.Append("%d"); afterHour = false; i++; continue; }
+                if (c == 'h') { sb.Append("%H"); afterHour = true; i++; continue; }
+                if (c == 's') { sb.Append("%s"); afterHour = false; i++; continue; }
                 AppendLiteral(sb, c.ToString());
                 i++;
             }
             return sb.ToString();
+        }
+
+        private static bool NextIsSecond(string code, int i)
+        {
+            while (i < code.Length && (code[i] == ':' || code[i] == ' ')) i++;
+            return i < code.Length && (code[i] == 's' || code[i] == 'S');
         }
 
         private static bool StartsWith(string s, string value)
@@ -1127,7 +1150,7 @@ namespace CalcRapido
         public int Col2;
         public readonly List<string> Items = new List<string>();
         public string SourceRange;
-        public string Message = "El valor no está en la lista.";
+        public string Message = "El valor no estÃ¡ en la lista.";
         public bool AllowBlank = true;
 
         public bool Contains(int row, int col)
@@ -1303,10 +1326,19 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Quita solo las celdas derramadas de una fórmula concreta; el resto
+        /// Quita solo las celdas derramadas de una fÃ³rmula concreta; el resto
         /// del libro conserva sus resultados.
         /// </summary>
         internal void RemoveSpillsOf(long ownerKey)
+        {
+            RemoveSpillsOf(ownerKey, null);
+        }
+
+        /// <summary>
+        /// Quita las celdas derramadas de una fÃ³rmula y, si se pide, devuelve sus
+        /// claves para avisar a los dependientes de que han dejado de existir.
+        /// </summary>
+        internal void RemoveSpillsOf(long ownerKey, List<long> removed)
         {
             List<long> list;
             if (!_spillIndex.TryGetValue(ownerKey, out list)) return;
@@ -1318,12 +1350,26 @@ namespace CalcRapido
                 Cell cell = Store.Get(row, col);
                 if (cell == null || cell.SpillOwner != ownerKey) continue;
                 Store.Remove(row, col);
+                if (removed != null) removed.Add(key);
             }
         }
 
         /// <summary>
-        /// Un derrame bloqueado recuerda qué celdas lo bloquean; si alguna
-        /// cambia, el dueño debe recalcularse para volver a intentarlo.
+        /// Olvida quÃ© celdas bloqueaban derrames. Se llama al empezar un recÃ¡lculo
+        /// completo: la pasada vuelve a apuntar los bloqueos que sigan vivos, y
+        /// asÃ­ no se acumulan entradas de bloqueadores que ya no existen.
+        /// </summary>
+        internal void ClearSpillBlockers()
+        {
+            _spillBlockers.Clear();
+        }
+
+        /// <summary>CuÃ¡ntas celdas bloquean derrames ahora mismo (diagnÃ³stico).</summary>
+        internal int SpillBlockerCount { get { return _spillBlockers.Count; } }
+
+        /// <summary>
+        /// Un derrame bloqueado recuerda quÃ© celdas lo bloquean; si alguna
+        /// cambia, el dueÃ±o debe recalcularse para volver a intentarlo.
         /// </summary>
         internal void RegisterSpillBlocker(int row, int col, long ownerKey)
         {
@@ -1353,8 +1399,8 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Rehace el índice recorriendo las celdas. Solo se usa al comienzo de
-        /// un recálculo completo, cuando ya hay que recorrer el libro entero.
+        /// Rehace el Ã­ndice recorriendo las celdas. Solo se usa al comienzo de
+        /// un recÃ¡lculo completo, cuando ya hay que recorrer el libro entero.
         /// </summary>
         internal void RebuildSpillIndex()
         {
@@ -1372,8 +1418,8 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Si se escribe encima de una celda derramada, la fórmula dueña debe
-        /// recalcularse para avisar con #¡DESBORDAMIENTO!.
+        /// Si se escribe encima de una celda derramada, la fÃ³rmula dueÃ±a debe
+        /// recalcularse para avisar con #Â¡DESBORDAMIENTO!.
         /// </summary>
         private void MarkSpillOwnerDirty(long ownerKey)
         {
@@ -1885,12 +1931,17 @@ namespace CalcRapido
         public XlsxSourceInfo XlsxSource;
         public string LegacyXlsPath;
         public bool Date1904;
+        /// <summary>
+        /// Días que hay que sumar a un serial para expresarlo en el calendario
+        /// 1900 (el que usan las funciones de fecha al convertir a DateTime).
+        /// </summary>
+        public double DateOffset { get { return Date1904 ? 1462.0 : 0.0; } }
         public System.Drawing.Color[] ThemePalette;
         internal DependencyGraph Dependencies;
         internal bool FormulaGraphDirty = true;
         internal bool ForceFullRecalc = true;
         internal bool SpillBlocked;
-        /// <summary>Algún derrame quedó bloqueado: conviene recalcular todo.</summary>
+        /// <summary>AlgÃºn derrame quedÃ³ bloqueado: conviene recalcular todo.</summary>
         internal long Version;
         private readonly Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation> _dirtyCells =
             new Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation>();
@@ -1937,7 +1988,7 @@ namespace CalcRapido
             location.Col = col;
             location.Cell = cell;
             _dirtyCells[new DependencyGraph.CellKey(sheet, row, col)] = location;
-            // Si la edición cae fuera del rango usado que modela el grafo de
+            // Si la ediciÃ³n cae fuera del rango usado que modela el grafo de
             // dependencias, este deja de ser fiable: se reconstruye.
             if (Dependencies != null && !Dependencies.Unsafe && !FormulaGraphDirty &&
                 Dependencies.IsOutsideModel(sheet, row, col))
@@ -1945,7 +1996,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Marca la fórmula dueña de una celda derramada para que se recalcule
+        /// Marca la fÃ³rmula dueÃ±a de una celda derramada para que se recalcule
         /// (por ejemplo si el usuario escribe encima del derrame).
         /// </summary>
         internal void MarkSpillOwnerDirty(Sheet sheet, long ownerKey)
@@ -1978,7 +2029,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Celdas sucias sin vaciar la lista: permite decidir si el recálculo
+        /// Celdas sucias sin vaciar la lista: permite decidir si el recÃ¡lculo
         /// incremental en vivo basta antes de comprometerse.
         /// </summary>
         internal List<DependencyGraph.CellLocation> PeekDirtyCells()
