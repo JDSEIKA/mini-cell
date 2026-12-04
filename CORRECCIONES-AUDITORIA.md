@@ -1,7 +1,15 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-04
-Base: Mini Excel Beta 0.0.29
+Base: Mini Excel Beta 0.0.30
+
+## Ronda Beta 0.0.30 — CSV en streaming (C5)
+
+- `LoadCsv` ya no hace `ReadAllBytes` + cadena + `List<List<string>>`: decide la
+  codificación por BOM o muestra de 64 KB y parsea con `ReadRows` fila a fila
+  sobre un `StreamReader`, escribiendo las celdas directamente.
+- `DetectCsvEncoding` conserva el aviso de Windows-1252 cuando la muestra no es
+  UTF-8 válida. Prueba nueva con saltos de línea y comillas dentro de un campo.
 
 ## Ronda Beta 0.0.29 — aviso de compatibilidad sobre el AST (C6)
 

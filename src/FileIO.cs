@@ -636,39 +636,49 @@ namespace CalcRapido
         {
             FileInfo fi = new FileInfo(path);
             if (fi.Length > 50L * 1024 * 1024) throw new FileFormatException("El archivo CSV es demasiado grande.");
-            byte[] bytes = File.ReadAllBytes(path);
             bool usedFallback;
-            string text = DecodeCsv(bytes, out usedFallback);
-            char delimiter = DetectDelimiter(text);
-            List<List<string>> rows = ParseDelimited(text, delimiter);
+            Encoding encoding = DetectCsvEncoding(path, out usedFallback);
+            char delimiter;
+            using (StreamReader sample = new StreamReader(path, encoding, true, 8192))
+            {
+                char[] buffer = new char[64 * 1024];
+                int read = sample.Read(buffer, 0, buffer.Length);
+                delimiter = DetectDelimiter(new string(buffer, 0, Math.Max(0, read)));
+            }
             Workbook wb = new Workbook();
             if (usedFallback)
                 wb.AddLoadWarning("CSV sin UTF-8 válido: se interpretó como Windows-1252.");
             Sheet sheet = wb.Sheets[0];
-            int maxRows = Math.Min(rows.Count, Limits.MaxRows);
             int cells = 0;
-            for (int r = 0; r < maxRows; r++)
+            int row = 0;
+            using (StreamReader reader = new StreamReader(path, encoding, true, 8192))
             {
-                List<string> fields = rows[r];
-                int maxCols = Math.Min(fields.Count, 4000);
-                for (int c = 0; c < maxCols; c++)
+                // Se parsea fila a fila: antes se guardaba el archivo entero, la
+                // cadena decodificada y todas las filas en memoria.
+                foreach (List<string> fields in ReadRows(reader, delimiter))
                 {
-                    string value = fields[c];
-                    if (value == null || value.Length == 0) continue;
-                    string unguarded;
-                    bool guarded = CsvGuard.TryUnprotect(value, out unguarded);
-                    if (guarded) value = unguarded;
-                    if (++cells > 2000000)
-                        throw new FileFormatException("El CSV contiene demasiadas celdas.");
-                    // Los teléfonos con + y espacios deben conservarse como texto,
-                    // no convertirse en un número que pierde el prefijo. Un valor
-                    // protegido al exportar también vuelve como texto, y un
-                    // apóstrofo inicial literal se conserva tal cual.
-                    if (guarded || (value.Length > 1 && value[0] == '+' && LooksLikePhone(value)) ||
-                        (value.Length > 1 && value[0] == '\''))
-                        sheet.SetTextLiteral(r, c, value);
-                    else
-                        sheet.SetInput(r, c, value);
+                    if (row >= Limits.MaxRows) break;
+                    int maxCols = Math.Min(fields.Count, 4000);
+                    for (int c = 0; c < maxCols; c++)
+                    {
+                        string value = fields[c];
+                        if (value == null || value.Length == 0) continue;
+                        string unguarded;
+                        bool guarded = CsvGuard.TryUnprotect(value, out unguarded);
+                        if (guarded) value = unguarded;
+                        if (++cells > 2000000)
+                            throw new FileFormatException("El CSV contiene demasiadas celdas.");
+                        // Los teléfonos con + y espacios deben conservarse como texto,
+                        // no convertirse en un número que pierde el prefijo. Un valor
+                        // protegido al exportar también vuelve como texto, y un
+                        // apóstrofo inicial literal se conserva tal cual.
+                        if (guarded || (value.Length > 1 && value[0] == '+' && LooksLikePhone(value)) ||
+                            (value.Length > 1 && value[0] == '\''))
+                            sheet.SetTextLiteral(row, c, value);
+                        else
+                            sheet.SetInput(row, c, value);
+                    }
+                    row++;
                 }
             }
             sheet.RecalculateUsedRange();
@@ -676,25 +686,87 @@ namespace CalcRapido
             return wb;
         }
 
-        private static string DecodeCsv(byte[] bytes, out bool usedFallback)
+        /// <summary>
+        /// Decide la codificación leyendo el BOM o una muestra: UTF-8 si la
+        /// muestra es válida, Windows-1252 si no.
+        /// </summary>
+        private static Encoding DetectCsvEncoding(string path, out bool usedFallback)
         {
             usedFallback = false;
-            if (bytes == null || bytes.Length == 0) return "";
-            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-                return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
-            if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
-                return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
-            if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
-                return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+            byte[] head = new byte[3];
+            int headRead;
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                headRead = fs.Read(head, 0, head.Length);
+            if (headRead >= 3 && head[0] == 0xEF && head[1] == 0xBB && head[2] == 0xBF)
+                return new UTF8Encoding(false);
+            if (headRead >= 2 && head[0] == 0xFF && head[1] == 0xFE) return Encoding.Unicode;
+            if (headRead >= 2 && head[0] == 0xFE && head[1] == 0xFF) return Encoding.BigEndianUnicode;
+            byte[] sample;
+            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                int size = (int)Math.Min(65536L, fs.Length);
+                sample = new byte[size];
+                int total = 0;
+                while (total < size)
+                {
+                    int read = fs.Read(sample, total, size - total);
+                    if (read <= 0) break;
+                    total += read;
+                }
+                if (total < size) Array.Resize(ref sample, total);
+            }
             try
             {
-                return new UTF8Encoding(false, true).GetString(bytes);
+                new UTF8Encoding(false, true).GetString(sample);
+                return new UTF8Encoding(false);
             }
             catch (DecoderFallbackException)
             {
                 usedFallback = true;
-                try { return Encoding.GetEncoding(1252).GetString(bytes); }
-                catch { return Encoding.Default.GetString(bytes); }
+                try { return Encoding.GetEncoding(1252); }
+                catch { return Encoding.Default; }
+            }
+        }
+
+        /// <summary>Filas de un CSV leídas de una en una (comillas y multilínea incluidos).</summary>
+        private static IEnumerable<List<string>> ReadRows(TextReader reader, char delimiter)
+        {
+            List<string> row = new List<string>();
+            StringBuilder field = new StringBuilder();
+            bool quoted = false;
+            int raw;
+            while ((raw = reader.Read()) >= 0)
+            {
+                char c = (char)raw;
+                if (quoted)
+                {
+                    if (c == '"')
+                    {
+                        if (reader.Peek() == '"') { reader.Read(); field.Append('"'); }
+                        else quoted = false;
+                    }
+                    else field.Append(c);
+                }
+                else if (c == '"') quoted = true;
+                else if (c == delimiter)
+                {
+                    row.Add(field.ToString());
+                    field.Length = 0;
+                }
+                else if (c == '\r' || c == '\n')
+                {
+                    if (c == '\r' && reader.Peek() == '\n') reader.Read();
+                    row.Add(field.ToString());
+                    field.Length = 0;
+                    yield return row;
+                    row = new List<string>();
+                }
+                else field.Append(c);
+            }
+            if (field.Length > 0 || row.Count > 0)
+            {
+                row.Add(field.ToString());
+                yield return row;
             }
         }
 

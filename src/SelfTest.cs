@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
-                TestCsvRoundTrip, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
+                TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi
@@ -1209,6 +1209,32 @@ namespace CalcRapido
             Workbook copy = wb.Clone();
             copy.Recalculate();
             Check("grafo por tandas == recálculo completo", Snapshot(copy), Snapshot(wb));
+        }
+
+        /// <summary>
+        /// El lector por filas respeta comillas, saltos de línea dentro de un
+        /// campo y el separador, sin cargar el archivo entero en memoria.
+        /// </summary>
+        private static void TestCsvMultiline()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            string[] values = { "linea1\nlinea2", "con \"comillas\" y ; separador", "simple" };
+            for (int i = 0; i < values.Length; i++) s.SetTextLiteral(i, 0, values[i]);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-ml-" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                FileIO.Save(wb, path);
+                Workbook back = FileIO.LoadCsv(path);
+                Sheet b = back.Sheets[0];
+                for (int i = 0; i < values.Length; i++)
+                    Check("csv multilínea " + (i + 1), values[i], b.GetCell(i, 0).Value.ToDisplayString());
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
         }
 
         /// <summary>
