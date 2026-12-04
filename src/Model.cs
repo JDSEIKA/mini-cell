@@ -1193,7 +1193,7 @@ namespace CalcRapido
         public int Col2;
         public readonly List<string> Items = new List<string>();
         public string SourceRange;
-        public string Message = "El valor no estÃ¡ en la lista.";
+        public string Message = "El valor no está en la lista.";
         public bool AllowBlank = true;
 
         public bool Contains(int row, int col)
