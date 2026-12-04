@@ -1,7 +1,23 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-03
-Base: Mini Excel Beta 0.0.23
+Base: Mini Excel Beta 0.0.24
+
+## Ronda Beta 0.0.24 — CSV y libros grandes
+
+- **CSV:** la protección contra inyección de fórmulas mira el primer carácter
+  que no sea espacio, no solo `text[0]`. Comprobado abriendo el CSV con Excel
+  2007 (COM) y con LibreOffice headless: sin la corrección, ` +1` y ` -5`
+  entraban como fórmula y como número; con ella, todos los casos son texto.
+  Prueba nueva: 9 variantes exportadas.
+- **Libros grandes:** medido con hojas densas de números en este equipo
+  (200.000 → 189 MB y 1,3 s; 500.000 → 277 MB y 2,7 s; 1.000.000 → 486 MB y
+  5,9 s; 2.000.000 → 922 MB y 12,7 s). El aviso de >500.000 decía «puede
+  superar 1 GB», que era falso a ese tamaño; ahora hay dos niveles (>500.000 y
+  >1.000.000) con cifras reales. Además, `XlsxIO.EstimateCells` lee la etiqueta
+  `dimension` de cada hoja (unos pocos KB) y la interfaz pregunta antes de
+  abrir un `.xlsx` de más de un millón de celdas.
+- **Prueba nueva:** la estimación previa coincide con las celdas guardadas.
 
 ## Ronda Beta 0.0.23 — deuda estructural
 

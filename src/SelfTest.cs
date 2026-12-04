@@ -40,6 +40,8 @@ namespace CalcRapido
             TestHeaderDetection();
             TestDataTools();
             TestCsvDate1904();
+            TestCsvInjection();
+            TestLargeBookEstimate();
             TestDate1904();
             TestDeltaUndo();
             TestStructuralUndo();
@@ -1098,6 +1100,64 @@ namespace CalcRapido
             // Un préstamo que se devuelve justo (suma 0) da tasa 0.
             CellValue zero = Calc(wb, "=RATE(10;-100;1000)");
             CheckClose("TASA: préstamo sin interés", 0, zero, 1e-6);
+        }
+
+        /// <summary>
+        /// La estimación previa de celdas (para avisar antes de abrir un libro
+        /// grande) lee la etiqueta dimension y debe coincidir con lo guardado.
+        /// </summary>
+        private static void TestLargeBookEstimate()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 100; r++)
+                for (int c = 0; c < 20; c++)
+                    s.SetNumber(r, c, r + c);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-est-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                Check("estimación de celdas al abrir", "2000", XlsxIO.EstimateCells(path).ToString());
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// Al exportar CSV, un texto que pueda leerse como fórmula se protege con
+        /// apóstrofo aunque empiece por espacios o tabuladores; los números no se
+        /// tocan.
+        /// </summary>
+        private static void TestCsvInjection()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            string[] values = { "=1+1", " =1+1", "\t=1+1", "+1", " -5", "@SUM(A1)", "normal", "123" };
+            for (int i = 0; i < values.Length; i++) s.SetTextLiteral(i, 0, values[i]);
+            s.SetNumber(values.Length, 0, -5);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-csv-" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                FileIO.Save(wb, path);
+                string[] lines = File.ReadAllLines(path);
+                Check("csv: =1+1", "'=1+1", lines[0]);
+                Check("csv: espacio y =", "' =1+1", lines[1]);
+                Check("csv: tabulador y =", "'\t=1+1", lines[2]);
+                Check("csv: +1", "'+1", lines[3]);
+                Check("csv: espacio y -5", "' -5", lines[4]);
+                Check("csv: @", "'@SUM(A1)", lines[5]);
+                Check("csv: texto normal", "normal", lines[6]);
+                Check("csv: texto numérico", "123", lines[7]);
+                Check("csv: número negativo intacto", "-5", lines[8]);
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
         }
 
         /// <summary>

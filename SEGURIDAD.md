@@ -109,6 +109,26 @@ OK   security-macro.xlsx    aviso de macros, sin ejecución
 
 Los archivos de prueba no forman parte del paquete distribuible.
 
+## Exportación CSV
+
+- Un texto que pueda interpretarse como fórmula se exporta con un apóstrofo
+  delante: se mira el primer carácter que no sea espacio, así que `=...`,
+  `+...`, `-...`, `@...` y sus variantes con espacios o tabuladores iniciales
+  quedan protegidas. Los números no se tocan.
+- Comprobado con Excel 2007 y LibreOffice: sin la protección, `=1+1` se evalúa
+  (2) y ` +1` / ` -5` entran como fórmula o como número; con ella, todos los
+  casos se importan como texto (el apóstrofo queda visible en la celda).
+- La exportación CSV es explícita: no se sobrescribe el libro original.
+
+## Libros grandes
+
+- Límites de lectura: 120 MB de archivo, 60 MB por entrada, 256 MB
+  descomprimidos, 4.000.000 de celdas en total y 2.000.000 por hoja.
+- Medido con hojas densas de números: 500.000 celdas ≈ 280 MB y 2,7 s;
+  1.000.000 ≈ 490 MB y 6 s; 2.000.000 ≈ 920 MB y 13 s. A partir de 500.000 se
+  avisa al abrir y, por encima de un millón, la interfaz pide confirmación
+  antes de cargar (estimación leída de la etiqueta `dimension`).
+
 ## Limitaciones de seguridad
 
 - El proceso no está en un sandbox del sistema operativo.

@@ -602,9 +602,15 @@ namespace CalcRapido
             else text = value.ToDisplayString();
 
             // Solo texto/errores necesitan protección; los números negativos no.
-            if (value.Kind != ValueKind.Number && text.Length > 0 &&
-                "=+-@\t\r".IndexOf(text[0]) >= 0)
-                text = "'" + text;
+            // Se mira el primer carácter que no sea espacio: un " =1+1" también
+            // puede acabar evaluado como fórmula al abrir el CSV.
+            if (value.Kind != ValueKind.Number && text.Length > 0)
+            {
+                int start = 0;
+                while (start < text.Length && char.IsWhiteSpace(text[start])) start++;
+                if (start < text.Length && "=+-@\t\r\n".IndexOf(text[start]) >= 0)
+                    text = "'" + text;
+            }
             return text;
         }
 

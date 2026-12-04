@@ -602,6 +602,20 @@ namespace CalcRapido
         {
             AbortCalculation();
             if (!ConfirmSave()) return;
+            // Antes de abrir un .xlsx grande se avisa con una estimación barata:
+            // leer la etiqueta dimension de cada hoja cuesta unos pocos KB.
+            if (string.Equals(Path.GetExtension(path), ".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                long estimate = XlsxIO.EstimateCells(path);
+                if (estimate > 1000000)
+                {
+                    string question = "El libro tiene unas " + estimate.ToString("N0", CultureInfo.CurrentCulture) +
+                        " celdas.\n\nAbrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria." +
+                        "\n\n¿Continuar?";
+                    if (MessageBox.Show(this, question, "Libro grande",
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                }
+            }
             try
             {
                 Workbook wb = FileIO.Open(path);

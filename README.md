@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.23**
+> **Mini Excel Beta 0.0.24**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,16 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.24
+
+- **CSV más seguro:** la protección contra fórmulas al exportar mira el primer
+  carácter que no sea espacio, así que ` =1+1`, ` +1` y ` -5` también salen con
+  apóstrofo (Excel 2007 los evaluaba como fórmula o como número).
+- **Libros grandes:** al abrir un `.xlsx` de más de un millón de celdas se avisa
+  antes, con una estimación leída de la etiqueta `dimension` (unos pocos KB), y
+  los avisos de carga usan cifras medidas en vez de «puede superar 1 GB» a
+  partir de 500.000 celdas.
 
 ## Novedades de la Beta 0.0.23
 

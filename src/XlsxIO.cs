@@ -192,9 +192,14 @@ namespace CalcRapido
                     }
                     int loadedCells = 0;
                     foreach (Sheet sh in wb.Sheets) loadedCells += sh.Cells.Count;
-                    if (loadedCells > 500000)
+                    // Medido con hojas densas de números: 500.000 celdas ≈ 280 MB y
+                    // 2,7 s; 1.000.000 ≈ 490 MB y 6 s; 2.000.000 ≈ 920 MB y 13 s.
+                    if (loadedCells > 1000000)
+                        wb.AddLoadWarning("Libro muy grande: " + loadedCells.ToString("N0", CultureInfo.CurrentCulture) +
+                            " celdas. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria.");
+                    else if (loadedCells > 500000)
                         wb.AddLoadWarning("Libro grande: " + loadedCells.ToString("N0", CultureInfo.CurrentCulture) +
-                            " celdas. El uso de memoria puede superar 1 GB.");
+                            " celdas. La carga puede usar varios cientos de MB y tardar unos segundos.");
                     wb.Recalculate();
                     _readBudgetRemaining = -1;
                     return wb;
@@ -203,6 +208,60 @@ namespace CalcRapido
             catch (FileFormatException) { throw; }
             catch (InvalidDataException) { throw new FileFormatException("El archivo .xlsx no es un paquete válido."); }
             catch (Exception ex) { throw new FileFormatException("No se pudo abrir el archivo .xlsx: " + ex.Message); }
+        }
+
+        /// <summary>
+        /// Estima las celdas del libro leyendo solo la etiqueta dimension de cada
+        /// hoja (unos pocos KB). Devuelve -1 si no se puede saber; sirve para
+        /// avisar antes de abrir un libro grande, no como límite.
+        /// </summary>
+        public static long EstimateCells(string path)
+        {
+            try
+            {
+                using (ZipArchive zip = ZipFile.OpenRead(path))
+                {
+                    long total = 0;
+                    foreach (ZipArchiveEntry entry in zip.Entries)
+                    {
+                        if (!entry.FullName.StartsWith("xl/worksheets/", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) continue;
+                        if (entry.Length > MaxEntryBytes) return -1;
+                        using (Stream stream = entry.Open())
+                        {
+                            byte[] buffer = new byte[4096];
+                            int read = stream.Read(buffer, 0, buffer.Length);
+                            if (read <= 0) continue;
+                            string head = Encoding.UTF8.GetString(buffer, 0, read);
+                            int dimension = head.IndexOf("<dimension", StringComparison.Ordinal);
+                            if (dimension < 0) continue;
+                            int refIndex = head.IndexOf("ref=\"", dimension, StringComparison.Ordinal);
+                            if (refIndex < 0) continue;
+                            int start = refIndex + 5;
+                            int end = head.IndexOf('"', start);
+                            if (end < 0) continue;
+                            total += CellsInRange(head.Substring(start, end - start));
+                        }
+                    }
+                    return total;
+                }
+            }
+            catch
+            {
+                return -1;
+            }
+        }
+
+        private static long CellsInRange(string reference)
+        {
+            int colon = reference.IndexOf(':');
+            if (colon < 0) return 1;
+            int r1, c1, r2, c2; bool ar, ac;
+            if (!AddressUtil.TryParseCell(reference.Substring(0, colon), out r1, out c1, out ar, out ac)) return 0;
+            if (!AddressUtil.TryParseCell(reference.Substring(colon + 1), out r2, out c2, out ar, out ac)) return 0;
+            long rows = Math.Abs((long)r2 - r1) + 1;
+            long cols = Math.Abs((long)c2 - c1) + 1;
+            return rows * cols;
         }
 
         private static string FindWorkbookPath(ZipArchive zip)
