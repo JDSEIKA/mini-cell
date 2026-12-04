@@ -3746,7 +3746,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Diagnostics.Note("limpiar temporal de guardado", ex); }
                 try { if (File.Exists(strict)) File.Delete(strict); } catch { }
             }
         }
@@ -3802,7 +3802,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Diagnostics.Note("limpiar temporal de guardado", ex); }
             }
         }
 

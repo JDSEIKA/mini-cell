@@ -205,13 +205,13 @@ namespace CalcRapido
         public static void Clear(RecoveryInfo info)
         {
             if (info == null) return;
-            try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch { }
+            try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch (Exception ex) { Diagnostics.Note("borrar instantanea de recuperacion", ex); }
             try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch { }
         }
 
         public static void Clear()
         {
-            try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch { }
+            try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch (Exception ex) { Diagnostics.Note("limpiar recuperacion", ex); }
             try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch { }
         }
 

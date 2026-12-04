@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1235,6 +1235,17 @@ namespace CalcRapido
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
             }
+        }
+
+        /// <summary>El registro de fallos silenciosos guarda contexto y mensaje.</summary>
+        private static void TestDiagnostics()
+        {
+            Diagnostics.Clear();
+            Diagnostics.Note("limpieza", new InvalidOperationException("no se pudo borrar"));
+            Check("diagnostico: guarda el mensaje", "True",
+                (Diagnostics.LastMessage != null && Diagnostics.LastMessage.Contains("no se pudo borrar")).ToString());
+            Diagnostics.Clear();
+            Check("diagnostico: se limpia", "0", Diagnostics.Entries.Count.ToString());
         }
 
         /// <summary>
