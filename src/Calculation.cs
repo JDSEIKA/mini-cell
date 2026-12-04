@@ -114,10 +114,29 @@ namespace CalcRapido
             {
                 if (!_locationsDone)
                 {
-                    if (_sheetIndex < _wb.Sheets.Count)
+                    while (true)
                     {
-                        _graph.AddSheet(_wb.Sheets[_sheetIndex++]);
-                        if (_sheetIndex < _wb.Sheets.Count) return false;   // una hoja por tanda
+                        if (_entries == null)
+                        {
+                            if (_sheetIndex >= _wb.Sheets.Count) break;
+                            _sheet = _wb.Sheets[_sheetIndex++];
+                            _graph.BeginSheet(_sheet);
+                            _entries = _sheet.Cells.Entries.GetEnumerator();
+                        }
+                        int cellLimit = Math.Max(200, budget * 50);
+                        int processed = 0;
+                        while (processed < cellLimit && _entries.MoveNext())
+                        {
+                            _graph.AddCell(_sheet, _entries.Current);
+                            processed++;
+                        }
+                        if (processed < cellLimit)
+                        {
+                            _entries.Dispose();
+                            _entries = null;
+                            continue;
+                        }
+                        return false;   // presupuesto de celdas agotado
                     }
                     _graph.SortFormulaColumns();
                     _locationsDone = true;
