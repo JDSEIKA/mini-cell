@@ -701,23 +701,21 @@ namespace CalcRapido
                 return new UTF8Encoding(false);
             if (headRead >= 2 && head[0] == 0xFF && head[1] == 0xFE) return Encoding.Unicode;
             if (headRead >= 2 && head[0] == 0xFE && head[1] == 0xFF) return Encoding.BigEndianUnicode;
-            byte[] sample;
-            using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            {
-                int size = (int)Math.Min(65536L, fs.Length);
-                sample = new byte[size];
-                int total = 0;
-                while (total < size)
-                {
-                    int read = fs.Read(sample, total, size - total);
-                    if (read <= 0) break;
-                    total += read;
-                }
-                if (total < size) Array.Resize(ref sample, total);
-            }
+            // Validación completa en streaming: así se detectan los bytes no
+            // ASCII que aparecen después de la muestra y los caracteres
+            // multibyte partidos en cualquier límite.
             try
             {
-                new UTF8Encoding(false, true).GetString(sample);
+                Decoder decoder = new UTF8Encoding(false, true).GetDecoder();
+                byte[] buffer = new byte[8192];
+                char[] chars = new char[8192];
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    int read;
+                    while ((read = fs.Read(buffer, 0, buffer.Length)) > 0)
+                        decoder.GetChars(buffer, 0, read, chars, 0, false);
+                    decoder.GetChars(buffer, 0, 0, chars, 0, true);
+                }
                 return new UTF8Encoding(false);
             }
             catch (DecoderFallbackException)

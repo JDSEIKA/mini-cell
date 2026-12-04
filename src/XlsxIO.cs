@@ -229,6 +229,15 @@ namespace CalcRapido
             {
                 using (ZipArchive zip = ZipFile.OpenRead(path))
                 {
+                    // Mismo presupuesto que el cargador: la estimación no debe
+                    // descomprimir más de lo que el lector aceptaría.
+                    long uncompressed = 0;
+                    foreach (ZipArchiveEntry entry in zip.Entries)
+                    {
+                        if (entry.Length > MaxEntryBytes) return -1;
+                        uncompressed += entry.Length;
+                        if (uncompressed > MaxTotalUncompressedBytes) return -1;
+                    }
                     string workbookPath = FindWorkbookPath(zip);
                     if (workbookPath == null) return -1;
                     XDocument wbDoc = ReadXmlIfExists(zip, workbookPath);

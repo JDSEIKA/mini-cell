@@ -367,6 +367,11 @@ namespace CalcRapido
                 if (_undo[0].Delta != null) cells -= _undo[0].Delta.Count;
                 _undo.RemoveAt(0);
             }
+            // Una sola operación que rebasa el presupuesto no se conserva: si no,
+            // el tope no limitaría nada en un pegado enorme.
+            if (_undo.Count == 1 && _undo[0].Delta != null &&
+                _undo[0].Delta.Count > MaxHistoryCells)
+                _undo.Clear();
         }
     }
 }
