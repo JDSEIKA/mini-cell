@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.28**
+> **Mini Excel Beta 0.0.29**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,12 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.29
+
+- **Aviso de compatibilidad sin doble pasada:** se recorre el árbol de fórmulas
+  que la carga ya dejó cacheado, en vez de lexear otra vez cada fórmula. Detecta
+  igual las funciones desconocidas anidadas (`=SUMA(FOOBAR(1);2)`).
 
 ## Novedades de la Beta 0.0.28
 

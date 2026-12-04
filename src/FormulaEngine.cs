@@ -658,6 +658,12 @@ namespace CalcRapido
     internal abstract class FormulaNode
     {
         internal abstract CellValue Eval(EvalContext ctx);
+
+        /// <summary>
+        /// Recoge los nombres de función del árbol (para el aviso de
+        /// compatibilidad). Por defecto no tiene hijos.
+        /// </summary>
+        internal virtual void CollectFunctions(ICollection<string> names) { }
     }
 
     internal sealed class NumberNode : FormulaNode
@@ -842,6 +848,11 @@ namespace CalcRapido
         public FormulaNode Operand { get { return _n; } }
         public string Operator { get { return _op; } }
 
+        internal override void CollectFunctions(ICollection<string> names)
+        {
+            _n.CollectFunctions(names);
+        }
+
         internal override CellValue Eval(EvalContext ctx)
         {
             CellValue v = _n.Eval(ctx);
@@ -857,6 +868,11 @@ namespace CalcRapido
         private readonly FormulaNode _n;
         public PercentNode(FormulaNode n) { _n = n; }
         public FormulaNode Operand { get { return _n; } }
+
+        internal override void CollectFunctions(ICollection<string> names)
+        {
+            _n.CollectFunctions(names);
+        }
 
         internal override CellValue Eval(EvalContext ctx)
         {
@@ -880,6 +896,12 @@ namespace CalcRapido
         }
         public FormulaNode Left { get { return _a; } }
         public FormulaNode Right { get { return _b; } }
+
+        internal override void CollectFunctions(ICollection<string> names)
+        {
+            _a.CollectFunctions(names);
+            _b.CollectFunctions(names);
+        }
         public string Operator { get { return _op; } }
 
         internal override CellValue Eval(EvalContext ctx)
@@ -1049,6 +1071,12 @@ namespace CalcRapido
         internal override CellValue Eval(EvalContext ctx)
         {
             return Builtins.Invoke(this, ctx);
+        }
+
+        internal override void CollectFunctions(ICollection<string> names)
+        {
+            names.Add(Name);
+            foreach (FormulaNode arg in Args) arg.CollectFunctions(names);
         }
     }
 

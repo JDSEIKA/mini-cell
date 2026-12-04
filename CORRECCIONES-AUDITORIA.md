@@ -1,7 +1,14 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-04
-Base: Mini Excel Beta 0.0.28
+Base: Mini Excel Beta 0.0.29
+
+## Ronda Beta 0.0.29 — aviso de compatibilidad sobre el AST (C6)
+
+- `FormulaNode.CollectFunctions` recorre el árbol (función, operandos y
+  binarias) y `CompatibilityScanner` lo usa en vez de volver a lexear cada
+  fórmula: la carga ya dejó el AST cacheado al recalcular. Detecta igual las
+  funciones desconocidas anidadas. Prueba nueva.
 
 ## Ronda Beta 0.0.28 — grafo de dependencias por tandas (B3)
 

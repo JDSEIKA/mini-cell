@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1209,6 +1209,24 @@ namespace CalcRapido
             Workbook copy = wb.Clone();
             copy.Recalculate();
             Check("grafo por tandas == recálculo completo", Snapshot(copy), Snapshot(wb));
+        }
+
+        /// <summary>
+        /// El aviso de compatibilidad recorre el AST (ya cacheado por el
+        /// recálculo) y detecta funciones desconocidas anidadas.
+        /// </summary>
+        private static void TestCompatibilityScanner()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=FOOBAR(1)");
+            s.SetInput(1, 0, "=SUMA(FOOBAR(1);2)");
+            s.SetInput(2, 0, "=SI(A1>0;FOOBAR(2);1)");
+            CompatibilityScanner.ScanFormulas(wb);
+            Check("compatibilidad: detecta función desconocida", "True",
+                wb.UnsupportedFunctions.Contains("FOOBAR").ToString());
+            Check("compatibilidad: no marca las conocidas", "False",
+                wb.UnsupportedFunctions.Contains("SUMA").ToString());
         }
 
         /// <summary>
