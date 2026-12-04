@@ -1,7 +1,16 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-04
-Base: Mini Excel Beta 0.0.30
+Base: Mini Excel Beta 0.0.30 (cambios posteriores en `main`)
+
+## Ronda Beta 0.0.31 — historial de deshacer acotado (D4, parcial)
+
+- `UndoManager.Trim` limita además las **celdas** retenidas por el historial
+  (300.000): un pegado grande guarda dos clones por celda y varias operaciones
+  seguidas podían crecer sin tope. `ChangeSet.Count` expone cuántas celdas
+  guarda cada entrada.
+- No cambia la semántica de deshacer: solo se descartan las entradas más
+  antiguas cuando el historial excede el presupuesto.
 
 ## Ronda Beta 0.0.30 — CSV en streaming (C5)
 

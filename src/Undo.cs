@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace CalcRapido
@@ -22,6 +22,9 @@ namespace CalcRapido
         private readonly List<CellChange> _changes = new List<CellChange>();
 
         public bool IsEmpty { get { return _changes.Count == 0; } }
+
+        /// <summary>Celdas registradas (para acotar la memoria del historial).</summary>
+        public int Count { get { return _changes.Count; } }
 
         public void Record(Sheet sheet, int row, int col, Cell cell)
         {
@@ -346,9 +349,24 @@ namespace CalcRapido
             _undo.Clear(); _redo.Clear();
         }
 
+        /// <summary>
+        /// Celdas que puede retener el historial. Un pegado de 100.000 celdas
+        /// guarda dos clones por celda; sin tope, varias operaciones grandes
+        /// crecen sin límite.
+        /// </summary>
+        private const long MaxHistoryCells = 300000;
+
         private void Trim()
         {
             while (_undo.Count > Limit) _undo.RemoveAt(0);
+            long cells = 0;
+            foreach (UndoEntry entry in _undo)
+                if (entry.Delta != null) cells += entry.Delta.Count;
+            while (_undo.Count > 1 && cells > MaxHistoryCells)
+            {
+                if (_undo[0].Delta != null) cells -= _undo[0].Delta.Count;
+                _undo.RemoveAt(0);
+            }
         }
     }
 }
