@@ -1395,14 +1395,16 @@ namespace CalcRapido
 
         private static bool HasFormulas(Workbook wb)
         {
-            // Con el grafo de dependencias al día no hace falta recorrer el
-            // libro: su lista de fórmulas ya responde la pregunta.
-            if (wb.Dependencies != null && !wb.FormulaGraphDirty && !wb.ForceFullRecalc)
-                return wb.Dependencies.Formulas.Count > 0;
+            // Contador mantenido por las ediciones y reparado en cada grafo: evita
+            // recorrer un libro grande sin fórmulas en cada pulsación.
+            if (!wb.FormulaCountDirty) return wb.FormulaCount > 0;
+            long count = 0;
             foreach (Sheet sheet in wb.Sheets)
                 foreach (Cell cell in sheet.Cells.Values)
-                    if (cell.IsFormula) return true;
-            return false;
+                    if (cell.IsFormula) count++;
+            wb.FormulaCount = (int)count;
+            wb.FormulaCountDirty = false;
+            return count > 0;
         }
 
         /// <summary>

@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1235,6 +1235,36 @@ namespace CalcRapido
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
             }
+        }
+
+        /// <summary>
+        /// El contador de fórmulas sigue a las ediciones y se repara con el
+        /// grafo: es lo que permite responder «¿hay fórmulas?» sin recorrer el
+        /// libro en cada pulsación.
+        /// </summary>
+        private static void TestFormulaCounter()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 20; r++) s.SetNumber(r, 0, r);
+            Check("contador: sin fórmulas", "0", wb.FormulaCount.ToString());
+            s.SetInput(0, 1, "=A1*2");
+            Check("contador: al añadir", "1", wb.FormulaCount.ToString());
+            s.SetInput(1, 1, "=A2*2");
+            Check("contador: al añadir otra", "2", wb.FormulaCount.ToString());
+            s.SetInput(0, 1, "=A1*3");
+            Check("contador: al reemplazar fórmula", "2", wb.FormulaCount.ToString());
+            s.SetTextLiteral(1, 1, "texto");
+            Check("contador: al quitar fórmula", "1", wb.FormulaCount.ToString());
+            s.ClearContents(0, 1);
+            Check("contador: al limpiar", "0", wb.FormulaCount.ToString());
+            wb.Recalculate();
+            Check("contador: reparado por el grafo", "0", wb.FormulaCount.ToString());
+            s.SetInput(2, 1, "=A3+1");
+            wb.Recalculate();
+            Check("contador: reparado al añadir", "1", wb.FormulaCount.ToString());
+            wb.MarkFullRecalc();
+            Check("contador: sucio tras operación estructural", "True", wb.FormulaCountDirty.ToString());
         }
 
         /// <summary>

@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.30**
+> **Mini Excel Beta 0.0.31**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,10 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.31
+
+- **Contador de fórmulas:** el libro mantiene cuántas fórmulas tiene y se repara en cada grafo; editar datos en un libro grande sin fórmulas ya no recorre todas las celdas en cada pulsación.
 
 ## Novedades de la Beta 0.0.30
 

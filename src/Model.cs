@@ -1461,6 +1461,17 @@ namespace CalcRapido
         }
 
         /// <summary>
+        /// Mantiene el contador de fórmulas del libro cuando una edición crea o
+        /// quita una. Se repara en cada construcción del grafo, y cualquier
+        /// operación estructural lo marca como dudoso.
+        /// </summary>
+        private void TrackFormulaCount(bool wasFormula, Cell cell)
+        {
+            if (Workbook == null || cell == null || wasFormula == cell.IsFormula) return;
+            Workbook.AdjustFormulaCount(cell.IsFormula ? 1 : -1);
+        }
+
+        /// <summary>
         /// Si se escribe encima de una celda derramada, la fÃ³rmula dueÃ±a debe
         /// recalcularse para avisar con #Â¡DESBORDAMIENTO!.
         /// </summary>
@@ -1483,6 +1494,7 @@ namespace CalcRapido
             long spillOwner = c.SpillOwner;
             c.SetInput(text);
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
+            TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
             if ((c.Raw == null) && c.Style == null)
@@ -1503,6 +1515,7 @@ namespace CalcRapido
             long spillOwner = c.SpillOwner;
             c.SetTextLiteral(text);
             MarkChanged(c, row, col, wasFormula);
+            TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
             if (c.Raw == null && c.Style == null) Store.Remove(Key(row, col));
@@ -1520,6 +1533,7 @@ namespace CalcRapido
             long spillOwner = c.SpillOwner;
             c.SetNumber(value);
             MarkChanged(c, row, col, wasFormula);
+            TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
@@ -1568,6 +1582,7 @@ namespace CalcRapido
             long spillOwner = c.SpillOwner;
             c.ClearContents();
             MarkChanged(c, row, col, wasFormula);
+            TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
             if (c.Style == null) Store.Remove(Key(row, col));
@@ -1983,6 +1998,16 @@ namespace CalcRapido
         internal DependencyGraph Dependencies;
         internal bool FormulaGraphDirty = true;
         internal bool ForceFullRecalc = true;
+        /// <summary>Fórmulas del libro; se repara al construir el grafo.</summary>
+        internal int FormulaCount;
+        /// <summary>true cuando el contador puede estar desfasado (carga, undo, estructura).</summary>
+        internal bool FormulaCountDirty = true;
+
+        internal void AdjustFormulaCount(int delta)
+        {
+            FormulaCount += delta;
+            if (FormulaCount < 0) FormulaCount = 0;
+        }
         internal bool SpillBlocked;
         /// <summary>AlgÃºn derrame quedÃ³ bloqueado: conviene recalcular todo.</summary>
         internal long Version;
@@ -2061,6 +2086,7 @@ namespace CalcRapido
             Version++;
             ForceFullRecalc = true;
             FormulaGraphDirty = true;
+            FormulaCountDirty = true;
         }
 
         internal List<DependencyGraph.CellLocation> TakeDirtyCells()

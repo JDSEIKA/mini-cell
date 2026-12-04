@@ -129,6 +129,12 @@ namespace CalcRapido
             public DependencyGraph Complete()
             {
                 while (!Step(2000)) { }
+                // El grafo es la verdad: repara el contador del libro.
+                if (_wb != null)
+                {
+                    _wb.FormulaCount = _graph.Formulas.Count;
+                    _wb.FormulaCountDirty = false;
+                }
                 return _graph;
             }
         }
