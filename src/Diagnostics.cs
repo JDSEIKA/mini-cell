@@ -22,12 +22,15 @@ namespace CalcRapido
 
         public static void Note(string context, Exception ex)
         {
+            lock (_entries)
+            {
             string text = (context ?? "operacion") + ": " +
                 (ex == null ? "fallo desconocido" : ex.GetType().Name + ": " + ex.Message);
             _entries.Add(text);
             if (_entries.Count > MaxEntries) _entries.RemoveAt(0);
+            }
         }
 
-        public static void Clear() { _entries.Clear(); }
+        public static void Clear() { lock (_entries) { _entries.Clear(); } }
     }
 }
