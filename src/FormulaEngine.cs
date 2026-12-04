@@ -1209,15 +1209,14 @@ namespace CalcRapido
 
                 if (!cell.AstReady)
                 {
-                    cell.AstReady = true;
-                    cell.Ast = null;
+                    cell.SetAst(null, true);
                     try
                     {
-                        cell.Ast = FormulaEngine.ParseInternal(cell.Formula);
+                        cell.SetAst(FormulaEngine.ParseInternal(cell.Formula), true);
                     }
                     catch (FormulaParseException)
                     {
-                        cell.Ast = null;
+                        cell.SetAst(null, true);
                     }
                 }
 
@@ -1870,8 +1869,7 @@ namespace CalcRapido
                     Cell target = sheet.GetOrCreate(row + r, col + c);
                     target.SetFormula(null);
                     target.SetRaw(null);
-                    target.Ast = null;
-                    target.AstReady = false;
+                    target.ResetAst();
                     target.SetValue(cellValue);
                     target.SetCachedValue(cellValue);
                     target.SetHasCachedValue(true);

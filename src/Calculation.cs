@@ -240,8 +240,7 @@ namespace CalcRapido
             {
                 try { node = FormulaEngine.ParseInternal(target.Cell.Formula); }
                 catch { Unsafe = true; return; }
-                target.Cell.Ast = node;
-                target.Cell.AstReady = true;
+                target.Cell.SetAst(node, true);
             }
             Collect(node, target.Sheet, target);
         }

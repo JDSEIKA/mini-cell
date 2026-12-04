@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.43**
+> **Mini Excel Beta 0.0.44**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,12 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.44
+
+- `Cell.Ast` y `Cell.AstReady` son privados; el AST se asigna/resetea mediante `SetAst` y `ResetAst`.
+- Se mantiene el recálculo completo de recuperación tras fallos del cálculo por tandas.
+- Workflow y pruebas siguen en verde.
 
 ## Novedades de la Beta 0.0.43
 

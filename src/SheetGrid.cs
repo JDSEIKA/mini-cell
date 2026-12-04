@@ -2706,8 +2706,7 @@ namespace CalcRapido
                     {
                         cell.SetFormula(f);
                         cell.SetRaw(f);
-                        cell.Ast = null;
-                        cell.AstReady = false;
+                        cell.ResetAst();
                         cell.SetFormulaDirty(true);
                         cell.SetDirty(true);
                     }

@@ -1748,8 +1748,7 @@ namespace CalcRapido
                     {
                         cell.SetFormula(f);
                         cell.SetRaw(f);
-                        cell.Ast = null;
-                        cell.AstReady = false;
+                        cell.ResetAst();
                     }
                 }
             _workbook.Recalculate();

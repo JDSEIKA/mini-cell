@@ -25,8 +25,7 @@ namespace CalcRapido
                         if (node == null || !cell.AstReady)
                         {
                             node = FormulaEngine.ParseInternal(cell.Formula);
-                            cell.Ast = node;
-                            cell.AstReady = true;
+                            cell.SetAst(node, true);
                         }
                         names.Clear();
                         node.CollectFunctions(names);

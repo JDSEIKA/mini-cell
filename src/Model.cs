@@ -518,8 +518,13 @@ namespace CalcRapido
         public CellValue CachedValue { get; private set; }
         public bool HasCachedValue { get; private set; }
         public CellStyle Style { get; private set; }
-        internal FormulaNode Ast;
-        internal bool AstReady;
+        private FormulaNode _ast;
+        private bool _astReady;
+
+        internal FormulaNode Ast { get { return _ast; } }
+        internal bool AstReady { get { return _astReady; } }
+        internal void SetAst(FormulaNode ast, bool ready) { _ast = ast; _astReady = ready; }
+        internal void ResetAst() { _ast = null; _astReady = false; }
         public int SourceStyleIndex { get; private set; }
         public bool StyleDirty { get; private set; }
         public bool FormulaDirty { get; private set; }
@@ -572,8 +577,7 @@ namespace CalcRapido
             c.CachedValue = CachedValue;
             c.HasCachedValue = HasCachedValue;
             c.Style = Style == null ? null : Style.Clone();
-            c.Ast = null;
-            c.AstReady = false;
+            c.ResetAst();
             c.SourceStyleIndex = SourceStyleIndex;
             c.StyleDirty = StyleDirty;
             c.FormulaDirty = FormulaDirty;
@@ -593,8 +597,7 @@ namespace CalcRapido
 
         internal void SetInput(string text)
         {
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             SpillOwner = 0;
             Dirty = true;
             CachedValue = CellValue.Empty;
@@ -669,8 +672,7 @@ namespace CalcRapido
 
         internal void SetTextLiteral(string text)
         {
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             Dirty = true;
             SpillOwner = 0;
             Formula = null;
@@ -693,8 +695,7 @@ namespace CalcRapido
 
         internal void SetNumber(double value)
         {
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             Dirty = true;
             SpillOwner = 0;
             Formula = null;
@@ -711,8 +712,7 @@ namespace CalcRapido
 
         internal void SetError(string error)
         {
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             Dirty = true;
             SpillOwner = 0;
             Formula = null;
@@ -740,15 +740,13 @@ namespace CalcRapido
 
         internal void ClearContents()
         {
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             Raw = null;
             Formula = null;
             Value = CellValue.Empty;
             CachedValue = CellValue.Empty;
             HasCachedValue = false;
-            Ast = null;
-            AstReady = false;
+            ResetAst();
             Dirty = true;
             FormulaDirty = true;
             SourceFormulaType = null;

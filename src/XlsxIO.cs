@@ -2144,8 +2144,7 @@ namespace CalcRapido
                     {
                         cell.SetFormula(converted);
                         cell.SetRaw(converted);
-                        cell.Ast = null;
-                        cell.AstReady = false;
+                        cell.ResetAst();
                         cell.SetFormulaDirty(false);
                         cell.SetValue(CellValue.Empty);
                     }
