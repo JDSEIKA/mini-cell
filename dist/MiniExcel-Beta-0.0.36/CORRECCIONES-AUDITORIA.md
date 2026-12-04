@@ -399,3 +399,15 @@ SHA-256: 15517FD3591C94D4CC6692A7B8008739000874942B1CD9BE375FDF1F81ED540F
 - La recuperación automática se omite mientras hay cálculo en segundo plano.
 - `GetOrCreate` usa la API por coordenadas.
 - 330 comprobaciones.
+
+
+## Ronda Beta 0.0.36 — correcciones de auditoría
+
+- `Diagnostics.LastMessage` y `Diagnostics.Entries` son seguros entre hilos; `Entries` devuelve una copia.
+- Texto en columnas conserva como texto las partes que empiezan por `=`.
+- `TryRecalculateSmall` marca recálculo completo si falla después de consumir las celdas sucias.
+- `CalculationJob.Complete` está protegido en el timer de cálculo.
+- `Cell` y `CellStyle` tienen setters internos; ya no se pueden mutar desde fuera del ensamblado.
+- Eliminados `ParseDelimited`, `EvaluateValues`, `ReplaceCells`, `AdjustDate1904`, el adaptador `IDictionary` y la sobrecarga de rango sin coordenadas.
+- Documentado el cálculo por tandas y el límite de 12 columnas de Quitar duplicados.
+- 504 comprobaciones.

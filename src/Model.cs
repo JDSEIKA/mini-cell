@@ -226,19 +226,31 @@ namespace CalcRapido
 
     public sealed class CellStyle
     {
-        public bool Bold;
-        public bool Italic;
-        public bool Underline;
-        public bool WrapText;
-        public int Align = -1; // -1 general, 0 izquierda, 1 centro, 2 derecha
-        public NumberFormatKind Format = NumberFormatKind.General;
-        public int Decimals = 2;
-        public Color FontColor = Color.FromArgb(31, 31, 31);
-        public Color FillColor = Color.Empty;
-        public BorderFlags Borders = BorderFlags.None;
-        public float FontSize = 10f;
-        public string FontName = "Segoe UI";
-        public string CustomFormat;
+        public CellStyle()
+        {
+            Align = -1;
+            Format = NumberFormatKind.General;
+            Decimals = 2;
+            FontColor = Color.FromArgb(31, 31, 31);
+            FillColor = Color.Empty;
+            Borders = BorderFlags.None;
+            FontSize = 10f;
+            FontName = "Segoe UI";
+        }
+
+        public bool Bold { get; internal set; }
+        public bool Italic { get; internal set; }
+        public bool Underline { get; internal set; }
+        public bool WrapText { get; internal set; }
+        public int Align { get; internal set; } // -1 general, 0 izquierda, 1 centro, 2 derecha
+        public NumberFormatKind Format { get; internal set; }
+        public int Decimals { get; internal set; }
+        public Color FontColor { get; internal set; }
+        public Color FillColor { get; internal set; }
+        public BorderFlags Borders { get; internal set; }
+        public float FontSize { get; internal set; }
+        public string FontName { get; internal set; }
+        public string CustomFormat { get; internal set; }
 
         internal static readonly CellStyle Default = new CellStyle();
 
@@ -263,13 +275,13 @@ namespace CalcRapido
                    string.IsNullOrEmpty(CustomFormat);
         }
 
-        public void SetFormat(NumberFormatKind format)
+        internal void SetFormat(NumberFormatKind format)
         {
             Format = format;
             CustomFormat = null;
         }
 
-        public void SetDecimals(int decimals)
+        internal void SetDecimals(int decimals)
         {
             Decimals = Math.Max(0, Math.Min(10, decimals));
             if (Format == NumberFormatKind.Date || Format == NumberFormatKind.Time) return;
@@ -277,7 +289,7 @@ namespace CalcRapido
                 CustomFormat = RewriteDecimals(CustomFormat, Decimals);
         }
 
-        public void SetAccounting(int decimals)
+        internal void SetAccounting(int decimals)
         {
             Decimals = Math.Max(0, Math.Min(10, decimals));
             Format = NumberFormatKind.Custom;
@@ -472,28 +484,28 @@ namespace CalcRapido
 
     public sealed class Cell
     {
-        public string Raw;
-        public string Formula;
-        public CellValue Value;
-        public CellValue CachedValue;
-        public bool HasCachedValue;
-        public CellStyle Style;
+        public string Raw { get; internal set; }
+        public string Formula { get; internal set; }
+        public CellValue Value { get; internal set; }
+        public CellValue CachedValue { get; internal set; }
+        public bool HasCachedValue { get; internal set; }
+        public CellStyle Style { get; internal set; }
         internal FormulaNode Ast;
         internal bool AstReady;
-        public int SourceStyleIndex = -1;
-        public bool StyleDirty;
-        public bool FormulaDirty;
-        public bool Dirty;
-        public string SourceFormulaText;
-        public string SourceFormulaType;
-        public string SourceFormulaRef;
-        public bool SourceFormulaAca;
-        public bool SourceFormulaBx;
-        public string Hyperlink;
-        public string HyperlinkTooltip;
-        public bool HyperlinkInternal;
-        public string Comment;
-        public long SpillOwner;
+        public int SourceStyleIndex { get; internal set; }
+        public bool StyleDirty { get; internal set; }
+        public bool FormulaDirty { get; internal set; }
+        public bool Dirty { get; internal set; }
+        public string SourceFormulaText { get; internal set; }
+        public string SourceFormulaType { get; internal set; }
+        public string SourceFormulaRef { get; internal set; }
+        public bool SourceFormulaAca { get; internal set; }
+        public bool SourceFormulaBx { get; internal set; }
+        public string Hyperlink { get; internal set; }
+        public string HyperlinkTooltip { get; internal set; }
+        public bool HyperlinkInternal { get; internal set; }
+        public string Comment { get; internal set; }
+        public long SpillOwner { get; internal set; }
 
         public bool IsFormula { get { return !string.IsNullOrEmpty(Formula); } }
 
@@ -530,7 +542,7 @@ namespace CalcRapido
             return c;
         }
 
-        public void SetInput(string text)
+        internal void SetInput(string text)
         {
             Ast = null;
             AstReady = false;
@@ -606,7 +618,7 @@ namespace CalcRapido
             else Value = CellValue.FromText(text);
         }
 
-        public void SetTextLiteral(string text)
+        internal void SetTextLiteral(string text)
         {
             Ast = null;
             AstReady = false;
@@ -630,7 +642,7 @@ namespace CalcRapido
             Value = CellValue.FromText(text);
         }
 
-        public void SetNumber(double value)
+        internal void SetNumber(double value)
         {
             Ast = null;
             AstReady = false;
@@ -648,7 +660,7 @@ namespace CalcRapido
             Raw = NumberFormatter.FormatGeneral(value);
         }
 
-        public void SetError(string error)
+        internal void SetError(string error)
         {
             Ast = null;
             AstReady = false;
@@ -677,7 +689,7 @@ namespace CalcRapido
             return Math.Max(0, Math.Min(10, n));
         }
 
-        public void ClearContents()
+        internal void ClearContents()
         {
             Ast = null;
             AstReady = false;
@@ -1239,14 +1251,6 @@ namespace CalcRapido
         public IReadOnlyCellStore Cells { get { return Store; } }
         internal CellStore Store { get; private set; }
 
-        internal void ReplaceCells(CellStore cells)
-        {
-            if (cells == null) return;
-            Store = cells;
-            DataVersion++;
-            _spillIndex.Clear();
-        }
-
         public readonly Dictionary<int, float> ColWidths = new Dictionary<int, float>();
         public readonly Dictionary<int, float> RowHeights = new Dictionary<int, float>();
         public readonly HashSet<int> HiddenRows = new HashSet<int>();
@@ -1517,7 +1521,7 @@ namespace CalcRapido
             MarkSpillBlockersDirty(row, col);
             if ((c.Raw == null) && c.Style == null)
             {
-                Store.Remove(Key(row, col));
+                Store.Remove(row, col);
             }
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
@@ -1536,7 +1540,7 @@ namespace CalcRapido
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
-            if (c.Raw == null && c.Style == null) Store.Remove(Key(row, col));
+            if (c.Raw == null && c.Style == null) Store.Remove(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1587,7 +1591,7 @@ namespace CalcRapido
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
             if ((c.Raw == null) && c.Style == null)
-                Store.Remove(Key(row, col));
+                Store.Remove(row, col);
         }
 
         public void ClearContents(int row, int col)
@@ -1603,7 +1607,7 @@ namespace CalcRapido
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
-            if (c.Style == null) Store.Remove(Key(row, col));
+            if (c.Style == null) Store.Remove(row, col);
         }
 
         public void ClearRange(int r1, int c1, int r2, int c2)

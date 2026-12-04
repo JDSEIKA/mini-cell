@@ -39,7 +39,7 @@ namespace CalcRapido
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
-                TestCellStoreApi
+                TestCellStoreApi, TestAuditFixes
             };
             int executed = 0;
             foreach (Action test in tests)
@@ -298,19 +298,32 @@ namespace CalcRapido
             int rows = 0;
             s.Cells.ForEachInRange(0, 0, 10, 10, delegate(int row, int col, Cell cell) { rows++; });
             Check("cellstore: rango", "2", rows.ToString(CultureInfo.InvariantCulture));
-            IReadOnlyDictionary<long, Cell> readOnly = s.Store;
-            Check("cellstore: IReadOnlyDictionary", "2", readOnly.Count.ToString(CultureInfo.InvariantCulture));
             IReadOnlyCellStore readOnlyCells = s.Cells;
             Check("cellstore: solo lectura", "True",
                 readOnlyCells.TryGetValue(CellStore.Key(2, 3), out value).ToString());
             ICellStore primary = s.Store;
             primary.Set(9, 9, new Cell());
             Check("cellstore: ICellStore", "1", primary.Get(9, 9) == null ? "0" : "1");
-            IDictionary<long, Cell> adapter = s.Store.AsDictionary();
-            Check("cellstore: adaptador", "1",
-                adapter[CellStore.Key(9, 9)] == null ? "0" : "1");
-            adapter.Remove(CellStore.Key(9, 9));
-            Check("cellstore: adaptador elimina", "True", (s.Cells.Get(9, 9) == null).ToString());
+        }
+
+        private static void TestAuditFixes()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "=1+1;texto");
+            DataTools.TextToColumns(s, 0, 0, 0, 0, ';');
+            Check("texto en columnas: no fórmula", "False", s.GetCell(0, 0).IsFormula.ToString());
+            Check("texto en columnas: texto intacto", "=1+1", s.GetCell(0, 0).Raw ?? "");
+            Check("texto en columnas: segunda parte", "texto", s.GetCell(0, 1).Value.Text);
+
+            Diagnostics.Clear();
+            System.Threading.Tasks.Parallel.For(0, 100, delegate(int i)
+            {
+                Diagnostics.Note("prueba " + i, new InvalidOperationException("x"));
+            });
+            Check("diagnóstico: tope", "True",
+                (Diagnostics.Entries.Count <= 20 && Diagnostics.Entries.Count > 0).ToString());
+            Check("diagnóstico: último mensaje", "True", (Diagnostics.LastMessage != null).ToString());
         }
 
         private static void TestErrorsAndCycles()

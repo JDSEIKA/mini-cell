@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.33**
+> **Mini Excel Beta 0.0.36**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,16 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.36
+
+- `Diagnostics` protege también sus lectores: `LastMessage` y `Entries` usan bloqueo y `Entries` devuelve una copia estable.
+- Texto en columnas ya no convierte una parte que empieza por `=` en fórmula.
+- `TryRecalculateSmall` fuerza un recálculo completo si el cálculo falla después de consumir las celdas sucias.
+- El cierre de un cálculo por tandas está protegido y limpia el trabajo si `Complete` falla.
+- `Cell` y `CellStyle` exponen sus datos como propiedades de solo lectura; los setters y métodos de mutación son internos.
+- Se eliminaron métodos y el adaptador `IDictionary` sin uso.
+- Quitar duplicados muestra y usa como máximo 12 columnas de clave; es un límite de la UI.
 
 ## Novedades de la Beta 0.0.33
 
@@ -223,7 +233,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   grandes; el cálculo largo se hace por tandas sobre el propio libro, sin clonarlo.
 - **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
   `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
-- **Herramientas de datos:** quitar duplicados, texto en columnas, ordenar por
+- **Herramientas de datos:** quitar duplicados (hasta 12 columnas de clave en el diálogo), texto en columnas, ordenar por
   varios niveles, crear formato condicional, ocultar y mostrar filas o columnas,
   copiar formato, pegado especial (valores o formato) e insertar imágenes.
 
@@ -484,7 +494,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 - **`DependencyGraph`:** registra precedentes por celda y por rango. Un cambio marca solo el subgrafo dependiente y se recalcula en orden topológico; las cadenas de 1.200 dependencias ya no chocan con el límite de 512.
 - **`UndoManager`:** las ediciones de celdas guardan solo las celdas tocadas; las operaciones estructurales usan una instantánea completa como respaldo.
 - El núcleo (`Model`, `CellStore`, `Calculation`, `FormulaEngine`, `Functions`) no depende de WinForms.
-- **Cálculo en segundo plano:** por encima de 30.000 celdas, la instantánea se crea en un hilo de trabajo (con la entrada deshabilitada mientras se copia), el cálculo se ejecuta con cancelación cooperativa y el resultado solo se adopta si el libro no cambió. La interfaz sigue respondiendo.
+- **Cálculo por tandas:** por encima de 30.000 celdas, el grafo se construye por pasos y el cálculo se avanza en un `Timer` de UI con presupuesto acotado. La ventana responde entre tandas; no es un hilo de trabajo independiente y la preparación del grafo incremental puede tardar en libros muy grandes.
 - **Undo estructural:** insertar/eliminar filas y columnas guarda el estado de celdas y metadatos de la hoja afectada (altos, anchos, combinaciones, tablas, validaciones y paneles) y las fórmulas de las demás hojas; no reemplaza la hoja ni clona el libro. Agregar/eliminar hojas conserva la instantánea completa.
 
 ## Rendimiento y tamaño
@@ -495,7 +505,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
-| Motor de fórmulas | Pruebas: 91 correctas |
+| Motor de fórmulas | Pruebas: 291 correctas |
 | Compatibilidad de funciones básicas | Pruebas: 47 correctas |
 | Funciones modernas | Pruebas: 33 correctas |
 | Nombres y fórmulas .xls | Pruebas: 7 correctas |
@@ -506,7 +516,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **330 comprobaciones** |
+| **Total** | **504 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

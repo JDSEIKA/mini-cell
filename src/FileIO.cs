@@ -803,57 +803,6 @@ namespace CalcRapido
             return ',';
         }
 
-        private static List<List<string>> ParseDelimited(string text, char delimiter)
-        {
-            List<List<string>> rows = new List<List<string>>();
-            List<string> row = new List<string>();
-            StringBuilder field = new StringBuilder();
-            bool quoted = false;
-            for (int i = 0; i < text.Length; i++)
-            {
-                char ch = text[i];
-                if (quoted)
-                {
-                    if (ch == '"')
-                    {
-                        if (i + 1 < text.Length && text[i + 1] == '"') { field.Append('"'); i++; }
-                        else quoted = false;
-                    }
-                    else field.Append(ch);
-                }
-                else
-                {
-                    if (ch == '"') quoted = true;
-                    else if (ch == delimiter)
-                    {
-                        row.Add(field.ToString());
-                        field.Length = 0;
-                    }
-                    else if (ch == '\r')
-                    {
-                        if (i + 1 < text.Length && text[i + 1] == '\n') i++;
-                        row.Add(field.ToString());
-                        field.Length = 0;
-                        rows.Add(row);
-                        row = new List<string>();
-                    }
-                    else if (ch == '\n')
-                    {
-                        row.Add(field.ToString());
-                        field.Length = 0;
-                        rows.Add(row);
-                        row = new List<string>();
-                    }
-                    else field.Append(ch);
-                }
-            }
-            if (field.Length > 0 || row.Count > 0)
-            {
-                row.Add(field.ToString());
-                rows.Add(row);
-            }
-            return rows;
-        }
     }
 
     /// <summary>

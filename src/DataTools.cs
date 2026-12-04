@@ -269,7 +269,13 @@ namespace CalcRapido
                 {
                     int target = c + k;
                     if (target >= Limits.MaxCols) break;
-                    sheet.SetInput(r, target, parts[k].Trim());
+                    string part = parts[k].Trim();
+                    // Dividir texto no debe convertir una parte en fórmula por
+                    // empezar con '='; el usuario está separando texto.
+                    if (part.StartsWith("=", StringComparison.Ordinal))
+                        sheet.SetTextLiteral(r, target, part);
+                    else
+                        sheet.SetInput(r, target, part);
                 }
             }
             sheet.RecalculateUsedRange();

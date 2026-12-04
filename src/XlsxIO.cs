@@ -3194,19 +3194,6 @@ namespace CalcRapido
                    code.IndexOf("m/d", StringComparison.Ordinal) >= 0;
         }
 
-        private static void AdjustDate1904(Workbook wb, double delta)
-        {
-            foreach (Sheet sheet in wb.Sheets)
-            {
-                foreach (Cell cell in sheet.Cells.Values)
-                {
-                    if (cell.IsFormula || cell.Value.Kind != ValueKind.Number) continue;
-                    if (!IsDateStyle(cell.EffectiveStyle)) continue;
-                    cell.Value = CellValue.FromNumber(cell.Value.Number + delta);
-                }
-            }
-        }
-
         private static XElement BuildCell(int col, int row, Cell cell, IStyleIndexer styles, bool date1904)
         {
             if (cell == null) return null;

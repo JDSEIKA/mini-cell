@@ -15,10 +15,21 @@ namespace CalcRapido
 
         public static string LastMessage
         {
-            get { return _entries.Count == 0 ? null : _entries[_entries.Count - 1]; }
+            get
+            {
+                lock (_entries)
+                    return _entries.Count == 0 ? null : _entries[_entries.Count - 1];
+            }
         }
 
-        public static IList<string> Entries { get { return _entries.AsReadOnly(); } }
+        public static IList<string> Entries
+        {
+            get
+            {
+                // Instantánea estable: recorrerla no compite con Note/Clear.
+                lock (_entries) return new List<string>(_entries).AsReadOnly();
+            }
+        }
 
         public static void Note(string context, Exception ex)
         {

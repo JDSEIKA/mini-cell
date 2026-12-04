@@ -975,12 +975,6 @@ namespace CalcRapido
             return CellValue.FromArray(result, rows, cols);
         }
 
-        internal static CellValue EvaluateValues(string op, CellValue a, CellValue b, EvalContext ctx)
-        {
-            if (IsMatrix(a) || IsMatrix(b)) return EvalMatrix(op, a, b, ctx);
-            return Apply(op, EvalUtil.Deref(a, ctx), EvalUtil.Deref(b, ctx), ctx);
-        }
-
         internal static CellValue Apply(string op, CellValue av, CellValue bv, EvalContext ctx)
         {
             if (av.IsError) return av;
@@ -1593,7 +1587,17 @@ namespace CalcRapido
                 TouchSheets(wb);
                 return true;
             }
-            Calculate(wb, affected, CancellationToken.None);
+            try
+            {
+                Calculate(wb, affected, CancellationToken.None);
+            }
+            catch
+            {
+                // La cola ya se consumió: hay que forzar un completo para no
+                // dejar fórmulas dependientes con el valor anterior.
+                wb.MarkFullRecalc();
+                throw;
+            }
             if (wb.SpillBlocked)
             {
                 // Aquí no se puede pagar un completo sin congelar la interfaz:

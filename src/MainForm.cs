@@ -1383,7 +1383,17 @@ namespace CalcRapido
                 return;
             }
             if (!done) return;
-            _calcJob.Complete();
+            try
+            {
+                _calcJob.Complete();
+            }
+            catch (Exception ex)
+            {
+                _calcJob = null;
+                if (_calcPump != null) _calcPump.Stop();
+                _statusLabel.Text = "No se pudo completar el cálculo: " + ex.Message;
+                return;
+            }
             _calcJob = null;
             if (_calcPump != null) _calcPump.Stop();
             _grid.Invalidate();

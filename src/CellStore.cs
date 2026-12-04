@@ -19,7 +19,6 @@ namespace CalcRapido
 
     /// <summary>
     /// API primaria del almacén: coordenadas, rangos y entradas.
-    /// La interfaz IDictionary queda como adaptador de compatibilidad.
     /// </summary>
     public interface IReadOnlyCellStore : IEnumerable<KeyValuePair<long, Cell>>
     {
@@ -41,7 +40,6 @@ namespace CalcRapido
         void Set(int row, int col, Cell value);
         bool Remove(int row, int col);
         void Clear();
-        IDictionary<long, Cell> AsDictionary();
     }
 
     /// <summary>
@@ -49,7 +47,7 @@ namespace CalcRapido
     /// bloques para las zonas que contienen celdas; las celdas vacías no
     /// consumen una entrada de diccionario ni un bloque.
     /// </summary>
-    internal sealed class CellStore : ICellStore, IReadOnlyDictionary<long, Cell>
+    internal sealed class CellStore : ICellStore
     {
         private const int BlockBits = 8;
         private const int BlockSize = 1 << BlockBits; // 256
@@ -144,13 +142,11 @@ namespace CalcRapido
         private int _version;
         private readonly KeyView _keys;
         private readonly ValueView _values;
-        private readonly CellDictionaryAdapter _dictionary;
 
         public CellStore()
         {
             _keys = new KeyView(this);
             _values = new ValueView(this);
-            _dictionary = new CellDictionaryAdapter(this);
         }
 
         public static long Key(int row, int col)
@@ -217,13 +213,6 @@ namespace CalcRapido
                 int row, col;
                 DecodeKey(key, out row, out col);
                 return Get(row, col);
-            }
-            set
-            {
-                if (value == null) { Remove(key); return; }
-                int row, col;
-                DecodeKey(key, out row, out col);
-                Set(row, col, value);
             }
         }
 
@@ -292,16 +281,8 @@ namespace CalcRapido
         public ICollection<long> Keys { get { return _keys; } }
         public ICollection<Cell> Values { get { return _values; } }
 
-        IEnumerable<long> IReadOnlyDictionary<long, Cell>.Keys { get { return _keys; } }
-        IEnumerable<Cell> IReadOnlyDictionary<long, Cell>.Values { get { return _values; } }
         IEnumerable<long> IReadOnlyCellStore.Keys { get { return _keys; } }
         IEnumerable<Cell> IReadOnlyCellStore.Values { get { return _values; } }
-
-        public void ForEachInRange(int row1, int col1, int row2, int col2, Action<Cell> action)
-        {
-            if (action == null) return;
-            ForEachInRange(row1, col1, row2, col2, delegate(int row, int col, Cell cell) { action(cell); });
-        }
 
         public IEnumerable<CellEntry> Entries
         {
@@ -318,11 +299,6 @@ namespace CalcRapido
             }
         }
 
-        public IDictionary<long, Cell> AsDictionary()
-        {
-            return _dictionary;
-        }
-
         public void ForEachInRange(int row1, int col1, int row2, int col2,
                                    Action<int, int, Cell> action)
         {
@@ -335,38 +311,12 @@ namespace CalcRapido
             }
         }
 
-        public void Add(long key, Cell value)
-        {
-            if (value == null) throw new ArgumentNullException("value");
-            int row, col;
-            Decode(key, out row, out col);
-            if (row < 0 || col < 0 || col >= MaxColumns)
-                throw new ArgumentOutOfRangeException("key", "Coordenada de celda fuera de rango.");
-            Column column;
-            if (!_columns.TryGetValue(col, out column))
-            {
-                column = new Column();
-                _columns[col] = column;
-            }
-            if (!column.Set(row, value)) throw new ArgumentException("La celda ya existe.", "key");
-            _count++;
-            _version++;
-        }
-
-        public void Add(KeyValuePair<long, Cell> item) { Add(item.Key, item.Value); }
-
         public bool ContainsKey(long key)
         {
             int row, col;
             Decode(key, out row, out col);
             Column column;
             return _columns.TryGetValue(col, out column) && column.Get(row) != null;
-        }
-
-        public bool Contains(KeyValuePair<long, Cell> item)
-        {
-            Cell cell;
-            return TryGetValue(item.Key, out cell) && ReferenceEquals(cell, item.Value);
         }
 
         public bool TryGetValue(long key, out Cell value)
@@ -378,37 +328,11 @@ namespace CalcRapido
             return value != null;
         }
 
-        public bool Remove(long key)
-        {
-            int row, col;
-            Decode(key, out row, out col);
-            Column column;
-            if (!_columns.TryGetValue(col, out column) || !column.Remove(row)) return false;
-            _count--;
-            _version++;
-            if (column.Count == 0) _columns.Remove(col);
-            return true;
-        }
-
-        public bool Remove(KeyValuePair<long, Cell> item)
-        {
-            Cell cell;
-            return TryGetValue(item.Key, out cell) && ReferenceEquals(cell, item.Value) && Remove(item.Key);
-        }
-
         public void Clear()
         {
             _columns.Clear();
             _count = 0;
             _version++;
-        }
-
-        public void CopyTo(KeyValuePair<long, Cell>[] array, int arrayIndex)
-        {
-            if (array == null) throw new ArgumentNullException("array");
-            if (arrayIndex < 0 || arrayIndex > array.Length) throw new ArgumentOutOfRangeException("arrayIndex");
-            if (array.Length - arrayIndex < _count) throw new ArgumentException("El destino es demasiado pequeño.", "array");
-            foreach (KeyValuePair<long, Cell> pair in this) array[arrayIndex++] = pair;
         }
 
         public IEnumerator<KeyValuePair<long, Cell>> GetEnumerator()
@@ -424,52 +348,6 @@ namespace CalcRapido
         }
 
         IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
-    }
-
-    /// <summary>Adaptador IDictionary de compatibilidad sobre la API por coordenadas.</summary>
-    internal sealed class CellDictionaryAdapter : IDictionary<long, Cell>
-    {
-        private readonly CellStore _store;
-        public CellDictionaryAdapter(CellStore store) { _store = store; }
-        public Cell this[long key]
-        {
-            get
-            {
-                int row, col;
-                CellStore.DecodeKey(key, out row, out col);
-                return _store.Get(row, col);
-            }
-            set
-            {
-                int row, col;
-                CellStore.DecodeKey(key, out row, out col);
-                _store.Set(row, col, value);
-            }
-        }
-        public int Count { get { return _store.Count; } }
-        public bool IsReadOnly { get { return false; } }
-        public ICollection<long> Keys { get { return _store.Keys; } }
-        public ICollection<Cell> Values { get { return _store.Values; } }
-        public void Add(long key, Cell value) { _store.Add(key, value); }
-        public void Add(KeyValuePair<long, Cell> item) { _store.Add(item.Key, item.Value); }
-        public bool ContainsKey(long key) { return _store.ContainsKey(key); }
-        public bool Contains(KeyValuePair<long, Cell> item) { return _store.Contains(item); }
-        public bool TryGetValue(long key, out Cell value) { return _store.TryGetValue(key, out value); }
-        public bool Remove(long key) { return _store.Remove(key); }
-        public bool Remove(KeyValuePair<long, Cell> item) { return _store.Remove(item); }
-        public void Clear() { _store.Clear(); }
-        public void CopyTo(KeyValuePair<long, Cell>[] array, int arrayIndex)
-        {
-            _store.CopyTo(array, arrayIndex);
-        }
-        public IEnumerator<KeyValuePair<long, Cell>> GetEnumerator()
-        {
-            return _store.GetEnumerator();
-        }
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
     }
 
 }
