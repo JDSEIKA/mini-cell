@@ -532,7 +532,7 @@ namespace CalcRapido
                         // abierto y se reproduce por separado.
                         // Sin derrames en el bucle aleatorio: el caso derrame
                         // bloqueado + borrado se reproduce aparte (ver notas).
-                        string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=A2&\"x\"" };
+                        string[] formulas = { "=A1+1", "=SUMA(A1:A6)", "=B1*2", "=SECUENCIA(2)+A1", "=A2&\"x\"" };
                         s.SetInput(row, col, formulas[random.Next(formulas.Length)]);
                     }
                     else s.SetNumber(row, col, random.Next(0, 100));

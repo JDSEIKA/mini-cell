@@ -1368,6 +1368,11 @@ namespace CalcRapido
                 if (affected.Count > 0)
                 {
                     Calculate(wb, affected, token);
+            if (wb.SpillBlocked)
+            {
+                wb.SpillBlocked = false;
+                RecalculateFull(wb, token);
+            }
                     return;
                 }
                 // Nada depende de lo editado: no hay fórmulas que recalcular.
@@ -1596,6 +1601,7 @@ namespace CalcRapido
                          existing.Value.Kind != ValueKind.Empty || !string.IsNullOrEmpty(existing.Comment)))
                     {
                         sheet.RegisterSpillBlocker(row + r, col + c, ownerKey);
+                        sheet.Workbook.SpillBlocked = true;
                     }
                     if (existing != null && existing.SpillOwner != ownerKey &&
                         (existing.IsFormula || existing.SpillOwner != 0 ||

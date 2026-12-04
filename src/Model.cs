@@ -1889,6 +1889,8 @@ namespace CalcRapido
         internal DependencyGraph Dependencies;
         internal bool FormulaGraphDirty = true;
         internal bool ForceFullRecalc = true;
+        internal bool SpillBlocked;
+        /// <summary>Algún derrame quedó bloqueado: conviene recalcular todo.</summary>
         internal long Version;
         private readonly Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation> _dirtyCells =
             new Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation>();
