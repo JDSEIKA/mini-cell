@@ -1557,7 +1557,7 @@ namespace CalcRapido
                 string text = labels != null && i < labels.Count ? labels[i] : "";
                 if (text.Length > 15) text = text.Substring(0, 14) + "…";
                 text += " " + (values[i] / total * 100).ToString("0",
-                    CultureInfo.GetCultureInfo("es-CO")) + "%";
+                    CultureInfo.CurrentCulture) + "%";
                 g.DrawString(text, font, brush,
                     new PointF(area.X + area.Width * 0.42f, y + Math.Max(0, (rowH - font.Height) / 2)));
             }
@@ -1596,7 +1596,7 @@ namespace CalcRapido
                 string text = labels[i] ?? "";
                 if (text.Length > 16) text = text.Substring(0, 15) + "…";
                 text += " " + (values[i] / total * 100).ToString("0",
-                    CultureInfo.GetCultureInfo("es-CO")) + "%";
+                    CultureInfo.CurrentCulture) + "%";
                 SizeF sz = g.MeasureString(text, font);
                 if (outside)
                 {
@@ -1669,7 +1669,7 @@ namespace CalcRapido
                         float ly = pie.Y + pie.Height / 2 + (float)Math.Sin(angle) * rr;
                         string label = labels[i] ?? "";
                         if (label.Length > 18) label = label.Substring(0, 17) + "…";
-                        label += " " + (vals[i] / total * 100).ToString("0", CultureInfo.GetCultureInfo("es-CO")) + "%";
+                        label += " " + (vals[i] / total * 100).ToString("0", CultureInfo.CurrentCulture) + "%";
                         SizeF sz = g.MeasureString(label, labelFont);
                         lx -= sz.Width / 2;
                         ly -= sz.Height / 2;

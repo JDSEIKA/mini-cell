@@ -569,7 +569,7 @@ namespace CalcRapido
             {
                 if (_updatingFont || _fontSize.SelectedItem == null) return;
                 float f;
-                if (float.TryParse(_fontSize.SelectedItem.ToString(), NumberStyles.Float, CultureInfo.GetCultureInfo("es-CO"), out f) ||
+                if (float.TryParse(_fontSize.SelectedItem.ToString(), NumberStyles.Float, CultureInfo.CurrentCulture, out f) ||
                     float.TryParse(_fontSize.SelectedItem.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out f))
                 {
                     if (FontSizeSelected != null) FontSizeSelected(f);
@@ -795,7 +795,7 @@ namespace CalcRapido
         public void SetFontSizeValue(float size)
         {
             if (_fontSize == null) return;
-            string s = size.ToString("0.#", CultureInfo.GetCultureInfo("es-CO"));
+            string s = size.ToString("0.#", CultureInfo.CurrentCulture);
             _updatingFont = true;
             if (!_fontSize.Items.Contains(s)) _fontSize.Items.Add(s);
             _fontSize.SelectedItem = s;
@@ -860,7 +860,7 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.39\r\n" +
+                "Mini Excel · Beta 0.0.40\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +

@@ -820,15 +820,15 @@ namespace CalcRapido
 
     public static class NumberFormatter
     {
-        public static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-CO");
+        public static CultureInfo Culture { get { return CultureInfo.CurrentCulture; } }
 
         public static string FormatGeneral(double d)
         {
             if (double.IsNaN(d) || double.IsInfinity(d)) return Errors.Num;
             double a = Math.Abs(d);
             if (a != 0 && (a >= 1e12 || a < 1e-9))
-                return d.ToString("0.#####E+00", Es).Replace("E+", "E+").Replace("E-", "E-");
-            string s = d.ToString("0.##########", Es);
+                return d.ToString("0.#####E+00", Culture).Replace("E+", "E+").Replace("E-", "E-");
+            string s = d.ToString("0.##########", Culture);
             if (s == "-0") s = "0";
             return s;
         }
@@ -937,7 +937,7 @@ namespace CalcRapido
         {
             try
             {
-                string s = d.ToString(fmt, Es);
+                string s = d.ToString(fmt, Culture);
                 if (s == "-0") s = "0";
                 return s;
             }
@@ -953,7 +953,7 @@ namespace CalcRapido
             try
             {
                 DateTime dt = DateTime.FromOADate(serial + dateOffset);
-                return timeOnly ? dt.ToString("HH:mm:ss", Es) : dt.ToString("dd/MM/yyyy", Es);
+                return timeOnly ? dt.ToString("HH:mm:ss", Culture) : dt.ToString("dd/MM/yyyy", Culture);
             }
             catch
             {
@@ -978,8 +978,6 @@ namespace CalcRapido
 
     public static class ExcelNumberFormat
     {
-        private static readonly CultureInfo Es = CultureInfo.GetCultureInfo("es-CO");
-
         public static string Format(double value, string code, double dateOffset)
         {
             if (string.IsNullOrEmpty(code)) return NumberFormatter.FormatGeneral(value);
@@ -1092,13 +1090,13 @@ namespace CalcRapido
                 {
                     string datePattern = DatePattern(code.Substring(0, split), false);
                     string timePattern = DatePattern(code.Substring(split + 1), true);
-                    try { return dt.ToString(datePattern, Es) + " " + dt.ToString(timePattern, Es); }
+                    try { return dt.ToString(datePattern, CultureInfo.CurrentCulture) + " " + dt.ToString(timePattern, CultureInfo.CurrentCulture); }
                     catch { }
                 }
             }
             string pattern = DatePattern(code, !hasDate && hasTime);
-            try { return dt.ToString(pattern, Es); }
-            catch { return dt.ToString("dd/MM/yyyy", Es); }
+            try { return dt.ToString(pattern, CultureInfo.CurrentCulture); }
+            catch { return dt.ToString("dd/MM/yyyy", CultureInfo.CurrentCulture); }
         }
 
         private static string DatePattern(string code, bool timeOnly)
@@ -1223,7 +1221,7 @@ namespace CalcRapido
             }
             try
             {
-                string result = value.ToString(pattern, Es);
+                string result = value.ToString(pattern, CultureInfo.CurrentCulture);
                 if (addSign && value < 0 && result.Length > 0 && result[0] != '-') result = "-" + result;
                 return result;
             }
