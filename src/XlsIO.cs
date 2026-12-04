@@ -850,19 +850,19 @@ namespace CalcRapido
                 if (fontIndex >= 0 && fontIndex < ctx.Fonts.Count) ApplyFont(st, ctx.Fonts[fontIndex], ctx);
                 int aln = xf[6];
                 int horz = aln & 0x07;
-                if (horz == 1) st.Align = 0;
-                else if (horz == 2) st.Align = 1;
-                else if (horz == 3) st.Align = 2;
+                if (horz == 1) st.SetAlign(0);
+                else if (horz == 2) st.SetAlign(1);
+                else if (horz == 3) st.SetAlign(2);
                 uint brd1 = U32(xf, 10);
                 uint brd2 = U32(xf, 14);
                 int pattern = (int)((brd2 >> 26) & 0x3F);
                 int fore = U16(xf, 18) & 0x7F;
                 if (pattern != 0 && fore >= 0 && fore < ctx.Palette.Length)
-                    st.FillColor = Color.FromArgb(unchecked((int)0xFF000000) | (ctx.Palette[fore] & 0xFFFFFF));
-                if ((brd1 & 0x0F) != 0) st.Borders |= BorderFlags.Left;
-                if ((brd1 & 0xF0) != 0) st.Borders |= BorderFlags.Right;
-                if ((brd1 & 0x0F00) != 0) st.Borders |= BorderFlags.Top;
-                if ((brd1 & 0xF000) != 0) st.Borders |= BorderFlags.Bottom;
+                    st.SetFillColor(Color.FromArgb(unchecked((int)0xFF000000) | (ctx.Palette[fore] & 0xFFFFFF)));
+                if ((brd1 & 0x0F) != 0) st.SetBorders(st.Borders | BorderFlags.Left);
+                if ((brd1 & 0xF0) != 0) st.SetBorders(st.Borders | BorderFlags.Right);
+                if ((brd1 & 0x0F00) != 0) st.SetBorders(st.Borders | BorderFlags.Top);
+                if ((brd1 & 0xF000) != 0) st.SetBorders(st.Borders | BorderFlags.Bottom);
                 ctx.Styles[i] = st;
             }
         }
@@ -882,19 +882,19 @@ namespace CalcRapido
         {
             if (font.Length < 16) return;
             int height = U16(font, 0);
-            if (height > 0) st.FontSize = Math.Max(6, Math.Min(72, height / 20f));
+            if (height > 0) st.SetFontSize(Math.Max(6, Math.Min(72, height / 20f)));
             int grbit = U16(font, 2);
-            st.Bold = (grbit & 1) != 0;
-            st.Italic = (grbit & 2) != 0;
-            st.Underline = font[10] != 0;
+            st.SetBold((grbit & 1) != 0);
+            st.SetItalic((grbit & 2) != 0);
+            st.SetUnderline(font[10] != 0);
             int color = U16(font, 4);
             if (color >= 0 && color < ctx.Palette.Length)
-                st.FontColor = Color.FromArgb(unchecked((int)0xFF000000) | (ctx.Palette[color] & 0xFFFFFF));
+                st.SetFontColor(Color.FromArgb(unchecked((int)0xFF000000) | (ctx.Palette[color] & 0xFFFFFF)));
             int cch = font[14];
             int flags = font[15];
             int p = 16;
             string name = ReadChars(font, ref p, cch, (flags & 1) != 0);
-            if (!string.IsNullOrEmpty(name)) st.FontName = name;
+            if (!string.IsNullOrEmpty(name)) st.SetFontName(name);
         }
 
         private static int[] DefaultPalette()

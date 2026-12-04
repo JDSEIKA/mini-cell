@@ -2057,17 +2057,17 @@ namespace CalcRapido
                 return CellValue.FromText(ExcelNumberFormat.Format(d, fmt, EvalUtil.DateOffset(ctx)));
             if (lower.IndexOf("hh:") >= 0 || lower.IndexOf("mm:") >= 0)
             {
-                st.Format = NumberFormatKind.Time;
+                st.SetFormatValue(NumberFormatKind.Time);
                 return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st, EvalUtil.DateOffset(ctx)));
             }
             int decimals = 0;
             int dot = lower.LastIndexOf('.');
             if (dot >= 0)
                 for (int i = dot + 1; i < lower.Length && (lower[i] == '0' || lower[i] == '#'); i++) decimals++;
-            st.Decimals = decimals;
-            if (lower.IndexOf('%') >= 0) st.Format = NumberFormatKind.Percent;
-            else if (lower.IndexOf('$') >= 0) st.Format = NumberFormatKind.Currency;
-            else if (lower.IndexOf('#') >= 0 || lower.IndexOf('0') >= 0) st.Format = NumberFormatKind.Number;
+            st.SetDecimalsValue(decimals);
+            if (lower.IndexOf('%') >= 0) st.SetFormatValue(NumberFormatKind.Percent);
+            else if (lower.IndexOf('$') >= 0) st.SetFormatValue(NumberFormatKind.Currency);
+            else if (lower.IndexOf('#') >= 0 || lower.IndexOf('0') >= 0) st.SetFormatValue(NumberFormatKind.Number);
             else return CellValue.FromText(NumberFormatter.FormatGeneral(d));
             return CellValue.FromText(NumberFormatter.Format(CellValue.FromNumber(d), st, EvalUtil.DateOffset(ctx)));
         }

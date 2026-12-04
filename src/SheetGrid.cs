@@ -1631,8 +1631,8 @@ namespace CalcRapido
                     Sheet.SetNumber(r, c, serial);
                     Cell cell = Sheet.GetCell(r, c);
                     CellStyle style = cell == null ? new CellStyle() : cell.EffectiveStyle.Clone();
-                    style.Format = timeOnly ? NumberFormatKind.Time : NumberFormatKind.Date;
-                    style.CustomFormat = null;
+                    style.SetFormatValue(timeOnly ? NumberFormatKind.Time : NumberFormatKind.Date);
+                    style.SetCustomFormat(null);
                     Sheet.SetStyle(r, c, style);
                 }
             OnChanged();

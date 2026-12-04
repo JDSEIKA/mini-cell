@@ -114,7 +114,7 @@ public static class GridLogicTest
             Set(s2, "A2", "9");
             grid.Attach(wb2, 0);
             grid.SelectRange(0, 0, 0, 0);
-            grid.ApplyStyle(delegate(CellStyle st) { st.Bold = true; st.FillColor = System.Drawing.Color.Yellow; });
+            grid.ApplyStyle(delegate(CellStyle st) { st.SetBold(true); st.SetFillColor(System.Drawing.Color.Yellow); });
             Check("formato negrita", "True", s2.GetCell(0, 0).EffectiveStyle.Bold.ToString());
             Check("formato relleno", "-256", s2.GetCell(0, 0).EffectiveStyle.FillColor.ToArgb().ToString());
 

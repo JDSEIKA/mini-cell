@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.44**
+> **Mini Excel Beta 0.0.45**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,12 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.45
+
+- `CellStyle` usa setters privados; la edición pasa por métodos internos (`SetBold`, `SetFillColor`, etc.).
+- La UI, XLSX, XLS, ODS y las pruebas se actualizaron a esa API.
+- `CellStyle.Default` sigue siendo inmutable.
 
 ## Novedades de la Beta 0.0.44
 

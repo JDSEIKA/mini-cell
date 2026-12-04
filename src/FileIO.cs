@@ -244,24 +244,24 @@ namespace CalcRapido
         {
             CellStyle s = new CellStyle();
             int flags = r.ReadByte();
-            s.Bold = (flags & 1) != 0;
-            s.Italic = (flags & 2) != 0;
-            s.Underline = (flags & 4) != 0;
-            s.WrapText = (flags & 8) != 0;
-            s.Align = r.ReadSByte();
-            if (s.Align < -1 || s.Align > 2) s.Align = -1;
-            s.Format = (NumberFormatKind)r.ReadByte();
-            if ((int)s.Format < 0 || (int)s.Format > 7) s.Format = NumberFormatKind.General;
-            s.Decimals = r.ReadByte();
-            s.FontSize = r.ReadSingle();
-            if (s.FontSize < 6 || s.FontSize > 72) s.FontSize = 10;
-            s.FontColor = Color.FromArgb(r.ReadInt32());
+            s.SetBold((flags & 1) != 0);
+            s.SetItalic((flags & 2) != 0);
+            s.SetUnderline((flags & 4) != 0);
+            s.SetWrapText((flags & 8) != 0);
+            s.SetAlign(r.ReadSByte());
+            if (s.Align < -1 || s.Align > 2) s.SetAlign(-1);
+            s.SetFormatValue((NumberFormatKind)r.ReadByte());
+            if ((int)s.Format < 0 || (int)s.Format > 7) s.SetFormatValue(NumberFormatKind.General);
+            s.SetDecimalsValue(r.ReadByte());
+            s.SetFontSize(r.ReadSingle());
+            if (s.FontSize < 6 || s.FontSize > 72) s.SetFontSize(10);
+            s.SetFontColor(Color.FromArgb(r.ReadInt32()));
             int fill = r.ReadInt32();
-            s.FillColor = fill == 0 ? Color.Empty : Color.FromArgb(fill);
-            s.Borders = (BorderFlags)r.ReadByte();
-            s.FontName = ReadBoundedString(r, 1024);
-            if (string.IsNullOrEmpty(s.FontName)) s.FontName = "Segoe UI";
-            if (version >= 2) s.CustomFormat = ReadBoundedString(r, 8192);
+            s.SetFillColor(fill == 0 ? Color.Empty : Color.FromArgb(fill));
+            s.SetBorders((BorderFlags)r.ReadByte());
+            s.SetFontName(ReadBoundedString(r, 1024));
+            if (string.IsNullOrEmpty(s.FontName)) s.SetFontName("Segoe UI");
+            if (version >= 2) s.SetCustomFormat(ReadBoundedString(r, 8192));
             return s;
         }
 

@@ -336,8 +336,8 @@ namespace CalcRapido
                 Workbook wb = Book();
                 Sheet s = wb.Sheets[0];
                 CellStyle style = new CellStyle();
-                style.Bold = true;
-                style.Format = NumberFormatKind.Date;
+                style.SetBold(true);
+                style.SetFormatValue(NumberFormatKind.Date);
                 s.SetInput(0, 0, "15/03/2020");
                 s.SetStyle(0, 0, style);
                 FileIO.SaveNative(wb, crb);
@@ -486,9 +486,9 @@ namespace CalcRapido
                 Set(s, "A2", "10");
                 Set(s, "B1", "=A2*2");
                 CellStyle st = new CellStyle();
-                st.Bold = true;
-                st.Format = NumberFormatKind.Currency;
-                st.FillColor = System.Drawing.Color.FromArgb(255, 240, 200);
+                st.SetBold(true);
+                st.SetFormatValue(NumberFormatKind.Currency);
+                st.SetFillColor(System.Drawing.Color.FromArgb(255, 240, 200));
                 s.SetStyle(1, 1, st);
                 s.SetColWidth(0, 160);
                 wb.AddSheet("Otra");
@@ -1050,7 +1050,7 @@ namespace CalcRapido
             wb.Date1904 = true;
             Sheet s = wb.Sheets[0];
             CellStyle date = new CellStyle();
-            date.Format = NumberFormatKind.Date;
+            date.SetFormatValue(NumberFormatKind.Date);
             // En un libro de 1904 el serial 0 es el 1/1/1904 (no 1462).
             s.SetNumber(0, 0, 0);
             s.SetStyle(0, 0, date);
@@ -1133,7 +1133,7 @@ namespace CalcRapido
 
             Workbook wb4 = Book();
             Sheet s4 = wb4.Sheets[0];
-            CellStyle bold = new CellStyle(); bold.Bold = true;
+            CellStyle bold = new CellStyle(); bold.SetBold(true);
             s4.SetTextLiteral(0, 0, "Nombre"); s4.SetTextLiteral(0, 1, "Ciudad");
             s4.SetStyle(0, 0, bold); s4.SetStyle(0, 1, bold);
             s4.SetTextLiteral(1, 0, "Ana"); s4.SetTextLiteral(1, 1, "Bogotá");
@@ -1654,11 +1654,11 @@ namespace CalcRapido
         private static void TestFormatting()
         {
             CellValue v = CellValue.FromNumber(1234.5);
-            CellStyle c = new CellStyle(); c.Format = NumberFormatKind.Currency; c.Decimals = 2;
+            CellStyle c = new CellStyle(); c.SetFormatValue(NumberFormatKind.Currency); c.SetDecimalsValue(2);
             Check("moneda", "$ 1.234,50", NumberFormatter.Format(v, c, 0.0));
-            c = new CellStyle(); c.Format = NumberFormatKind.Percent; c.Decimals = 1;
+            c = new CellStyle(); c.SetFormatValue(NumberFormatKind.Percent); c.SetDecimalsValue(1);
             Check("porcentaje", "50,0%", NumberFormatter.Format(CellValue.FromNumber(0.5), c, 0.0));
-            c = new CellStyle(); c.Format = NumberFormatKind.Number; c.Decimals = 0;
+            c = new CellStyle(); c.SetFormatValue(NumberFormatKind.Number); c.SetDecimalsValue(0);
             Check("miles", "12.346", NumberFormatter.Format(CellValue.FromNumber(12345.6), c, 0.0));
         }
     }

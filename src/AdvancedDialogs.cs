@@ -356,7 +356,7 @@ namespace CalcRapido
                 default: Kind = "beginsWith"; Operator = "beginsWith"; break;
             }
             CellStyle style = new CellStyle();
-            style.FillColor = _fillColor;
+            style.SetFillColor(_fillColor);
             Style = style;
         }
     }

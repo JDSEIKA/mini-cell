@@ -699,11 +699,11 @@ namespace CalcRapido
                 if (align != null)
                 {
                     string h = Attr(align, "horizontal");
-                    if (string.Equals(h, "left", StringComparison.OrdinalIgnoreCase)) st.Align = 0;
-                    else if (string.Equals(h, "center", StringComparison.OrdinalIgnoreCase)) st.Align = 1;
-                    else if (string.Equals(h, "right", StringComparison.OrdinalIgnoreCase)) st.Align = 2;
-                    st.WrapText = string.Equals(Attr(align, "wrapText"), "1", StringComparison.OrdinalIgnoreCase) ||
-                                  string.Equals(Attr(align, "wrapText"), "true", StringComparison.OrdinalIgnoreCase);
+                    if (string.Equals(h, "left", StringComparison.OrdinalIgnoreCase)) st.SetAlign(0);
+                    else if (string.Equals(h, "center", StringComparison.OrdinalIgnoreCase)) st.SetAlign(1);
+                    else if (string.Equals(h, "right", StringComparison.OrdinalIgnoreCase)) st.SetAlign(2);
+                    st.SetWrapText(string.Equals(Attr(align, "wrapText"), "1", StringComparison.OrdinalIgnoreCase) ||
+                                  string.Equals(Attr(align, "wrapText"), "true", StringComparison.OrdinalIgnoreCase));
                 }
                 result.Add(st);
             }
@@ -730,7 +730,7 @@ namespace CalcRapido
                         XElement bg = FirstDescendant(fill, "bgColor");
                         if (bg == null) bg = FirstDescendant(fill, "fgColor");
                         Color fillColor = ResolveColor(bg, theme);
-                        if (!fillColor.IsEmpty) st.FillColor = fillColor;
+                        if (!fillColor.IsEmpty) st.SetFillColor(fillColor);
                     }
                 }
                 XElement border = FirstDescendant(dxf, "border");
@@ -775,17 +775,17 @@ namespace CalcRapido
 
         internal static void ApplyNumberFormat(CellStyle st, string code)
         {
-            if (string.IsNullOrEmpty(code)) { st.Format = NumberFormatKind.General; return; }
+            if (string.IsNullOrEmpty(code)) { st.SetFormatValue(NumberFormatKind.General); return; }
             string rawCode = code;
             string classification = StripBrackets(code);
             string lower = classification.ToLowerInvariant();
             if (lower == "general" || lower.IndexOf("general", StringComparison.Ordinal) >= 0)
             {
-                st.Format = NumberFormatKind.General;
-                st.CustomFormat = null;
+                st.SetFormatValue(NumberFormatKind.General);
+                st.SetCustomFormat(null);
                 return;
             }
-            st.CustomFormat = rawCode;
+            st.SetCustomFormat(rawCode);
             bool hasNumericPlaceholder = lower.IndexOf('0') >= 0 || lower.IndexOf('#') >= 0;
             bool hasDate = lower.IndexOf("yy", StringComparison.Ordinal) >= 0 ||
                            lower.IndexOf("dd", StringComparison.Ordinal) >= 0 ||
@@ -800,20 +800,20 @@ namespace CalcRapido
             // hay ningún componente de fecha u hora.
             if (lower.IndexOf('@') >= 0 && !hasNumericPlaceholder && !hasDate && !hasTime)
             {
-                st.Format = NumberFormatKind.Text;
+                st.SetFormatValue(NumberFormatKind.Text);
                 return;
             }
             int decimals = CountDecimals(classification);
-            st.Decimals = decimals;
-            if (lower.IndexOf('%') >= 0) st.Format = NumberFormatKind.Percent;
+            st.SetDecimalsValue(decimals);
+            if (lower.IndexOf('%') >= 0) st.SetFormatValue(NumberFormatKind.Percent);
             else if (lower.IndexOf('$') >= 0 || lower.IndexOf('\u20AC') >= 0 || lower.IndexOf('\u00A3') >= 0)
-                st.Format = NumberFormatKind.Currency;
+                st.SetFormatValue(NumberFormatKind.Currency);
             else
             {
-                if (hasDate) st.Format = NumberFormatKind.Date;
-                else if (hasTime) st.Format = NumberFormatKind.Time;
-                else if (lower.IndexOf('0') >= 0 || lower.IndexOf('#') >= 0) st.Format = NumberFormatKind.Number;
-                else st.Format = NumberFormatKind.General;
+                if (hasDate) st.SetFormatValue(NumberFormatKind.Date);
+                else if (hasTime) st.SetFormatValue(NumberFormatKind.Time);
+                else if (lower.IndexOf('0') >= 0 || lower.IndexOf('#') >= 0) st.SetFormatValue(NumberFormatKind.Number);
+                else st.SetFormatValue(NumberFormatKind.General);
             }
             bool complex = rawCode.IndexOf('"') >= 0 || rawCode.IndexOf(';') >= 0 ||
                            rawCode.IndexOf('\\') >= 0 || rawCode.IndexOf('_') >= 0 ||
@@ -821,7 +821,7 @@ namespace CalcRapido
                            rawCode.IndexOf("E+", StringComparison.OrdinalIgnoreCase) >= 0 ||
                            rawCode.IndexOf("E-", StringComparison.OrdinalIgnoreCase) >= 0;
             if (st.Format == NumberFormatKind.Date && lower.IndexOf('h') >= 0) complex = true;
-            if (complex && st.Format != NumberFormatKind.Text) st.Format = NumberFormatKind.Custom;
+            if (complex && st.Format != NumberFormatKind.Text) st.SetFormatValue(NumberFormatKind.Custom);
         }
 
         private static string StripBrackets(string code)
@@ -882,23 +882,23 @@ namespace CalcRapido
         private static void ApplyFont(CellStyle st, XElement font, ThemeColors theme)
         {
             if (font == null) return;
-            st.Bold = HasOn(font, "b");
-            st.Italic = HasOn(font, "i");
-            st.Underline = HasOn(font, "u");
+            st.SetBold(HasOn(font, "b"));
+            st.SetItalic(HasOn(font, "i"));
+            st.SetUnderline(HasOn(font, "u"));
             XElement sz = FirstDescendant(font, "sz");
             if (sz != null)
             {
                 float f;
                 if (float.TryParse(Attr(sz, "val"), NumberStyles.Float, CultureInfo.InvariantCulture, out f) && f >= 6 && f <= 72)
-                    st.FontSize = f;
+                    st.SetFontSize(f);
             }
             XElement name = FirstDescendant(font, "name");
-            if (name != null && !string.IsNullOrEmpty(Attr(name, "val"))) st.FontName = Attr(name, "val");
+            if (name != null && !string.IsNullOrEmpty(Attr(name, "val"))) st.SetFontName(Attr(name, "val"));
             XElement color = FirstDescendant(font, "color");
             if (color != null)
             {
                 Color c = ResolveColor(color, theme);
-                if (!c.IsEmpty) st.FontColor = c;
+                if (!c.IsEmpty) st.SetFontColor(c);
             }
         }
 
@@ -916,17 +916,17 @@ namespace CalcRapido
             if (fg != null)
             {
                 Color c = ResolveColor(fg, theme);
-                if (!c.IsEmpty) st.FillColor = c;
+                if (!c.IsEmpty) st.SetFillColor(c);
             }
         }
 
         private static void ApplyBorder(CellStyle st, XElement border)
         {
             if (border == null) return;
-            if (HasBorderSide(border, "left")) st.Borders |= BorderFlags.Left;
-            if (HasBorderSide(border, "top")) st.Borders |= BorderFlags.Top;
-            if (HasBorderSide(border, "right")) st.Borders |= BorderFlags.Right;
-            if (HasBorderSide(border, "bottom")) st.Borders |= BorderFlags.Bottom;
+            if (HasBorderSide(border, "left")) st.SetBorders(st.Borders | BorderFlags.Left);
+            if (HasBorderSide(border, "top")) st.SetBorders(st.Borders | BorderFlags.Top);
+            if (HasBorderSide(border, "right")) st.SetBorders(st.Borders | BorderFlags.Right);
+            if (HasBorderSide(border, "bottom")) st.SetBorders(st.Borders | BorderFlags.Bottom);
         }
 
         private static bool HasBorderSide(XElement border, string name)
@@ -1354,7 +1354,7 @@ namespace CalcRapido
                         if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
                         sheet.SetNumber(rec.Row, rec.Col, serial);
                         CellStyle dateStyle = new CellStyle();
-                        dateStyle.Format = NumberFormatKind.Date;
+                        dateStyle.SetFormatValue(NumberFormatKind.Date);
                         sheet.SetStyle(rec.Row, rec.Col, dateStyle);
                         rec.ForceDateStyle = true;
                     }

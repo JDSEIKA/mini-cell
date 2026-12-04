@@ -248,25 +248,39 @@ namespace CalcRapido
         private string _fontName, _customFormat;
         private bool _readOnly;
 
-        public bool Bold { get { return _bold; } internal set { Set(ref _bold, value); } }
-        public bool Italic { get { return _italic; } internal set { Set(ref _italic, value); } }
-        public bool Underline { get { return _underline; } internal set { Set(ref _underline, value); } }
-        public bool WrapText { get { return _wrapText; } internal set { Set(ref _wrapText, value); } }
-        public int Align { get { return _align; } internal set { Set(ref _align, value); } }
-        public NumberFormatKind Format { get { return _format; } internal set { Set(ref _format, value); } }
-        public int Decimals { get { return _decimals; } internal set { Set(ref _decimals, value); } }
-        public Color FontColor { get { return _fontColor; } internal set { Set(ref _fontColor, value); } }
-        public Color FillColor { get { return _fillColor; } internal set { Set(ref _fillColor, value); } }
-        public BorderFlags Borders { get { return _borders; } internal set { Set(ref _borders, value); } }
-        public float FontSize { get { return _fontSize; } internal set { Set(ref _fontSize, value); } }
-        public string FontName { get { return _fontName; } internal set { Set(ref _fontName, value); } }
-        public string CustomFormat { get { return _customFormat; } internal set { Set(ref _customFormat, value); } }
+        public bool Bold { get { return _bold; } private set { Set(ref _bold, value); } }
+        public bool Italic { get { return _italic; } private set { Set(ref _italic, value); } }
+        public bool Underline { get { return _underline; } private set { Set(ref _underline, value); } }
+        public bool WrapText { get { return _wrapText; } private set { Set(ref _wrapText, value); } }
+        public int Align { get { return _align; } private set { Set(ref _align, value); } }
+        public NumberFormatKind Format { get { return _format; } private set { Set(ref _format, value); } }
+        public int Decimals { get { return _decimals; } private set { Set(ref _decimals, value); } }
+        public Color FontColor { get { return _fontColor; } private set { Set(ref _fontColor, value); } }
+        public Color FillColor { get { return _fillColor; } private set { Set(ref _fillColor, value); } }
+        public BorderFlags Borders { get { return _borders; } private set { Set(ref _borders, value); } }
+        public float FontSize { get { return _fontSize; } private set { Set(ref _fontSize, value); } }
+        public string FontName { get { return _fontName; } private set { Set(ref _fontName, value); } }
+        public string CustomFormat { get { return _customFormat; } private set { Set(ref _customFormat, value); } }
 
         private void Set<T>(ref T field, T value)
         {
             if (_readOnly) throw new InvalidOperationException("El estilo por defecto es de solo lectura.");
             field = value;
         }
+
+        internal void SetBold(bool value) { Bold = value; }
+        internal void SetItalic(bool value) { Italic = value; }
+        internal void SetUnderline(bool value) { Underline = value; }
+        internal void SetWrapText(bool value) { WrapText = value; }
+        internal void SetAlign(int value) { Align = value; }
+        internal void SetFormatValue(NumberFormatKind value) { Format = value; }
+        internal void SetDecimalsValue(int value) { Decimals = value; }
+        internal void SetFontColor(Color value) { FontColor = value; }
+        internal void SetFillColor(Color value) { FillColor = value; }
+        internal void SetBorders(BorderFlags value) { Borders = value; }
+        internal void SetFontSize(float value) { FontSize = value; }
+        internal void SetFontName(string value) { FontName = value; }
+        internal void SetCustomFormat(string value) { CustomFormat = value; }
 
         internal static readonly CellStyle Default = CreateDefault();
 
@@ -280,11 +294,11 @@ namespace CalcRapido
         public CellStyle Clone()
         {
             CellStyle s = new CellStyle();
-            s.Bold = Bold; s.Italic = Italic; s.Underline = Underline;
-            s.WrapText = WrapText;
-            s.Align = Align; s.Format = Format; s.Decimals = Decimals;
-            s.FontColor = FontColor; s.FillColor = FillColor; s.Borders = Borders;
-            s.FontSize = FontSize; s.FontName = FontName; s.CustomFormat = CustomFormat;
+            s.SetBold(Bold); s.SetItalic(Italic); s.SetUnderline(Underline);
+            s.SetWrapText(WrapText);
+            s.SetAlign(Align); s.SetFormatValue(Format); s.SetDecimalsValue(Decimals);
+            s.SetFontColor(FontColor); s.SetFillColor(FillColor); s.SetBorders(Borders);
+            s.SetFontSize(FontSize); s.SetFontName(FontName); s.SetCustomFormat(CustomFormat);
             return s;
         }
 
@@ -639,7 +653,7 @@ namespace CalcRapido
                     if (Style == null) Style = new CellStyle();
                     if (Style.Format == NumberFormatKind.General)
                     {
-                        Style.Format = NumberFormatKind.Date;
+                        Style.SetFormatValue(NumberFormatKind.Date);
                         StyleDirty = true;
                     }
                 }
@@ -661,8 +675,8 @@ namespace CalcRapido
                     if (Style == null) Style = new CellStyle();
                     if (Style.Format == NumberFormatKind.General)
                     {
-                        Style.Format = NumberFormatKind.Percent;
-                        Style.Decimals = PercentDecimals(trimmed);
+                        Style.SetFormatValue(NumberFormatKind.Percent);
+                        Style.SetDecimalsValue(PercentDecimals(trimmed));
                         StyleDirty = true;
                     }
                 }
@@ -1520,7 +1534,7 @@ namespace CalcRapido
             if (c.Style == null) c.SetStyleInternal(new CellStyle());
             if (c.Style.Format == NumberFormatKind.General)
             {
-                c.Style.Format = kind;
+                c.Style.SetFormatValue(kind);
                 c.SetStyleDirty(true);
             }
         }

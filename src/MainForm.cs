@@ -292,12 +292,12 @@ namespace CalcRapido
             _ribbon.FontSizeSelected += delegate(float size)
             {
                 float s = Math.Max(6f, Math.Min(72f, size));
-                _grid.ApplyStyle(delegate(CellStyle st) { st.FontSize = s; });
+                _grid.ApplyStyle(delegate(CellStyle st) { st.SetFontSize(s); });
             };
             _ribbon.FontNameSelected += delegate(string name)
             {
                 if (string.IsNullOrEmpty(name)) return;
-                _grid.ApplyStyle(delegate(CellStyle st) { st.FontName = name; });
+                _grid.ApplyStyle(delegate(CellStyle st) { st.SetFontName(name); });
             };
 
             Controls.Add(_grid);
@@ -1809,8 +1809,8 @@ namespace CalcRapido
                 if (cp.ShowDialog(this) == DialogResult.OK && cp.Accepted)
                 {
                     Color color = cp.SelectedColor;
-                    if (fill) _grid.ApplyStyle(delegate(CellStyle st) { st.FillColor = color; });
-                    else _grid.ApplyStyle(delegate(CellStyle st) { st.FontColor = color.IsEmpty ? Color.Black : color; });
+                    if (fill) _grid.ApplyStyle(delegate(CellStyle st) { st.SetFillColor(color); });
+                    else _grid.ApplyStyle(delegate(CellStyle st) { st.SetFontColor(color.IsEmpty ? Color.Black : color); });
                 }
             }
         }
@@ -1818,11 +1818,11 @@ namespace CalcRapido
         private void ShowBordersMenu()
         {
             ContextMenuStrip m = UiFactory.CreateMenu();
-            m.Items.Add(UiFactory.Item("Todos los bordes", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.Borders = BorderFlags.All; }); }));
-            m.Items.Add(UiFactory.Item("Borde inferior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.Borders = BorderFlags.Bottom; }); }));
-            m.Items.Add(UiFactory.Item("Borde superior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.Borders = BorderFlags.Top; }); }));
+            m.Items.Add(UiFactory.Item("Todos los bordes", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.All); }); }));
+            m.Items.Add(UiFactory.Item("Borde inferior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.Bottom); }); }));
+            m.Items.Add(UiFactory.Item("Borde superior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.Top); }); }));
             m.Items.Add(UiFactory.Separator());
-            m.Items.Add(UiFactory.Item("Sin bordes", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.Borders = BorderFlags.None; }); }));
+            m.Items.Add(UiFactory.Item("Sin bordes", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.None); }); }));
             m.Show(Cursor.Position);
         }
 
@@ -1840,17 +1840,17 @@ namespace CalcRapido
 
         private static void CopyStyle(CellStyle src, CellStyle dst)
         {
-            dst.Bold = src.Bold;
-            dst.Italic = src.Italic;
-            dst.Underline = src.Underline;
-            dst.Align = src.Align;
-            dst.Format = src.Format;
-            dst.Decimals = src.Decimals;
-            dst.FontColor = src.FontColor;
-            dst.FillColor = src.FillColor;
-            dst.Borders = src.Borders;
-            dst.FontSize = src.FontSize;
-            dst.FontName = src.FontName;
+            dst.SetBold(src.Bold);
+            dst.SetItalic(src.Italic);
+            dst.SetUnderline(src.Underline);
+            dst.SetAlign(src.Align);
+            dst.SetFormatValue(src.Format);
+            dst.SetDecimalsValue(src.Decimals);
+            dst.SetFontColor(src.FontColor);
+            dst.SetFillColor(src.FillColor);
+            dst.SetBorders(src.Borders);
+            dst.SetFontSize(src.FontSize);
+            dst.SetFontName(src.FontName);
         }
 
         private void ShowGridContextMenu()
@@ -2006,33 +2006,33 @@ namespace CalcRapido
                 case "unfreeze": _grid.UnfreezePanes(); _dirty = true; UpdateTitle(); break;
                 case "fontgrow":
                     _grid.ApplyStyle(delegate(CellStyle st)
-                    { st.FontSize = Math.Min(72f, st.FontSize + 1f); });
+                    { st.SetFontSize(Math.Min(72f, st.FontSize + 1f)); });
                     break;
                 case "fontshrink":
                     _grid.ApplyStyle(delegate(CellStyle st)
-                    { st.FontSize = Math.Max(6f, st.FontSize - 1f); });
+                    { st.SetFontSize(Math.Max(6f, st.FontSize - 1f)); });
                     break;
                 case "bold":
                     {
                         bool value = !_grid.GetActiveStyle().Bold;
-                        _grid.ApplyStyle(delegate(CellStyle st) { st.Bold = value; });
+                        _grid.ApplyStyle(delegate(CellStyle st) { st.SetBold(value); });
                         break;
                     }
                 case "italic":
                     {
                         bool value = !_grid.GetActiveStyle().Italic;
-                        _grid.ApplyStyle(delegate(CellStyle st) { st.Italic = value; });
+                        _grid.ApplyStyle(delegate(CellStyle st) { st.SetItalic(value); });
                         break;
                     }
                 case "underline":
                     {
                         bool value = !_grid.GetActiveStyle().Underline;
-                        _grid.ApplyStyle(delegate(CellStyle st) { st.Underline = value; });
+                        _grid.ApplyStyle(delegate(CellStyle st) { st.SetUnderline(value); });
                         break;
                     }
-                case "alignleft": _grid.ApplyStyle(delegate(CellStyle st) { st.Align = 0; }); break;
-                case "aligncenter": _grid.ApplyStyle(delegate(CellStyle st) { st.Align = 1; }); break;
-                case "alignright": _grid.ApplyStyle(delegate(CellStyle st) { st.Align = 2; }); break;
+                case "alignleft": _grid.ApplyStyle(delegate(CellStyle st) { st.SetAlign(0); }); break;
+                case "aligncenter": _grid.ApplyStyle(delegate(CellStyle st) { st.SetAlign(1); }); break;
+                case "alignright": _grid.ApplyStyle(delegate(CellStyle st) { st.SetAlign(2); }); break;
                 case "currency":
                     _grid.ApplyStyle(delegate(CellStyle st)
                     {
@@ -2041,10 +2041,10 @@ namespace CalcRapido
                     });
                     break;
                 case "percent":
-                    _grid.ApplyStyle(delegate(CellStyle st) { st.SetFormat(NumberFormatKind.Percent); st.Decimals = 0; });
+                    _grid.ApplyStyle(delegate(CellStyle st) { st.SetFormat(NumberFormatKind.Percent); st.SetDecimalsValue(0); });
                     break;
                 case "comma":
-                    _grid.ApplyStyle(delegate(CellStyle st) { st.SetFormat(NumberFormatKind.Number); st.Decimals = 2; });
+                    _grid.ApplyStyle(delegate(CellStyle st) { st.SetFormat(NumberFormatKind.Number); st.SetDecimalsValue(2); });
                     break;
                 case "datefmt":
                     _grid.ApplyStyle(delegate(CellStyle st) { st.SetFormat(NumberFormatKind.Date); });

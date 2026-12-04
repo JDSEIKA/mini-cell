@@ -194,7 +194,7 @@ namespace CalcRapido
                     if (c != null)
                     {
                         CellStyle style = c.EffectiveStyle.Clone();
-                        style.Format = NumberFormatKind.Date;
+                        style.SetFormatValue(NumberFormatKind.Date);
                         sheet.SetStyle(row, col, style);
                     }
                     return;
@@ -210,7 +210,7 @@ namespace CalcRapido
                     if (c != null)
                     {
                         CellStyle style = c.EffectiveStyle.Clone();
-                        style.Format = NumberFormatKind.Time;
+                        style.SetFormatValue(NumberFormatKind.Time);
                         sheet.SetStyle(row, col, style);
                     }
                     return;

@@ -413,21 +413,21 @@ namespace CalcRapido
             _bold.Text = "Negrita";
             _bold.SetBounds(14, 22, 80, 20);
             _bold.Checked = _style.Bold;
-            _bold.CheckedChanged += delegate { _style.Bold = _bold.Checked; UpdatePreview(); };
+            _bold.CheckedChanged += delegate { _style.SetBold(_bold.Checked); UpdatePreview(); };
             fontBox.Controls.Add(_bold);
 
             _italic = new CheckBox();
             _italic.Text = "Cursiva";
             _italic.SetBounds(100, 22, 80, 20);
             _italic.Checked = _style.Italic;
-            _italic.CheckedChanged += delegate { _style.Italic = _italic.Checked; UpdatePreview(); };
+            _italic.CheckedChanged += delegate { _style.SetItalic(_italic.Checked); UpdatePreview(); };
             fontBox.Controls.Add(_italic);
 
             _underline = new CheckBox();
             _underline.Text = "Subrayado";
             _underline.SetBounds(184, 22, 94, 20);
             _underline.Checked = _style.Underline;
-            _underline.CheckedChanged += delegate { _style.Underline = _underline.Checked; UpdatePreview(); };
+            _underline.CheckedChanged += delegate { _style.SetUnderline(_underline.Checked); UpdatePreview(); };
             fontBox.Controls.Add(_underline);
 
             Label sizeLbl = new Label();
@@ -440,7 +440,7 @@ namespace CalcRapido
             _fontSize.Minimum = 6;
             _fontSize.Maximum = 72;
             _fontSize.Value = Math.Max(6, Math.Min(72, (decimal)_style.FontSize));
-            _fontSize.ValueChanged += delegate { _style.FontSize = (float)_fontSize.Value; UpdatePreview(); };
+            _fontSize.ValueChanged += delegate { _style.SetFontSize((float)_fontSize.Value); UpdatePreview(); };
             fontBox.Controls.Add(_fontSize);
 
             _fontColor = new Button();
@@ -467,7 +467,7 @@ namespace CalcRapido
             _align.SetBounds(112, 211, 120, 24);
             _align.Items.AddRange(new string[] { "General", "Izquierda", "Centro", "Derecha" });
             _align.SelectedIndex = Math.Max(0, Math.Min(3, _style.Align + 1));
-            _align.SelectedIndexChanged += delegate { _style.Align = _align.SelectedIndex - 1; UpdatePreview(); };
+            _align.SelectedIndexChanged += delegate { _style.SetAlign(_align.SelectedIndex - 1); UpdatePreview(); };
             Controls.Add(_align);
 
             Label bordLbl = new Label();
@@ -487,10 +487,10 @@ namespace CalcRapido
             {
                 switch (_borders.SelectedIndex)
                 {
-                    case 1: _style.Borders = BorderFlags.All; break;
-                    case 2: _style.Borders = BorderFlags.Bottom; break;
-                    case 3: _style.Borders = BorderFlags.Top; break;
-                    default: _style.Borders = BorderFlags.None; break;
+                    case 1: _style.SetBorders(BorderFlags.All); break;
+                    case 2: _style.SetBorders(BorderFlags.Bottom); break;
+                    case 3: _style.SetBorders(BorderFlags.Top); break;
+                    default: _style.SetBorders(BorderFlags.None); break;
                 }
                 UpdatePreview();
             };
@@ -534,12 +534,12 @@ namespace CalcRapido
             NumberFormatKind oldFormat = _style.Format;
             NumberFormatKind format = (NumberFormatKind)_category.SelectedIndex;
             if (oldFormat != format && format != NumberFormatKind.Custom)
-                _style.CustomFormat = null;
+                _style.SetCustomFormat(null);
             if (format == NumberFormatKind.Custom && string.IsNullOrEmpty(_style.CustomFormat))
-                _style.CustomFormat = _style.Decimals > 0
+                _style.SetCustomFormat(_style.Decimals > 0
                     ? "#,##0." + new string('0', _style.Decimals)
-                    : "#,##0";
-            _style.Format = format;
+                    : "#,##0");
+            _style.SetFormatValue(format);
             bool dec = _style.Format != NumberFormatKind.Date && _style.Format != NumberFormatKind.Time && _style.Format != NumberFormatKind.Text;
             _decimals.Enabled = dec;
             UpdatePreview();
@@ -560,8 +560,8 @@ namespace CalcRapido
                 cp.Location = new Point(Math.Min(p.X, scr.Right - cp.Width - 4), Math.Min(p.Y, scr.Bottom - cp.Height - 4));
                 if (cp.ShowDialog(this) == DialogResult.OK && cp.Accepted)
                 {
-                    if (fill) _style.FillColor = cp.SelectedColor;
-                    else _style.FontColor = cp.SelectedColor.IsEmpty ? Color.Black : cp.SelectedColor;
+                    if (fill) _style.SetFillColor(cp.SelectedColor);
+                    else _style.SetFontColor(cp.SelectedColor.IsEmpty ? Color.Black : cp.SelectedColor);
                     UpdateColorButtons();
                     UpdatePreview();
                 }
