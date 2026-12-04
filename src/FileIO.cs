@@ -196,7 +196,7 @@ namespace CalcRapido
             {
                 if (File.Exists(temp))
                 {
-                    try { File.Delete(temp); } catch { }
+                    try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en FileIO", caught); }
                 }
             }
             wb.XlsxSource = null;

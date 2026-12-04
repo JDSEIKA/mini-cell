@@ -1091,7 +1091,7 @@ namespace CalcRapido
                     string datePattern = DatePattern(code.Substring(0, split), false);
                     string timePattern = DatePattern(code.Substring(split + 1), true);
                     try { return dt.ToString(datePattern, CultureInfo.CurrentCulture) + " " + dt.ToString(timePattern, CultureInfo.CurrentCulture); }
-                    catch { }
+                    catch (Exception caught) { Diagnostics.NoteOnce("formato de fecha tolerado", caught); }
                 }
             }
             string pattern = DatePattern(code, !hasDate && hasTime);

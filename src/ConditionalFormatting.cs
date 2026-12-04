@@ -482,7 +482,7 @@ namespace CalcRapido
                 CellValue v = node.Eval(ctx);
                 if (v.Kind == ValueKind.Number) { value = v.Number; return true; }
             }
-            catch { }
+            catch (Exception caught) { Diagnostics.NoteOnce("fórmula de formato condicional", caught); }
             return false;
         }
 

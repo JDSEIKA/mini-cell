@@ -1128,7 +1128,7 @@ namespace CalcRapido
                     using (SolidBrush b = new SolidBrush(Color.FromArgb(170, 30, 30)))
                         g.DrawString("Gráfico no representable", f, b, bounds.Left + 8, bounds.Top + 8);
                 }
-                catch { }
+                catch (Exception caught) { Diagnostics.NoteOnce("dibujo de gráfico", caught); }
             }
             finally { g.Restore(state); }
         }

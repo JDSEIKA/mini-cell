@@ -540,7 +540,7 @@ namespace CalcRapido
                 {
                     if (!string.IsNullOrEmpty(family.Name)) families.Add(family.Name);
                 }
-                catch { }
+                catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la cinta", caught); }
             }
             families.Sort(StringComparer.CurrentCultureIgnoreCase);
             _fontName.Items.AddRange(families.ToArray());
@@ -860,7 +860,7 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.40\r\n" +
+                "Mini Excel · Beta 0.0.41\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +

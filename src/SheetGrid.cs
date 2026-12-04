@@ -1903,7 +1903,7 @@ namespace CalcRapido
             }
             block.Text = sb.ToString();
             _clipboard = block;
-            try { Clipboard.SetText(block.Text); } catch { }
+            try { Clipboard.SetText(block.Text); } catch (Exception caught) { Diagnostics.NoteOnce("portapapeles", caught); }
             _blinkOn = true;
             _blink.Start();
             Invalidate();
@@ -1922,7 +1922,7 @@ namespace CalcRapido
             if (Sheet == null) return;
             if (IsEditing && !CommitEdit()) return;
             string text = null;
-            try { text = Clipboard.GetText(); } catch { }
+            try { text = Clipboard.GetText(); } catch (Exception caught) { Diagnostics.NoteOnce("portapapeles", caught); }
             bool useInternal = _clipboard != null && (string.IsNullOrEmpty(text) || text == _clipboard.Text);
             if (useInternal)
             {
@@ -2036,7 +2036,7 @@ namespace CalcRapido
             // Si el portapapeles del sistema cambió, el bloque interno ya no
             // representa lo que el usuario tiene copiado.
             string external = null;
-            try { external = Clipboard.GetText(); } catch { }
+            try { external = Clipboard.GetText(); } catch (Exception caught) { Diagnostics.NoteOnce("portapapeles", caught); }
             if (!string.IsNullOrEmpty(external) && block.Text != null && external != block.Text)
             {
                 MessageBox.Show(this, "El portapapeles cambió desde la última copia. Vuelve a copiar el rango.",

@@ -52,7 +52,7 @@ namespace CalcRapido
             {
                 if (!replaced)
                 {
-                    try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en AtomicIO", caught); }
                 }
             }
         }

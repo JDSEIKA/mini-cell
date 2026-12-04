@@ -2968,7 +2968,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 LastSaveError = ex.GetType().Name + ": " + ex.Message;
-                if (File.Exists(temp)) { try { File.Delete(temp); } catch { } }
+                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); } }
                 return false;
             }
         }
@@ -3706,7 +3706,7 @@ namespace CalcRapido
                     if (File.Exists(path))
                     {
                         File.Replace(temp, path, backup);
-                        try { if (File.Exists(backup)) File.Delete(backup); } catch { }
+                        try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
                     }
                     else
                     {
@@ -3717,7 +3717,7 @@ namespace CalcRapido
                 catch (IOException ex)
                 {
                     last = ex;
-                    try { if (File.Exists(backup)) File.Delete(backup); } catch { }
+                    try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
                     System.Threading.Thread.Sleep(40 * (attempt + 1));
                 }
             }
@@ -3743,7 +3743,7 @@ namespace CalcRapido
             finally
             {
                 try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Diagnostics.Note("limpiar temporal de guardado", ex); }
-                try { if (File.Exists(strict)) File.Delete(strict); } catch { }
+                try { if (File.Exists(strict)) File.Delete(strict); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
             }
         }
 
@@ -3819,7 +3819,7 @@ namespace CalcRapido
             }
             finally
             {
-                if (File.Exists(temp)) { try { File.Delete(temp); } catch { } }
+                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); } }
             }
         }
 

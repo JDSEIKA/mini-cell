@@ -75,7 +75,7 @@ namespace CalcRapido
             // Windows. Se activa después de crear la ventana y, si falla, se
             // desactiva sin impedir el arranque de la aplicación.
             AllowDrop = false;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
 
             BuildInterface();
             LoadRecentFiles();
@@ -427,7 +427,7 @@ namespace CalcRapido
                     if (!exists) _recentFiles.Add(path);
                 }
             }
-            catch { }
+            catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
         }
 
         private void SaveRecentFiles()
@@ -441,7 +441,7 @@ namespace CalcRapido
                     File.WriteAllLines(file, _recentFiles.ToArray());
                     return;
                 }
-                catch { }
+                catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
             }
         }
 
@@ -550,12 +550,12 @@ namespace CalcRapido
 
         private void ClearRecovery()
         {
-            try { RecoveryManager.Clear(); } catch { }
+            try { RecoveryManager.Clear(); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
         }
 
         private void ClearRecovery(RecoveryInfo info)
         {
-            try { RecoveryManager.Clear(info); } catch { }
+            try { RecoveryManager.Clear(info); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
         }
 
         private void TryRestoreRecoveredDocument()
@@ -620,7 +620,7 @@ namespace CalcRapido
                     // Sin etiqueta dimension no se puede estimar: si el archivo ya
                     // es grande, se avisa igualmente en vez de dar cero por bueno.
                     long size = 0;
-                    try { size = new FileInfo(path).Length; } catch { }
+                    try { size = new FileInfo(path).Length; } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
                     if (size >= 8L * 1024 * 1024)
                     {
                         question = "No se pudo estimar el número de celdas de este libro.\n\n" +

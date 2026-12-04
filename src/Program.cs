@@ -56,7 +56,7 @@ namespace CalcRapido
                 {
                     string old = logPath + ".old";
                     try { if (File.Exists(old)) File.Delete(old); File.Move(logPath, old); }
-                    catch { }
+                    catch (Exception caught) { Diagnostics.NoteOnce("inicio tolerado", caught); }
                 }
                 File.AppendAllText(logPath,
                     DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + Environment.NewLine);
@@ -69,7 +69,7 @@ namespace CalcRapido
                     File.AppendAllText(logPath,
                         DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + Environment.NewLine);
                 }
-                catch { }
+                catch (Exception caught) { Diagnostics.NoteOnce("inicio tolerado", caught); }
             }
             string detail = ex.Message;
             if (logPath != null) detail += "\n\nDetalle en:\n" + logPath;

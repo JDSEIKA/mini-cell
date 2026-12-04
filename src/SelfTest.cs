@@ -353,8 +353,8 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(crb)) File.Delete(crb); } catch { }
-                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
+                try { if (File.Exists(crb)) File.Delete(crb); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
 
             Workbook wb2 = Book();
@@ -381,7 +381,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(emojiCsv)) File.Delete(emojiCsv); } catch { }
+                try { if (File.Exists(emojiCsv)) File.Delete(emojiCsv); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
 
             string fixture = Path.GetFullPath(Path.Combine(dir, "..", "..", "Prueba_1904.xls"));
@@ -406,7 +406,7 @@ namespace CalcRapido
                 }
                 finally
                 {
-                    try { if (File.Exists(fromXls)) File.Delete(fromXls); } catch { }
+                    try { if (File.Exists(fromXls)) File.Delete(fromXls); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
                 }
             }
         }
@@ -526,7 +526,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { Directory.Delete(dir, true); } catch { }
+                try { Directory.Delete(dir, true); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -557,7 +557,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { Directory.Delete(dir, true); } catch { }
+                try { Directory.Delete(dir, true); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1015,7 +1015,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { Directory.Delete(dir, true); } catch { }
+                try { Directory.Delete(dir, true); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1068,7 +1068,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1233,7 +1233,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1278,8 +1278,8 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
-                try { if (File.Exists(charted)) File.Delete(charted); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
+                try { if (File.Exists(charted)) File.Delete(charted); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1330,7 +1330,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1413,7 +1413,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1437,7 +1437,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 
@@ -1471,7 +1471,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
 

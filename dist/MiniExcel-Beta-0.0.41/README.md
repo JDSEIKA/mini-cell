@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.40**
+> **Mini Excel Beta 0.0.41**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,12 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.41
+
+- No quedan `catch { }` vacíos: cada fallo tolerado se anota una vez con `Diagnostics.NoteOnce`.
+- El registro limita el ruido de errores repetidos de dibujo, portapapeles o limpieza temporal.
+- `Clear()` reinicia también el registro de avisos únicos.
 
 ## Novedades de la Beta 0.0.40
 
