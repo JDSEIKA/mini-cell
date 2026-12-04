@@ -1,6 +1,7 @@
 using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Xml.Linq; using CalcRapido;
 class P { static int ok,bad; static void C(string n,bool v,string d){if(v){ok++;Console.WriteLine("OK  "+n);}else{bad++;Console.WriteLine("BAD "+n+" "+d);}}
 static void Main(){
+        TestCulture.Set();
  Workbook wb=new Workbook(); Sheet s=wb.Sheets[0]; s.SetTextLiteral(0,0,"Color"); s.SetTextLiteral(1,0,"Rojo"); s.SetTextLiteral(2,0,"Azul");
  DataValidationRule r=new DataValidationRule{Row1=1,Col1=0,Row2=2,Col2=0}; r.Items.Add("Rojo");r.Items.Add("Azul");s.Validations.Add(r);
  wb.Recalculate(); string x="tests/bin/feature.xlsx"; XlsxIO.SaveNew(wb,x); string xml; using(ZipArchive z=ZipFile.OpenRead(x)){using(var sr=new StreamReader(z.GetEntry("xl/worksheets/sheet1.xml").Open()))xml=sr.ReadToEnd();}

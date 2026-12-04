@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.41**
+> **Mini Excel Beta 0.0.42**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,12 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.42
+
+- La batería de pruebas fija su propia cultura `es-CO`; ya no falla en runners con locale `en-US`.
+- El ejecutable y la aplicación siguen usando la cultura del sistema.
+- Se corrige la compilación de CI sin cambiar el comportamiento de la aplicación.
 
 ## Novedades de la Beta 0.0.41
 

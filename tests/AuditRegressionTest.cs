@@ -24,6 +24,7 @@ public static class AuditRegressionTest
     [STAThread]
     public static int Main()
     {
+        TestCulture.Set();
         TestFormulaLimits();
         TestFormulaSemantics();
         TestTextAndNumbers();

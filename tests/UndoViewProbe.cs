@@ -8,6 +8,7 @@ public static class UndoViewProbe
     [STAThread]
     public static int Main()
     {
+        TestCulture.Set();
         Application.EnableVisualStyles();
         using (MainForm form = new MainForm(null))
         {

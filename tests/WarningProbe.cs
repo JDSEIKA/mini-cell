@@ -14,6 +14,7 @@ public static class WarningProbe
 
     public static int Main(string[] args)
     {
+        TestCulture.Set();
         Workbook wb = new Workbook();
         wb.Sheets[0].SetInput(0, 0, "=SUM(1;2)");
         CompatibilityScanner.ScanFormulas(wb);

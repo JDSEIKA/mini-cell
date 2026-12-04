@@ -13,6 +13,7 @@ public static class ReplaceProbe
 
     public static int Main()
     {
+        TestCulture.Set();
         Workbook wb = new Workbook();
         Sheet s = wb.Sheets[0];
         s.SetTextLiteral(0, 0, "Hola");

@@ -13,6 +13,7 @@ public static class PrintProbe
 
     public static int Main()
     {
+        TestCulture.Set();
         Workbook wb = new Workbook();
         Sheet s = wb.Sheets[0];
         for (int r = 0; r < 40; r++)

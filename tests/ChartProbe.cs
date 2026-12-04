@@ -14,6 +14,7 @@ public static class ChartProbe
 
     public static int Main()
     {
+        TestCulture.Set();
         string dir = Path.Combine(Directory.GetCurrentDirectory(), "tests", "bin",
             "chartprobe-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);

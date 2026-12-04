@@ -30,6 +30,7 @@ public static class BasicCompatProbe
 
     public static int Main()
     {
+        TestCulture.Set();
         Workbook wb = new Workbook();
         _s = wb.Sheets[0];
         Set(_s, "A1", "1");

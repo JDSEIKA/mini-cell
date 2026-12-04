@@ -28,6 +28,7 @@ public static class ModernFunctionsProbe
 
     public static int Main()
     {
+        TestCulture.Set();
         Workbook wb = new Workbook();
         _s = wb.Sheets[0];
         Set("A1", "1"); Set("A2", "2"); Set("A3", "3"); Set("A4", "4");

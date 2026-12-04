@@ -20,6 +20,7 @@ public static class XlsNamesSharedTest
 
     public static int Main(string[] args)
     {
+        TestCulture.Set();
         string shared = args.Length > 0 ? args[0] : "tests/corpus/shared_formulas.xls";
         string names = args.Length > 1 ? args[1] : "tests/corpus/StringContinueRecords.xls";
         Workbook wb = XlsIO.Load(shared);

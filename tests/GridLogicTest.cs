@@ -39,6 +39,7 @@ public static class GridLogicTest
     [STAThread]
     public static int Main(string[] args)
     {
+        TestCulture.Set();
         Application.EnableVisualStyles();
         Workbook wb = new Workbook();
         Sheet s = wb.Sheets[0];
