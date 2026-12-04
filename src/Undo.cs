@@ -259,6 +259,15 @@ namespace CalcRapido
             _redo.Clear();
         }
 
+        /// <summary>Descarta la última instantánea estructural si la operación no cambió nada.</summary>
+        public void DiscardLastStructure()
+        {
+            if (_undo.Count == 0) return;
+            UndoEntry entry = _undo[_undo.Count - 1];
+            if (entry.BeforeState == null) return;
+            _undo.RemoveAt(_undo.Count - 1);
+        }
+
         private static List<FormulaSnapshot> CaptureFormulas(Workbook current)
         {
             List<FormulaSnapshot> list = new List<FormulaSnapshot>();

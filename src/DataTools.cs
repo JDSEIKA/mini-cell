@@ -30,7 +30,12 @@ namespace CalcRapido
                 return;
             }
             undo.PushStructure(sheet.Workbook, sheet);
-            try { body(); }
+            int version = sheet.DataVersion;
+            try
+            {
+                body();
+                if (sheet.DataVersion == version) undo.DiscardLastStructure();
+            }
             catch
             {
                 try { undo.Undo(sheet.Workbook); }
@@ -43,7 +48,13 @@ namespace CalcRapido
         {
             if (sheet == null || sheet.Workbook == null || undo == null) return body();
             undo.PushStructure(sheet.Workbook, sheet);
-            try { return body(); }
+            int version = sheet.DataVersion;
+            try
+            {
+                T result = body();
+                if (sheet.DataVersion == version) undo.DiscardLastStructure();
+                return result;
+            }
             catch
             {
                 try { undo.Undo(sheet.Workbook); }
@@ -77,13 +88,13 @@ namespace CalcRapido
 if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
             if (row1 < 0) row1 = 0;
             if (row2 >= Limits.MaxRows) row2 = Limits.MaxRows - 1;
+            bool changed = false;
             for (int r = row1; r <= row2; r++)
             {
-                if (hidden) sheet.HiddenRows.Add(r);
-                else sheet.HiddenRows.Remove(r);
+                if (hidden) { if (sheet.HiddenRows.Add(r)) changed = true; }
+                else { if (sheet.HiddenRows.Remove(r)) changed = true; }
             }
-            sheet.StructureDirty = true;
-            sheet.DataVersion++;
+            if (changed) { sheet.StructureDirty = true; sheet.DataVersion++; }
         
             });
         }
@@ -97,13 +108,13 @@ if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
 if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
             if (col1 < 0) col1 = 0;
             if (col2 >= Limits.MaxCols) col2 = Limits.MaxCols - 1;
+            bool changed = false;
             for (int c = col1; c <= col2; c++)
             {
-                if (hidden) sheet.HiddenCols.Add(c);
-                else sheet.HiddenCols.Remove(c);
+                if (hidden) { if (sheet.HiddenCols.Add(c)) changed = true; }
+                else { if (sheet.HiddenCols.Remove(c)) changed = true; }
             }
-            sheet.StructureDirty = true;
-            sheet.DataVersion++;
+            if (changed) { sheet.StructureDirty = true; sheet.DataVersion++; }
         
             });
         }
@@ -232,6 +243,7 @@ int cols = c2 - c1 + 1;
             }
             if (removed > 0) MarkFormulasChanged(sheet);
             sheet.RecalculateUsedRange();
+            if (removed > 0) sheet.DataVersion++;
             return removed;
         
             });
@@ -324,6 +336,7 @@ List<int[]> positions = new List<int[]>();
                 }
             }
             sheet.RecalculateUsedRange();
+            if (positions.Count > 0) sheet.DataVersion++;
             return positions.Count;
         
             });
@@ -375,6 +388,8 @@ int cols = c2 - c1 + 1;
                 }
                 return a.CompareTo(b);
             });
+            bool changed = false;
+            for (int i = 0; i < order.Count; i++) if (order[i] != i) { changed = true; break; }
             for (int r = r1; r <= r2; r++)
                 for (int c = c1; c <= c2; c++)
                     sheet.Store.Remove(r, c);
@@ -389,8 +404,8 @@ int cols = c2 - c1 + 1;
                     sheet.Store.Set(r1 + i, c1 + c, rowCells[c]);
                 }
             }
-            if (order.Count > 1) MarkFormulasChanged(sheet);
-            sheet.RecalculateUsedRange();
+            if (changed) { MarkFormulasChanged(sheet); sheet.RecalculateUsedRange(); sheet.DataVersion++; }
+            else sheet.RecalculateUsedRange();
         
             });
         }

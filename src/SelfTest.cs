@@ -442,6 +442,20 @@ namespace CalcRapido
             {
                 try { if (File.Exists(imagePath)) File.Delete(imagePath); } catch { }
             }
+
+            Workbook noop = Book();
+            Sheet ns = noop.Sheets[0];
+            ns.HiddenRows.Add(0);
+            UndoManager noopUndo = new UndoManager();
+            DataTools.SetRowsHidden(ns, 0, 0, true, noopUndo);
+            Check("DataTools sin cambio: ocultar", "False", noopUndo.CanUndo.ToString());
+            ns.SetInput(0, 0, "a"); ns.SetInput(1, 0, "b");
+            noopUndo.Clear();
+            DataTools.SortMulti(ns, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }, noopUndo);
+            Check("DataTools sin cambio: ordenar", "False", noopUndo.CanUndo.ToString());
+            noopUndo.Clear();
+            DataTools.RemoveDuplicates(ns, 0, 0, 1, 0, new bool[] { true }, noopUndo);
+            Check("DataTools sin cambio: duplicados", "False", noopUndo.CanUndo.ToString());
         }
 
         private static void TestErrorsAndCycles()
