@@ -39,7 +39,7 @@ namespace CalcRapido
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
-                TestCellStoreApi, TestAuditFixes, TestStylePersistence
+                TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
             foreach (Action test in tests)
@@ -311,7 +311,7 @@ namespace CalcRapido
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             s.SetTextLiteral(0, 0, "=1+1;texto");
-            DataTools.TextToColumns(s, 0, 0, 0, 0, ';');
+            DataTools.TextToColumns(s, 0, 0, 0, 0, ';', null);
             Check("texto en columnas: no fórmula", "False", s.GetCell(0, 0).IsFormula.ToString());
             Check("texto en columnas: texto intacto", "=1+1", s.GetCell(0, 0).Raw ?? "");
             Check("texto en columnas: segunda parte", "texto", s.GetCell(0, 1).Value.Text);
@@ -409,6 +409,24 @@ namespace CalcRapido
                     try { if (File.Exists(fromXls)) File.Delete(fromXls); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
                 }
             }
+        }
+
+        private static void TestDataToolsUndo()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(1, 0, "uno"); s.SetNumber(1, 1, 1);
+            s.SetInput(2, 0, "dos"); s.SetNumber(2, 1, 2);
+            s.SetInput(3, 0, "uno"); s.SetNumber(3, 1, 3);
+            UndoManager undo = new UndoManager();
+            DataTools.RemoveDuplicates(s, 1, 0, 3, 1, new bool[] { true, false }, undo);
+            undo.Undo(wb);
+            Check("DataTools undo: fila restaurada", "uno", s.GetCell(3, 0).Value.Text);
+
+            DataTools.SetRowsHidden(s, 0, 1, true, undo);
+            Check("DataTools undo: fila oculta", "True", s.HiddenRows.Contains(0).ToString());
+            undo.Undo(wb);
+            Check("DataTools undo: fila visible", "False", s.HiddenRows.Contains(0).ToString());
         }
 
         private static void TestErrorsAndCycles()
@@ -951,7 +969,7 @@ namespace CalcRapido
             s.SetNumber(1, 0, 0.3);       s.SetTextLiteral(1, 1, "segundo");
             s.SetNumber(2, 0, 0.1);       s.SetTextLiteral(2, 1, "tercero");
             wb.Recalculate();
-            DataTools.SortMulti(s, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true });
+            DataTools.SortMulti(s, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true }, null);
             Check("ordenar: el menor primero", "tercero", s.GetCell(0, 1).Value.ToDisplayString());
             Check("ordenar: empate estable 1", "primero", s.GetCell(1, 1).Value.ToDisplayString());
             Check("ordenar: empate estable 2", "segundo", s.GetCell(2, 1).Value.ToDisplayString());
@@ -1523,7 +1541,7 @@ namespace CalcRapido
             s.SetInput(1, 0, "uno"); s.SetNumber(1, 1, 1);
             s.SetInput(2, 0, "dos"); s.SetNumber(2, 1, 2);
             s.SetInput(3, 0, "uno"); s.SetNumber(3, 1, 3);
-            int removed = DataTools.RemoveDuplicates(s, 1, 0, 3, 1, new bool[] { true, false });
+            int removed = DataTools.RemoveDuplicates(s, 1, 0, 3, 1, new bool[] { true, false }, null);
             Check("duplicados: filas quitadas", "1", removed.ToString());
             Check("duplicados: queda la primera", "uno", s.GetCell(1, 0).Value.ToDisplayString());
             Check("duplicados: la tercera sube", "dos", s.GetCell(2, 0).Value.ToDisplayString());
@@ -1532,7 +1550,7 @@ namespace CalcRapido
             Sheet s2 = wb2.Sheets[0];
             s2.SetInput(0, 0, "Luis;32;Bogotá");
             s2.SetInput(1, 0, "Ana;28;Cali");
-            int split = DataTools.TextToColumns(s2, 0, 0, 1, 0, ';');
+            int split = DataTools.TextToColumns(s2, 0, 0, 1, 0, ';', null);
             Check("texto en columnas: celdas", "2", split.ToString());
             Check("texto en columnas: tercera parte", "Bogotá", s2.GetCell(0, 2).Value.Text);
 
@@ -1541,24 +1559,24 @@ namespace CalcRapido
             s3.SetInput(0, 0, "b"); s3.SetNumber(0, 1, 2);
             s3.SetInput(1, 0, "a"); s3.SetNumber(1, 1, 2);
             s3.SetInput(2, 0, "a"); s3.SetNumber(2, 1, 1);
-            DataTools.SortMulti(s3, 0, 0, 2, 1, new int[] { 0, 1 }, new bool[] { true, true });
+            DataTools.SortMulti(s3, 0, 0, 2, 1, new int[] { 0, 1 }, new bool[] { true, true }, null);
             Check("orden multinivel: primera", "a", s3.GetCell(0, 0).Value.ToDisplayString());
             Check("orden multinivel: segunda", "a", s3.GetCell(1, 0).Value.ToDisplayString());
             Check("orden multinivel: tercera", "b", s3.GetCell(2, 0).Value.ToDisplayString());
             CheckNum("orden multinivel: clave numérica", 1, s3.GetCell(0, 1).Value);
 
-            DataTools.SetRowsHidden(s3, 0, 1, true);
+            DataTools.SetRowsHidden(s3, 0, 1, true, null);
             Check("ocultar filas", "True",
                 (s3.HiddenRows.Contains(0) && s3.HiddenRows.Contains(1)).ToString());
-            DataTools.SetRowsHidden(s3, 0, 1, false);
+            DataTools.SetRowsHidden(s3, 0, 1, false, null);
             Check("mostrar filas", "False", s3.HiddenRows.Contains(0).ToString());
 
-            DataTools.SetColsHidden(s3, 1, 1, true);
+            DataTools.SetColsHidden(s3, 1, 1, true, null);
             Check("ocultar columna", "True", s3.HiddenCols.Contains(1).ToString());
-            DataTools.SetColsHidden(s3, 1, 1, false);
+            DataTools.SetColsHidden(s3, 1, 1, false, null);
 
             ConditionalFormat cf = DataTools.AddConditionalFormat(s3, 0, 0, 2, 0,
-                "cellIs", "greaterThan", "5", null);
+                "cellIs", "greaterThan", "5", null, null);
             Check("formato condicional: creado", "True",
                 (cf != null && s3.ConditionalFormats.Count == 1).ToString());
             Check("formato condicional: operador", "greaterThan",
@@ -1582,7 +1600,7 @@ namespace CalcRapido
             s5.SetNumber(1, 0, 1); s5.SetInput(1, 1, "=A2*10");
             s5.SetNumber(2, 0, 2); s5.SetInput(2, 1, "=A3*10");
             wb5.Recalculate();
-            DataTools.SortMulti(s5, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true });
+            DataTools.SortMulti(s5, 0, 0, 2, 1, new int[] { 0 }, new bool[] { true }, null);
             wb5.Recalculate();
             CheckNum("ordenar: fórmula traducida 1", 10, s5.GetCell(0, 1).Value);
             CheckNum("ordenar: fórmula traducida 2", 20, s5.GetCell(1, 1).Value);
@@ -1594,7 +1612,7 @@ namespace CalcRapido
             s6.SetInput(1, 0, "x"); s6.SetInput(1, 1, "=A2&\"!\"");
             s6.SetInput(2, 0, "y"); s6.SetInput(2, 1, "=A3&\"!\"");
             wb6.Recalculate();
-            int quitadas = DataTools.RemoveDuplicates(s6, 0, 0, 2, 1, new bool[] { true, false });
+            int quitadas = DataTools.RemoveDuplicates(s6, 0, 0, 2, 1, new bool[] { true, false }, null);
             wb6.Recalculate();
             Check("duplicados: una fila", "1", quitadas.ToString());
             Check("duplicados: fórmula traducida", "y!", s6.GetCell(1, 1).Value.ToDisplayString());
@@ -1605,7 +1623,7 @@ namespace CalcRapido
             s7.SetInput(0, 0, "=SUMA(1;2)");
             s7.SetInput(1, 0, "Luis;32");
             wb7.Recalculate();
-            DataTools.TextToColumns(s7, 0, 0, 1, 0, ';');
+            DataTools.TextToColumns(s7, 0, 0, 1, 0, ';', null);
             Check("texto en columnas: fórmula intacta", "=SUMA(1;2)", s7.GetCell(0, 0).Raw ?? "");
             Check("texto en columnas: se dividió", "32", s7.GetCell(1, 1).Value.ToDisplayString());
 
@@ -1615,7 +1633,7 @@ namespace CalcRapido
             s8.SetNumber(0, 0, 2); s8.SetNumber(1, 0, 1);
             s8.IsProtected = true;
             string protegida = "sin error";
-            try { DataTools.SortMulti(s8, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }); }
+            try { DataTools.SortMulti(s8, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }, null); }
             catch (InvalidOperationException) { protegida = "bloqueado"; }
             Check("protección: herramienta bloqueada", "bloqueado", protegida);
 

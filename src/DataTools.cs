@@ -37,8 +37,15 @@ namespace CalcRapido
             if (sheet.Workbook != null) sheet.Workbook.MarkFullRecalc();
         }
 
-        public static void SetRowsHidden(Sheet sheet, int row1, int row2, bool hidden)
+        private static void BeginEdit(Sheet sheet, UndoManager undo)
         {
+            if (sheet == null || sheet.Workbook == null || undo == null) return;
+            undo.PushStructure(sheet.Workbook, sheet);
+        }
+
+        public static void SetRowsHidden(Sheet sheet, int row1, int row2, bool hidden, UndoManager undo)
+        {
+            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
             if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
@@ -53,8 +60,9 @@ namespace CalcRapido
             sheet.DataVersion++;
         }
 
-        public static void SetColsHidden(Sheet sheet, int col1, int col2, bool hidden)
+        public static void SetColsHidden(Sheet sheet, int col1, int col2, bool hidden, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
             if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
@@ -143,8 +151,9 @@ namespace CalcRapido
         /// marcadas (o todas si <paramref name="keys"/> es null). Devuelve el
         /// número de filas eliminadas.
         /// </summary>
-        public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys)
+        public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
@@ -253,8 +262,9 @@ namespace CalcRapido
             return occupied;
         }
 
-        public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator)
+        public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
@@ -287,8 +297,9 @@ namespace CalcRapido
         /// estable: ante claves iguales se conserva el orden original.
         /// </summary>
         public static void SortMulti(Sheet sheet, int r1, int c1, int r2, int c2,
-                                     int[] sortCols, bool[] ascending)
+                                     int[] sortCols, bool[] ascending, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
             if (r2 <= r1 || c2 < c1) return;
@@ -370,8 +381,9 @@ namespace CalcRapido
         /// </summary>
         public static ConditionalFormat AddConditionalFormat(Sheet sheet, int r1, int c1, int r2, int c2,
                                                               string kind, string op, string value1,
-                                                              CellStyle style)
+                                                              CellStyle style, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null) return null;
             if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
             if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
@@ -394,8 +406,9 @@ namespace CalcRapido
         /// Inserta una imagen anclada a una celda. Devuelve null si el archivo no
         /// es una imagen válida.
         /// </summary>
-        public static SheetImage InsertImage(Sheet sheet, string path, int row, int col)
+        public static SheetImage InsertImage(Sheet sheet, string path, int row, int col, UndoManager undo)
         {
+            BeginEdit(sheet, undo);
             if (sheet == null || string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
             EnsureWritable(sheet);
             byte[] bytes = File.ReadAllBytes(path);

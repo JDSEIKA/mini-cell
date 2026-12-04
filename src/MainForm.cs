@@ -944,9 +944,8 @@ namespace CalcRapido
             Sheet sheet = _workbook.ActiveSheet;
             int from = rows ? _grid.SelectionTop : _grid.SelectionLeft;
             int to = rows ? _grid.SelectionBottom : _grid.SelectionRight;
-            _undo.PushStructure(_workbook, sheet);
-            if (rows) DataTools.SetRowsHidden(sheet, from, to, hidden);
-            else DataTools.SetColsHidden(sheet, from, to, hidden);
+            if (rows) DataTools.SetRowsHidden(sheet, from, to, hidden, _undo);
+            else DataTools.SetColsHidden(sheet, from, to, hidden, _undo);
             _grid.AfterDataTool();
             _dirty = true;
             UpdateTitle();
@@ -979,8 +978,7 @@ namespace CalcRapido
                     return;
                 }
                 int first = dlg.HasHeaders ? top + 1 : top;
-                _undo.PushStructure(_workbook, sheet);
-                DataTools.SortMulti(sheet, first, left, bottom, right, dlg.Columns, dlg.Ascending);
+                DataTools.SortMulti(sheet, first, left, bottom, right, dlg.Columns, dlg.Ascending, _undo);
                 _grid.AfterDataTool();
                 _dirty = true;
                 UpdateTitle();
@@ -1007,8 +1005,7 @@ namespace CalcRapido
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 int first = dlg.HasHeaders ? top + 1 : top;
-                _undo.PushStructure(_workbook, sheet);
-                int removed = DataTools.RemoveDuplicates(sheet, first, left, bottom, right, dlg.Keys);
+                int removed = DataTools.RemoveDuplicates(sheet, first, left, bottom, right, dlg.Keys, _undo);
                 _grid.AfterDataTool();
                 _dirty = true;
                 UpdateTitle();
@@ -1042,8 +1039,7 @@ namespace CalcRapido
                         "Mini Excel", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if (sure != DialogResult.Yes) return;
                 }
-                _undo.PushStructure(_workbook, sheet);
-                int changed = DataTools.TextToColumns(sheet, top, left, bottom, right, dlg.Separator);
+                int changed = DataTools.TextToColumns(sheet, top, left, bottom, right, dlg.Separator, _undo);
                 _grid.AfterDataTool();
                 _dirty = true;
                 UpdateTitle();
@@ -1066,9 +1062,8 @@ namespace CalcRapido
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
-                PushUndo(true);
                 DataTools.AddConditionalFormat(sheet, _grid.SelectionTop, _grid.SelectionLeft,
-                    _grid.SelectionBottom, _grid.SelectionRight, dlg.Kind, dlg.Operator, dlg.Value, dlg.Style);
+                    _grid.SelectionBottom, _grid.SelectionRight, dlg.Kind, dlg.Operator, dlg.Value, dlg.Style, _undo);
                 _dirty = true;
                 _grid.Invalidate();
                 UpdateTitle();
@@ -1088,9 +1083,8 @@ namespace CalcRapido
                 Sheet sheet = _workbook.ActiveSheet;
                 try
                 {
-                    _undo.PushStructure(_workbook, sheet);
                     SheetImage image = DataTools.InsertImage(sheet, dlg.FileName,
-                        _grid.ActiveRow, _grid.ActiveCol);
+                        _grid.ActiveRow, _grid.ActiveCol, _undo);
                     if (image == null)
                     {
                         MessageBox.Show(this, "El archivo no es una imagen válida o es demasiado grande " +
