@@ -427,6 +427,21 @@ namespace CalcRapido
             Check("DataTools undo: fila oculta", "True", s.HiddenRows.Contains(0).ToString());
             undo.Undo(wb);
             Check("DataTools undo: fila visible", "False", s.HiddenRows.Contains(0).ToString());
+
+            string imagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "undo-" + Guid.NewGuid().ToString("N") + ".png");
+            try
+            {
+                using (System.Drawing.Bitmap bmp = new System.Drawing.Bitmap(2, 2))
+                    bmp.Save(imagePath, System.Drawing.Imaging.ImageFormat.Png);
+                DataTools.InsertImage(s, imagePath, 0, 0, undo);
+                Check("DataTools undo: imagen insertada", "1", s.Images.Count.ToString());
+                undo.Undo(wb);
+                Check("DataTools undo: imagen eliminada", "0", s.Images.Count.ToString());
+            }
+            finally
+            {
+                try { if (File.Exists(imagePath)) File.Delete(imagePath); } catch { }
+            }
         }
 
         private static void TestErrorsAndCycles()

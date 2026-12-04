@@ -45,9 +45,9 @@ namespace CalcRapido
 
         public static void SetRowsHidden(Sheet sheet, int row1, int row2, bool hidden, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
+            BeginEdit(sheet, undo);
             if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
             if (row1 < 0) row1 = 0;
             if (row2 >= Limits.MaxRows) row2 = Limits.MaxRows - 1;
@@ -62,9 +62,9 @@ namespace CalcRapido
 
         public static void SetColsHidden(Sheet sheet, int col1, int col2, bool hidden, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
+            BeginEdit(sheet, undo);
             if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
             if (col1 < 0) col1 = 0;
             if (col2 >= Limits.MaxCols) col2 = Limits.MaxCols - 1;
@@ -153,10 +153,10 @@ namespace CalcRapido
         /// </summary>
         public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
+            BeginEdit(sheet, undo);
             int cols = c2 - c1 + 1;
             if (keys == null)
             {
@@ -264,10 +264,10 @@ namespace CalcRapido
 
         public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
+            BeginEdit(sheet, undo);
             List<int[]> positions = new List<int[]>();
             List<string[]> pieces = new List<string[]>();
             CollectTextPieces(sheet, r1, c1, r2, c2, separator, positions, pieces);
@@ -299,11 +299,11 @@ namespace CalcRapido
         public static void SortMulti(Sheet sheet, int r1, int c1, int r2, int c2,
                                      int[] sortCols, bool[] ascending, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return;
             EnsureWritable(sheet);
             if (r2 <= r1 || c2 < c1) return;
             if (sortCols == null || sortCols.Length == 0) return;
+            BeginEdit(sheet, undo);
             int cols = c2 - c1 + 1;
             List<Cell[]> cells = new List<Cell[]>();
             List<CellValue[]> keys = new List<CellValue[]>();
@@ -383,11 +383,11 @@ namespace CalcRapido
                                                               string kind, string op, string value1,
                                                               CellStyle style, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null) return null;
             if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
             if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
             EnsureWritable(sheet);
+            BeginEdit(sheet, undo);
             ConditionalRule rule = new ConditionalRule();
             rule.Kind = kind;
             rule.Operator = op;
@@ -408,7 +408,6 @@ namespace CalcRapido
         /// </summary>
         public static SheetImage InsertImage(Sheet sheet, string path, int row, int col, UndoManager undo)
         {
-            BeginEdit(sheet, undo);
             if (sheet == null || string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
             EnsureWritable(sheet);
             byte[] bytes = File.ReadAllBytes(path);
@@ -440,6 +439,7 @@ namespace CalcRapido
                 result.WidthPx = Math.Max(20, (int)Math.Round(result.WidthPx * scale));
                 result.HeightPx = Math.Max(20, (int)Math.Round(result.HeightPx * scale));
             }
+            BeginEdit(sheet, undo);
             result.Dirty = true;
             sheet.Images.Add(result);
             sheet.ImagesDirty = true;
