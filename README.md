@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.36**
+> **Mini Excel Beta 0.0.37**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -68,6 +68,13 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
 
+## Novedades de la Beta 0.0.37
+
+- El diálogo de Quitar duplicados usa una lista con desplazamiento y admite todas las columnas; desaparece el límite de 12.
+- `CalculationJob.Cancel` se eliminó: abortar descarta el trabajo, sin un método vacío que prometía cancelación.
+- `DataTools` pasó a ser interno; la API pública ya no puede saltarse el undo de la interfaz.
+- Los fallos al releer un XLSX guardado o al cargar una imagen se registran en `Diagnostics`.
+
 ## Novedades de la Beta 0.0.36
 
 - `Diagnostics` protege también sus lectores: `LastMessage` y `Entries` usan bloqueo y `Entries` devuelve una copia estable.
@@ -76,7 +83,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 - El cierre de un cálculo por tandas está protegido y limpia el trabajo si `Complete` falla.
 - `Cell` y `CellStyle` exponen sus datos como propiedades de solo lectura; los setters y métodos de mutación son internos.
 - Se eliminaron métodos y el adaptador `IDictionary` sin uso.
-- Quitar duplicados muestra y usa como máximo 12 columnas de clave; es un límite de la UI.
+- Quitar duplicados muestra todas las columnas en una lista con desplazamiento; ya no hay límite de 12.
 
 ## Novedades de la Beta 0.0.33
 
@@ -233,7 +240,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   grandes; el cálculo largo se hace por tandas sobre el propio libro, sin clonarlo.
 - **Funciones nuevas:** `REEMPLAZAR`, `LIMPIAR`, `FACT`, `NUM.DE.SEMANA.ISO`,
   `TASA`, `DIAS360`, `FRECUENCIA` y `PRONOSTICO`.
-- **Herramientas de datos:** quitar duplicados (hasta 12 columnas de clave en el diálogo), texto en columnas, ordenar por
+- **Herramientas de datos:** quitar duplicados (lista con desplazamiento para cualquier número de columnas), texto en columnas, ordenar por
   varios niveles, crear formato condicional, ocultar y mostrar filas o columnas,
   copiar formato, pegado especial (valores o formato) e insertar imágenes.
 

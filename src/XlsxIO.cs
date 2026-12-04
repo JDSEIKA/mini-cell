@@ -2010,7 +2010,7 @@ namespace CalcRapido
                 si.SourceRelId = rid;
                 sheet.Images.Add(si);
             }
-            catch { }
+            catch (Exception ex) { Diagnostics.Note("leer imagen xlsx", ex); }
         }
 
         private static void ParseSlicer(Sheet sheet, XElement anchor, XElement slicer)

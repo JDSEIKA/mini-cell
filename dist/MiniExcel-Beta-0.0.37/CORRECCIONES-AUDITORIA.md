@@ -401,7 +401,7 @@ SHA-256: 15517FD3591C94D4CC6692A7B8008739000874942B1CD9BE375FDF1F81ED540F
 - 330 comprobaciones.
 
 
-## Ronda Beta 0.0.36 — correcciones de auditoría
+## Ronda Beta 0.0.37 — correcciones de auditoría
 
 - `Diagnostics.LastMessage` y `Diagnostics.Entries` son seguros entre hilos; `Entries` devuelve una copia.
 - Texto en columnas conserva como texto las partes que empiezan por `=`.

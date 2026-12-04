@@ -536,7 +536,6 @@ namespace CalcRapido
             s2.SetNumber(0, 0, 5);
             FormulaEngine.CalculationJob pending = FormulaEngine.BeginCalculation(wb2);
             if (pending != null) pending.Step(0);
-            if (pending != null) pending.Cancel();
             wb2.Recalculate();
             CheckNum("job cancelado y recalculado", 6, s2.GetCell(0, 1).Value);
         }

@@ -30,7 +30,7 @@ namespace CalcRapido
 
     public sealed class RemoveDuplicatesDialog : Form
     {
-        private readonly List<CheckBox> _boxes = new List<CheckBox>();
+        private readonly CheckedListBox _columns;
         private readonly CheckBox _headers;
 
         public bool[] Keys { get; private set; }
@@ -38,48 +38,46 @@ namespace CalcRapido
 
         public RemoveDuplicatesDialog(string[] columnNames, bool headers)
         {
+            columnNames = columnNames ?? new string[0];
             Text = "Quitar duplicados";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(360, 118 + Math.Min(columnNames.Length, 12) * 24);
             Font = Theme.Font(9f);
+
+            int rows = Math.Max(1, Math.Min(columnNames.Length, 12));
+            ClientSize = new Size(360, 96 + rows * 22 + 34);
 
             Label hint = new Label();
             hint.Text = "Columnas que forman la clave (si no marcas ninguna se usan todas):";
             hint.SetBounds(12, 6, 336, 22);
             Controls.Add(hint);
 
-            CheckBox headersBox = new CheckBox();
-            headersBox.Text = "Mis datos tienen encabezados";
-            headersBox.Checked = headers;
-            headersBox.SetBounds(14, 30, 300, 20);
-            Controls.Add(headersBox);
-            _headers = headersBox;
+            _headers = new CheckBox();
+            _headers.Text = "Mis datos tienen encabezados";
+            _headers.Checked = headers;
+            _headers.SetBounds(14, 30, 300, 20);
+            Controls.Add(_headers);
 
-            int y = 56;
-            foreach (string name in columnNames)
-            {
-                if (_boxes.Count >= 12) break;
-                CheckBox box = new CheckBox();
-                box.Text = name;
-                box.SetBounds(16, y, 320, 22);
-                Controls.Add(box);
-                _boxes.Add(box);
-                y += 24;
-            }
+            _columns = new CheckedListBox();
+            _columns.CheckOnClick = true;
+            _columns.IntegralHeight = false;
+            _columns.SetBounds(12, 56, 336, rows * 22 + 4);
+            foreach (string name in columnNames) _columns.Items.Add(name);
+            Controls.Add(_columns);
 
-            DialogChrome.AddButtons(this, y + 6);
+            DialogChrome.AddButtons(this, _columns.Bottom + 8);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
             if (DialogResult != DialogResult.OK) return;
-            Keys = new bool[_boxes.Count];
-            for (int i = 0; i < _boxes.Count; i++) Keys[i] = _boxes[i].Checked;
+            Keys = new bool[_columns.Items.Count];
+            for (int i = 0; i < _columns.Items.Count; i++)
+                Keys[i] = _columns.GetItemChecked(i);
         }
     }
 

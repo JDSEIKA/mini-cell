@@ -10,7 +10,7 @@ namespace CalcRapido
     /// columnas, quitar duplicados, texto en columnas, ordenar por varios
     /// niveles, crear formato condicional e insertar imágenes.
     /// </summary>
-    public static class DataTools
+    internal static class DataTools
     {
         /// <summary>
         /// Las herramientas de datos no deben modificar hojas protegidas. La

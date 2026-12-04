@@ -1302,13 +1302,8 @@ namespace CalcRapido
         {
             if (_calcTimer != null) _calcTimer.Stop();
             if (_calcPump != null) _calcPump.Stop();
-            CancelCalculationJob();
-        }
-
-        private void CancelCalculationJob()
-        {
-            if (_calcJob == null) return;
-            try { _calcJob.Cancel(); } catch { }
+            // El trabajo se descarta, no se interrumpe: BeginCalculation usa
+            // PeekDirtyCells, así que la siguiente pasada cubre lo pendiente.
             _calcJob = null;
         }
 
@@ -1360,7 +1355,7 @@ namespace CalcRapido
             }
             if (_closing || IsDisposed || _workbook == null)
             {
-                CancelCalculationJob();
+                _calcJob = null;
                 if (_calcPump != null) _calcPump.Stop();
                 return;
             }
@@ -1368,7 +1363,7 @@ namespace CalcRapido
             {
                 // Hubo ediciones mientras se calculaba: se descarta la tanda y
                 // se vuelve a empezar con lo que quede pendiente.
-                CancelCalculationJob();
+                _calcJob = null;
                 if (_calcPump != null) _calcPump.Stop();
                 ScheduleCalculationDebounced();
                 return;
@@ -1377,7 +1372,7 @@ namespace CalcRapido
             try { done = _calcJob.Step(CalculationBatchSize); }
             catch (Exception ex)
             {
-                CancelCalculationJob();
+                _calcJob = null;
                 if (_calcPump != null) _calcPump.Stop();
                 _statusLabel.Text = "No se pudo completar el cálculo: " + ex.Message;
                 return;

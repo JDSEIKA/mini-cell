@@ -1725,12 +1725,6 @@ namespace CalcRapido
                 TouchSheets(_wb);
             }
 
-            public void Cancel()
-            {
-                // No hace falta nada: BeginCalculation no consume la lista de
-                // celdas sucias (usa PeekDirtyCells), así que el siguiente
-                // cálculo vuelve a cubrir todo lo que quedó a medias.
-            }
         }
 
         /// <summary>
