@@ -75,7 +75,7 @@ namespace CalcRapido
             // Windows. Se activa después de crear la ventana y, si falla, se
             // desactiva sin impedir el arranque de la aplicación.
             AllowDrop = false;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception caught) { Diagnostics.NoteOnce("cargar icono", caught); }
 
             BuildInterface();
             LoadRecentFiles();
@@ -427,7 +427,7 @@ namespace CalcRapido
                     if (!exists) _recentFiles.Add(path);
                 }
             }
-            catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+            catch (Exception caught) { Diagnostics.NoteOnce("leer archivos recientes", caught); }
         }
 
         private void SaveRecentFiles()
@@ -441,7 +441,7 @@ namespace CalcRapido
                     File.WriteAllLines(file, _recentFiles.ToArray());
                     return;
                 }
-                catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+                catch (Exception caught) { Diagnostics.NoteOnce("guardar archivos recientes", caught); }
             }
         }
 
@@ -550,12 +550,12 @@ namespace CalcRapido
 
         private void ClearRecovery()
         {
-            try { RecoveryManager.Clear(); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+            try { RecoveryManager.Clear(); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar recuperación", caught); }
         }
 
         private void ClearRecovery(RecoveryInfo info)
         {
-            try { RecoveryManager.Clear(info); } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+            try { RecoveryManager.Clear(info); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar recuperación", caught); }
         }
 
         private void TryRestoreRecoveredDocument()
@@ -620,7 +620,7 @@ namespace CalcRapido
                     // Sin etiqueta dimension no se puede estimar: si el archivo ya
                     // es grande, se avisa igualmente en vez de dar cero por bueno.
                     long size = 0;
-                    try { size = new FileInfo(path).Length; } catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la ventana", caught); }
+                    try { size = new FileInfo(path).Length; } catch (Exception caught) { Diagnostics.NoteOnce("medir archivo", caught); }
                     if (size >= 8L * 1024 * 1024)
                     {
                         question = "No se pudo estimar el número de celdas de este libro.\n\n" +
@@ -1374,6 +1374,7 @@ namespace CalcRapido
             {
                 _calcJob = null;
                 if (_calcPump != null) _calcPump.Stop();
+                _workbook.MarkFullRecalc();
                 _statusLabel.Text = "No se pudo completar el cálculo: " + ex.Message;
                 return;
             }
@@ -1386,6 +1387,7 @@ namespace CalcRapido
             {
                 _calcJob = null;
                 if (_calcPump != null) _calcPump.Stop();
+                _workbook.MarkFullRecalc();
                 _statusLabel.Text = "No se pudo completar el cálculo: " + ex.Message;
                 return;
             }
@@ -1670,10 +1672,10 @@ namespace CalcRapido
                 "Dirección http, https, mailto o referencia interna:", "https://");
             if (string.IsNullOrWhiteSpace(link)) return;
             Cell cell = _workbook.ActiveSheet.GetOrCreate(_grid.ActiveRow, _grid.ActiveCol);
-            cell.Hyperlink = link.Trim();
-            cell.HyperlinkInternal = link.TrimStart().StartsWith("#", StringComparison.Ordinal) ||
+            cell.SetHyperlink(link.Trim());
+            cell.SetHyperlinkInternal(link.TrimStart().StartsWith("#", StringComparison.Ordinal) ||
                 link.TrimStart().StartsWith("'", StringComparison.Ordinal) ||
-                link.IndexOf('!') > 0;
+                link.IndexOf('!') > 0);
             _dirty = true;
             _grid.Invalidate();
             UpdateTitle();
@@ -1744,8 +1746,8 @@ namespace CalcRapido
                     string f = FormulaEngine.RenameSheetReferences(cell.Formula, old, name);
                     if (!string.Equals(f, cell.Formula, StringComparison.Ordinal))
                     {
-                        cell.Formula = f;
-                        cell.Raw = f;
+                        cell.SetFormula(f);
+                        cell.SetRaw(f);
                         cell.Ast = null;
                         cell.AstReady = false;
                     }

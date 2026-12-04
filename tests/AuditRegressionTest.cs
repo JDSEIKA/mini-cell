@@ -121,8 +121,9 @@ public static class AuditRegressionTest
         s.RebuildMergeLookup();
         s.SetRowHeightPointsImported(0, 40f);
         s.FreezeRows = 1;
-        s.GetOrCreate(1, 0).Hyperlink = "https://example.com";
-        s.GetOrCreate(1, 0).HyperlinkTooltip = "ejemplo";
+        Cell linkCell = s.GetOrCreate(1, 0);
+        linkCell.SetHyperlink("https://example.com");
+        linkCell.SetHyperlinkTooltip("ejemplo");
         wb.DefinedNames.Add(new DefinedName { Name = "X", Formula = "Hoja1!$A$1" });
         wb.Date1904 = true;
         FileIO.SaveNative(wb, path);
@@ -186,12 +187,12 @@ public static class AuditRegressionTest
             }
             finally
             {
-                try { if (File.Exists(csvOut)) File.Delete(csvOut); } catch { }
+                try { if (File.Exists(csvOut)) File.Delete(csvOut); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
             }
         }
         finally
         {
-            try { if (File.Exists(path)) File.Delete(path); } catch { }
+            try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
         }
     }
 

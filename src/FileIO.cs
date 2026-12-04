@@ -388,13 +388,13 @@ namespace CalcRapido
                                 else if (kind == (byte)ValueKind.Number) cell.SetNumber(number);
                                 else if (kind == (byte)ValueKind.Bool) cell.SetInput(boolValue ? "VERDADERO" : "FALSO");
                                 else if (kind == (byte)ValueKind.Error) cell.SetError(errorValue);
-                                else { cell.Raw = raw; cell.Value = CellValue.Empty; }
+                                else { cell.SetRaw(raw); cell.SetValue(CellValue.Empty); }
                             }
                             else if (raw != null) cell.SetInput(raw);
-                            cell.Style = style;
-                            cell.Hyperlink = link;
-                            cell.HyperlinkInternal = linkInternal;
-                            cell.HyperlinkTooltip = linkTooltip;
+                            cell.SetStyleInternal(style);
+                            cell.SetHyperlink(link);
+                            cell.SetHyperlinkInternal(linkInternal);
+                            cell.SetHyperlinkTooltip(linkTooltip);
                             sheet.Store.Set(row, col, cell);
                         }
                         if (version >= 4)

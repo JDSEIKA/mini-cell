@@ -1251,7 +1251,7 @@ namespace CalcRapido
             // en vez de mostrar #NAME?/#VALUE! y perder el dato visible.
             if (value.IsError && cell.HasCachedValue && !cell.CachedValue.IsError)
                 value = cell.CachedValue;
-            cell.Value = value;
+            cell.SetValue(value);
             if (value.Kind == ValueKind.Array)
                 QueueSpill(sheet, row, col, cell);
             _cache[cell] = value;
@@ -1816,7 +1816,7 @@ namespace CalcRapido
             }
             catch
             {
-                location.Cell.Value = CellValue.FromError(Errors.Value);
+                location.Cell.SetValue(CellValue.FromError(Errors.Value));
             }
         }
 
@@ -1854,7 +1854,7 @@ namespace CalcRapido
                 Cell owner = sheet.GetCell(row, col);
                 if (owner != null)
                 {
-                    owner.Value = CellValue.FromError(Errors.Spill);
+                    owner.SetValue(CellValue.FromError(Errors.Spill));
                     ctx.UnqueueSpill(owner);
                 }
                 // El dueño pasó de matriz a error: sus dependientes deben verlo.
@@ -1868,15 +1868,15 @@ namespace CalcRapido
                     int index = r * cols + c;
                     CellValue cellValue = index < value.Values.Count ? value.Values[index] : CellValue.Empty;
                     Cell target = sheet.GetOrCreate(row + r, col + c);
-                    target.Formula = null;
-                    target.Raw = null;
+                    target.SetFormula(null);
+                    target.SetRaw(null);
                     target.Ast = null;
                     target.AstReady = false;
-                    target.Value = cellValue;
-                    target.CachedValue = cellValue;
-                    target.HasCachedValue = true;
-                    target.SpillOwner = ownerKey;
-                    target.Dirty = false;
+                    target.SetValue(cellValue);
+                    target.SetCachedValue(cellValue);
+                    target.SetHasCachedValue(true);
+                    target.SetSpillOwner(ownerKey);
+                    target.SetDirty(false);
                     sheet.RegisterSpill(ownerKey, row + r, col + c);
                     // Si esa celda bloqueaba otro derrame, aquel dueno debe reintentar.
                     sheet.MarkSpillBlockersDirty(row + r, col + c);

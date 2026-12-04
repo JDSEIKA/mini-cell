@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.42**
+> **Mini Excel Beta 0.0.43**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,14 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.43
+
+- Los setters de `Cell` son privados; las mutaciones pasan por métodos internos controlados.
+- Un fallo en el cálculo por tandas fuerza un recálculo completo antes de abandonar.
+- Los avisos tolerados usan contextos por operación (icono, recientes, recuperación, archivo).
+- El workflow usa `actions/checkout@v5` y `actions/upload-artifact@v5`.
+- Las pruebas ya no tienen `catch { }` vacíos.
 
 ## Novedades de la Beta 0.0.42
 

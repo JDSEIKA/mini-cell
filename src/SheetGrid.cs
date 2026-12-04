@@ -2104,7 +2104,7 @@ namespace CalcRapido
                         int sr = block.R1 + r;
                         int sc = block.C1 + c;
                         Cell src = sourceSheet.GetCell(sr, sc);
-                        if (src != null) { src.ClearContents(); src.Style = null; }
+                        if (src != null) { src.ClearContents(); src.SetStyleInternal(null); }
                         sourceSheet.Store.Remove(sr, sc);
                     }
                 int cutBottom = block.R1 + block.Rows - 1;
@@ -2704,12 +2704,12 @@ namespace CalcRapido
                     string f = FormulaEngine.ShiftFormula(cell.Formula, sheet.Name, Sheet.Name, insert, rows, at, count);
                     if (!string.Equals(f, cell.Formula, StringComparison.Ordinal))
                     {
-                        cell.Formula = f;
-                        cell.Raw = f;
+                        cell.SetFormula(f);
+                        cell.SetRaw(f);
                         cell.Ast = null;
                         cell.AstReady = false;
-                        cell.FormulaDirty = true;
-                        cell.Dirty = true;
+                        cell.SetFormulaDirty(true);
+                        cell.SetDirty(true);
                     }
                 }
             }

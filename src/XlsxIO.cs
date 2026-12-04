@@ -1251,19 +1251,19 @@ namespace CalcRapido
                         {
                             if (!ValidCellRange(rr, cc)) continue;
                             Cell c = sheet.GetOrCreate(rr, cc);
-                            c.Hyperlink = target;
-                            c.HyperlinkTooltip = Attr(link, "tooltip");
-                            c.HyperlinkInternal = !string.IsNullOrEmpty(location);
-                            c.Dirty = false;
+                            c.SetHyperlink(target);
+                            c.SetHyperlinkTooltip(Attr(link, "tooltip"));
+                            c.SetHyperlinkInternal(!string.IsNullOrEmpty(location));
+                            c.SetDirty(false);
                         }
                 }
                 else
                 {
                     Cell cell = sheet.GetOrCreate(row, col);
-                    cell.Hyperlink = target;
-                    cell.HyperlinkTooltip = Attr(link, "tooltip");
-                    cell.HyperlinkInternal = !string.IsNullOrEmpty(location);
-                    cell.Dirty = false;
+                    cell.SetHyperlink(target);
+                    cell.SetHyperlinkTooltip(Attr(link, "tooltip"));
+                    cell.SetHyperlinkInternal(!string.IsNullOrEmpty(location));
+                    cell.SetDirty(false);
                 }
             }
 
@@ -1319,8 +1319,8 @@ namespace CalcRapido
                     sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0);
                 if (formulaCell != null && cached.Kind != ValueKind.Empty)
                 {
-                    formulaCell.CachedValue = cached;
-                    formulaCell.HasCachedValue = true;
+                    formulaCell.SetCachedValue(cached);
+                    formulaCell.SetHasCachedValue(true);
                 }
             }
             else if (!rec.HasFormula)
@@ -1377,23 +1377,23 @@ namespace CalcRapido
             Cell cell = sheet.GetCell(rec.Row, rec.Col);
             if (cell != null)
             {
-                cell.SourceStyleIndex = rec.ForceDateStyle ? -1 : validStyle;
-                cell.StyleDirty = rec.ForceDateStyle;
-                cell.FormulaDirty = false;
-                cell.Dirty = false;
+                cell.SetSourceStyleIndex(rec.ForceDateStyle ? -1 : validStyle);
+                cell.SetStyleDirty(rec.ForceDateStyle);
+                cell.SetFormulaDirty(false);
+                cell.SetDirty(false);
                 if (rec.HasFormula)
                 {
                     string source = rec.Formula == null ? "" : rec.Formula.Trim();
                     if (source.StartsWith("=", StringComparison.Ordinal)) source = source.Substring(1);
-                    cell.SourceFormulaText = source;
+                    cell.SetSourceFormulaText(source);
                     // Las fórmulas compartidas se expanden a fórmulas normales;
                     // escribir t="shared" sin su atributo si produciría un archivo inválido.
-                    cell.SourceFormulaType = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
-                        ? null : rec.FormulaType;
-                    cell.SourceFormulaRef = string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
-                        ? null : rec.FormulaRef;
-                    cell.SourceFormulaAca = rec.FormulaAca;
-                    cell.SourceFormulaBx = rec.FormulaBx;
+                    cell.SetSourceFormulaType(string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
+                        ? null : rec.FormulaType);
+                    cell.SetSourceFormulaRef(string.Equals(rec.FormulaType, "shared", StringComparison.OrdinalIgnoreCase)
+                        ? null : rec.FormulaRef);
+                    cell.SetSourceFormulaAca(rec.FormulaAca);
+                    cell.SetSourceFormulaBx(rec.FormulaBx);
                 }
             }
         }
@@ -1694,7 +1694,7 @@ namespace CalcRapido
                     foreach (XElement t in Descendants(comment, "t")) text.Append(t.Value);
                     if (text.Length == 0) continue;
                     Cell cell = sheet.GetOrCreate(row, col);
-                    cell.Comment = text.ToString();
+                    cell.SetComment(text.ToString());
                 }
             }
         }
@@ -2142,12 +2142,12 @@ namespace CalcRapido
                     string converted = TranslateStructuredRefs(cell.Formula, sheet, row, tables);
                     if (!string.Equals(converted, cell.Formula, StringComparison.Ordinal))
                     {
-                        cell.Formula = converted;
-                        cell.Raw = converted;
+                        cell.SetFormula(converted);
+                        cell.SetRaw(converted);
                         cell.Ast = null;
                         cell.AstReady = false;
-                        cell.FormulaDirty = false;
-                        cell.Value = CellValue.Empty;
+                        cell.SetFormulaDirty(false);
+                        cell.SetValue(CellValue.Empty);
                     }
                 }
             }
@@ -3551,11 +3551,11 @@ namespace CalcRapido
                 {
                     if (cell.FormulaDirty)
                     {
-                        cell.SourceFormulaText = cell.IsFormula ? FormulaExport.ToExcel(cell.Formula) : null;
+                        cell.SetSourceFormulaText(cell.IsFormula ? FormulaExport.ToExcel(cell.Formula) : null);
                     }
-                    cell.Dirty = false;
-                    cell.FormulaDirty = false;
-                    cell.StyleDirty = false;
+                    cell.SetDirty(false);
+                    cell.SetFormulaDirty(false);
+                    cell.SetStyleDirty(false);
                 }
             }
         }
@@ -4512,8 +4512,8 @@ namespace CalcRapido
             {
                 foreach (KeyValuePair<Cell, int> kv in _resolved)
                 {
-                    kv.Key.SourceStyleIndex = kv.Value;
-                    kv.Key.StyleDirty = false;
+                    kv.Key.SetSourceStyleIndex(kv.Value);
+                    kv.Key.SetStyleDirty(false);
                 }
             }
 

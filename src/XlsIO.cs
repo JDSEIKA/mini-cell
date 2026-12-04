@@ -397,8 +397,8 @@ namespace CalcRapido
                             lastFormulaCell.SetInput("=" + sharedFormula);
                             if (cached.Kind != ValueKind.Empty)
                             {
-                                lastFormulaCell.CachedValue = cached;
-                                lastFormulaCell.HasCachedValue = true;
+                                lastFormulaCell.SetCachedValue(cached);
+                                lastFormulaCell.SetHasCachedValue(true);
                             }
                             sharedFormulas.Add(new XlsSharedFormula
                             {
@@ -444,8 +444,8 @@ namespace CalcRapido
                                 cell = sheet.GetCell(row, col);
                                 if (cached.Kind != ValueKind.Empty)
                                 {
-                                    cell.CachedValue = cached;
-                                    cell.HasCachedValue = true;
+                                    cell.SetCachedValue(cached);
+                                    cell.SetHasCachedValue(true);
                                 }
                             }
                             else
@@ -456,7 +456,7 @@ namespace CalcRapido
                                 else if (cached.Kind == ValueKind.Bool) cell.SetInput(cached.Bool ? "VERDADERO" : "FALSO");
                             }
                             ApplyStyle(sheet, row, col, xf, ctx);
-                            if (cell != null) cell.Dirty = false;
+                            if (cell != null) cell.SetDirty(false);
                             lastFormulaCell = cell;
                             lastFormulaRow = row;
                             lastFormulaCol = col;
@@ -473,10 +473,10 @@ namespace CalcRapido
                                 {
                                     // STRING es el valor cacheado de una fórmula
                                     // de texto; no debe borrar la fórmula.
-                                    pendingFormula.Value = CellValue.FromText(text);
-                                    pendingFormula.CachedValue = CellValue.FromText(text);
-                                    pendingFormula.HasCachedValue = true;
-                                    pendingFormula.Dirty = false;
+                                    pendingFormula.SetValue(CellValue.FromText(text));
+                                    pendingFormula.SetCachedValue(CellValue.FromText(text));
+                                    pendingFormula.SetHasCachedValue(true);
+                                    pendingFormula.SetDirty(false);
                                 }
                                 else pendingFormula.SetInput("'" + text);
                                 pendingFormula = null;
@@ -603,9 +603,9 @@ namespace CalcRapido
             if (xf > 0 && xf < ctx.Styles.Length && ctx.Styles[xf] != null)
             {
                 Cell cell = sheet.GetOrCreate(row, col);
-                cell.Style = ctx.Styles[xf].Clone();
-                cell.StyleDirty = false;
-                cell.Dirty = false;
+                cell.SetStyleInternal(ctx.Styles[xf].Clone());
+                cell.SetStyleDirty(false);
+                cell.SetDirty(false);
             }
         }
 

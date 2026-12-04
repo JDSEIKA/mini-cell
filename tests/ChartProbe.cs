@@ -130,7 +130,7 @@ public static class ChartProbe
         }
         finally
         {
-            try { Directory.Delete(dir, true); } catch { }
+            try { Directory.Delete(dir, true); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba", caught); }
         }
         Console.WriteLine("Charts: " + _ok + " correctas, " + _bad + " fallidas.");
         return _bad == 0 ? 0 : 1;

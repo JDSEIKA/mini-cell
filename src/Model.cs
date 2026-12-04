@@ -512,28 +512,49 @@ namespace CalcRapido
             SourceStyleIndex = -1;
         }
 
-        public string Raw { get; internal set; }
-        public string Formula { get; internal set; }
-        public CellValue Value { get; internal set; }
-        public CellValue CachedValue { get; internal set; }
-        public bool HasCachedValue { get; internal set; }
-        public CellStyle Style { get; internal set; }
+        public string Raw { get; private set; }
+        public string Formula { get; private set; }
+        public CellValue Value { get; private set; }
+        public CellValue CachedValue { get; private set; }
+        public bool HasCachedValue { get; private set; }
+        public CellStyle Style { get; private set; }
         internal FormulaNode Ast;
         internal bool AstReady;
-        public int SourceStyleIndex { get; internal set; }
-        public bool StyleDirty { get; internal set; }
-        public bool FormulaDirty { get; internal set; }
-        public bool Dirty { get; internal set; }
-        public string SourceFormulaText { get; internal set; }
-        public string SourceFormulaType { get; internal set; }
-        public string SourceFormulaRef { get; internal set; }
-        public bool SourceFormulaAca { get; internal set; }
-        public bool SourceFormulaBx { get; internal set; }
-        public string Hyperlink { get; internal set; }
-        public string HyperlinkTooltip { get; internal set; }
-        public bool HyperlinkInternal { get; internal set; }
-        public string Comment { get; internal set; }
-        public long SpillOwner { get; internal set; }
+        public int SourceStyleIndex { get; private set; }
+        public bool StyleDirty { get; private set; }
+        public bool FormulaDirty { get; private set; }
+        public bool Dirty { get; private set; }
+        public string SourceFormulaText { get; private set; }
+        public string SourceFormulaType { get; private set; }
+        public string SourceFormulaRef { get; private set; }
+        public bool SourceFormulaAca { get; private set; }
+        public bool SourceFormulaBx { get; private set; }
+        public string Hyperlink { get; private set; }
+        public string HyperlinkTooltip { get; private set; }
+        public bool HyperlinkInternal { get; private set; }
+        public string Comment { get; private set; }
+        public long SpillOwner { get; private set; }
+
+        internal void SetRaw(string value) { Raw = value; }
+        internal void SetFormula(string value) { Formula = value; }
+        internal void SetValue(CellValue value) { Value = value; }
+        internal void SetCachedValue(CellValue value) { CachedValue = value; }
+        internal void SetHasCachedValue(bool value) { HasCachedValue = value; }
+        internal void SetStyleInternal(CellStyle value) { Style = value; }
+        internal void SetSourceStyleIndex(int value) { SourceStyleIndex = value; }
+        internal void SetStyleDirty(bool value) { StyleDirty = value; }
+        internal void SetFormulaDirty(bool value) { FormulaDirty = value; }
+        internal void SetDirty(bool value) { Dirty = value; }
+        internal void SetSourceFormulaText(string value) { SourceFormulaText = value; }
+        internal void SetSourceFormulaType(string value) { SourceFormulaType = value; }
+        internal void SetSourceFormulaRef(string value) { SourceFormulaRef = value; }
+        internal void SetSourceFormulaAca(bool value) { SourceFormulaAca = value; }
+        internal void SetSourceFormulaBx(bool value) { SourceFormulaBx = value; }
+        internal void SetHyperlink(string value) { Hyperlink = value; }
+        internal void SetHyperlinkTooltip(string value) { HyperlinkTooltip = value; }
+        internal void SetHyperlinkInternal(bool value) { HyperlinkInternal = value; }
+        internal void SetComment(string value) { Comment = value; }
+        internal void SetSpillOwner(long value) { SpillOwner = value; }
 
         public bool IsFormula { get { return !string.IsNullOrEmpty(Formula); } }
 
@@ -1380,7 +1401,7 @@ namespace CalcRapido
             if (!Cells.TryGet(row, col, out c))
             {
                 c = new Cell();
-                c.Value = CellValue.Empty;
+                c.SetValue(CellValue.Empty);
                 Store.Set(row, col, c);
             }
             if (row > UsedMaxRow) UsedMaxRow = row;
@@ -1497,12 +1518,12 @@ namespace CalcRapido
             double serial; NumberFormatKind kind;
             if (!DateInput.TryParse(c.Value.Text, out serial, out kind)) return;
             double offset = Workbook == null ? 0.0 : Workbook.DateOffset;
-            c.Value = CellValue.FromNumber(kind == NumberFormatKind.Date ? serial - offset : serial);
-            if (c.Style == null) c.Style = new CellStyle();
+            c.SetValue(CellValue.FromNumber(kind == NumberFormatKind.Date ? serial - offset : serial));
+            if (c.Style == null) c.SetStyleInternal(new CellStyle());
             if (c.Style.Format == NumberFormatKind.General)
             {
                 c.Style.Format = kind;
-                c.StyleDirty = true;
+                c.SetStyleDirty(true);
             }
         }
 
@@ -1615,10 +1636,10 @@ namespace CalcRapido
             Cell c = GetOrCreate(row, col);
             Workbook.RecordBeforeChange(this, row, col, c);
             long spillOwner = c.SpillOwner;
-            if (style == null || style.IsDefault()) c.Style = null;
-            else c.Style = style;
-            c.StyleDirty = true;
-            c.Dirty = true;
+            if (style == null || style.IsDefault()) c.SetStyleInternal(null);
+            else c.SetStyleInternal(style);
+            c.SetStyleDirty(true);
+            c.SetDirty(true);
             MarkChanged(c, row, col, false);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);

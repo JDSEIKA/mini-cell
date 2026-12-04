@@ -2866,7 +2866,7 @@ namespace CalcRapido
             if (ctx.CurrentSheet != null)
             {
                 Cell cell = ctx.CurrentSheet.GetCell(ctx.CurrentRow, ctx.CurrentCol);
-                if (cell != null) cell.Hyperlink = link;
+                if (cell != null) cell.SetHyperlink(link);
             }
             return CellValue.FromText(label ?? "");
         }
