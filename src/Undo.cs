@@ -337,12 +337,14 @@ namespace CalcRapido
                 entry.AfterFormulas = CaptureFormulas(current);
                 RestoreSheet(current, entry, true);
                 _redo.Add(entry);
+                Trim();
                 return current;
             }
             if (entry.Delta != null)
             {
                 entry.Delta.ApplyBefore(current);
                 _redo.Add(new UndoEntry { Delta = entry.Delta });
+                Trim();
                 return current;
             }
             entry.After = current.Clone();
@@ -360,12 +362,14 @@ namespace CalcRapido
             {
                 RestoreSheet(current, entry, false);
                 _undo.Add(entry);
+                Trim();
                 return current;
             }
             if (entry.Delta != null)
             {
                 entry.Delta.ApplyAfter(current);
                 _undo.Add(new UndoEntry { Delta = entry.Delta });
+                Trim();
                 return current;
             }
             _undo.Add(entry);
@@ -386,22 +390,36 @@ namespace CalcRapido
         /// </summary>
         private const long MaxHistoryCells = 300000;
 
+        private static long EstimateCells(UndoEntry entry)
+        {
+            if (entry == null) return 0;
+            if (entry.Delta != null) return entry.Delta.Count;
+            if (entry.BeforeState != null) return entry.BeforeState.Cells.Count;
+            long cells = 0;
+            if (entry.Before != null)
+                foreach (Sheet sheet in entry.Before.Sheets) cells += sheet.Cells.Count;
+            if (entry.After != null)
+                foreach (Sheet sheet in entry.After.Sheets) cells += sheet.Cells.Count;
+            return cells;
+        }
+
+        private void TrimList(List<UndoEntry> list)
+        {
+            while (list.Count > Limit) list.RemoveAt(0);
+            long cells = 0;
+            foreach (UndoEntry entry in list) cells += EstimateCells(entry);
+            while (list.Count > 1 && cells > MaxHistoryCells)
+            {
+                cells -= EstimateCells(list[0]);
+                list.RemoveAt(0);
+            }
+            if (list.Count == 1 && cells > MaxHistoryCells) list.Clear();
+        }
+
         private void Trim()
         {
-            while (_undo.Count > Limit) _undo.RemoveAt(0);
-            long cells = 0;
-            foreach (UndoEntry entry in _undo)
-                if (entry.Delta != null) cells += entry.Delta.Count;
-            while (_undo.Count > 1 && cells > MaxHistoryCells)
-            {
-                if (_undo[0].Delta != null) cells -= _undo[0].Delta.Count;
-                _undo.RemoveAt(0);
-            }
-            // Una sola operación que rebasa el presupuesto no se conserva: si no,
-            // el tope no limitaría nada en un pegado enorme.
-            if (_undo.Count == 1 && _undo[0].Delta != null &&
-                _undo[0].Delta.Count > MaxHistoryCells)
-                _undo.Clear();
+            TrimList(_undo);
+            TrimList(_redo);
         }
     }
 }

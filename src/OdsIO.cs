@@ -23,15 +23,23 @@ namespace CalcRapido
         private static readonly XNamespace Manifest = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
         private const long MaxEntryBytes = 60L * 1024 * 1024;
         private const long MaxTotalBytes = 256L * 1024 * 1024;
+        private const long MaxFileBytes = 512L * 1024 * 1024;
+        private const int MaxEntries = 10000;
         private const int MaxCells = 2000000;
+        private const long MaxExportCells = 2000000;
 
         public static Workbook Load(string path)
         {
             try
             {
+                FileInfo fileInfo = new FileInfo(path);
+                if (fileInfo.Length > MaxFileBytes)
+                    throw new FileFormatException("El archivo ODS es demasiado grande.");
                 using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Read))
                 {
+                    if (zip.Entries.Count > MaxEntries)
+                        throw new FileFormatException("El ODS contiene demasiadas partes.");
                     ZipArchiveEntry content = zip.GetEntry("content.xml");
                     if (content == null) throw new FileFormatException("El ODS no contiene content.xml.");
                     long total = 0;
@@ -165,6 +173,8 @@ namespace CalcRapido
                     sheet.SetInput(row, col, translated);
                     return;
                 }
+                if (sheet.Workbook != null)
+                    sheet.Workbook.AddLoadWarning("Fórmula ODS no traducida; se conservó el valor almacenado.");
             }
             if (type == "float" || type == "percentage" || type == "currency")
             {
@@ -316,6 +326,8 @@ namespace CalcRapido
                 XElement table = new XElement(Table + "table", new XAttribute(Table + "name", sheet.Name ?? "Hoja"));
                 int lastRow = Math.Max(0, sheet.UsedMaxRow);
                 int lastCol = Math.Max(0, sheet.UsedMaxCol);
+                if ((long)(lastRow + 1) * (lastCol + 1) > MaxExportCells)
+                    throw new FileFormatException("El área usada es demasiado grande para exportarla a ODS.");
                 List<XElement> rows = new List<XElement>();
                 for (int row = 0; row <= lastRow; row++)
                 {
@@ -422,9 +434,38 @@ namespace CalcRapido
         {
             if (string.IsNullOrEmpty(formula)) return null;
             string f = formula.TrimStart('=');
-            f = Regex.Replace(f, @"(\$?[A-Z]{1,3}\$?\d+):(\$?[A-Z]{1,3}\$?\d+)", "[.$1:.$2]");
-            f = Regex.Replace(f, @"(?<![A-Za-z0-9_\]])(\$?[A-Z]{1,3}\$?\d+)(?![A-Za-z0-9_])", "[.$1]");
+            List<string> literals = new List<string>();
+            f = Regex.Replace(f, "\"(?:[^\"]|\"\")*\"", delegate(Match m)
+            {
+                literals.Add(m.Value);
+                return "\uE000" + (literals.Count - 1).ToString(CultureInfo.InvariantCulture) + "\uE001";
+            });
+            Regex refs = new Regex(@"(?<![A-Za-z0-9_\]])(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?(?![A-Za-z0-9_(])");
+            f = refs.Replace(f, delegate(Match m)
+            {
+                string first = m.Groups[1].Value;
+                if (m.Groups[2].Success)
+                    return "[." + first + ":." + m.Groups[2].Value + "]";
+                return "[." + first + "]";
+            });
+            for (int i = 0; i < literals.Count; i++)
+                f = f.Replace("\uE000" + i.ToString(CultureInfo.InvariantCulture) + "\uE001", literals[i]);
             return "of:=" + f;
+        }
+
+        public static bool HasLossyContent(Workbook wb)
+        {
+            if (wb == null) return false;
+            foreach (Sheet sheet in wb.Sheets)
+            {
+                if (sheet.Images.Count > 0 || sheet.Charts.Count > 0 || sheet.Shapes.Count > 0 ||
+                    sheet.Slicers.Count > 0 || sheet.TableFormats.Count > 0 ||
+                    sheet.PivotRanges.Count > 0 || sheet.ConditionalFormats.Count > 0 ||
+                    sheet.Validations.Count > 0) return true;
+                foreach (CellEntry entry in sheet.Cells.Entries)
+                    if (!entry.Cell.EffectiveStyle.IsDefault()) return true;
+            }
+            return false;
         }
 
         private static XDocument BuildStyles()

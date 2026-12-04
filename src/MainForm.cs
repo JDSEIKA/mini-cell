@@ -746,6 +746,15 @@ namespace CalcRapido
                         "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return false;
                 }
+                if (string.Equals(Path.GetExtension(dlg.FileName), ".ods", StringComparison.OrdinalIgnoreCase) &&
+                    OdsIO.HasLossyContent(_workbook))
+                {
+                    DialogResult answer = MessageBox.Show(this,
+                        "El formato ODS no conserva estilos completos, imágenes, gráficos, formas, " +
+                        "tablas dinámicas ni validaciones. ¿Guardar de todos modos?",
+                        "Mini Excel", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                    if (answer != DialogResult.Yes) return false;
+                }
                 string oldPath = _filePath;
                 string oldName = _displayName;
                 _filePath = dlg.FileName;

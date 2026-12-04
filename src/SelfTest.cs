@@ -592,6 +592,8 @@ namespace CalcRapido
                 s.SetTextLiteral(0, 0, "Hola");
                 s.SetNumber(1, 0, 10);
                 s.SetInput(0, 1, "=A2*2");
+                s.SetInput(3, 0, "=SUM(A1:A2)");
+                s.SetInput(3, 1, "=\"A1\"");
                 s.Merges.Add(new MergeRange(2, 0, 2, 1));
                 wb.Recalculate();
                 OdsIO.Save(wb, path);
@@ -599,6 +601,20 @@ namespace CalcRapido
                 Check("ods: texto", "Hola", loaded.Sheets[0].GetCell(0, 0).Value.Text);
                 CheckNum("ods: fórmula", 20, loaded.Sheets[0].GetCell(0, 1).Value);
                 Check("ods: combinación", "1", loaded.Sheets[0].Merges.Count.ToString());
+                string odsXml;
+                using (ZipArchive z = ZipFile.OpenRead(path))
+                using (StreamReader reader = new StreamReader(z.GetEntry("content.xml").Open()))
+                    odsXml = reader.ReadToEnd();
+                Check("ods: rango de fórmula", "True", odsXml.Contains("of:=SUM([.A1:.A2])").ToString());
+                Check("ods: texto que parece celda", "True", odsXml.Contains("of:=&quot;A1&quot;").ToString());
+                Check("ods: sin referencias anidadas", "False", odsXml.Contains("[.[.").ToString());
+
+                Workbook hugeOds = Book();
+                hugeOds.Sheets[0].SetTextLiteral(100000, 100, "x");
+                bool areaLimited = false;
+                try { OdsIO.Save(hugeOds, Path.Combine(dir, "huge.ods")); }
+                catch (FileFormatException) { areaLimited = true; }
+                Check("ods: límite de área", "True", areaLimited.ToString());
             }
             catch (Exception ex)
             {
