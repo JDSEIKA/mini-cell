@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Text;
 
 namespace CalcRapido
@@ -718,6 +719,11 @@ namespace CalcRapido
             {
                 percent = true;
                 s = s.Substring(0, s.Length - 1).Trim();
+            }
+            // Espacios solo como separador de miles: "310 123 4567" es texto.
+            if (s.IndexOf(' ') >= 0 || s.IndexOf('\u00A0') >= 0)
+            {
+                if (!Regex.IsMatch(s, "^[+-]?\\d{1,3}([ \\u00A0]\\d{3})+([.,]\\d+)?$")) return false;
             }
             s = s.Replace("$", "").Replace(" ", "").Replace("\u00A0", "").Replace("USD", "");
             if (s.Length == 0) return false;
