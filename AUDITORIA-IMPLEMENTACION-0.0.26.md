@@ -179,15 +179,21 @@ Hecho en esta ronda:
   `SheetGrid`.
 - **B3** grafo de dependencias por tandas: `BeginCalculation` 382 ms → **11 ms**
   y el trabajo en pasos de ~30 ms con 20.000 fórmulas (medido).
+- **C5** CSV en streaming: `LoadCsv` lee fila a fila; sin `ReadAllBytes` ni la
+  lista completa de filas.
+- **C6** aviso de compatibilidad sobre el AST cacheado, con respaldo al lexer
+  para fórmulas no analizables (LAMBDA).
 - **E9** `CellStyle.Default` pasa a `internal`.
 - **E11** pruebas aisladas (un fallo no aborta la tanda) y filtro por nombre.
 - Además, los dos hallazgos del ciclo CSV: apóstrofo literal reversible y
   estimación por conteo de celdas en vez de recorte por bytes.
+- **E8** ya estaba cubierto: la creación de gráficos asigna la paleta del libro
+  (`MainForm.cs`), y la estática queda solo como respaldo.
 
-Pendiente para las próximas rondas: **C5** (CSV en streaming), **C6** (escáner
-de compatibilidad sobre el AST), **D4** (deshacer por rangos), **D12** (contador
-de fórmulas), **E8** (paleta de gráficos en el libro) y **E10** (registro de
-capturas vacías).
+Pendiente: **D4** (deshacer por rangos), **D12** (contador de fórmulas) y
+**E10** (registro de capturas vacías). Los tres tocan caminos con muchas
+variantes (pegado, corte, autorrelleno, IO, deshacer) y merecen su propia ronda
+con pruebas específicas.
 
 ## Anexo: cómo se midió
 
