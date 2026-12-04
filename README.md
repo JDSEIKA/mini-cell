@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.27**
+> **Mini Excel Beta 0.0.28**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -67,6 +67,13 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `TEXTBEFORE` y `TEXTAFTER`.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+
+## Novedades de la Beta 0.0.28
+
+- **Grafo de dependencias por tandas:** preparar un recálculo completo ya no
+  congela la ventana. Con 20.000 fórmulas, `BeginCalculation` pasa de 382 ms a
+  11 ms y el trabajo se reparte en pasos de ~30 ms (medido; antes era un bloque
+  único).
 
 ## Novedades de la Beta 0.0.27
 

@@ -85,47 +85,94 @@ namespace CalcRapido
 
         public static DependencyGraph Build(Workbook wb)
         {
-            DependencyGraph graph = new DependencyGraph();
-            if (wb == null) return graph;
-            foreach (Sheet sheet in wb.Sheets)
+            if (wb == null) return new DependencyGraph();
+            return new Builder(wb).Complete();
+        }
+
+        /// <summary>
+        /// Construye el grafo por tandas: primero recorre las celdas hoja a hoja
+        /// y luego extrae los precedentes fórmula a fórmula. Así la interfaz
+        /// puede seguir respondiendo mientras se prepara un libro grande.
+        /// </summary>
+        internal sealed class Builder
+        {
+            private readonly Workbook _wb;
+            private readonly DependencyGraph _graph = new DependencyGraph();
+            private int _sheetIndex;
+            private bool _locationsDone;
+            private int _formulaIndex;
+
+            public Builder(Workbook wb) { _wb = wb; }
+
+            public int FormulaCount { get { return _graph.Formulas.Count; } }
+            public int Processed { get { return _formulaIndex; } }
+
+            /// <summary>Avanza un poco; true cuando el grafo está completo.</summary>
+            public bool Step(int budget)
             {
-                int clipRow = sheet.UsedMaxRow;
-                int clipCol = sheet.UsedMaxCol;
-                if (clipRow < 0) clipRow = 0;
-                if (clipCol < 0) clipCol = 0;
-                graph._clipRows[sheet] = clipRow;
-                graph._clipCols[sheet] = clipCol;
-                foreach (CellEntry entry in sheet.Cells.Entries)
+                if (!_locationsDone)
                 {
-                    Cell cell = entry.Cell;
-                    if (cell == null || !cell.IsFormula) continue;
-                    CellLocation location = new CellLocation();
-                    location.Sheet = sheet;
-                    location.Row = entry.Row;
-                    location.Col = entry.Col;
-                    location.Cell = cell;
-                    graph.Formulas.Add(location);
-                    graph._locations[new CellKey(sheet, entry.Row, entry.Col)] = location;
-                    Dictionary<int, List<CellLocation>> byCol;
-                    if (!graph._formulasByColumn.TryGetValue(sheet, out byCol))
+                    if (_sheetIndex < _wb.Sheets.Count)
                     {
-                        byCol = new Dictionary<int, List<CellLocation>>();
-                        graph._formulasByColumn[sheet] = byCol;
+                        _graph.AddSheet(_wb.Sheets[_sheetIndex++]);
+                        if (_sheetIndex < _wb.Sheets.Count) return false;   // una hoja por tanda
                     }
-                    List<CellLocation> column;
-                    if (!byCol.TryGetValue(entry.Col, out column))
-                    {
-                        column = new List<CellLocation>();
-                        byCol[entry.Col] = column;
-                    }
-                    column.Add(location);
+                    _graph.SortFormulaColumns();
+                    _locationsDone = true;
                 }
+                int limit = _formulaIndex + Math.Max(1, budget);
+                while (_formulaIndex < _graph.Formulas.Count && _formulaIndex < limit)
+                    _graph.CollectFormula(_graph.Formulas[_formulaIndex++]);
+                return _formulaIndex >= _graph.Formulas.Count;
             }
-            foreach (Dictionary<int, List<CellLocation>> byCol in graph._formulasByColumn.Values)
+
+            public DependencyGraph Complete()
+            {
+                while (!Step(2000)) { }
+                return _graph;
+            }
+        }
+
+        internal void AddSheet(Sheet sheet)
+        {
+            int clipRow = sheet.UsedMaxRow;
+            int clipCol = sheet.UsedMaxCol;
+            if (clipRow < 0) clipRow = 0;
+            if (clipCol < 0) clipCol = 0;
+            _clipRows[sheet] = clipRow;
+            _clipCols[sheet] = clipCol;
+            foreach (CellEntry entry in sheet.Cells.Entries)
+            {
+                Cell cell = entry.Cell;
+                if (cell == null || !cell.IsFormula) continue;
+                CellLocation location = new CellLocation();
+                location.Sheet = sheet;
+                location.Row = entry.Row;
+                location.Col = entry.Col;
+                location.Cell = cell;
+                Formulas.Add(location);
+                _locations[new CellKey(sheet, entry.Row, entry.Col)] = location;
+                Dictionary<int, List<CellLocation>> byCol;
+                if (!_formulasByColumn.TryGetValue(sheet, out byCol))
+                {
+                    byCol = new Dictionary<int, List<CellLocation>>();
+                    _formulasByColumn[sheet] = byCol;
+                }
+                List<CellLocation> column;
+                if (!byCol.TryGetValue(entry.Col, out column))
+                {
+                    column = new List<CellLocation>();
+                    byCol[entry.Col] = column;
+                }
+                column.Add(location);
+            }
+        }
+
+        internal void SortFormulaColumns()
+        {
+            foreach (Dictionary<int, List<CellLocation>> byCol in _formulasByColumn.Values)
                 foreach (List<CellLocation> column in byCol.Values)
                     column.Sort(delegate(CellLocation a, CellLocation b) { return a.Row.CompareTo(b.Row); });
-            foreach (CellLocation location in graph.Formulas) graph.CollectFormula(location);
-            return graph;
         }
 
         /// <summary>Mayor fila del rango usado que se modeló para esa hoja.</summary>
@@ -150,7 +197,7 @@ namespace CalcRapido
             return row > ClipRow(sheet) || col > ClipCol(sheet);
         }
 
-        private void CollectFormula(CellLocation target)
+        internal void CollectFormula(CellLocation target)
         {
             FormulaNode node = target.Cell.Ast;
             if (node == null)

@@ -1618,9 +1618,8 @@ namespace CalcRapido
                 sheet.RemoveAllSpills();
                 sheet.ClearSpillBlockers();
             }
-            wb.Dependencies = DependencyGraph.Build(wb);
-            return new CalculationJob(wb,
-                wb.Dependencies.TopologicalOrder(wb.Dependencies.Formulas), true);
+            // El grafo se construye por tandas dentro del trabajo (Builder).
+            return new CalculationJob(wb, new DependencyGraph.Builder(wb));
         }
 
         /// <summary>
@@ -1630,9 +1629,10 @@ namespace CalcRapido
         public sealed class CalculationJob
         {
             private readonly Workbook _wb;
-            private readonly List<DependencyGraph.CellLocation> _order;
+            private List<DependencyGraph.CellLocation> _order;
             private readonly EvalContext _ctx;
             private readonly bool _full;
+            private DependencyGraph.Builder _builder;
             private int _index;
 
             internal CalculationJob(Workbook wb, List<DependencyGraph.CellLocation> order, bool full)
@@ -1643,12 +1643,35 @@ namespace CalcRapido
                 _ctx = new EvalContext(wb);
             }
 
+            /// <summary>
+            /// Trabajo que empieza construyendo el grafo por tandas y, al
+            /// terminar, evalúa en el mismo orden de siempre.
+            /// </summary>
+            internal CalculationJob(Workbook wb, DependencyGraph.Builder builder)
+            {
+                _wb = wb;
+                _builder = builder;
+                _full = true;
+                _ctx = new EvalContext(wb);
+                _order = new List<DependencyGraph.CellLocation>();
+            }
+
             public int Total { get { return _order.Count; } }
 
             /// <summary>Evalúa hasta <paramref name="budget"/> fórmulas; true si terminó.</summary>
             public bool Step(int budget)
             {
                 if (budget < 1) budget = 1;
+                if (_builder != null)
+                {
+                    if (!_builder.Step(budget)) return false;
+                    _wb.Dependencies = _builder.Complete();
+                    _order = _wb.Dependencies.TopologicalOrder(_wb.Dependencies.Formulas);
+                    _builder = null;
+                    _index = 0;
+                    if (_order.Count == 0) return true;
+                    return false;
+                }
                 int limit = _index + budget;
                 while (_index < _order.Count && _index < limit)
                     EvaluateOne(_order[_index++], _ctx);

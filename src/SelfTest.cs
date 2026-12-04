@@ -32,7 +32,8 @@ namespace CalcRapido
                 TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
-                TestSortComparer, TestCalculationJob, TestSpillRetention, TestOdsTrailingEmptyRows,
+                TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
+                TestOdsTrailingEmptyRows,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1183,6 +1184,31 @@ namespace CalcRapido
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
                 try { if (File.Exists(charted)) File.Delete(charted); } catch { }
             }
+        }
+
+        /// <summary>
+        /// Un recálculo completo construye el grafo por tandas: el trabajo debe
+        /// avanzar en varios pasos y dejar el mismo resultado que el completo.
+        /// </summary>
+        private static void TestFullGraphBuildJob()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 60; r++) s.SetNumber(r, 0, r + 1);
+            for (int r = 0; r < 60; r++) s.SetInput(r, 1, "=A" + (r + 1) + "*2+1");
+            // Libro recién creado: ForceFullRecalc sigue activo, así que el
+            // trabajo empieza por construir el grafo.
+            FormulaEngine.CalculationJob job = FormulaEngine.BeginCalculation(wb);
+            Check("grafo por tandas: trabajo creado", "True", (job != null).ToString());
+            int steps = 0;
+            bool done = false;
+            while (!done && steps++ < 2000) done = job.Step(3);
+            Check("grafo por tandas: termina", "True", done.ToString());
+            Check("grafo por tandas: varias tandas", "True", (steps > 1).ToString());
+            if (done) job.Complete();
+            Workbook copy = wb.Clone();
+            copy.Recalculate();
+            Check("grafo por tandas == recálculo completo", Snapshot(copy), Snapshot(wb));
         }
 
         /// <summary>

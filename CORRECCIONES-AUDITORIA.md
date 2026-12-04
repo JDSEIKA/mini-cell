@@ -1,7 +1,20 @@
 # Correcciones de la auditoría estricta
 
-Fecha: 2026-12-03
-Base: Mini Excel Beta 0.0.27
+Fecha: 2026-12-04
+Base: Mini Excel Beta 0.0.28
+
+## Ronda Beta 0.0.28 — grafo de dependencias por tandas (B3)
+
+- `DependencyGraph.Builder` construye el grafo en dos fases reanudables: una
+  hoja por paso (localización de fórmulas) y bloques de fórmulas por paso
+  (extracción de precedentes). `CalculationJob` lo avanza con el mismo `Timer`
+  que evalúa, así que preparar un recálculo completo ya no bloquea la interfaz.
+- Medido con 20.000 fórmulas: `BeginCalculation` 382 ms → **11 ms**; 100 pasos
+  de 400 con un peor paso de **30 ms**.
+- `DependencyGraph.Build` queda como envoltorio (`Builder.Complete`) para el
+  resto de llamadas.
+- Prueba nueva: un recálculo completo por tandas da el mismo resultado que el
+  completo y avanza en varios pasos.
 
 ## Ronda Beta 0.0.27 — auditoría de implementación (rondas A y E)
 

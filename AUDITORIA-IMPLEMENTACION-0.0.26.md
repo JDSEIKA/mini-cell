@@ -177,15 +177,17 @@ Hecho en esta ronda:
   por celda (medido); porcentaje 152 B → 48 B.
 - **A2** caché de ancho de texto por fuente y de fuentes reducidas en
   `SheetGrid`.
+- **B3** grafo de dependencias por tandas: `BeginCalculation` 382 ms → **11 ms**
+  y el trabajo en pasos de ~30 ms con 20.000 fórmulas (medido).
 - **E9** `CellStyle.Default` pasa a `internal`.
 - **E11** pruebas aisladas (un fallo no aborta la tanda) y filtro por nombre.
 - Además, los dos hallazgos del ciclo CSV: apóstrofo literal reversible y
   estimación por conteo de celdas en vez de recorte por bytes.
 
-Pendiente para las próximas rondas: **B3** (grafo por tandas), **C5** (CSV en
-streaming), **C6** (escáner de compatibilidad sobre el AST), **D4** (deshacer por
-rangos), **D12** (contador de fórmulas), **E8** (paleta de gráficos en el libro)
-y **E10** (registro de capturas vacías).
+Pendiente para las próximas rondas: **C5** (CSV en streaming), **C6** (escáner
+de compatibilidad sobre el AST), **D4** (deshacer por rangos), **D12** (contador
+de fórmulas), **E8** (paleta de gráficos en el libro) y **E10** (registro de
+capturas vacías).
 
 ## Anexo: cómo se midió
 
