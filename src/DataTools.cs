@@ -29,12 +29,12 @@ namespace CalcRapido
                 body();
                 return;
             }
-            undo.PushStructure(sheet.Workbook, sheet);
+            bool pushed = undo.PushStructure(sheet.Workbook, sheet);
             int version = sheet.DataVersion;
             try
             {
                 body();
-                if (sheet.DataVersion == version) undo.DiscardLastStructure();
+                if (pushed && sheet.DataVersion == version) undo.DiscardLastStructure();
             }
             catch
             {
@@ -47,12 +47,12 @@ namespace CalcRapido
         private static T RunEdit<T>(Sheet sheet, UndoManager undo, Func<T> body)
         {
             if (sheet == null || sheet.Workbook == null || undo == null) return body();
-            undo.PushStructure(sheet.Workbook, sheet);
+            bool pushed = undo.PushStructure(sheet.Workbook, sheet);
             int version = sheet.DataVersion;
             try
             {
                 T result = body();
-                if (sheet.DataVersion == version) undo.DiscardLastStructure();
+                if (pushed && sheet.DataVersion == version) undo.DiscardLastStructure();
                 return result;
             }
             catch
@@ -390,6 +390,11 @@ int cols = c2 - c1 + 1;
             });
             bool changed = false;
             for (int i = 0; i < order.Count; i++) if (order[i] != i) { changed = true; break; }
+            if (!changed)
+            {
+                sheet.RecalculateUsedRange();
+                return;
+            }
             for (int r = r1; r <= r2; r++)
                 for (int c = c1; c <= c2; c++)
                     sheet.Store.Remove(r, c);
@@ -404,8 +409,9 @@ int cols = c2 - c1 + 1;
                     sheet.Store.Set(r1 + i, c1 + c, rowCells[c]);
                 }
             }
-            if (changed) { MarkFormulasChanged(sheet); sheet.RecalculateUsedRange(); sheet.DataVersion++; }
-            else sheet.RecalculateUsedRange();
+            MarkFormulasChanged(sheet);
+            sheet.RecalculateUsedRange();
+            sheet.DataVersion++;
         
             });
         }

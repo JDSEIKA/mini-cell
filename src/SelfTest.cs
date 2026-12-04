@@ -450,9 +450,12 @@ namespace CalcRapido
             DataTools.SetRowsHidden(ns, 0, 0, true, noopUndo);
             Check("DataTools sin cambio: ocultar", "False", noopUndo.CanUndo.ToString());
             ns.SetInput(0, 0, "a"); ns.SetInput(1, 0, "b");
+            Cell beforeSort = ns.GetCell(0, 0);
             noopUndo.Clear();
             DataTools.SortMulti(ns, 0, 0, 1, 0, new int[] { 0 }, new bool[] { true }, noopUndo);
             Check("DataTools sin cambio: ordenar", "False", noopUndo.CanUndo.ToString());
+            Check("DataTools sin cambio: misma celda", "True",
+                object.ReferenceEquals(beforeSort, ns.GetCell(0, 0)).ToString());
             noopUndo.Clear();
             DataTools.RemoveDuplicates(ns, 0, 0, 1, 0, new bool[] { true }, noopUndo);
             Check("DataTools sin cambio: duplicados", "False", noopUndo.CanUndo.ToString());

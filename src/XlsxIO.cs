@@ -2967,7 +2967,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 LastSaveError = ex.GetType().Name + ": " + ex.Message;
-                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); } }
+                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar temporal de guardado XLSX", caught); } }
                 return false;
             }
         }
@@ -3705,7 +3705,7 @@ namespace CalcRapido
                     if (File.Exists(path))
                     {
                         File.Replace(temp, path, backup);
-                        try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
+                        try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("borrar respaldo XLSX", caught); }
                     }
                     else
                     {
@@ -3716,7 +3716,7 @@ namespace CalcRapido
                 catch (IOException ex)
                 {
                     last = ex;
-                    try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
+                    try { if (File.Exists(backup)) File.Delete(backup); } catch (Exception caught) { Diagnostics.NoteOnce("borrar respaldo XLSX", caught); }
                     System.Threading.Thread.Sleep(40 * (attempt + 1));
                 }
             }
@@ -3742,7 +3742,7 @@ namespace CalcRapido
             finally
             {
                 try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Diagnostics.Note("limpiar temporal de guardado", ex); }
-                try { if (File.Exists(strict)) File.Delete(strict); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); }
+                try { if (File.Exists(strict)) File.Delete(strict); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar archivo estricto XLSX", caught); }
             }
         }
 
@@ -3818,7 +3818,7 @@ namespace CalcRapido
             }
             finally
             {
-                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal en XlsxIO", caught); } }
+                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar temporal XLSX", caught); } }
             }
         }
 

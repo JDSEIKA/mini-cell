@@ -46,7 +46,7 @@ namespace CalcRapido
                         _directory = candidate;
                         return _directory;
                     }
-                    catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
+                    catch (Exception caught) { Diagnostics.NoteOnce("probar carpeta de recuperación", caught); }
                 }
                 _directory = candidates[candidates.Length - 1];
                 return _directory;
@@ -154,7 +154,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
+                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("borrar recuperación antigua", caught); }
             }
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("version=2");
@@ -188,7 +188,7 @@ namespace CalcRapido
             }
             finally
             {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("borrar temporal de recuperación", caught); }
             }
         }
 
@@ -206,13 +206,13 @@ namespace CalcRapido
         {
             if (info == null) return;
             try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch (Exception ex) { Diagnostics.Note("borrar instantanea de recuperacion", ex); }
-            try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
+            try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
         }
 
         public static void Clear()
         {
             try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch (Exception ex) { Diagnostics.Note("limpiar recuperacion", ex); }
-            try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
+            try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
         }
 
         private static string Encode(string value)

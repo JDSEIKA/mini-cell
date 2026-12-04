@@ -242,12 +242,12 @@ namespace CalcRapido
             _redo.Clear();
         }
 
-        public void PushStructure(Workbook current, Sheet activeSheet)
+        public bool PushStructure(Workbook current, Sheet activeSheet)
         {
-            if (current == null || activeSheet == null) return;
+            if (current == null || activeSheet == null) return false;
             Commit(current);
             int index = current.Sheets.IndexOf(activeSheet);
-            if (index < 0) return;
+            if (index < 0) return false;
             UndoEntry entry = new UndoEntry
             {
                 SheetIndex = index,
@@ -257,6 +257,7 @@ namespace CalcRapido
             _undo.Add(entry);
             Trim();
             _redo.Clear();
+            return true;
         }
 
         /// <summary>Descarta la última instantánea estructural si la operación no cambió nada.</summary>
