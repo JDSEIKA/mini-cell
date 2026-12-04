@@ -22,6 +22,37 @@ namespace CalcRapido
                 throw new InvalidOperationException("La hoja está protegida.");
         }
 
+        private static void RunEdit(Sheet sheet, UndoManager undo, Action body)
+        {
+            if (sheet == null || sheet.Workbook == null || undo == null)
+            {
+                body();
+                return;
+            }
+            undo.PushStructure(sheet.Workbook, sheet);
+            try { body(); }
+            catch
+            {
+                try { undo.Undo(sheet.Workbook); }
+                catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                throw;
+            }
+        }
+
+        private static T RunEdit<T>(Sheet sheet, UndoManager undo, Func<T> body)
+        {
+            if (sheet == null || sheet.Workbook == null || undo == null) return body();
+            undo.PushStructure(sheet.Workbook, sheet);
+            try { return body(); }
+            catch
+            {
+                try { undo.Undo(sheet.Workbook); }
+                catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                throw;
+            }
+        }
+
+
         /// <summary>
         /// Desplaza las referencias relativas de una fórmula al mover su fila,
         /// igual que hace Excel al ordenar o al compactar filas.
@@ -37,18 +68,13 @@ namespace CalcRapido
             if (sheet.Workbook != null) sheet.Workbook.MarkFullRecalc();
         }
 
-        private static void BeginEdit(Sheet sheet, UndoManager undo)
-        {
-            if (sheet == null || sheet.Workbook == null || undo == null) return;
-            undo.PushStructure(sheet.Workbook, sheet);
-        }
-
         public static void SetRowsHidden(Sheet sheet, int row1, int row2, bool hidden, UndoManager undo)
         {
+            RunEdit(sheet, undo, delegate
+            {
             if (sheet == null) return;
             EnsureWritable(sheet);
-            BeginEdit(sheet, undo);
-            if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
+if (row1 > row2) { int t = row1; row1 = row2; row2 = t; }
             if (row1 < 0) row1 = 0;
             if (row2 >= Limits.MaxRows) row2 = Limits.MaxRows - 1;
             for (int r = row1; r <= row2; r++)
@@ -58,14 +84,17 @@ namespace CalcRapido
             }
             sheet.StructureDirty = true;
             sheet.DataVersion++;
+        
+            });
         }
 
         public static void SetColsHidden(Sheet sheet, int col1, int col2, bool hidden, UndoManager undo)
         {
+            RunEdit(sheet, undo, delegate
+            {
             if (sheet == null) return;
             EnsureWritable(sheet);
-            BeginEdit(sheet, undo);
-            if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
+if (col1 > col2) { int t = col1; col1 = col2; col2 = t; }
             if (col1 < 0) col1 = 0;
             if (col2 >= Limits.MaxCols) col2 = Limits.MaxCols - 1;
             for (int c = col1; c <= col2; c++)
@@ -75,6 +104,8 @@ namespace CalcRapido
             }
             sheet.StructureDirty = true;
             sheet.DataVersion++;
+        
+            });
         }
 
         /// <summary>
@@ -153,11 +184,12 @@ namespace CalcRapido
         /// </summary>
         public static int RemoveDuplicates(Sheet sheet, int r1, int c1, int r2, int c2, bool[] keys, UndoManager undo)
         {
+            return RunEdit<int>(sheet, undo, delegate
+            {
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
-            BeginEdit(sheet, undo);
-            int cols = c2 - c1 + 1;
+int cols = c2 - c1 + 1;
             if (keys == null)
             {
                 keys = new bool[cols];
@@ -201,6 +233,8 @@ namespace CalcRapido
             if (removed > 0) MarkFormulasChanged(sheet);
             sheet.RecalculateUsedRange();
             return removed;
+        
+            });
         }
 
         private static string RowKey(Sheet sheet, int row, int c1, int c2, bool[] keys)
@@ -264,11 +298,12 @@ namespace CalcRapido
 
         public static int TextToColumns(Sheet sheet, int r1, int c1, int r2, int c2, char separator, UndoManager undo)
         {
+            return RunEdit<int>(sheet, undo, delegate
+            {
             if (sheet == null) return 0;
             EnsureWritable(sheet);
             if (r2 < r1 || c2 < c1) return 0;
-            BeginEdit(sheet, undo);
-            List<int[]> positions = new List<int[]>();
+List<int[]> positions = new List<int[]>();
             List<string[]> pieces = new List<string[]>();
             CollectTextPieces(sheet, r1, c1, r2, c2, separator, positions, pieces);
             for (int i = 0; i < positions.Count; i++)
@@ -290,6 +325,8 @@ namespace CalcRapido
             }
             sheet.RecalculateUsedRange();
             return positions.Count;
+        
+            });
         }
 
         /// <summary>
@@ -299,12 +336,13 @@ namespace CalcRapido
         public static void SortMulti(Sheet sheet, int r1, int c1, int r2, int c2,
                                      int[] sortCols, bool[] ascending, UndoManager undo)
         {
+            RunEdit(sheet, undo, delegate
+            {
             if (sheet == null) return;
             EnsureWritable(sheet);
             if (r2 <= r1 || c2 < c1) return;
             if (sortCols == null || sortCols.Length == 0) return;
-            BeginEdit(sheet, undo);
-            int cols = c2 - c1 + 1;
+int cols = c2 - c1 + 1;
             List<Cell[]> cells = new List<Cell[]>();
             List<CellValue[]> keys = new List<CellValue[]>();
             for (int r = r1; r <= r2; r++)
@@ -353,6 +391,8 @@ namespace CalcRapido
             }
             if (order.Count > 1) MarkFormulasChanged(sheet);
             sheet.RecalculateUsedRange();
+        
+            });
         }
 
         /// <summary>
@@ -383,12 +423,13 @@ namespace CalcRapido
                                                               string kind, string op, string value1,
                                                               CellStyle style, UndoManager undo)
         {
+            return RunEdit<ConditionalFormat>(sheet, undo, delegate
+            {
             if (sheet == null) return null;
             if (r1 > r2) { int t = r1; r1 = r2; r2 = t; }
             if (c1 > c2) { int t = c1; c1 = c2; c2 = t; }
             EnsureWritable(sheet);
-            BeginEdit(sheet, undo);
-            ConditionalRule rule = new ConditionalRule();
+ConditionalRule rule = new ConditionalRule();
             rule.Kind = kind;
             rule.Operator = op;
             rule.Formula = value1;
@@ -400,6 +441,8 @@ namespace CalcRapido
             sheet.ConditionalFormats.Add(cf);
             sheet.DataVersion++;
             return cf;
+        
+            });
         }
 
         /// <summary>
@@ -408,6 +451,8 @@ namespace CalcRapido
         /// </summary>
         public static SheetImage InsertImage(Sheet sheet, string path, int row, int col, UndoManager undo)
         {
+            return RunEdit<SheetImage>(sheet, undo, delegate
+            {
             if (sheet == null || string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
             EnsureWritable(sheet);
             byte[] bytes = File.ReadAllBytes(path);
@@ -439,12 +484,13 @@ namespace CalcRapido
                 result.WidthPx = Math.Max(20, (int)Math.Round(result.WidthPx * scale));
                 result.HeightPx = Math.Max(20, (int)Math.Round(result.HeightPx * scale));
             }
-            BeginEdit(sheet, undo);
-            result.Dirty = true;
+result.Dirty = true;
             sheet.Images.Add(result);
             sheet.ImagesDirty = true;
             sheet.DataVersion++;
             return result;
+        
+            });
         }
     }
 }
