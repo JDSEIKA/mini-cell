@@ -1453,6 +1453,17 @@ namespace CalcRapido
                     RegisterSpill(entry.Cell.SpillOwner, entry.Row, entry.Col);
         }
 
+        private void ApplyTypedDate(Cell c)
+        {
+            if (c == null || c.IsFormula || c.Value.Kind != ValueKind.Text) return;
+            double serial; NumberFormatKind kind;
+            if (!DateInput.TryParse(c.Value.Text, out serial, out kind)) return;
+            double offset = Workbook == null ? 0.0 : Workbook.DateOffset;
+            c.Value = CellValue.FromNumber(kind == NumberFormatKind.Date ? serial - offset : serial);
+            if (c.Style == null) c.Style = new CellStyle();
+            if (c.Style.Format == NumberFormatKind.General) c.Style.Format = kind;
+        }
+
         private void MarkChanged(Cell cell, int row, int col, bool formulaChanged)
         {
             if (Workbook == null || cell == null) return;
@@ -1493,6 +1504,7 @@ namespace CalcRapido
             bool wasFormula = c.IsFormula;
             long spillOwner = c.SpillOwner;
             c.SetInput(text);
+            ApplyTypedDate(c);
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
