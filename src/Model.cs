@@ -484,6 +484,11 @@ namespace CalcRapido
 
     public sealed class Cell
     {
+        public Cell()
+        {
+            SourceStyleIndex = -1;
+        }
+
         public string Raw { get; internal set; }
         public string Formula { get; internal set; }
         public CellValue Value { get; internal set; }
@@ -1463,15 +1468,21 @@ namespace CalcRapido
                     RegisterSpill(entry.Cell.SpillOwner, entry.Row, entry.Col);
         }
 
-        private void ApplyTypedDate(Cell c)
+        private void ApplyTypedDate(Cell c, string typed)
         {
             if (c == null || c.IsFormula || c.Value.Kind != ValueKind.Text) return;
+            // Un apóstrofo inicial fuerza texto: no debe convertirse en fecha.
+            if (typed != null && typed.StartsWith("'", StringComparison.Ordinal)) return;
             double serial; NumberFormatKind kind;
             if (!DateInput.TryParse(c.Value.Text, out serial, out kind)) return;
             double offset = Workbook == null ? 0.0 : Workbook.DateOffset;
             c.Value = CellValue.FromNumber(kind == NumberFormatKind.Date ? serial - offset : serial);
             if (c.Style == null) c.Style = new CellStyle();
-            if (c.Style.Format == NumberFormatKind.General) c.Style.Format = kind;
+            if (c.Style.Format == NumberFormatKind.General)
+            {
+                c.Style.Format = kind;
+                c.StyleDirty = true;
+            }
         }
 
         private void MarkChanged(Cell cell, int row, int col, bool formulaChanged)
@@ -1514,7 +1525,7 @@ namespace CalcRapido
             bool wasFormula = c.IsFormula;
             long spillOwner = c.SpillOwner;
             c.SetInput(text);
-            ApplyTypedDate(c);
+            ApplyTypedDate(c, text);
             MarkChanged(c, row, col, wasFormula || c.IsFormula);
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);

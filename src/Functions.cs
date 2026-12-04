@@ -2081,7 +2081,7 @@ namespace CalcRapido
             DateTime dt;
             if (DateTime.TryParse(s, CultureInfo.GetCultureInfo("es-CO"), DateTimeStyles.None, out dt) ||
                 DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out dt))
-                return CellValue.FromNumber(dt.ToOADate());
+                return CellValue.FromNumber(ToSerial(ctx, dt));
             return CellValue.FromError(Errors.Value);
         }
 

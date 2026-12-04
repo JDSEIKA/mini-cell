@@ -39,7 +39,7 @@ namespace CalcRapido
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
-                TestCellStoreApi, TestAuditFixes
+                TestCellStoreApi, TestAuditFixes, TestStylePersistence
             };
             int executed = 0;
             foreach (Action test in tests)
@@ -324,6 +324,91 @@ namespace CalcRapido
             Check("diagnóstico: tope", "True",
                 (Diagnostics.Entries.Count <= 20 && Diagnostics.Entries.Count > 0).ToString());
             Check("diagnóstico: último mensaje", "True", (Diagnostics.LastMessage != null).ToString());
+        }
+
+        private static void TestStylePersistence()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            string crb = Path.Combine(dir, "style-" + Guid.NewGuid().ToString("N") + ".crb");
+            string xlsx = Path.Combine(dir, "style-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                Workbook wb = Book();
+                Sheet s = wb.Sheets[0];
+                CellStyle style = new CellStyle();
+                style.Bold = true;
+                style.Format = NumberFormatKind.Date;
+                s.SetInput(0, 0, "15/03/2020");
+                s.SetStyle(0, 0, style);
+                FileIO.SaveNative(wb, crb);
+                Workbook native = FileIO.Open(crb);
+                FileIO.Save(native, xlsx);
+                Workbook back = FileIO.Open(xlsx);
+                Cell c = back.Sheets[0].GetCell(0, 0);
+                Check("estilo .crb->xlsx: negrita", "True", (c != null && c.EffectiveStyle.Bold).ToString());
+                Check("estilo .crb->xlsx: fecha", "Date",
+                    c == null ? "null" : c.EffectiveStyle.Format.ToString());
+                Check("estilo .crb->xlsx: valor fecha", "True",
+                    (c != null && c.Value.Kind == ValueKind.Number).ToString());
+            }
+            finally
+            {
+                try { if (File.Exists(crb)) File.Delete(crb); } catch { }
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
+            }
+
+            Workbook wb2 = Book();
+            Sheet s2 = wb2.Sheets[0];
+            s2.SetInput(0, 0, "'15/03/2020");
+            Check("apóstrofo: sigue texto", "Text", s2.GetCell(0, 0).Value.Kind.ToString());
+            s2.SetInput(0, 1, "15/03/2020");
+            Check("fecha escrita: marca estilo", "True", s2.GetCell(0, 1).StyleDirty.ToString());
+
+            Workbook wb1904 = Book();
+            wb1904.Date1904 = true;
+            Sheet s1904 = wb1904.Sheets[0];
+            s1904.SetInput(0, 0, "=VALUE(\"15/03/2020\")");
+            wb1904.Recalculate();
+            double expected = new DateTime(2020, 3, 15).ToOADate() - 1462; // 15/03/2020
+            CheckNum("VALUE en libro 1904", expected, s1904.GetCell(0, 0).Value);
+
+            string emojiCsv = Path.Combine(dir, "emoji-" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                File.WriteAllText(emojiCsv, "\uD83D\uDE00,dos\n", new UTF8Encoding(false));
+                Workbook emoji = FileIO.Open(emojiCsv);
+                Check("csv emoji", "\uD83D\uDE00", emoji.Sheets[0].GetCell(0, 0).Value.Text);
+            }
+            finally
+            {
+                try { if (File.Exists(emojiCsv)) File.Delete(emojiCsv); } catch { }
+            }
+
+            string fixture = Path.GetFullPath(Path.Combine(dir, "..", "..", "Prueba_1904.xls"));
+            if (File.Exists(fixture))
+            {
+                string fromXls = Path.Combine(dir, "xls-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    Workbook xls = FileIO.Open(fixture);
+                    int dateRow = -1, dateCol = -1;
+                    foreach (CellEntry entry in xls.Sheets[0].Cells.Entries)
+                        if (entry.Cell.EffectiveStyle.Format == NumberFormatKind.Date)
+                        { dateRow = entry.Row; dateCol = entry.Col; break; }
+                    if (dateRow >= 0)
+                    {
+                        FileIO.Save(xls, fromXls);
+                        Workbook back = FileIO.Open(fromXls);
+                        Cell dateCell = back.Sheets[0].GetCell(dateRow, dateCol);
+                        Check("estilo .xls->xlsx: fecha", "Date",
+                            dateCell == null ? "null" : dateCell.EffectiveStyle.Format.ToString());
+                    }
+                }
+                finally
+                {
+                    try { if (File.Exists(fromXls)) File.Delete(fromXls); } catch { }
+                }
+            }
         }
 
         private static void TestErrorsAndCycles()

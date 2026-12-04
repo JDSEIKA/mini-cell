@@ -708,7 +708,7 @@ namespace CalcRapido
             {
                 Decoder decoder = new UTF8Encoding(false, true).GetDecoder();
                 byte[] buffer = new byte[8192];
-                char[] chars = new char[8192];
+                char[] chars = new char[8192 + 4];
                 using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     int read;
