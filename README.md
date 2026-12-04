@@ -71,7 +71,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 ## Novedades de la Beta 0.0.24
 
 - **CSV más seguro:** la protección contra fórmulas al exportar mira el primer
-  carácter que no sea espacio, así que ` =1+1`, ` +1` y ` -5` también salen con
+  carácter que no sea espacio, así que `" =1+1"`, `" +1"` y `" -5"` también salen con
   apóstrofo (Excel 2007 los evaluaba como fórmula o como número).
 - **Libros grandes:** al abrir un `.xlsx` de más de un millón de celdas se avisa
   antes, con una estimación leída de la etiqueta `dimension` (unos pocos KB), y

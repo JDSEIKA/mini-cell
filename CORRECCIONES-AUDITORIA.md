@@ -7,7 +7,7 @@ Base: Mini Excel Beta 0.0.24
 
 - **CSV:** la protección contra inyección de fórmulas mira el primer carácter
   que no sea espacio, no solo `text[0]`. Comprobado abriendo el CSV con Excel
-  2007 (COM) y con LibreOffice headless: sin la corrección, ` +1` y ` -5`
+  2007 (COM) y con LibreOffice headless: sin la corrección, `" +1"` y `" -5"`
   entraban como fórmula y como número; con ella, todos los casos son texto.
   Prueba nueva: 9 variantes exportadas.
 - **Libros grandes:** medido con hojas densas de números en este equipo
