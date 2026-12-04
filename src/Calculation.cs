@@ -99,6 +99,8 @@ namespace CalcRapido
             private readonly Workbook _wb;
             private readonly DependencyGraph _graph = new DependencyGraph();
             private int _sheetIndex;
+            private Sheet _sheet;
+            private IEnumerator<CellEntry> _entries;
             private bool _locationsDone;
             private int _formulaIndex;
 
@@ -141,16 +143,25 @@ namespace CalcRapido
 
         internal void AddSheet(Sheet sheet)
         {
+            BeginSheet(sheet);
+            foreach (CellEntry entry in sheet.Cells.Entries) AddCell(sheet, entry);
+        }
+
+        internal void BeginSheet(Sheet sheet)
+        {
             int clipRow = sheet.UsedMaxRow;
             int clipCol = sheet.UsedMaxCol;
             if (clipRow < 0) clipRow = 0;
             if (clipCol < 0) clipCol = 0;
             _clipRows[sheet] = clipRow;
             _clipCols[sheet] = clipCol;
-            foreach (CellEntry entry in sheet.Cells.Entries)
+        }
+
+        internal void AddCell(Sheet sheet, CellEntry entry)
+        {
             {
                 Cell cell = entry.Cell;
-                if (cell == null || !cell.IsFormula) continue;
+                if (cell == null || !cell.IsFormula) return;
                 CellLocation location = new CellLocation();
                 location.Sheet = sheet;
                 location.Row = entry.Row;
