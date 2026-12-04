@@ -41,7 +41,9 @@ namespace CalcRapido
             TestDataTools();
             TestCsvDate1904();
             TestCsvInjection();
+            TestCsvRoundTrip();
             TestLargeBookEstimate();
+            TestSparseEstimate();
             TestDate1904();
             TestDeltaUndo();
             TestStructuralUndo();
@@ -1103,6 +1105,61 @@ namespace CalcRapido
         }
 
         /// <summary>
+        /// Guardar y volver a cargar un CSV no debe cambiar el texto: la misma
+        /// regla protege al exportar y desprotege al importar.
+        /// </summary>
+        private static void TestCsvRoundTrip()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            string[] values =
+            {
+                "=1+1", " =1+1", "\t=1+1", "+1", " -5", "@SUM(A1)",
+                "normal", "con \"comillas\"", "texto ' suelto"
+            };
+            for (int i = 0; i < values.Length; i++) s.SetTextLiteral(i, 0, values[i]);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-rt-" + Guid.NewGuid().ToString("N") + ".csv");
+            try
+            {
+                FileIO.Save(wb, path);
+                Workbook back = FileIO.LoadCsv(path);
+                Sheet b = back.Sheets[0];
+                for (int i = 0; i < values.Length; i++)
+                    Check("csv ida y vuelta " + (i + 1), values[i], b.GetCell(i, 0).Value.ToDisplayString());
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
+        }
+
+        /// <summary>
+        /// La estimación no debe dispararse con hojas dispersas: el área de
+        /// dimension cuenta celdas vacías y se recorta con el tamaño del XML.
+        /// </summary>
+        private static void TestSparseEstimate()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1);
+            s.SetNumber(999, 1, 2);          // área A1:B1000 = 2000, con 2 celdas
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "mini-sparse-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                long estimate = XlsxIO.EstimateCells(path);
+                Check("estimación dispersa: no usa el área entera", "True",
+                    (estimate > 0 && estimate < 2000).ToString());
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
+        }
+
+        /// <summary>
         /// La estimación previa de celdas (para avisar antes de abrir un libro
         /// grande) lee la etiqueta dimension y debe coincidir con lo guardado.
         /// </summary>
@@ -1146,7 +1203,7 @@ namespace CalcRapido
                 string[] lines = File.ReadAllLines(path);
                 Check("csv: =1+1", "'=1+1", lines[0]);
                 Check("csv: espacio y =", "' =1+1", lines[1]);
-                Check("csv: tabulador y =", "'\t=1+1", lines[2]);
+                Check("csv: tabulador y =", "\"'\t=1+1\"", lines[2]);
                 Check("csv: +1", "'+1", lines[3]);
                 Check("csv: espacio y -5", "' -5", lines[4]);
                 Check("csv: @", "'@SUM(A1)", lines[5]);

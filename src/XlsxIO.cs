@@ -221,35 +221,75 @@ namespace CalcRapido
             {
                 using (ZipArchive zip = ZipFile.OpenRead(path))
                 {
+                    string workbookPath = FindWorkbookPath(zip);
+                    if (workbookPath == null) return -1;
+                    XDocument wbDoc = ReadXmlIfExists(zip, workbookPath);
+                    if (wbDoc == null) return -1;
+                    string wbDir = PartDirectory(workbookPath);
+                    Dictionary<string, string> rels = ParseRelationships(
+                        ReadXmlIfExists(zip, wbDir + "_rels/" + Path.GetFileName(workbookPath) + ".rels"));
                     long total = 0;
-                    foreach (ZipArchiveEntry entry in zip.Entries)
+                    int sheets = 0;
+                    foreach (XElement sheetEl in Descendants(wbDoc.Root, "sheet"))
                     {
-                        if (!entry.FullName.StartsWith("xl/worksheets/", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (!entry.FullName.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (entry.Length > MaxEntryBytes) return -1;
-                        using (Stream stream = entry.Open())
-                        {
-                            byte[] buffer = new byte[4096];
-                            int read = stream.Read(buffer, 0, buffer.Length);
-                            if (read <= 0) continue;
-                            string head = Encoding.UTF8.GetString(buffer, 0, read);
-                            int dimension = head.IndexOf("<dimension", StringComparison.Ordinal);
-                            if (dimension < 0) continue;
-                            int refIndex = head.IndexOf("ref=\"", dimension, StringComparison.Ordinal);
-                            if (refIndex < 0) continue;
-                            int start = refIndex + 5;
-                            int end = head.IndexOf('"', start);
-                            if (end < 0) continue;
-                            total += CellsInRange(head.Substring(start, end - start));
-                        }
+                        sheets++;
+                        string rid = RelAttr(sheetEl, "id");
+                        string target = null;
+                        if (!string.IsNullOrEmpty(rid)) rels.TryGetValue(rid, out target);
+                        if (string.IsNullOrEmpty(target))
+                            target = "worksheets/sheet" + sheets + ".xml";
+                        string part = ResolvePart(wbDir, target);
+                        long cells;
+                        if (!EstimateSheetCells(zip, part, out cells)) return -1;
+                        total += cells;
                     }
-                    return total;
+                    return sheets == 0 ? -1 : total;
                 }
             }
             catch
             {
                 return -1;
             }
+        }
+
+        /// <summary>
+        /// Área usada de una hoja según su etiqueta dimension. Devuelve false si
+        /// la hoja no la declara (no se puede estimar). La cifra es una cota: el
+        /// área de dimension cuenta también las celdas vacías, así que se recorta
+        /// con el tamaño del XML (una celda ocupa al menos ~20 bytes).
+        /// </summary>
+        private static bool EstimateSheetCells(ZipArchive zip, string part, out long cells)
+        {
+            cells = 0;
+            ZipArchiveEntry entry = zip.GetEntry(part);
+            if (entry == null) return false;
+            if (entry.Length > MaxEntryBytes) return false;
+            try
+            {
+                using (Stream stream = entry.Open())
+                using (XmlReader reader = SafeXml.CreateReader(stream, MaxXmlCharacters))
+                {
+                    while (reader.Read())
+                    {
+                        if (reader.NodeType != XmlNodeType.Element) continue;
+                        string local = reader.LocalName;
+                        if (string.Equals(local, "sheetData", StringComparison.OrdinalIgnoreCase)) return false;
+                        if (!string.Equals(local, "dimension", StringComparison.OrdinalIgnoreCase)) continue;
+                        string reference = reader.GetAttribute("ref");
+                        if (string.IsNullOrEmpty(reference)) return false;
+                        long area = CellsInRange(reference);
+                        if (area <= 0) return false;
+                        long cap = entry.Length > 0 ? entry.Length / 20 : area;
+                        cells = cap > 0 && cap < area ? cap : area;
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
+            }
+            return false;
         }
 
         private static long CellsInRange(string reference)

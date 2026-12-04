@@ -607,14 +607,28 @@ namespace CalcRapido
             if (string.Equals(Path.GetExtension(path), ".xlsx", StringComparison.OrdinalIgnoreCase))
             {
                 long estimate = XlsxIO.EstimateCells(path);
+                string question = null;
                 if (estimate > 1000000)
                 {
-                    string question = "El libro tiene unas " + estimate.ToString("N0", CultureInfo.CurrentCulture) +
+                    question = "El libro puede tener hasta " + estimate.ToString("N0", CultureInfo.CurrentCulture) +
                         " celdas.\n\nAbrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria." +
                         "\n\n¿Continuar?";
-                    if (MessageBox.Show(this, question, "Libro grande",
-                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
                 }
+                else if (estimate < 0)
+                {
+                    // Sin etiqueta dimension no se puede estimar: si el archivo ya
+                    // es grande, se avisa igualmente en vez de dar cero por bueno.
+                    long size = 0;
+                    try { size = new FileInfo(path).Length; } catch { }
+                    if (size >= 8L * 1024 * 1024)
+                    {
+                        question = "No se pudo estimar el número de celdas de este libro.\n\n" +
+                            "El archivo pesa " + (size / (1024 * 1024)) +
+                            " MB, así que podría tardar y consumir bastante memoria.\n\n¿Continuar?";
+                    }
+                }
+                if (question != null && MessageBox.Show(this, question, "Libro grande",
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             }
             try
             {

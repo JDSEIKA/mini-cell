@@ -543,7 +543,9 @@ namespace CalcRapido
                     if (c == null) continue;
                     string text = CsvText(c, separator, numbers,
                         s.Workbook != null ? s.Workbook.DateOffset : 0.0);
-                    if (text.IndexOfAny(new char[] { separator, '"', '\r', '\n' }) >= 0)
+                    // Se entrecomilla también el tabulador: si va suelto, la
+                    // detección de separador puede tomar la columna por un TSV.
+                    if (text.IndexOfAny(new char[] { separator, '"', '\r', '\n', '\t' }) >= 0)
                     {
                         sb.Append('"');
                         sb.Append(text.Replace("\"", "\"\""));
@@ -602,15 +604,7 @@ namespace CalcRapido
             else text = value.ToDisplayString();
 
             // Solo texto/errores necesitan protección; los números negativos no.
-            // Se mira el primer carácter que no sea espacio: un " =1+1" también
-            // puede acabar evaluado como fórmula al abrir el CSV.
-            if (value.Kind != ValueKind.Number && text.Length > 0)
-            {
-                int start = 0;
-                while (start < text.Length && char.IsWhiteSpace(text[start])) start++;
-                if (start < text.Length && "=+-@\t\r\n".IndexOf(text[start]) >= 0)
-                    text = "'" + text;
-            }
+            if (value.Kind != ValueKind.Number) text = CsvGuard.Protect(text);
             return text;
         }
 
@@ -661,14 +655,17 @@ namespace CalcRapido
                 {
                     string value = fields[c];
                     if (value == null || value.Length == 0) continue;
-                    if (value.Length > 1 && value[0] == '\'' && "=+-@\t\r".IndexOf(value[1]) >= 0)
-                        value = value.Substring(1);
+                    string unguarded;
+                    bool guarded = CsvGuard.IsGuarded(value, out unguarded);
+                    if (guarded) value = unguarded;
                     if (++cells > 2000000)
                         throw new FileFormatException("El CSV contiene demasiadas celdas.");
                     // Los teléfonos con + y espacios deben conservarse como texto,
-                    // no convertirse en un número que pierde el prefijo.
-                    if (value.Length > 1 && value[0] == '+' &&
-                        LooksLikePhone(value))
+                    // no convertirse en un número que pierde el prefijo. Un valor
+                    // protegido al exportar también vuelve como texto, y un
+                    // apóstrofo inicial literal se conserva tal cual.
+                    if (guarded || (value.Length > 1 && value[0] == '+' && LooksLikePhone(value)) ||
+                        (value.Length > 1 && value[0] == '\''))
                         sheet.SetTextLiteral(r, c, value);
                     else
                         sheet.SetInput(r, c, value);
@@ -786,6 +783,46 @@ namespace CalcRapido
                 rows.Add(row);
             }
             return rows;
+        }
+    }
+
+    /// <summary>
+    /// Regla compartida por la exportación y la importación CSV: un texto que
+    /// empiece (saltando espacios) por un carácter que puede iniciar una fórmula
+    /// se exporta con apóstrofo delante, y al importar ese apóstrofo se quita.
+    /// Tenerla en un solo sitio evita que el ida y vuelta cambie el dato.
+    /// </summary>
+    internal static class CsvGuard
+    {
+        private const string Dangerous = "=+-@\t\r\n";
+
+        /// <summary>¿El primer carácter que no sea espacio puede iniciar fórmula?</summary>
+        public static bool StartsDangerous(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            int i = 0;
+            while (i < text.Length && char.IsWhiteSpace(text[i])) i++;
+            return i < text.Length && Dangerous.IndexOf(text[i]) >= 0;
+        }
+
+        /// <summary>Texto listo para el CSV: con apóstrofo si hace falta.</summary>
+        public static string Protect(string text)
+        {
+            return StartsDangerous(text) ? "'" + text : text;
+        }
+
+        /// <summary>
+        /// ¿El valor viene protegido? Devuelve el texto sin el apóstrofo cuando
+        /// lo está.
+        /// </summary>
+        public static bool IsGuarded(string text, out string unguarded)
+        {
+            unguarded = text;
+            if (string.IsNullOrEmpty(text) || text[0] != '\'' || text.Length < 2) return false;
+            string rest = text.Substring(1);
+            if (!StartsDangerous(rest)) return false;
+            unguarded = rest;
+            return true;
         }
     }
 }

@@ -1,7 +1,23 @@
 # Correcciones de la auditoría estricta
 
 Fecha: 2026-12-03
-Base: Mini Excel Beta 0.0.24
+Base: Mini Excel Beta 0.0.25
+
+## Ronda Beta 0.0.25 — ida y vuelta de CSV y estimación de libros
+
+- **CSV:** exportación e importación comparten `CsvGuard` (misma regla: primer
+  carácter no blanco). Al importar, un valor protegido se carga como texto, así
+  que `" =1+1"` vuelve idéntico y `"=1+1"` no se convierte en fórmula. Los
+  campos con tabulador se entrecomillan para que la detección de separador no
+  los tome por un TSV. Pruebas nuevas: 9 de ida y vuelta.
+- **Estimación de celdas:** `XlsxIO.EstimateCells` resuelve las hojas por las
+  relaciones del libro (no por la ruta `xl/worksheets`), localiza `dimension`
+  con `XmlReader` (prefijos y comillas simples incluidas) y devuelve −1
+  (desconocido) cuando no puede saberlo; la interfaz, en ese caso, avisa por
+  tamaño del archivo (≥ 8 MB) en lugar de interpretar el cero como «pequeño».
+- **Hojas dispersas:** el área de `dimension` se recorta con el tamaño del XML
+  de la hoja (una celda ocupa al menos ~20 bytes), para no avisar de un libro
+  enorme cuando solo hay unas pocas celdas separadas. Prueba nueva.
 
 ## Ronda Beta 0.0.24 — CSV y libros grandes
 
