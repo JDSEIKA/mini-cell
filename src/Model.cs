@@ -982,7 +982,7 @@ namespace CalcRapido
 
         public static string FormatDate(double serial, bool timeOnly, double dateOffset)
         {
-            if (serial < 0 || serial > 2958465) return Errors.Num;
+            if (serial < 0 || serial > 2958465) return "####";   // Excel no puede mostrar esa fecha
             try
             {
                 double s = serial + dateOffset;
@@ -1025,7 +1025,7 @@ namespace CalcRapido
             int pick;
             double work = value;
             if (value > 0) pick = 0;
-            else if (value < 0) { pick = sections.Length > 1 ? 1 : 0; work = Math.Abs(value); }
+            else if (value < 0) { if (IsDateOrTime(CleanSection(sections[0]))) return "####"; pick = sections.Length > 1 ? 1 : 0; work = Math.Abs(value); }
             else pick = sections.Length > 2 ? 2 : (sections.Length > 1 ? 0 : 0);
             if (pick >= sections.Length) pick = 0;
             string rawSection = sections[pick];
@@ -1111,8 +1111,15 @@ namespace CalcRapido
             DateTime dt;
             try
             {
-                if (serial < 0 || serial > 2958465) return NumberFormatter.FormatGeneral(serial);
-                dt = DateTime.FromOADate(serial + dateOffset);
+                if (serial < 0 || serial > 2958465) return "####";
+                double s = serial + dateOffset;
+                if (s == 0 || s == 60)
+                {
+                    bool iso = code.IndexOf('-') >= 0;
+                    if (s == 0) return iso ? "1900-01-00" : "00/01/1900";
+                    return iso ? "1900-02-29" : "29/02/1900";
+                }
+                dt = DateTime.FromOADate(s < 60 ? s + 1 : s);
             }
             catch { return NumberFormatter.FormatGeneral(serial); }
             string lower = code.ToLowerInvariant();

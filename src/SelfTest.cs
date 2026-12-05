@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1419,6 +1419,19 @@ namespace CalcRapido
             wb.Recalculate();
             Check("formula larga normal: calcula", "301",
                 wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
+        }
+        /// <summary>
+        /// Excel cuenta un 29-feb-1900 inexistente: los seriales 1..59 van un dia
+        /// por delante de FromOADate y el 60 es ese dia falso.
+        /// </summary>
+        private static void TestDate1900Serials()
+        {
+            Check("serial 0", "00/01/1900", NumberFormatter.FormatDate(0, false, 0));
+            Check("serial 1", "01/01/1900", NumberFormatter.FormatDate(1, false, 0));
+            Check("serial 59", "28/02/1900", NumberFormatter.FormatDate(59, false, 0));
+            Check("serial 60", "29/02/1900", NumberFormatter.FormatDate(60, false, 0));
+            Check("serial 61", "01/03/1900", NumberFormatter.FormatDate(61, false, 0));
+            Check("serial negativo", "####", NumberFormatter.FormatDate(-1, false, 0));
         }
         /// <summary>El registro de fallos silenciosos guarda contexto y mensaje.</summary>
         private static void TestDiagnostics()
