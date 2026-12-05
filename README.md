@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.51**
+> **Mini Excel Beta 0.0.52**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
@@ -68,7 +68,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 
 ![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
 
-## Novedades de la Beta 0.0.51
+## Novedades de la Beta 0.0.52
 
 - El historial cuenta también las instantáneas completas y las limita por presupuesto, incluyendo redo.
 - La conversión de fórmulas a ODS respeta rangos, referencias absolutas y cadenas entre comillas.
