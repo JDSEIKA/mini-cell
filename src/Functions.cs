@@ -2173,7 +2173,7 @@ namespace CalcRapido
         {
             dt = DateTime.MinValue;
             if (serial < 0 || serial > 2958465) return false;
-            try { dt = DateTime.FromOADate(serial); return true; }
+            try { dt = DateTime.FromOADate(serial < 60 ? serial + 1 : serial); return true; }
             catch { return false; }
         }
 
@@ -2189,7 +2189,7 @@ namespace CalcRapido
         /// <summary>Fecha → serial del libro (revierte el desplazamiento 1904).</summary>
         private static double ToSerial(EvalContext ctx, DateTime dt)
         {
-            return dt.ToOADate() - EvalUtil.DateOffset(ctx);
+            return (dt < new DateTime(1900, 3, 1) ? dt.ToOADate() + 1 : dt.ToOADate()) - EvalUtil.DateOffset(ctx);
         }
 
         private static CellValue FnDate(FunctionNode n, EvalContext ctx)

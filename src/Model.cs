@@ -985,7 +985,12 @@ namespace CalcRapido
             if (serial < 0 || serial > 2958465) return Errors.Num;
             try
             {
-                DateTime dt = DateTime.FromOADate(serial + dateOffset);
+                double s = serial + dateOffset;
+                if (s == 0 && !timeOnly) return "00/01/1900";
+                if (s == 60 && !timeOnly) return "29/02/1900";
+                // Excel cuenta un 29-feb-1900 inexistente: los seriales 1..59
+                // van un dia por delante de FromOADate.
+                DateTime dt = DateTime.FromOADate(s < 60 ? s + 1 : s);
                 return timeOnly ? dt.ToString("HH:mm:ss", Culture) : dt.ToString("dd/MM/yyyy", Culture);
             }
             catch
