@@ -3594,6 +3594,15 @@ namespace CalcRapido
 
         private void DrawCell(Graphics g, int row, int col, Rectangle cr)
         {
+            // Si la celda es ancla de un combinado, el texto se dibuja en el
+            // rango completo: algunas rutas de pintado pasan el rectangulo de
+            // la celda ancla y el texto quedaba recortado a una columna.
+            if (Sheet != null)
+            {
+                MergeRange selfMerge = Sheet.GetMergeAt(row, col);
+                if (selfMerge != null && selfMerge.Row1 == row && selfMerge.Col1 == col)
+                    cr = RectForCells(selfMerge.Row1, selfMerge.Col1, selfMerge.Row2, selfMerge.Col2);
+            }
             Cell cell = Sheet.GetCell(row, col);
             if (cell == null) return;
             bool isError = false;
