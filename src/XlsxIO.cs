@@ -951,7 +951,11 @@ namespace CalcRapido
             string s = rgb.Length == 8 ? rgb : "FF" + rgb;
             uint v;
             if (!uint.TryParse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out v)) return Color.Empty;
-            return Color.FromArgb((int)v);
+            Color parsed = Color.FromArgb((int)v);
+            // Excel escribe el color como 00RRGGBB e ignora el alfa: un relleno
+            // con alfa 0 debe pintarse opaco, no transparente.
+            if (parsed.A == 0) parsed = Color.FromArgb(255, parsed.R, parsed.G, parsed.B);
+            return parsed;
         }
 
         private static Color ResolveColor(XElement el, ThemeColors theme)
