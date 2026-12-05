@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1400,6 +1400,26 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>
+        /// Una cadena de miles de operaciones no debe desbordar la pila al
+        /// evaluar: se rechaza como formula no calculable, sin colgar el libro.
+        /// </summary>
+        private static void TestDeepFormulaGuard()
+        {
+            StringBuilder large = new StringBuilder("=1");
+            for (int i = 0; i < 4000; i++) large.Append("+1");
+            Workbook wb = Book();
+            wb.Sheets[0].SetInput(0, 0, large.ToString());
+            wb.Recalculate();
+            Check("formula muy larga: no rompe", "True",
+                (wb.Sheets[0].GetCell(0, 0).Value.Kind == ValueKind.Error).ToString());
+            StringBuilder normal = new StringBuilder("=1");
+            for (int i = 0; i < 300; i++) normal.Append("+1");
+            wb.Sheets[0].SetInput(1, 0, normal.ToString());
+            wb.Recalculate();
+            Check("formula larga normal: calcula", "301",
+                wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
+        }
         /// <summary>El registro de fallos silenciosos guarda contexto y mensaje.</summary>
         private static void TestDiagnostics()
         {

@@ -657,6 +657,9 @@ namespace CalcRapido
 
     internal abstract class FormulaNode
     {
+        /// <summary>Profundidad del arbol: evita desbordar la pila al evaluar.</summary>
+        internal int Depth = 1;
+
         internal abstract CellValue Eval(EvalContext ctx);
 
         /// <summary>
@@ -890,9 +893,14 @@ namespace CalcRapido
         private readonly FormulaNode _a;
         private readonly FormulaNode _b;
 
+        private const int MaxDepth = 512;
+
         public BinaryNode(string op, FormulaNode a, FormulaNode b)
         {
             _op = op; _a = a; _b = b;
+            Depth = Math.Max(a == null ? 1 : a.Depth, b == null ? 1 : b.Depth) + 1;
+            if (Depth > MaxDepth)
+                throw new FormulaParseException("La formula encadena demasiadas operaciones para calcularla con seguridad.", 0);
         }
         public FormulaNode Left { get { return _a; } }
         public FormulaNode Right { get { return _b; } }
