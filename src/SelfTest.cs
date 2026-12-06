@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1962,6 +1962,25 @@ namespace CalcRapido
             Check("regex replace", "a#b#", s.GetCell(2, 3).Value.ToDisplayString());
             Check("tendencia", "4", s.GetCell(3, 3).Value.ToDisplayString());
             Check("crecimiento", "16", s.GetCell(4, 3).Value.ToDisplayString());
+        }
+
+        /// <summary>Recorte de rangos y porcentaje del total.</summary>
+        private static void TestTrimPercent()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(1, 1, 5); s.SetNumber(1, 2, 6);
+            s.SetNumber(2, 1, 7); s.SetNumber(2, 2, 8);
+            s.SetNumber(0, 4, 10); s.SetNumber(1, 4, 100);
+            s.SetInput(0, 6, "=SUMA(RECORTAR.RANGO(A1:C3))");
+            s.SetInput(1, 6, "=FILAS(RECORTAR.RANGO(A1:C3))");
+            s.SetInput(2, 6, "=COLUMNAS(RECORTAR.RANGO(A1:C3))");
+            s.SetInput(3, 6, "=PORCENTAJE.DE(E1;E2)");
+            wb.Recalculate();
+            Check("trimrange suma", "26", s.GetCell(0, 6).Value.ToDisplayString());
+            Check("trimrange filas", "2", s.GetCell(1, 6).Value.ToDisplayString());
+            Check("trimrange columnas", "2", s.GetCell(2, 6).Value.ToDisplayString());
+            Check("percentof", "0,1", s.GetCell(3, 6).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

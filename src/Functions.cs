@@ -346,6 +346,8 @@ namespace CalcRapido
         AddAlias(d, "REGEXREPLACE", "REEMPLAZAR.REGEX");
         AddAlias(d, "TREND", "TENDENCIA");
         AddAlias(d, "GROWTH", "CRECIMIENTO");
+        AddAlias(d, "TRIMRANGE", "RECORTAR.RANGO");
+        AddAlias(d, "PERCENTOF", "PORCENTAJE.DE");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -858,6 +860,8 @@ namespace CalcRapido
             case "REGEXREPLACE": return MoreFunctions5.FnRegexReplace(n, ctx);
             case "TREND": return MoreFunctions5.FnTrend(n, ctx);
             case "GROWTH": return MoreFunctions5.FnGrowth(n, ctx);
+            case "TRIMRANGE": return MoreFunctions6.FnTrimRange(n, ctx);
+            case "PERCENTOF": return MoreFunctions6.FnPercentOf(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);
