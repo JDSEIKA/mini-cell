@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1811,6 +1811,29 @@ namespace CalcRapido
             s.SetNumber(1, 2, 110);
             PivotEngine.Refresh(s, p);
             Check("pivote recarga: ve el cambio", "115", CellText(s, 8, 1));
+        }
+
+        /// <summary>Un pivote sin campo de valor lo deduce al refrescar.</summary>
+        private static void TestPivotHeal()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "Norte"); s.SetNumber(1, 1, 30);
+            s.SetTextLiteral(2, 0, "Sur"); s.SetNumber(2, 1, 20);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Ventas");
+            cache.SourceRef = "A1:B3";
+            PivotRange p = new PivotRange();
+            p.Row1 = 5; p.Col1 = 0; p.Row2 = 9; p.Col2 = 2;
+            p.Cache = cache;
+            p.RowField = 0;
+            p.ColField = -1;
+            p.FirstDataCol = 1;
+            s.PivotRanges.Add(p);
+            Check("pivote heal: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            Check("pivote heal: deduce el valor", "50", CellText(s, 8, 1));
+            Check("pivote heal: nombre del campo", "Ventas", p.DataNames.Count > 0 ? p.DataNames[0] : "-");
         }
 
         private static void TestDiagnostics()

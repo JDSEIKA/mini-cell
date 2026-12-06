@@ -134,6 +134,7 @@ namespace CalcRapido
 
         private static bool RefreshGuarded(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
+            ReloadCache(sheet, pivot);
             HealPivot(pivot);
             List<CellValue> snapshot = Snapshot(sheet, pivot);
             WritePivotLog(sheet, pivot, "antes: campos=" + pivot.Cache.FieldNames.Count + " filas=" + pivot.Cache.Rows.Count);
