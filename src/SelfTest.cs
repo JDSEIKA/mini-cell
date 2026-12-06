@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1454,6 +1454,19 @@ namespace CalcRapido
             wb.Recalculate();
             Check("denormal: queda 0", "0", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
             Check("normal pequeno: se conserva", "1E-300", wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
+        }
+
+        /// <summary>Excel evalua ^ de izquierda a derecha: 2^3^2 = 64.</summary>
+        private static void TestPowerAssoc()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetInput(0, 0, "=2^3^2");
+            wb.Sheets[0].SetInput(1, 0, "=2^-2^2");
+            wb.Sheets[0].SetInput(2, 0, "=-2^2");
+            wb.Recalculate();
+            Check("2^3^2", "64", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+            Check("2^-2^2", "0,0625", wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
+            Check("-2^2", "4", wb.Sheets[0].GetCell(2, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

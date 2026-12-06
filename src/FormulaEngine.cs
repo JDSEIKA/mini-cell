@@ -423,24 +423,34 @@ namespace CalcRapido
                 string op = Advance().Text;
                 if (IsOp("+") || IsOp("-")) return new UnaryNode(op, ParseUnary());
                 FormulaNode left = new UnaryNode(op, ParsePostfix());
-                if (IsOp("^"))
+                while (IsOp("^"))
                 {
                     Advance();
-                    return new BinaryNode("^", left, ParseUnary());
+                    left = new BinaryNode("^", left, ParseSignedPostfix());
                 }
                 return left;
             }
             return ParsePower();
         }
 
+        /// <summary>Operando de una potencia: signos opcionales y luego el atomo, sin encadenar ^.</summary>
+        private FormulaNode ParseSignedPostfix()
+        {
+            if (IsOp("+") || IsOp("-"))
+            {
+                string op = Advance().Text;
+                return new UnaryNode(op, ParseSignedPostfix());
+            }
+            return ParsePostfix();
+        }
+
         private FormulaNode ParsePower()
         {
             FormulaNode left = ParsePostfix();
-            if (IsOp("^"))
+            while (IsOp("^"))
             {
                 Advance();
-                FormulaNode right = ParseUnary();
-                return new BinaryNode("^", left, right);
+                left = new BinaryNode("^", left, ParseSignedPostfix());
             }
             return left;
         }
