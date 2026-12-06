@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1443,6 +1443,17 @@ namespace CalcRapido
             CellValue v = wb.Sheets[0].GetCell(0, 0).Value;
             Check("concat: es texto", "Text", v.Kind.ToString());
             Check("concat: recortado", "32767", v.Kind == ValueKind.Text ? v.Text.Length.ToString() : "-1");
+        }
+
+        /// <summary>Excel no representa denormales: el minimo positivo normal es 2,2251E-308.</summary>
+        private static void TestDenormals()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetInput(0, 0, "4.94E-324");
+            wb.Sheets[0].SetInput(1, 0, "1E-300");
+            wb.Recalculate();
+            Check("denormal: queda 0", "0", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+            Check("normal pequeno: se conserva", "1E-300", wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

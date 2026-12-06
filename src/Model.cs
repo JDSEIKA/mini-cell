@@ -149,6 +149,8 @@ namespace CalcRapido
         public static CellValue FromNumber(double d)
         {
             if (double.IsNaN(d) || double.IsInfinity(d)) return FromError(Errors.Num);
+            // Excel no representa denormales: el minimo positivo normal es 2,2251E-308.
+            if (d != 0.0 && Math.Abs(d) < 2.2250738585072014E-308) d = 0.0;
             CellValue v = new CellValue(); v.Kind = ValueKind.Number; v.Number = d; return v;
         }
         public static CellValue FromText(string s) { CellValue v = new CellValue(); v.Kind = ValueKind.Text; v.Text = s == null ? "" : s; return v; }

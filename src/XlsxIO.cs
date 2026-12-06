@@ -1006,7 +1006,7 @@ namespace CalcRapido
                             if (float.TryParse(reader.GetAttribute("width"), NumberStyles.Float,
                                 CultureInfo.InvariantCulture, out width))
                             {
-                                int w = Math.Max(28, Math.Min(800, (int)Math.Round(width * 7.5f)));
+                                int w = Math.Max(28, Math.Min(800, (int)Math.Round(width * 7.0f) + 5));
                                 for (int c = Math.Max(0, min); c <= max && c < Limits.MaxCols; c++)
                                 {
                                     sheet.SetColWidthImported(c, w);
@@ -1130,7 +1130,7 @@ namespace CalcRapido
                     if (!float.TryParse(Attr(col, "width"), NumberStyles.Float, CultureInfo.InvariantCulture, out width)) continue;
                     if (min < 0) min = 0;
                     if (max < min) max = min;
-                    int w = (int)Math.Round(width * 7.5f);
+                    int w = (int)Math.Round(width * 7.0f) + 5;
                     w = Math.Max(28, Math.Min(800, w));
                     bool hidden = IsTrue(Attr(col, "hidden"));
                     for (int c = min; c <= max && c < Limits.MaxCols; c++)
