@@ -283,6 +283,20 @@ namespace CalcRapido
         AddAlias(d, "LARGE", "K.ESIMO.MAYOR");
         AddAlias(d, "SMALL", "K.ESIMO.MENOR");
         AddAlias(d, "RANK", "JERARQUIA");
+        AddAlias(d, "LAMBDA", "LAMBDA");
+        AddAlias(d, "MAP", "MAP");
+        AddAlias(d, "REDUCE", "REDUCIR");
+        AddAlias(d, "SCAN", "EXAMINAR");
+        AddAlias(d, "MAKEARRAY", "MATRIZ.HACER");
+        AddAlias(d, "RANDARRAY", "MATRIZ.ALEATORIA");
+        AddAlias(d, "TOROW", "A.FILA");
+        AddAlias(d, "TOCOL", "A.COL");
+        AddAlias(d, "WRAPROWS", "AJUSTAR.FILAS");
+        AddAlias(d, "WRAPCOLS", "AJUSTAR.COLUMNAS");
+        AddAlias(d, "CHOOSEROWS", "ELEGIR.FILAS");
+        AddAlias(d, "CHOOSECOLS", "ELEGIR.COLUMNAS");
+        AddAlias(d, "EXPAND", "EXPANDIR");
+        AddAlias(d, "ISOMITTED", "ES.OMITIDO");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -412,6 +426,14 @@ namespace CalcRapido
                 if (v.Kind == ValueKind.Range)
                 {
                     foreach (CellValue cv in RangeValues(v.Range, ctx))
+                    {
+                        if (cv.IsError) { error = cv; return false; }
+                        if (cv.Kind == ValueKind.Number) numbers.Add(cv.Number);
+                    }
+                }
+                else if (v.Kind == ValueKind.Array && v.Values != null)
+                {
+                    foreach (CellValue cv in v.Values)
                     {
                         if (cv.IsError) { error = cv; return false; }
                         if (cv.Kind == ValueKind.Number) numbers.Add(cv.Number);
@@ -726,6 +748,20 @@ namespace CalcRapido
             case "STEYX": return StatisticalFunctions.FnSteyx(n, ctx);
             case "COVARIANCE.S": return StatisticalFunctions.FnCovar(n, ctx, true);
             case "COVARIANCE.P": return StatisticalFunctions.FnCovar(n, ctx, false);
+            case "LAMBDA": return DynamicFunctions.FnLambda(n, ctx);
+            case "MAP": return DynamicFunctions.FnMap(n, ctx);
+            case "REDUCE": return DynamicFunctions.FnReduce(n, ctx);
+            case "SCAN": return DynamicFunctions.FnScan(n, ctx);
+            case "MAKEARRAY": return DynamicFunctions.FnMakeArray(n, ctx);
+            case "RANDARRAY": return DynamicFunctions.FnRandArray(n, ctx);
+            case "TOROW": return DynamicFunctions.FnToRow(n, ctx);
+            case "TOCOL": return DynamicFunctions.FnToCol(n, ctx);
+            case "WRAPROWS": return DynamicFunctions.FnWrapRows(n, ctx);
+            case "WRAPCOLS": return DynamicFunctions.FnWrapCols(n, ctx);
+            case "CHOOSEROWS": return DynamicFunctions.FnChooseRows(n, ctx);
+            case "CHOOSECOLS": return DynamicFunctions.FnChooseCols(n, ctx);
+            case "EXPAND": return DynamicFunctions.FnExpand(n, ctx);
+            case "ISOMITTED": return DynamicFunctions.FnIsOmitted(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);
@@ -923,7 +959,7 @@ namespace CalcRapido
             return CellValue.FromBool(any && result);
         }
 
-        private sealed class Matrix
+        internal sealed class Matrix
         {
             public int Rows;
             public int Cols;
@@ -935,7 +971,7 @@ namespace CalcRapido
             }
         }
 
-        private static Matrix ToMatrix(CellValue value, EvalContext ctx)
+        internal static Matrix ToMatrix(CellValue value, EvalContext ctx)
         {
             Matrix m = new Matrix();
             if (value.Kind == ValueKind.Range)
@@ -958,7 +994,7 @@ namespace CalcRapido
             return m;
         }
 
-        private static CellValue FromMatrix(Matrix m)
+        internal static CellValue FromMatrix(Matrix m)
         {
             return CellValue.FromArray(m.Cells, m.Rows, m.Cols);
         }
@@ -1251,36 +1287,31 @@ namespace CalcRapido
                 CellValue v = n.Args[i].Eval(ctx);
                 if (v.Kind == ValueKind.Range)
                 {
-                    foreach (CellValue cv in RangeValues(v.Range, ctx))
-                    {
-                        // COUNT/COUNTA no propagan errores: COUNTA cuenta
-                        // errores como celdas no vacías y COUNT los ignora.
-                        if (countAll)
-                        {
-                            if (cv.Kind != ValueKind.Empty) count++;
-                        }
-                        else if (cv.Kind == ValueKind.Number) count++;
-                    }
+                    foreach (CellValue cv in RangeValues(v.Range, ctx)) count += CountOne(cv, countAll);
                 }
-                else
+                else if (v.Kind == ValueKind.Array && v.Values != null)
                 {
-                    if (countAll)
-                    {
-                        if (v.Kind != ValueKind.Empty) count++;
-                    }
-                    else
-                    {
-                        if (v.Kind == ValueKind.Number) count++;
-                        else if (v.Kind == ValueKind.Text)
-                        {
-                            double d;
-                            if (NumberParser.TryParse(v.Text, out d) &&
-                                !double.IsNaN(d) && !double.IsInfinity(d)) count++;
-                        }
-                    }
+                    foreach (CellValue cv in v.Values) count += CountOne(cv, countAll);
+                }
+                else if (countAll)
+                {
+                    if (v.Kind != ValueKind.Empty) count++;
+                }
+                else if (v.Kind == ValueKind.Number) count++;
+                else if (v.Kind == ValueKind.Text)
+                {
+                    double d;
+                    if (NumberParser.TryParse(v.Text, out d) &&
+                        !double.IsNaN(d) && !double.IsInfinity(d)) count++;
                 }
             }
             return CellValue.FromNumber(count);
+        }
+
+        private static int CountOne(CellValue cv, bool countAll)
+        {
+            if (countAll) return cv.Kind != ValueKind.Empty ? 1 : 0;
+            return cv.Kind == ValueKind.Number ? 1 : 0;
         }
 
         private static CellValue FnCountBlank(FunctionNode n, EvalContext ctx)

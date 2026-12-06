@@ -22,9 +22,9 @@ public static class WarningProbe
             string.Join(",", wb.UnsupportedFunctions));
 
         wb = new Workbook();
-        wb.Sheets[0].SetInput(0, 0, "=LAMBDA(x;x+1)(2)");
+        wb.Sheets[0].SetInput(0, 0, "=WEBSERVICE(\"http://ejemplo\")");
         CompatibilityScanner.ScanFormulas(wb);
-        Check("detecta LAMBDA", wb.UnsupportedFunctions.Contains("LAMBDA"),
+        Check("detecta funcion no soportada", wb.UnsupportedFunctions.Contains("WEBSERVICE"),
             string.Join(",", wb.UnsupportedFunctions));
 
         string advanced = args.Length > 0 ? args[0] : "tests/bin/advanced.xlsx";

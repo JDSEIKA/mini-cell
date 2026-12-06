@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1633,6 +1633,31 @@ namespace CalcRapido
                 CellValue v = s.GetCell(i, 7).Value;
                 double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
                 CheckNear("estadistica " + (i + 1), expected[i], actual, Math.Abs(expected[i]) * 1e-6 + 1e-9);
+            }
+        }
+
+        /// <summary>Matrices dinamicas y LAMBDA.</summary>
+        private static void TestDynamic()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1); s.SetNumber(0, 1, 2);
+            s.SetNumber(1, 0, 3); s.SetNumber(1, 1, 4);
+            string[] formulas = {
+                "=SUM(SEQUENCE(3))", "=SUM(TOROW(A1:B2))", "=SUM(TOCOL(A1:B2))",
+                "=COUNT(EXPAND(A1:B2;3;3))", "=SUM(CHOOSECOLS(A1:B2;2))", "=SUM(CHOOSEROWS(A1:B2;2))",
+                "=SUM(MAP(A1:B2;LAMBDA(x;x*2)))", "=REDUCE(0;A1:B2;LAMBDA(a;x;a+x))",
+                "=SUM(SCAN(0;A1:B2;LAMBDA(a;x;a+x)))", "=SUM(MAKEARRAY(2;3;LAMBDA(r;c;r*c)))",
+                "=COUNT(RANDARRAY(4;5))", "=SUM(MAP(A1:B2;A1:B2;LAMBDA(x;y;x*y)))"
+            };
+            double[] expected = { 6, 10, 10, 4, 6, 7, 20, 10, 20, 18, 20, 30 };
+            for (int i = 0; i < formulas.Length; i++) s.SetInput(i, 3, formulas[i]);
+            wb.Recalculate();
+            for (int i = 0; i < formulas.Length; i++)
+            {
+                CellValue v = s.GetCell(i, 3).Value;
+                double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
+                CheckNear("dinamica " + (i + 1), expected[i], actual, 1e-9);
             }
         }
 

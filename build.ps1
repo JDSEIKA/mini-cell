@@ -29,7 +29,7 @@ Write-Host 'Compilando MiniExcel.exe...'
 & $csc $args
 if ($LASTEXITCODE -ne 0) { throw "La compilaciÃ³n fallÃ³ (cÃ³digo $LASTEXITCODE)." }
 
-$testFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Stats.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs', 'SelfTest.cs') |
+$testFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Stats.cs', 'Dynamic.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs', 'SelfTest.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $testMain = Join-Path $root 'tests\TestMain.cs'
 $testExe = Join-Path $root 'tests\bin\CalcRapido.Tests.exe'
@@ -41,7 +41,7 @@ Write-Host 'Ejecutando pruebas del motor...'
 & $testExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas del motor (cÃ³digo $LASTEXITCODE)." }
 
-$basicTestFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Stats.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs') |
+$basicTestFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Stats.cs', 'Dynamic.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $basicTestExe = Join-Path $root 'tests\bin\BasicCompatProbe.exe'
 $bargs = @('/target:exe', ('/out:' + $basicTestExe), '/main:BasicCompatProbe') + $common +
@@ -115,7 +115,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de validación/strict no compilaro
 & $featureExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de validación/strict (código $LASTEXITCODE)." }
 
-$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Stats.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'DataTools.cs') |
+$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Stats.cs', 'Dynamic.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $gridTestExe = Join-Path $root 'tests\bin\GridLogicTest.exe'
 $gargs = @('/target:exe', ('/out:' + $gridTestExe), '/r:System.Windows.Forms.dll') + $common + $gridTestFiles + @($testCulture, (Join-Path $root 'tests\GridLogicTest.cs'))
@@ -125,7 +125,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de cuadrÃ­cula no compilaron (c�
 & $gridTestExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de cuadrÃ­cula (cÃ³digo $LASTEXITCODE)." }
 
-$auditFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Stats.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs',
+$auditFiles = @('Theme.cs', 'SheetGrid.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Stats.cs', 'Dynamic.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs',
     'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $auditExe = Join-Path $root 'tests\bin\AuditRegressionTest.exe'
