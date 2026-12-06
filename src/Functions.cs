@@ -297,6 +297,19 @@ namespace CalcRapido
         AddAlias(d, "CHOOSECOLS", "ELEGIR.COLUMNAS");
         AddAlias(d, "EXPAND", "EXPANDIR");
         AddAlias(d, "ISOMITTED", "ES.OMITIDO");
+        AddAlias(d, "PRODUCT", "PRODUCTO");
+        AddAlias(d, "GCD", "M.C.D");
+        AddAlias(d, "LCM", "M.C.M");
+        AddAlias(d, "QUOTIENT", "COCIENTE");
+        AddAlias(d, "PERMUT", "PERMUTACIONES");
+        AddAlias(d, "ISLOGICAL", "ESLOGICO");
+        AddAlias(d, "ISREF", "ESREF");
+        AddAlias(d, "TYPE", "TIPO");
+        AddAlias(d, "N", "N");
+        AddAlias(d, "ERROR.TYPE", "TIPO.DE.ERROR");
+        AddAlias(d, "ADDRESS", "DIRECCION");
+        AddAlias(d, "TEXTSPLIT", "DIVIDIRTEXTO");
+        AddAlias(d, "NUMBERVALUE", "VALOR.NUMERO");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -415,7 +428,7 @@ namespace CalcRapido
                     yield return ctx.GetCell(r.Sheet, row, col);
         }
 
-        private static bool CollectNumbers(FunctionNode n, EvalContext ctx, bool includeDirectText,
+        internal static bool CollectNumbers(FunctionNode n, EvalContext ctx, bool includeDirectText,
                                            out List<double> numbers, out CellValue error)
         {
             numbers = new List<double>();
@@ -762,6 +775,19 @@ namespace CalcRapido
             case "CHOOSECOLS": return DynamicFunctions.FnChooseCols(n, ctx);
             case "EXPAND": return DynamicFunctions.FnExpand(n, ctx);
             case "ISOMITTED": return DynamicFunctions.FnIsOmitted(n, ctx);
+            case "PRODUCT": return ExtraFunctions.FnProduct(n, ctx);
+            case "GCD": return ExtraFunctions.FnGcd(n, ctx);
+            case "LCM": return ExtraFunctions.FnLcm(n, ctx);
+            case "QUOTIENT": return ExtraFunctions.FnQuotient(n, ctx);
+            case "PERMUT": return ExtraFunctions.FnPermut(n, ctx);
+            case "ISLOGICAL": return ExtraFunctions.FnIsLogical(n, ctx);
+            case "ISREF": return ExtraFunctions.FnIsRef(n, ctx);
+            case "TYPE": return ExtraFunctions.FnType(n, ctx);
+            case "N": return ExtraFunctions.FnN(n, ctx);
+            case "ERROR.TYPE": return ExtraFunctions.FnErrorType(n, ctx);
+            case "ADDRESS": return ExtraFunctions.FnAddress(n, ctx);
+            case "TEXTSPLIT": return ExtraFunctions.FnTextSplit(n, ctx);
+            case "NUMBERVALUE": return ExtraFunctions.FnNumberValue(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);

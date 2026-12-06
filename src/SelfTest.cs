@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1659,6 +1659,36 @@ namespace CalcRapido
                 double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
                 CheckNear("dinamica " + (i + 1), expected[i], actual, 1e-9);
             }
+        }
+
+        /// <summary>Funciones que cerraban huecos de oficina.</summary>
+        private static void TestExtra()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 2); s.SetNumber(1, 0, 3); s.SetNumber(2, 0, 4);
+            string[] nums = {
+                "=PRODUCTO(A1:A3)", "=M.C.D(24;36)", "=M.C.M(4;6)", "=COCIENTE(7;2)",
+                "=PERMUTACIONES(5;2)", "=TIPO(1/0)", "=N(VERDADERO)", "=TIPO.DE.ERROR(1/0)",
+                "=VALOR.NUMERO(" + (char)34 + "1.234,56" + (char)34 + ";" + (char)34 + "," + (char)34 + ";" + (char)34 + "." + (char)34 + ")",
+            };
+            double[] expected = { 24, 12, 12, 3, 20, 16, 1, 2, 1234.56 };
+            for (int i = 0; i < nums.Length; i++) s.SetInput(i, 3, nums[i]);
+            s.SetInput(20, 3, "=ESLOGICO(VERDADERO)");
+            s.SetInput(21, 3, "=ESREF(A1)");
+            s.SetInput(22, 3, "=DIRECCION(1;1)");
+            s.SetInput(23, 3, "=INDICE(DIVIDIRTEXTO(" + (char)34 + "a,b,c" + (char)34 + ";" + (char)34 + "," + (char)34 + ");1;3)");
+            wb.Recalculate();
+            for (int i = 0; i < nums.Length; i++)
+            {
+                CellValue v = s.GetCell(i, 3).Value;
+                double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
+                CheckNear("extra " + (i + 1), expected[i], actual, 1e-9);
+            }
+            Check("ESLOGICO", "VERDADERO", s.GetCell(20, 3).Value.ToDisplayString());
+            Check("ESREF", "VERDADERO", s.GetCell(21, 3).Value.ToDisplayString());
+            Check("DIRECCION", "$A$1", s.GetCell(22, 3).Value.ToDisplayString());
+            Check("DIVIDIRTEXTO", "c", s.GetCell(23, 3).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()
