@@ -1367,7 +1367,9 @@ namespace CalcRapido
             Cell cell = Sheet.GetCell(_activeRow, _activeCol);
             CellStyle st = cell == null ? CellStyle.Default : cell.EffectiveStyle;
             _editRow = _activeRow; _editCol = _activeCol;
-            _editOriginal = initial != null ? initial : (cell == null || cell.Raw == null ? "" : cell.Raw);
+            // El original es siempre el contenido previo de la celda: si la edicion
+            // empieza al teclear, "initial" es solo el primer caracter, no el valor.
+            _editOriginal = cell == null || cell.Raw == null ? "" : cell.Raw;
             if (_editor == null)
             {
                 _editor = new CellEditor();
@@ -1534,14 +1536,6 @@ namespace CalcRapido
                     return false;
                 }
             }
-            try
-{
-    string log = "edicion R" + (_editRow + 1) + "C" + (_editCol + 1) + " original=[" + (_editOriginal ?? "") + "] nuevo=[" + text + "]";
-
-
-    System.IO.File.AppendAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edit-log.txt"), log + Environment.NewLine, new System.Text.UTF8Encoding(false));
-}
-catch { }
             DataValidationRule rule = ValidationAt(_editRow, _editCol);
             if (rule != null)
             {
