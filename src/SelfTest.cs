@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1941,6 +1941,27 @@ namespace CalcRapido
             Check("mduration es numero", "Number", s.GetCell(2, 5).Value.Kind.ToString());
             Check("valora texto", "5", s.GetCell(3, 5).Value.ToDisplayString());
             Check("matriz a texto", "si", s.GetCell(4, 5).Value.ToDisplayString().IndexOf((char)123) >= 0 ? "si" : "no");
+        }
+
+        /// <summary>Expresiones regulares y tendencia.</summary>
+        private static void TestRegexTrend()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int i = 0; i < 3; i++) { s.SetNumber(i, 0, i + 1); s.SetNumber(i, 1, i + 1); }
+            s.SetNumber(0, 2, 4);
+            s.SetNumber(4, 0, 2); s.SetNumber(5, 0, 4); s.SetNumber(6, 0, 8);
+            s.SetInput(0, 3, "=SI(PRUEBA.REGEX(\"abc123\";\"[0-9]+\");1;0)");
+            s.SetInput(1, 3, "=EXTRAER.REGEX(\"abc123\";\"[0-9]+\")");
+            s.SetInput(2, 3, "=REEMPLAZAR.REGEX(\"a1b2\";\"[0-9]\";\"#\")");
+            s.SetInput(3, 3, "=TENDENCIA(A1:A3;B1:B3;C1)");
+            s.SetInput(4, 3, "=CRECIMIENTO(A5:A7;B1:B3;C1)");
+            wb.Recalculate();
+            Check("regex test", "1", s.GetCell(0, 3).Value.ToDisplayString());
+            Check("regex extract", "123", s.GetCell(1, 3).Value.ToDisplayString());
+            Check("regex replace", "a#b#", s.GetCell(2, 3).Value.ToDisplayString());
+            Check("tendencia", "4", s.GetCell(3, 3).Value.ToDisplayString());
+            Check("crecimiento", "16", s.GetCell(4, 3).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

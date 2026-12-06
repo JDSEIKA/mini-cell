@@ -341,6 +341,11 @@ namespace CalcRapido
         AddAlias(d, "FORECAST.LINEAR", "PRONOSTICO.LINEAL");
         AddAlias(d, "VALUETOTEXT", "VALORATEXTO");
         AddAlias(d, "ARRAYTOTEXT", "MATRIZATEXTO");
+        AddAlias(d, "REGEXTEST", "PRUEBA.REGEX");
+        AddAlias(d, "REGEXEXTRACT", "EXTRAER.REGEX");
+        AddAlias(d, "REGEXREPLACE", "REEMPLAZAR.REGEX");
+        AddAlias(d, "TREND", "TENDENCIA");
+        AddAlias(d, "GROWTH", "CRECIMIENTO");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -848,6 +853,11 @@ namespace CalcRapido
             case "MDURATION": return MoreFunctions4.FnMDuration(n, ctx);
             case "VALUETOTEXT": return MoreFunctions4.FnValueToText(n, ctx);
             case "ARRAYTOTEXT": return MoreFunctions4.FnArrayToText(n, ctx);
+            case "REGEXTEST": return MoreFunctions5.FnRegexTest(n, ctx);
+            case "REGEXEXTRACT": return MoreFunctions5.FnRegexExtract(n, ctx);
+            case "REGEXREPLACE": return MoreFunctions5.FnRegexReplace(n, ctx);
+            case "TREND": return MoreFunctions5.FnTrend(n, ctx);
+            case "GROWTH": return MoreFunctions5.FnGrowth(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);
