@@ -1892,6 +1892,11 @@ namespace CalcRapido
         private void ShowBordersMenu()
         {
             ContextMenuStrip m = UiFactory.CreateMenu();
+            if (_grid.Sheet != null && _grid.ValidationAt(_grid.ActiveRow, _grid.ActiveCol) != null)
+            {
+                m.Items.Add(UiFactory.Item("Elegir de la lista (F4)", delegate { _grid.ShowValidationList(); }));
+                m.Items.Add(UiFactory.Separator());
+            }
             m.Items.Add(UiFactory.Item("Todos los bordes", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.All); }); }));
             m.Items.Add(UiFactory.Item("Borde inferior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.Bottom); }); }));
             m.Items.Add(UiFactory.Item("Borde superior", delegate { _grid.ApplyStyle(delegate(CellStyle s) { s.SetBorders(BorderFlags.Top); }); }));
@@ -1930,6 +1935,11 @@ namespace CalcRapido
         private void ShowGridContextMenu()
         {
             ContextMenuStrip m = UiFactory.CreateMenu();
+            if (_grid.Sheet != null && _grid.ValidationAt(_grid.ActiveRow, _grid.ActiveCol) != null)
+            {
+                m.Items.Add(UiFactory.Item("Elegir de la lista (F4)", delegate { _grid.ShowValidationList(); }));
+                m.Items.Add(UiFactory.Separator());
+            }
             if (_grid.Sheet != null && _grid.Sheet.IsProtected)
             {
                 m.Items.Add(UiFactory.Item("Quitar protección de hoja...",

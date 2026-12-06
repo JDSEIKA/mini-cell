@@ -1287,6 +1287,48 @@ namespace CalcRapido
         public string Message = "El valor no está en la lista.";
         public bool AllowBlank = true;
 
+        /// <summary>Valores permitidos: los escritos en el dialogo o los del rango de origen.</summary>
+        public List<string> ResolveItems(Sheet sheet)
+        {
+            List<string> list = new List<string>(Items);
+            if (list.Count > 0 || string.IsNullOrEmpty(SourceRange) || sheet == null) return list;
+            string spec = SourceRange.Trim();
+            string sheetName = null;
+            int bang = spec.LastIndexOf('!');
+            if (bang > 0)
+            {
+                sheetName = spec.Substring(0, bang).Trim().Trim('\'');
+                spec = spec.Substring(bang + 1);
+            }
+            spec = spec.Replace("$", "");
+            int colon = spec.IndexOf(':');
+            string first = colon >= 0 ? spec.Substring(0, colon) : spec;
+            string last = colon >= 0 ? spec.Substring(colon + 1) : spec;
+            int r1, c1, r2, c2;
+            bool ar, ac;
+            if (!AddressUtil.TryParseCell(first, out r1, out c1, out ar, out ac) ||
+                !AddressUtil.TryParseCell(last, out r2, out c2, out ar, out ac)) return list;
+            Sheet source = sheet;
+            if (!string.IsNullOrEmpty(sheetName))
+            {
+                source = null;
+                foreach (Sheet candidate in sheet.Workbook.Sheets)
+                    if (string.Equals(candidate.Name, sheetName, StringComparison.OrdinalIgnoreCase)) { source = candidate; break; }
+                if (source == null) return list;
+            }
+            if (r1 > r2) { int tmp = r1; r1 = r2; r2 = tmp; }
+            if (c1 > c2) { int tmp = c1; c1 = c2; c2 = tmp; }
+            for (int r = r1; r <= r2; r++)
+                for (int c = c1; c <= c2; c++)
+                {
+                    Cell cell = source.GetCell(r, c);
+                    if (cell == null) continue;
+                    string text = cell.Value.ToDisplayString();
+                    if (!string.IsNullOrEmpty(text)) list.Add(text);
+                }
+            return list;
+        }
+
         public bool Contains(int row, int col)
         {
             return row >= Math.Min(Row1, Row2) && row <= Math.Max(Row1, Row2) &&

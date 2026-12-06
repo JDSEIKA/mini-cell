@@ -316,7 +316,7 @@ namespace CalcRapido
                             }
                     }
                 }
-                if (rule.Items.Count > 0) return rule;
+                if (rule.Items.Count > 0 || !string.IsNullOrEmpty(rule.SourceRange)) return rule;
             }
             return null;
         }
@@ -327,7 +327,7 @@ namespace CalcRapido
             DataValidationRule rule = ValidationAt(_activeRow, _activeCol);
             if (rule == null) return;
             ContextMenuStrip m = new ContextMenuStrip();
-            foreach (string item in rule.Items)
+            foreach (string item in rule.ResolveItems(Sheet))
             {
                 string value = item;
                 m.Items.Add(value, null, delegate
@@ -1112,6 +1112,12 @@ namespace CalcRapido
         {
             base.OnKeyDown(e);
             if (IsEditing) return;
+            if (e.Alt && e.KeyCode == Keys.Down && ValidationAt(_activeRow, _activeCol) != null)
+            {
+                ShowValidationList();
+                e.Handled = true;
+                return;
+            }
             bool shift = e.Shift;
             bool ctrl = e.Control;
             if (ReadOnly && (e.KeyCode == Keys.Delete || e.KeyCode == Keys.Back ||
@@ -1533,7 +1539,7 @@ namespace CalcRapido
             {
                 bool blank = string.IsNullOrEmpty(text);
                 bool found = false;
-                foreach (string item in rule.Items)
+                foreach (string item in rule.ResolveItems(Sheet))
                     if (string.Equals(item, text, StringComparison.CurrentCultureIgnoreCase)) { found = true; break; }
                 if ((!blank || !rule.AllowBlank) && !found)
                 {

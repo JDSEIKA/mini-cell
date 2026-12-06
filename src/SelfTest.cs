@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1723,6 +1723,23 @@ namespace CalcRapido
             Check("pivote: suma Norte", "30", s.GetCell(7, 1).Value.ToDisplayString());
             Check("pivote: suma Sur", "5", s.GetCell(8, 1).Value.ToDisplayString());
             Check("pivote: total", "35", s.GetCell(9, 1).Value.ToDisplayString());
+        }
+
+        /// <summary>Lista de validacion resuelta desde un rango de origen.</summary>
+        private static void TestValidation()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Uno"); s.SetTextLiteral(1, 0, "Dos"); s.SetTextLiteral(2, 0, "Tres");
+            DataValidationRule rule = new DataValidationRule();
+            rule.SourceRange = "A1:A3";
+            List<string> items = rule.ResolveItems(s);
+            Check("validacion: 3 items", "3", items.Count.ToString());
+            Check("validacion: segundo", "Dos", items.Count > 1 ? items[1] : "-");
+            rule.SourceRange = "$A$2:$A$3";
+            Check("validacion: rango absoluto", "2", rule.ResolveItems(s).Count.ToString());
+            rule.Items.Add("Fijo");
+            Check("validacion: items manuales ganan", "1", rule.ResolveItems(s).Count.ToString());
         }
 
         private static void TestDiagnostics()
