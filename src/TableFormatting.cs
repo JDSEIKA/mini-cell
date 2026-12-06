@@ -209,14 +209,54 @@ namespace CalcRapido
             if (visible <= 0) return false;
             if (rowFields.Count > visible) rowFields.RemoveRange(visible, rowFields.Count - visible);
             if (pivot.ColField < 0 || pivot.ColField >= pivot.Cache.FieldNames.Count) return false;
+
+            // Excel usa dos filas de cabecera: titulos arriba y nombres de campo debajo.
+            int headerRow = pivot.Row1;
+            bool hasCaption = false;
+            if (pivot.ShowColHeaders && pivot.Row2 > pivot.Row1 + 1)
+            {
+                string topLeft = TextOf(sheet, pivot.Row1, pivot.Col1);
+                string nextLeft = TextOf(sheet, pivot.Row1 + 1, pivot.Col1);
+                hasCaption = !string.IsNullOrEmpty(topLeft) && !string.IsNullOrEmpty(nextLeft) &&
+                             !string.Equals(topLeft, nextLeft, StringComparison.OrdinalIgnoreCase);
+            }
+            if (hasCaption) headerRow = pivot.Row1 + 1;
+
+            int dataStart = pivot.Col1 + rowFields.Count;
+            int stride = Math.Max(1, pivot.DataNames.Count);
+            List<string> labels = new List<string>();
+            if (pivot.ShowColHeaders)
+            {
+                for (int c = dataStart; c <= pivot.Col2; c++)
+                {
+                    string label = TextOf(sheet, headerRow, c);
+                    if (string.IsNullOrEmpty(label)) continue;
+                    if (string.Equals(label, "Total general", StringComparison.OrdinalIgnoreCase)) break;
+                    if (pivot.DataNames.Count > 0 &&
+                        label.EndsWith(" " + pivot.DataNames[0], StringComparison.OrdinalIgnoreCase))
+                        label = label.Substring(0, label.Length - pivot.DataNames[0].Length - 1);
+                    if (!labels.Contains(label)) labels.Add(label);
+                }
+            }
+
             List<string> colOrder = new List<string>();
             HashSet<string> colSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string label in labels)
+            {
+                bool exists = false;
+                foreach (List<CellValue> record in pivot.Cache.Rows)
+                    if (pivot.ColField < record.Count &&
+                        string.Equals(record[pivot.ColField].ToDisplayString(), label, StringComparison.OrdinalIgnoreCase))
+                    { exists = true; break; }
+                if (exists && colSeen.Add(label)) colOrder.Add(label);
+            }
             foreach (List<CellValue> record in pivot.Cache.Rows)
                 if (pivot.ColField < record.Count)
                 {
                     string v = record[pivot.ColField].ToDisplayString();
                     if (colSeen.Add(v)) colOrder.Add(v);
                 }
+
             List<string> rowOrder = new List<string>();
             Dictionary<string, string[]> rowKeys = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, double[]> cells = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
@@ -256,11 +296,18 @@ namespace CalcRapido
                         sums[i] += record[field].Number;
                 }
             }
-            for (int r = pivot.Row1; r <= pivot.Row2; r++)
+
+            // Excel ordena las etiquetas de fila alfabeticamente.
+            List<string> sortedRows = new List<string>(rowOrder);
+            sortedRows.Sort(StringComparer.CurrentCultureIgnoreCase);
+            rowOrder = sortedRows;
+
+            int firstRow = headerRow;
+            int totalCol = dataStart + colOrder.Count * stride;
+            for (int r = firstRow; r <= pivot.Row2; r++)
                 for (int c = pivot.Col1; c <= pivot.Col2; c++) sheet.ClearContents(r, c);
-            int dataStart = pivot.Col1 + rowFields.Count;
-            int stride = Math.Max(1, pivot.DataNames.Count);
-            int row = pivot.Row1;
+
+            int row = headerRow;
             if (pivot.ShowColHeaders)
             {
                 for (int i = 0; i < rowFields.Count; i++)
@@ -271,17 +318,21 @@ namespace CalcRapido
                     for (int di = 0; di < pivot.DataNames.Count; di++)
                     {
                         int c = dataStart + ci * stride + di;
-                        if (c <= pivot.Col2)
-                            sheet.SetTextLiteral(row, c, colOrder[ci] + " " + pivot.DataNames[di]);
+                        if (c > pivot.Col2) continue;
+                        string label = hasCaption ? colOrder[ci] : colOrder[ci] + " " + pivot.DataNames[di];
+                        sheet.SetTextLiteral(row, c, label);
                     }
+                if (totalCol <= pivot.Col2) sheet.SetTextLiteral(row, totalCol, "Total general");
                 row++;
             }
+
             foreach (string rowKey in rowOrder)
             {
                 if (row > pivot.Row2) break;
                 string[] values = rowKeys[rowKey];
                 for (int i = 0; i < values.Length && pivot.Col1 + i <= pivot.Col2; i++)
                     sheet.SetTextLiteral(row, pivot.Col1 + i, values[i]);
+                double[] rowTotals = new double[Math.Max(1, pivot.DataFields.Count)];
                 for (int ci = 0; ci < colOrder.Count; ci++)
                 {
                     double[] sums;
@@ -290,12 +341,57 @@ namespace CalcRapido
                     {
                         int c = dataStart + ci * stride + di;
                         if (c <= pivot.Col2) sheet.SetNumber(row, c, sums[di]);
+                        if (di < rowTotals.Length) rowTotals[di] += sums[di];
                     }
+                }
+                for (int di = 0; di < rowTotals.Length; di++)
+                {
+                    int c = totalCol + di;
+                    if (c <= pivot.Col2) sheet.SetNumber(row, c, rowTotals[di]);
                 }
                 row++;
             }
+
+            if (row <= pivot.Row2)
+            {
+                sheet.SetTextLiteral(row, pivot.Col1, "Total general");
+                for (int ci = 0; ci < colOrder.Count; ci++)
+                    for (int di = 0; di < pivot.DataFields.Count; di++)
+                    {
+                        double total = 0;
+                        foreach (string key in rowOrder)
+                        {
+                            double[] sums;
+                            if (cells.TryGetValue(key + "\u001e" + colOrder[ci], out sums) && di < sums.Length)
+                                total += sums[di];
+                        }
+                        int c = dataStart + ci * stride + di;
+                        if (c <= pivot.Col2) sheet.SetNumber(row, c, total);
+                        int tc = totalCol + di;
+                        if (tc <= pivot.Col2)
+                        {
+                            double grand = 0;
+                            foreach (string key in rowOrder)
+                            {
+                                double[] sums;
+                                if (cells.TryGetValue(key + "\u001e" + colOrder[ci], out sums) && di < sums.Length)
+                                    grand += sums[di];
+                            }
+                            double existing = 0;
+                            Cell cell = sheet.GetCell(row, tc);
+                            if (cell != null && cell.Value.Kind == ValueKind.Number) existing = cell.Value.Number;
+                            sheet.SetNumber(row, tc, existing + total);
+                        }
+                    }
+            }
             sheet.RecalculateUsedRange();
             return true;
+        }
+
+        private static string TextOf(Sheet sheet, int row, int col)
+        {
+            Cell cell = sheet.GetCell(row, col);
+            return cell == null ? "" : cell.Value.ToDisplayString();
         }
     }
 

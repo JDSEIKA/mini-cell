@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1740,6 +1740,50 @@ namespace CalcRapido
             Check("validacion: rango absoluto", "2", rule.ResolveItems(s).Count.ToString());
             rule.Items.Add("Fijo");
             Check("validacion: items manuales ganan", "1", rule.ResolveItems(s).Count.ToString());
+        }
+
+        private static string CellText(Sheet sheet, int row, int col)
+        {
+            Cell cell = sheet.GetCell(row, col);
+            return cell == null ? "" : cell.Value.ToDisplayString();
+        }
+
+        /// <summary>Pivote con campo de columna: totales y refresco estable.</summary>
+        private static void TestPivotColumns()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Suma de Ventas"); s.SetTextLiteral(0, 1, "Mes");
+            s.SetTextLiteral(1, 0, "Zona"); s.SetTextLiteral(1, 1, "Ene");
+            s.SetTextLiteral(1, 2, "Feb"); s.SetTextLiteral(1, 3, "Mar");
+            s.SetTextLiteral(1, 4, "Total general");
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Mes"); cache.FieldNames.Add("Ventas");
+            string[,] data = { { "Este", "Ene", "10" }, { "Este", "Feb", "20" }, { "Este", "Mar", "15" }, { "Sur", "Ene", "5" } };
+            for (int i = 0; i < 4; i++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                rec.Add(CellValue.FromText(data[i, 0]));
+                rec.Add(CellValue.FromText(data[i, 1]));
+                rec.Add(CellValue.FromNumber(double.Parse(data[i, 2], CultureInfo.InvariantCulture)));
+                cache.Rows.Add(rec);
+            }
+            PivotRange p = new PivotRange();
+            p.Row1 = 0; p.Col1 = 0; p.Row2 = 6; p.Col2 = 4;
+            p.Cache = cache;
+            p.RowFields.Add(0);
+            p.ColField = 1;
+            p.DataFields.Add(2);
+            p.DataNames.Add("Ventas");
+            p.FirstDataCol = 1;
+            s.PivotRanges.Add(p);
+            Check("pivote cols: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            Check("pivote cols: total de fila", "45", CellText(s, 2, 4));
+            Check("pivote cols: total de columna", "15", CellText(s, 4, 1));
+            Check("pivote cols: gran total", "50", CellText(s, 4, 4));
+            PivotEngine.Refresh(s, p);
+            Check("pivote cols: estable", "50", CellText(s, 4, 4));
+            Check("pivote cols: cabecera intacta", "Zona", CellText(s, 1, 0));
         }
 
         private static void TestDiagnostics()
