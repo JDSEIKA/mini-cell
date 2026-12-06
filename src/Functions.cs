@@ -258,6 +258,31 @@ namespace CalcRapido
             AddAlias(d, "MODE", "MODA");
             AddAlias(d, "WEEKNUM", "NUM.DE.SEMANA");
             AddAlias(d, "RATE", "TASA");
+        AddAlias(d, "NPER", "NPER");
+        AddAlias(d, "IPMT", "PAGOINT");
+        AddAlias(d, "PPMT", "PAGOPRIN");
+        AddAlias(d, "CUMIPMT", "PAGOINT.ACUM");
+        AddAlias(d, "CUMPRINC", "PAGOPRIN.ACUM");
+        AddAlias(d, "ISPMT", "ISPMT");
+        AddAlias(d, "FVSCHEDULE", "VF.PLAN");
+        AddAlias(d, "XNPV", "VNA.NO.PER");
+        AddAlias(d, "XIRR", "TIR.NO.PER");
+        AddAlias(d, "SLN", "SLN");
+        AddAlias(d, "SYD", "SYD");
+        AddAlias(d, "DB", "DB");
+        AddAlias(d, "DDB", "DDB");
+        AddAlias(d, "VDB", "VDB");
+        AddAlias(d, "EFFECT", "TASA.EFECTIVA");
+        AddAlias(d, "NOMINAL", "TASA.NOMINAL");
+        AddAlias(d, "DOLLARDE", "MONEDA.DEC");
+        AddAlias(d, "DOLLARFR", "MONEDA.FRAC");
+        AddAlias(d, "TBILLPRICE", "LETRA.PRECIO");
+        AddAlias(d, "TBILLYIELD", "LETRA.REND");
+        AddAlias(d, "DISC", "TASA.DESC");
+        AddAlias(d, "INTRATE", "TASA.INT");
+        AddAlias(d, "RECEIVED", "RECIBIDO");
+        AddAlias(d, "PRICEDISC", "PRECIO.DESC");
+        AddAlias(d, "YIELDDISC", "RENDTO.DESC");
             AddAlias(d, "DAYS360", "DIAS360");
             AddAlias(d, "FREQUENCY", "FRECUENCIA");
             AddAlias(d, "FORECAST", "PRONOSTICO");
@@ -291,13 +316,13 @@ namespace CalcRapido
             return Aliases.TryGetValue(n, out c) ? c : null;
         }
 
-        private static CellValue Arg(FunctionNode n, int i, EvalContext ctx)
+        internal static CellValue Arg(FunctionNode n, int i, EvalContext ctx)
         {
             if (i < 0 || i >= n.Args.Count) return CellValue.Empty;
             return n.Args[i].Eval(ctx);
         }
 
-        private static bool WrongArgs(FunctionNode n, int min, int max)
+        internal static bool WrongArgs(FunctionNode n, int min, int max)
         {
             return n.Args.Count < min || (max >= 0 && n.Args.Count > max);
         }
@@ -319,7 +344,7 @@ namespace CalcRapido
             return new RangeRef(r.Sheet, r1, c1, r2, c2);
         }
 
-        private static IEnumerable<CellValue> RangeValues(RangeRef range, EvalContext ctx)
+        internal static IEnumerable<CellValue> RangeValues(RangeRef range, EvalContext ctx)
         {
             RangeRef r = ClampRange(range);
             for (int row = r.Row1; row <= r.Row2; row++)
@@ -358,7 +383,7 @@ namespace CalcRapido
             return true;
         }
 
-        private static bool GetNumber(FunctionNode n, int index, EvalContext ctx, out double value, out CellValue error)
+        internal static bool GetNumber(FunctionNode n, int index, EvalContext ctx, out double value, out CellValue error)
         {
             CellValue v = Arg(n, index, ctx);
             return EvalUtil.TryNumber(v, ctx, out value, out error);
@@ -584,6 +609,31 @@ namespace CalcRapido
                 case "MODE": return FnMode(n, ctx);
                 case "WEEKNUM": return FnWeekNum(n, ctx);
                 case "RATE": return FnRate(n, ctx);
+            case "NPER": return FinancialFunctions.FnNper(n, ctx);
+            case "IPMT": return FinancialFunctions.FnIpmt(n, ctx);
+            case "PPMT": return FinancialFunctions.FnPpmt(n, ctx);
+            case "CUMIPMT": return FinancialFunctions.FnCumIpmt(n, ctx);
+            case "CUMPRINC": return FinancialFunctions.FnCumPrinc(n, ctx);
+            case "ISPMT": return FinancialFunctions.FnIspmt(n, ctx);
+            case "FVSCHEDULE": return FinancialFunctions.FnFvSchedule(n, ctx);
+            case "XNPV": return FinancialFunctions.FnXnpv(n, ctx);
+            case "XIRR": return FinancialFunctions.FnXirr(n, ctx);
+            case "SLN": return FinancialFunctions.FnSln(n, ctx);
+            case "SYD": return FinancialFunctions.FnSyd(n, ctx);
+            case "DB": return FinancialFunctions.FnDb(n, ctx);
+            case "DDB": return FinancialFunctions.FnDdb(n, ctx);
+            case "VDB": return FinancialFunctions.FnVdb(n, ctx);
+            case "EFFECT": return FinancialFunctions.FnEffect(n, ctx);
+            case "NOMINAL": return FinancialFunctions.FnNominal(n, ctx);
+            case "DOLLARDE": return FinancialFunctions.FnDollarDe(n, ctx);
+            case "DOLLARFR": return FinancialFunctions.FnDollarFr(n, ctx);
+            case "TBILLPRICE": return FinancialFunctions.FnTBillPrice(n, ctx);
+            case "TBILLYIELD": return FinancialFunctions.FnTBillYield(n, ctx);
+            case "DISC": return FinancialFunctions.FnDisc(n, ctx);
+            case "INTRATE": return FinancialFunctions.FnIntrate(n, ctx);
+            case "RECEIVED": return FinancialFunctions.FnReceived(n, ctx);
+            case "PRICEDISC": return FinancialFunctions.FnPriceDisc(n, ctx);
+            case "YIELDDISC": return FinancialFunctions.FnYieldDisc(n, ctx);
                 case "DAYS360": return FnDays360(n, ctx);
                 case "FREQUENCY": return FnFrequency(n, ctx);
                 case "FORECAST":
@@ -2181,13 +2231,13 @@ namespace CalcRapido
         /// Serial del libro → fecha. En los libros de 1904 el serial se cuenta
         /// desde el 1/1/1904; se pasa al calendario 1900 solo aquí.
         /// </summary>
-        private static bool TryDate(EvalContext ctx, double serial, out DateTime dt)
+        internal static bool TryDate(EvalContext ctx, double serial, out DateTime dt)
         {
             return TryDateAt(serial + EvalUtil.DateOffset(ctx), out dt);
         }
 
         /// <summary>Fecha → serial del libro (revierte el desplazamiento 1904).</summary>
-        private static double ToSerial(EvalContext ctx, DateTime dt)
+        internal static double ToSerial(EvalContext ctx, DateTime dt)
         {
             return (dt < new DateTime(1900, 3, 1) ? dt.ToOADate() + 1 : dt.ToOADate()) - EvalUtil.DateOffset(ctx);
         }
@@ -3812,5 +3862,632 @@ namespace CalcRapido
 
         /// <summary>Residuo aceptable tras converger en la TASA.</summary>
         public const double RateResidual = 1e-6;
+    }
+}
+
+namespace CalcRapido
+{
+    /// <summary>Funciones financieras: valor del dinero, depreciacion y descuentos.</summary>
+    internal static class FinancialFunctions
+    {
+        private const double Eps = 1e-12;
+
+        private static bool Num(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out double v)
+        {
+            return Builtins.GetNumber(n, i, ctx, out v, out err);
+        }
+
+        private static bool Opt(FunctionNode n, int i, EvalContext ctx, ref CellValue err, ref double v)
+        {
+            if (n.Args.Count <= i) return true;
+            return Builtins.GetNumber(n, i, ctx, out v, out err);
+        }
+
+        private static CellValue Fail(CellValue err)
+        {
+            return err.IsError ? err : CellValue.FromError(Errors.Value);
+        }
+
+        private static double Payment(double rate, double nper, double pv, double fv, double type)
+        {
+            if (Math.Abs(rate) < Eps) return -(pv + fv) / nper;
+            double g = Math.Pow(1 + rate, nper);
+            return -(rate * (pv * g + fv)) / ((1 + rate * type) * (g - 1));
+        }
+
+        private static double FutureValue(double rate, double nper, double pmt, double pv, double type)
+        {
+            if (Math.Abs(rate) < Eps) return -(pv + pmt * nper);
+            double g = Math.Pow(1 + rate, nper);
+            return -(pv * g + pmt * (1 + rate * type) * (g - 1) / rate);
+        }
+
+        private static bool Amortize(double rate, int per, int nper, double pv, double fv, double type,
+                                     out double interest, out double principal)
+        {
+            interest = 0; principal = 0;
+            if (nper <= 0 || per < 1 || per > nper) return false;
+            double pmt = Payment(rate, nper, pv, fv, type);
+            double balance = pv;
+            for (int i = 1; i <= per; i++)
+            {
+                interest = (type == 1 && i == 1) ? 0 : -balance * rate;
+                principal = pmt - interest;
+                balance += principal;
+            }
+            return true;
+        }
+
+        private static bool ReadVector(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out double[] items)
+        {
+            items = null;
+            CellValue arg = Builtins.Arg(n, i, ctx);
+            if (arg.IsError) { err = arg; return false; }
+            List<double> list = new List<double>();
+            if (arg.Kind == ValueKind.Range)
+            {
+                foreach (CellValue cv in Builtins.RangeValues(arg.Range, ctx))
+                {
+                    if (cv.IsError) { err = cv; return false; }
+                    if (cv.Kind == ValueKind.Empty) continue;
+                    if (cv.Kind != ValueKind.Number) { err = CellValue.FromError(Errors.Value); return false; }
+                    list.Add(cv.Number);
+                }
+            }
+            else
+            {
+                if (arg.Kind != ValueKind.Number) { err = CellValue.FromError(Errors.Value); return false; }
+                list.Add(arg.Number);
+            }
+            items = list.ToArray();
+            return items.Length > 0;
+        }
+
+        private static bool ReadPairs(FunctionNode n, int vi, int di, EvalContext ctx, ref CellValue err,
+                                      out double[] values, out double[] days)
+        {
+            values = null; days = null;
+            double[] v, d;
+            if (!ReadVector(n, vi, ctx, ref err, out v)) return false;
+            if (!ReadVector(n, di, ctx, ref err, out d)) return false;
+            if (v.Length != d.Length) { err = CellValue.FromError(Errors.Num); return false; }
+            DateTime first = DateTime.MinValue;
+            days = new double[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                DateTime dt;
+                if (!Builtins.TryDate(ctx, d[i], out dt)) { err = CellValue.FromError(Errors.Num); return false; }
+                if (i == 0) first = dt;
+                days[i] = (dt - first).TotalDays;
+            }
+            values = v;
+            return true;
+        }
+
+        private static double XnpvAt(double rate, double[] values, double[] days)
+        {
+            double total = 0;
+            for (int i = 0; i < values.Length; i++)
+                total += values[i] / Math.Pow(1 + rate, days[i] / 365.0);
+            return total;
+        }
+
+        private static double SolveXirr(double[] values, double[] days, double guess)
+        {
+            double rate = guess;
+            for (int i = 0; i < 60; i++)
+            {
+                double f = XnpvAt(rate, values, days);
+                double h = 1e-7;
+                double df = (XnpvAt(rate + h, values, days) - f) / h;
+                if (Math.Abs(df) < 1e-14) break;
+                double next = rate - f / df;
+                if (next <= -0.999999 || double.IsNaN(next)) break;
+                if (Math.Abs(next - rate) < 1e-11) return next;
+                rate = next;
+            }
+            double lo = -0.999999, hi = 10;
+            double flo = XnpvAt(lo, values, days), fhi = XnpvAt(hi, values, days);
+            if (double.IsNaN(flo) || double.IsNaN(fhi) || flo * fhi > 0) return double.NaN;
+            for (int i = 0; i < 200; i++)
+            {
+                double mid = (lo + hi) / 2;
+                double fm = XnpvAt(mid, values, days);
+                if (Math.Abs(fm) < 1e-9) return mid;
+                if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+            }
+            return (lo + hi) / 2;
+        }
+
+        private static int Days360(DateTime a, DateTime b, bool european)
+        {
+            int d1 = a.Day, d2 = b.Day;
+            if (european)
+            {
+                if (d1 == 31) d1 = 30;
+                if (d2 == 31) d2 = 30;
+            }
+            else
+            {
+                if (d1 == 31) d1 = 30;
+                if (d2 == 31 && d1 == 30) d2 = 30;
+            }
+            return (b.Year - a.Year) * 360 + (b.Month - a.Month) * 30 + (d2 - d1);
+        }
+
+        private static bool HasLeapDay(DateTime a, DateTime b)
+        {
+            for (int y = a.Year; y <= b.Year; y++)
+            {
+                if (!DateTime.IsLeapYear(y)) continue;
+                DateTime d = new DateTime(y, 2, 29);
+                if (d >= a && d <= b) return true;
+            }
+            return false;
+        }
+
+        private static double DaysInYear(DateTime a, DateTime b, int basis)
+        {
+            if (basis == 0 || basis == 2 || basis == 4) return 360;
+            if (basis == 3) return 365;
+            return HasLeapDay(a, b) ? 366 : 365;
+        }
+
+        private static double YearFraction(DateTime a, DateTime b, int basis)
+        {
+            if (basis == 0) return Days360(a, b, false) / 360.0;
+            if (basis == 4) return Days360(a, b, true) / 360.0;
+            double days = (b - a).TotalDays;
+            if (basis == 2) return days / 360.0;
+            if (basis == 3) return days / 365.0;
+            return days / DaysInYear(a, b, 1);
+        }
+
+        private static bool DateArg(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out DateTime dt)
+        {
+            dt = DateTime.MinValue;
+            double serial;
+            if (!Num(n, i, ctx, ref err, out serial)) return false;
+            if (!Builtins.TryDate(ctx, serial, out dt)) { err = CellValue.FromError(Errors.Num); return false; }
+            return true;
+        }
+
+        private static bool BasisArg(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out int basis)
+        {
+            basis = 0;
+            if (n.Args.Count <= i) return true;
+            double v;
+            if (!Num(n, i, ctx, ref err, out v)) return false;
+            basis = (int)Math.Round(v);
+            if (basis < 0 || basis > 4) { err = CellValue.FromError(Errors.Num); return false; }
+            return true;
+        }
+
+        public static CellValue FnNper(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate, pmt, pv, fv = 0, type = 0;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            if (!Num(n, 1, ctx, ref err, out pmt)) return err;
+            if (!Num(n, 2, ctx, ref err, out pv)) return err;
+            if (!Opt(n, 3, ctx, ref err, ref fv)) return err;
+            if (!Opt(n, 4, ctx, ref err, ref type)) return err;
+            if (Math.Abs(rate) < Eps)
+            {
+                if (Math.Abs(pmt) < Eps) return CellValue.FromError(Errors.Num);
+                return CellValue.FromNumber(-(pv + fv) / pmt);
+            }
+            double k = pmt * (1 + rate * type) / rate;
+            double arg = (k - fv) / (pv + k);
+            if (arg <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Log(arg) / Math.Log(1 + rate));
+        }
+
+        public static CellValue FnIpmt(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate, per, nper, pv, fv = 0, type = 0;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            if (!Num(n, 1, ctx, ref err, out per)) return err;
+            if (!Num(n, 2, ctx, ref err, out nper)) return err;
+            if (!Num(n, 3, ctx, ref err, out pv)) return err;
+            if (!Opt(n, 4, ctx, ref err, ref fv)) return err;
+            if (!Opt(n, 5, ctx, ref err, ref type)) return err;
+            if (rate <= -1 || nper <= 0) return CellValue.FromError(Errors.Num);
+            double interest, principal;
+            if (!Amortize(rate, (int)Math.Round(per), (int)Math.Round(nper), pv, fv, type, out interest, out principal))
+                return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(interest);
+        }
+
+        public static CellValue FnPpmt(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate, per, nper, pv, fv = 0, type = 0;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            if (!Num(n, 1, ctx, ref err, out per)) return err;
+            if (!Num(n, 2, ctx, ref err, out nper)) return err;
+            if (!Num(n, 3, ctx, ref err, out pv)) return err;
+            if (!Opt(n, 4, ctx, ref err, ref fv)) return err;
+            if (!Opt(n, 5, ctx, ref err, ref type)) return err;
+            if (rate <= -1 || nper <= 0) return CellValue.FromError(Errors.Num);
+            double interest, principal;
+            if (!Amortize(rate, (int)Math.Round(per), (int)Math.Round(nper), pv, fv, type, out interest, out principal))
+                return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(principal);
+        }
+
+        public static CellValue FnCumIpmt(FunctionNode n, EvalContext ctx)
+        {
+            return Cumulative(n, ctx, true);
+        }
+
+        public static CellValue FnCumPrinc(FunctionNode n, EvalContext ctx)
+        {
+            return Cumulative(n, ctx, false);
+        }
+
+        private static CellValue Cumulative(FunctionNode n, EvalContext ctx, bool interestPart)
+        {
+            if (Builtins.WrongArgs(n, 6, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate, nper, pv, start, end, type;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            if (!Num(n, 1, ctx, ref err, out nper)) return err;
+            if (!Num(n, 2, ctx, ref err, out pv)) return err;
+            if (!Num(n, 3, ctx, ref err, out start)) return err;
+            if (!Num(n, 4, ctx, ref err, out end)) return err;
+            if (!Num(n, 5, ctx, ref err, out type)) return err;
+            int s = (int)Math.Round(start), e = (int)Math.Round(end);
+            if (rate <= 0 || nper <= 0 || pv <= 0 || s < 1 || e > nper || s > e || (type != 0 && type != 1))
+                return CellValue.FromError(Errors.Num);
+            double total = 0;
+            for (int per = s; per <= e; per++)
+            {
+                double interest, principal;
+                if (!Amortize(rate, per, (int)Math.Round(nper), pv, 0, type, out interest, out principal))
+                    return CellValue.FromError(Errors.Num);
+                total += interestPart ? interest : principal;
+            }
+            return CellValue.FromNumber(total);
+        }
+
+        public static CellValue FnIspmt(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 4)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate, per, nper, pv;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            if (!Num(n, 1, ctx, ref err, out per)) return err;
+            if (!Num(n, 2, ctx, ref err, out nper)) return err;
+            if (!Num(n, 3, ctx, ref err, out pv)) return err;
+            if (nper == 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(pv * rate * (per / nper - 1));
+        }
+
+        public static CellValue FnFvSchedule(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double principal;
+            if (!Num(n, 0, ctx, ref err, out principal)) return err;
+            double[] rates;
+            if (!ReadVector(n, 1, ctx, ref err, out rates)) return err;
+            double value = principal;
+            for (int i = 0; i < rates.Length; i++) value *= 1 + rates[i];
+            return CellValue.FromNumber(value);
+        }
+
+        public static CellValue FnXnpv(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double rate;
+            if (!Num(n, 0, ctx, ref err, out rate)) return err;
+            double[] values, days;
+            if (!ReadPairs(n, 1, 2, ctx, ref err, out values, out days)) return err;
+            if (rate <= -1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(XnpvAt(rate, values, days));
+        }
+
+        public static CellValue FnXirr(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double[] values, days;
+            if (!ReadPairs(n, 0, 1, ctx, ref err, out values, out days)) return err;
+            if (values.Length < 2) return CellValue.FromError(Errors.Num);
+            double guess = 0.1;
+            if (!Opt(n, 2, ctx, ref err, ref guess)) return err;
+            double rate = SolveXirr(values, days, guess);
+            if (double.IsNaN(rate)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(rate);
+        }
+
+        public static CellValue FnSln(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double cost, salvage, life;
+            if (!Num(n, 0, ctx, ref err, out cost)) return err;
+            if (!Num(n, 1, ctx, ref err, out salvage)) return err;
+            if (!Num(n, 2, ctx, ref err, out life)) return err;
+            if (life == 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber((cost - salvage) / life);
+        }
+
+        public static CellValue FnSyd(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 4)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double cost, salvage, life, per;
+            if (!Num(n, 0, ctx, ref err, out cost)) return err;
+            if (!Num(n, 1, ctx, ref err, out salvage)) return err;
+            if (!Num(n, 2, ctx, ref err, out life)) return err;
+            if (!Num(n, 3, ctx, ref err, out per)) return err;
+            if (life <= 0 || per <= 0 || per > life) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber((cost - salvage) * (life - per + 1) * 2 / (life * (life + 1)));
+        }
+
+        public static CellValue FnDb(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double cost, salvage, life, period, month = 12;
+            if (!Num(n, 0, ctx, ref err, out cost)) return err;
+            if (!Num(n, 1, ctx, ref err, out salvage)) return err;
+            if (!Num(n, 2, ctx, ref err, out life)) return err;
+            if (!Num(n, 3, ctx, ref err, out period)) return err;
+            if (!Opt(n, 4, ctx, ref err, ref month)) return err;
+            if (cost <= 0 || life <= 0 || period <= 0 || period > life + 1) return CellValue.FromError(Errors.Num);
+            double rate = Math.Round(1 - Math.Pow(salvage / cost, 1 / life), 3);
+            int p = (int)Math.Round(period);
+            double total = 0, dep = 0;
+            for (int i = 1; i <= p; i++)
+            {
+                if (i == 1) dep = cost * rate * month / 12;
+                else if (i == life + 1) dep = (cost - total) * rate * (12 - month) / 12;
+                else dep = (cost - total) * rate;
+                total += dep;
+            }
+            return CellValue.FromNumber(dep);
+        }
+
+        public static CellValue FnDdb(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double cost, salvage, life, period, factor = 2;
+            if (!Num(n, 0, ctx, ref err, out cost)) return err;
+            if (!Num(n, 1, ctx, ref err, out salvage)) return err;
+            if (!Num(n, 2, ctx, ref err, out life)) return err;
+            if (!Num(n, 3, ctx, ref err, out period)) return err;
+            if (!Opt(n, 4, ctx, ref err, ref factor)) return err;
+            if (cost < 0 || salvage < 0 || life <= 0 || period <= 0 || period > life) return CellValue.FromError(Errors.Num);
+            double rate = factor / life;
+            if (rate >= 1) rate = 1;
+            double total = 0, dep = 0;
+            for (int i = 1; i <= (int)Math.Round(period); i++)
+            {
+                dep = (cost - total) * rate;
+                if (dep > cost - salvage - total) dep = cost - salvage - total;
+                if (dep < 0) dep = 0;
+                total += dep;
+            }
+            return CellValue.FromNumber(dep);
+        }
+
+        public static CellValue FnVdb(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 5, 7)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double cost, salvage, life, start, end, factor = 2, noSwitch = 0;
+            if (!Num(n, 0, ctx, ref err, out cost)) return err;
+            if (!Num(n, 1, ctx, ref err, out salvage)) return err;
+            if (!Num(n, 2, ctx, ref err, out life)) return err;
+            if (!Num(n, 3, ctx, ref err, out start)) return err;
+            if (!Num(n, 4, ctx, ref err, out end)) return err;
+            if (!Opt(n, 5, ctx, ref err, ref factor)) return err;
+            if (!Opt(n, 6, ctx, ref err, ref noSwitch)) return err;
+            if (cost < 0 || salvage < 0 || life <= 0 || start < 0 || end < start) return CellValue.FromError(Errors.Num);
+            double total = 0;
+            for (int i = (int)Math.Floor(start) + 1; i <= (int)Math.Ceiling(end); i++)
+            {
+                double dep = DdbPeriod(cost, salvage, life, i, factor, noSwitch != 0);
+                total += dep;
+            }
+            return CellValue.FromNumber(total);
+        }
+
+        private static double DdbPeriod(double cost, double salvage, double life, int period, double factor, bool noSwitch)
+        {
+            double rate = factor / life;
+            if (rate >= 1) rate = 1;
+            double total = 0, dep = 0;
+            for (int i = 1; i <= period; i++)
+            {
+                dep = (cost - total) * rate;
+                if (!noSwitch)
+                {
+                    double straight = (cost - salvage - total) / Math.Max(1, life - (i - 1));
+                    if (straight > dep) dep = straight;
+                }
+                if (dep > cost - salvage - total) dep = cost - salvage - total;
+                if (dep < 0) dep = 0;
+                total += dep;
+            }
+            return dep;
+        }
+
+        public static CellValue FnEffect(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double nominal, periods;
+            if (!Num(n, 0, ctx, ref err, out nominal)) return err;
+            if (!Num(n, 1, ctx, ref err, out periods)) return err;
+            if (nominal <= 0 || periods < 1) return CellValue.FromError(Errors.Num);
+            int k = (int)Math.Round(periods);
+            return CellValue.FromNumber(Math.Pow(1 + nominal / k, k) - 1);
+        }
+
+        public static CellValue FnNominal(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double effect, periods;
+            if (!Num(n, 0, ctx, ref err, out effect)) return err;
+            if (!Num(n, 1, ctx, ref err, out periods)) return err;
+            if (effect <= 0 || periods < 1) return CellValue.FromError(Errors.Num);
+            int k = (int)Math.Round(periods);
+            return CellValue.FromNumber(k * (Math.Pow(1 + effect, 1.0 / k) - 1));
+        }
+
+        public static CellValue FnDollarDe(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double dollar, fraction;
+            if (!Num(n, 0, ctx, ref err, out dollar)) return err;
+            if (!Num(n, 1, ctx, ref err, out fraction)) return err;
+            if (fraction < 1) return CellValue.FromError(Errors.Num);
+            double sign = dollar < 0 ? -1 : 1;
+            double abs = Math.Abs(dollar);
+            double intPart = Math.Floor(abs);
+            double frac = abs - intPart;
+            return CellValue.FromNumber(sign * (intPart + frac * 100 / fraction));
+        }
+
+        public static CellValue FnDollarFr(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double dollar, fraction;
+            if (!Num(n, 0, ctx, ref err, out dollar)) return err;
+            if (!Num(n, 1, ctx, ref err, out fraction)) return err;
+            if (fraction < 1) return CellValue.FromError(Errors.Num);
+            double sign = dollar < 0 ? -1 : 1;
+            double abs = Math.Abs(dollar);
+            double intPart = Math.Floor(abs);
+            double frac = abs - intPart;
+            return CellValue.FromNumber(sign * (intPart + frac * fraction / 100));
+        }
+
+        public static CellValue FnTBillPrice(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double discount;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out discount)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (discount <= 0 || days <= 0 || days > 365) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(100 * (1 - discount * days / 360));
+        }
+
+        public static CellValue FnTBillYield(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double price;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out price)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (price <= 0 || days <= 0 || days > 365) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber((100 - price) / price * 360 / days);
+        }
+
+        public static CellValue FnDisc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            return RateOfDiscount(n, ctx, false);
+        }
+
+        public static CellValue FnIntrate(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            return RateOfDiscount(n, ctx, true);
+        }
+
+        private static CellValue RateOfDiscount(FunctionNode n, EvalContext ctx, bool investment)
+        {
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double price, redemption;
+            int basis;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out price)) return err;
+            if (!Num(n, 3, ctx, ref err, out redemption)) return err;
+            if (!BasisArg(n, 4, ctx, ref err, out basis)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (price <= 0 || redemption <= 0 || days <= 0) return CellValue.FromError(Errors.Num);
+            double year = DaysInYear(settlement, maturity, basis);
+            double unit = investment ? price : redemption;
+            return CellValue.FromNumber((redemption - price) / unit * year / days);
+        }
+
+        public static CellValue FnReceived(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double investment, discount;
+            int basis;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out investment)) return err;
+            if (!Num(n, 3, ctx, ref err, out discount)) return err;
+            if (!BasisArg(n, 4, ctx, ref err, out basis)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (investment <= 0 || discount <= 0 || days <= 0) return CellValue.FromError(Errors.Num);
+            double year = DaysInYear(settlement, maturity, basis);
+            double denom = 1 - discount * days / year;
+            if (denom <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(investment / denom);
+        }
+
+        public static CellValue FnPriceDisc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double discount, redemption;
+            int basis;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out discount)) return err;
+            if (!Num(n, 3, ctx, ref err, out redemption)) return err;
+            if (!BasisArg(n, 4, ctx, ref err, out basis)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (discount <= 0 || redemption <= 0 || days <= 0) return CellValue.FromError(Errors.Num);
+            double year = DaysInYear(settlement, maturity, basis);
+            return CellValue.FromNumber(redemption - discount * redemption * days / year);
+        }
+
+        public static CellValue FnYieldDisc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime settlement, maturity;
+            double price, redemption;
+            int basis;
+            if (!DateArg(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Num(n, 2, ctx, ref err, out price)) return err;
+            if (!Num(n, 3, ctx, ref err, out redemption)) return err;
+            if (!BasisArg(n, 4, ctx, ref err, out basis)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (price <= 0 || redemption <= 0 || days <= 0) return CellValue.FromError(Errors.Num);
+            double year = DaysInYear(settlement, maturity, basis);
+            return CellValue.FromNumber((redemption - price) / price * year / days);
+        }
     }
 }

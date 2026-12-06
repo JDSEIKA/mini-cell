@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1553,6 +1553,51 @@ namespace CalcRapido
                 dir = Path.GetDirectoryName(dir);
             }
             return null;
+        }
+
+        private static void CheckNear(string name, double expected, double actual, double tolerance)
+        {
+            bool ok = !double.IsNaN(actual) && Math.Abs(actual - expected) <= tolerance;
+            Check(name, "si", ok ? "si" : "no");
+        }
+
+        /// <summary>Funciones financieras contra los ejemplos de la documentacion de Excel.</summary>
+        private static void TestFinance()
+        {
+            string[] formulas = {
+                "=PAGOINT(0.1;1;10;1000)",
+                "=PAGOPRIN(0.1;1;10;1000)",
+                "=NPER(0.05;-100;1000)",
+                "=PAGOINT.ACUM(0.09/12;360;125000;13;24;0)",
+                "=PAGOPRIN.ACUM(0.09/12;360;125000;13;24;0)",
+                "=SLN(10000;1000;9)",
+                "=SYD(10000;1000;9;1)",
+                "=DB(1000000;100000;6;1;7)",
+                "=DDB(2400;300;10;1)",
+                "=TASA.EFECTIVA(0.0525;4)",
+                "=TASA.NOMINAL(0.053543;4)",
+                "=MONEDA.DEC(1.02;16)",
+                "=MONEDA.FRAC(1.125;16)",
+                "=LETRA.PRECIO(DATE(2008;3;31);DATE(2008;6;1);0.09)",
+                "=TASA.DESC(DATE(2007;1;25);DATE(2007;6;15);97.975;100;1)",
+                "=TASA.INT(DATE(2008;2;15);DATE(2008;5;15);1000000;1014420;2)",
+                "=RECIBIDO(DATE(2008;2;15);DATE(2008;5;15);1000000;0.0575;2)"
+            };
+            double[] expected = {
+                -100, -62.7453948825, 14.2066990829, -11135.2321307508, -934.1071234209,
+                1000, 1800, 186083.333333333, 480, 0.0535426674, 0.0525003199,
+                1.125, 1.02, 98.45, 0.0524202128, 0.05768, 1014584.6544071
+            };
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int i = 0; i < formulas.Length; i++) s.SetInput(i, 0, formulas[i]);
+            wb.Recalculate();
+            for (int i = 0; i < formulas.Length; i++)
+            {
+                CellValue v = s.GetCell(i, 0).Value;
+                double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
+                CheckNear("financiera " + (i + 1), expected[i], actual, Math.Abs(expected[i]) * 1e-6 + 1e-9);
+            }
         }
 
         private static void TestDiagnostics()
