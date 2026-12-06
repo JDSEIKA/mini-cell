@@ -137,9 +137,7 @@ namespace CalcRapido
             ReloadCache(sheet, pivot);
             HealPivot(pivot);
             List<CellValue> snapshot = Snapshot(sheet, pivot);
-            WritePivotLog(sheet, pivot, "antes: campos=" + pivot.Cache.FieldNames.Count + " filas=" + pivot.Cache.Rows.Count);
             bool ok = RefreshCore(sheet, pivot, filterField, filterValue);
-            WritePivotLog(sheet, pivot, "despues: ok=" + ok + " ceros=" + AllZero(sheet, pivot) + " teniaNumeros=" + HasNumbers(snapshot));
             if (!ok) return false;
 
             if (AllZero(sheet, pivot) && HasNumbers(snapshot))
