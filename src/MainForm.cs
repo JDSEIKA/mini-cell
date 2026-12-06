@@ -1987,6 +1987,7 @@ namespace CalcRapido
             {
                 m.Items.Add(UiFactory.Item("Actualizar tabla dinámica",
                     delegate { RefreshPivot(pivot); }));
+                m.Items.Add(UiFactory.Item("Añadir campo calculado...",                     delegate                     {                         using (CalculatedFieldDialog dlg = new CalculatedFieldDialog())                         {                             if (dlg.ShowDialog(this) != DialogResult.OK) return;                             if (string.IsNullOrEmpty(dlg.FieldName) || string.IsNullOrEmpty(dlg.FieldFormula)) return;                             PushUndo();                             pivot.CalculatedFields.Add(new PivotCalculated { Name = dlg.FieldName, Formula = dlg.FieldFormula });                             _dirty = true;                             RefreshPivot(pivot);                         }                     }));
             }
             m.Items.Add(UiFactory.Separator());
             m.Items.Add(UiFactory.Item("Ordenar de A a Z", delegate { _grid.SortSelection(true); }));

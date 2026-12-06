@@ -147,6 +147,8 @@ namespace CalcRapido
         public string GroupFieldName;
         public int GroupKind;
         public double GroupSize = 1;
+        /// <summary>Campos calculados que se agregan como columnas de datos.</summary>
+        public readonly List<PivotCalculated> CalculatedFields = new List<PivotCalculated>();
         public PivotCache Cache;
 
         public PivotRange Clone()

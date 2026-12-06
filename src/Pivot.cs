@@ -111,4 +111,64 @@ namespace CalcRapido
             return combo;
         }
     }
+
+    /// <summary>Pide nombre y formula de un campo calculado.</summary>
+    public sealed class CalculatedFieldDialog : Form
+    {
+        public string FieldName;
+        public string FieldFormula;
+
+        public CalculatedFieldDialog()
+        {
+            Text = "Campo calculado";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ClientSize = new Size(420, 170);
+            BackColor = Color.White;
+            Font = new Font("Segoe UI", 9f);
+
+            Label nameLabel = new Label();
+            nameLabel.Text = "Nombre";
+            nameLabel.SetBounds(14, 18, 90, 20);
+            Controls.Add(nameLabel);
+            TextBox name = new TextBox();
+            name.SetBounds(110, 15, 294, 22);
+            Controls.Add(name);
+
+            Label formulaLabel = new Label();
+            formulaLabel.Text = "Formula";
+            formulaLabel.SetBounds(14, 54, 90, 20);
+            Controls.Add(formulaLabel);
+            TextBox formula = new TextBox();
+            formula.SetBounds(110, 51, 294, 22);
+            Controls.Add(formula);
+
+            Label note = new Label();
+            note.Text = "Usa los nombres de campo, por ejemplo [Ventas]*2 o [Ventas]-[Coste].";
+            note.SetBounds(14, 82, 390, 32);
+            note.ForeColor = Color.FromArgb(90, 90, 90);
+            Controls.Add(note);
+
+            Button ok = new Button();
+            ok.Text = "Aceptar";
+            ok.SetBounds(236, 126, 80, 26);
+            ok.DialogResult = DialogResult.OK;
+            ok.Click += delegate
+            {
+                FieldName = name.Text.Trim();
+                FieldFormula = formula.Text.Trim();
+            };
+            Controls.Add(ok);
+            Button cancel = new Button();
+            cancel.Text = "Cancelar";
+            cancel.SetBounds(324, 126, 80, 26);
+            cancel.DialogResult = DialogResult.Cancel;
+            Controls.Add(cancel);
+            AcceptButton = ok;
+            CancelButton = cancel;
+        }
+    }
 }

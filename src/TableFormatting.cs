@@ -294,7 +294,7 @@ namespace CalcRapido
                 double[] sums;
                 if (!groups.TryGetValue(key, out sums))
                 {
-                    sums = new double[Math.Max(1, pivot.DataFields.Count)];
+                    sums = new double[Math.Max(1, PivotCalc.Count(pivot))];
                     groups[key] = sums;
                     keys[key] = values;
                     order.Add(key);
@@ -306,6 +306,7 @@ namespace CalcRapido
                         continue;
                     sums[i] += record[field].Number;
                 }
+                PivotCalc.AccumulateCalculated(pivot, record, sums);
             }
             for (int r = pivot.Row1; r <= pivot.Row2; r++)
                 for (int c = pivot.Col1; c <= pivot.Col2; c++) sheet.ClearContents(r, c);
@@ -319,8 +320,8 @@ namespace CalcRapido
                         ? pivot.RowCaption : pivot.Cache.FieldNames[rowFields[i]];
                     sheet.SetTextLiteral(row, pivot.Col1 + i, caption);
                 }
-                for (int i = 0; i < pivot.DataNames.Count && dataStart + i <= pivot.Col2; i++)
-                    sheet.SetTextLiteral(row, dataStart + i, pivot.DataNames[i]);
+                for (int i = 0; i < PivotCalc.Count(pivot) && dataStart + i <= pivot.Col2; i++)
+                    sheet.SetTextLiteral(row, dataStart + i, PivotCalc.NameAt(pivot, i));
                 row++;
             }
             foreach (string key in order)
@@ -337,7 +338,7 @@ namespace CalcRapido
             if (row <= pivot.Row2)
             {
                 sheet.SetTextLiteral(row, pivot.Col1, "Total general");
-                for (int i = 0; i < pivot.DataFields.Count && dataStart + i <= pivot.Col2; i++)
+                for (int i = 0; i < PivotCalc.Count(pivot) && dataStart + i <= pivot.Col2; i++)
                 {
                     double total = 0;
                     foreach (double[] sums in groups.Values) total += sums[i];
@@ -409,7 +410,7 @@ namespace CalcRapido
             if (hasCaption) headerRow = pivot.Row1 + 1;
 
             int dataStart = pivot.Col1 + rowFields.Count;
-            int stride = Math.Max(1, pivot.DataNames.Count);
+            int stride = Math.Max(1, PivotCalc.Count(pivot));
             List<string> labels = new List<string>();
             if (pivot.ShowColHeaders)
             {
@@ -472,7 +473,7 @@ namespace CalcRapido
                 double[] sums;
                 if (!cells.TryGetValue(key, out sums))
                 {
-                    sums = new double[Math.Max(1, pivot.DataFields.Count)];
+                    sums = new double[Math.Max(1, PivotCalc.Count(pivot))];
                     cells[key] = sums;
                 }
                 for (int i = 0; i < pivot.DataFields.Count; i++)
@@ -481,6 +482,7 @@ namespace CalcRapido
                     if (field >= 0 && field < record.Count && record[field].Kind == ValueKind.Number)
                         sums[i] += record[field].Number;
                 }
+                PivotCalc.AccumulateCalculated(pivot, record, sums);
             }
 
             // Excel ordena las etiquetas de fila alfabeticamente.
@@ -501,11 +503,11 @@ namespace CalcRapido
                         i == 0 && !string.IsNullOrEmpty(pivot.RowCaption)
                             ? pivot.RowCaption : pivot.Cache.FieldNames[rowFields[i]]);
                 for (int ci = 0; ci < colOrder.Count; ci++)
-                    for (int di = 0; di < pivot.DataNames.Count; di++)
+                    for (int di = 0; di < PivotCalc.Count(pivot); di++)
                     {
                         int c = dataStart + ci * stride + di;
                         if (c > pivot.Col2) continue;
-                        string label = hasCaption ? colOrder[ci] : colOrder[ci] + " " + pivot.DataNames[di];
+                        string label = hasCaption ? colOrder[ci] : colOrder[ci] + " " + PivotCalc.NameAt(pivot, di);
                         sheet.SetTextLiteral(row, c, label);
                     }
                 if (totalCol <= pivot.Col2) sheet.SetTextLiteral(row, totalCol, "Total general");
@@ -518,7 +520,7 @@ namespace CalcRapido
                 string[] values = rowKeys[rowKey];
                 for (int i = 0; i < values.Length && pivot.Col1 + i <= pivot.Col2; i++)
                     sheet.SetTextLiteral(row, pivot.Col1 + i, values[i]);
-                double[] rowTotals = new double[Math.Max(1, pivot.DataFields.Count)];
+                double[] rowTotals = new double[Math.Max(1, PivotCalc.Count(pivot))];
                 for (int ci = 0; ci < colOrder.Count; ci++)
                 {
                     double[] sums;

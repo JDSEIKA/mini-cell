@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2023,6 +2023,46 @@ namespace CalcRapido
             Check("pivote agrupado: dos columnas de 30", "si", thirties >= 2 ? "si" : "no");
             Check("pivote agrupado: total 60", "si", totalOk ? "si" : "no");
 
+        }
+
+        /// <summary>Campo calculado en una tabla dinamica.</summary>
+        private static void TestPivotCalc()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "Este"); s.SetNumber(1, 1, 10);
+            s.SetTextLiteral(2, 0, "Oeste"); s.SetNumber(2, 1, 20);
+            s.SetTextLiteral(3, 0, "Sur"); s.SetNumber(3, 1, 30);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Ventas");
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                for (int c = 0; c <= 1; c++) rec.Add(s.GetCell(r, c).Value);
+                cache.Rows.Add(rec);
+            }
+            PivotRange p = new PivotRange();
+            p.Row1 = 6; p.Col1 = 0; p.Row2 = 14; p.Col2 = 4;
+            p.Cache = cache;
+            p.RowField = 0; p.RowFields.Add(0);
+            p.ColField = -1;
+            p.DataFields.Add(1); p.DataNames.Add("Ventas");
+            p.CalculatedFields.Add(new PivotCalculated { Name = "Doble", Formula = "[Ventas]*2" });
+            p.FirstDataCol = 1;
+            s.PivotRanges.Add(p);
+            Check("campo calculado: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            bool header = false, total = false;
+            for (int r = 6; r <= 14; r++)
+                for (int c = 0; c <= 4; c++)
+                {
+                    string text = CellText(s, r, c);
+                    if (string.Equals(text, "Doble", StringComparison.OrdinalIgnoreCase)) header = true;
+                    Cell cell = s.GetCell(r, c);
+                    if (cell != null && cell.Value.Kind == ValueKind.Number && cell.Value.Number == 120) total = true;
+                }
+            Check("campo calculado: encabezado", "si", header ? "si" : "no");
+            Check("campo calculado: total", "si", total ? "si" : "no");
         }
 
         private static void TestDiagnostics()
