@@ -108,7 +108,7 @@ namespace CalcRapido
 
         /// <summary>Refresca sin dejar la tabla en ceros: si el calculo sale vacio, restaura.</summary>
         /// <summary>Diagnostico temporal: deja rastro de cada actualizacion en pivot-log.txt.</summary>
-        private static void WritePivotLog(Sheet sheet, PivotRange pivot)
+        private static void WritePivotLog(Sheet sheet, PivotRange pivot, string extra)
         {
             try
             {
@@ -121,8 +121,12 @@ namespace CalcRapido
                     sb.AppendLine();
                 }
                 sb.AppendLine("area R" + (pivot.Row1 + 1) + "C" + (pivot.Col1 + 1) + "..R" + (pivot.Row2 + 1) + "C" + (pivot.Col2 + 1));
+                sb.AppendLine("estado: " + extra);
                 string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-log.txt");
-                System.IO.File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+                if (extra != null && extra.StartsWith("antes:", StringComparison.Ordinal))
+                    System.IO.File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+                else
+                    System.IO.File.AppendAllText(path, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }
         }
@@ -130,9 +134,11 @@ namespace CalcRapido
         private static bool RefreshGuarded(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
             List<CellValue> snapshot = Snapshot(sheet, pivot);
+            WritePivotLog(sheet, pivot, "antes: campos=" + pivot.Cache.FieldNames.Count + " filas=" + pivot.Cache.Rows.Count);
             bool ok = RefreshCore(sheet, pivot, filterField, filterValue);
+            WritePivotLog(sheet, pivot, "despues: ok=" + ok + " ceros=" + AllZero(sheet, pivot) + " teniaNumeros=" + HasNumbers(snapshot));
             if (!ok) return false;
-            WritePivotLog(sheet, pivot);
+
             if (AllZero(sheet, pivot) && HasNumbers(snapshot))
             {
                 Restore(sheet, pivot, snapshot);
