@@ -2668,15 +2668,33 @@ namespace CalcRapido
             ro.Value = Math.Max(0, rowOff).ToString(CultureInfo.InvariantCulture);
         }
 
+        /// <summary>Guardado conservador a un archivo, con temporal y reemplazo atomico.</summary>
         private static bool TrySavePreserving(Workbook wb, string path)
+        {
+            string dir = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
+            string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                using (FileStream fs = OpenTemp(temp, FileMode.CreateNew))
+                {
+                    if (!TrySavePreservingTo(wb, fs)) return false;
+                }
+                ReplaceAtomically(temp, path);
+                return true;
+            }
+            finally
+            {
+                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar temporal de guardado XLSX", caught); } }
+            }
+        }
+
+        private static bool TrySavePreservingTo(Workbook wb, Stream destination)
         {
             XlsxSourceInfo src = wb.XlsxSource;
             if (src == null || string.IsNullOrEmpty(src.Path)) return false;
             FileInfo sfi = new FileInfo(src.Path);
             if (!sfi.Exists || sfi.Length != src.Length || sfi.LastWriteTimeUtc != src.LastWriteUtc) return false;
-            string dir = Path.GetDirectoryName(Path.GetFullPath(path));
-            if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
-            string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");
             StylesAppender appender = null;
             try
             {
@@ -2874,8 +2892,8 @@ namespace CalcRapido
                     PatchWorkbook(wbDoc, wbRelDoc, ctDoc, wb, infos, wbDir);
                     string calcChainPart = RemoveCalcChain(wbRelDoc, ctDoc, wbDir);
 
-                    using (FileStream dfs = OpenTemp(temp, FileMode.CreateNew))
-                    using (ZipArchive dz = new ZipArchive(dfs, ZipArchiveMode.Create))
+                    using (Stream dfs = destination)
+                    using (ZipArchive dz = new ZipArchive(dfs, ZipArchiveMode.Create, true))
                     {
                         HashSet<string> skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                         skip.Add(wbPart);
@@ -2980,7 +2998,6 @@ namespace CalcRapido
                         if (ctDoc != null) WriteXml(dz, "[Content_Types].xml", ctDoc);
                     }
                 }
-                ReplaceAtomically(temp, path);
                 if (appender != null) appender.Commit();
                 MarkSaved(wb);
                 return true;
@@ -2988,7 +3005,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 LastSaveError = ex.GetType().Name + ": " + ex.Message;
-                if (File.Exists(temp)) { try { File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpiar temporal de guardado XLSX", caught); } }
+                Diagnostics.Note("guardado conservador a memoria", ex);
                 return false;
             }
         }
@@ -3860,10 +3877,16 @@ namespace CalcRapido
             lock (SaveGate)
             {
                 _readBudgetRemaining = -1;
-                if (wb != null && wb.XlsxSource != null) return null;
                 using (MemoryStream ms = new MemoryStream())
                 {
-                    SaveNewTo(wb, ms);
+                    if (wb != null && wb.XlsxSource != null)
+                    {
+                        if (!TrySavePreservingTo(wb, ms)) return null;
+                    }
+                    else
+                    {
+                        SaveNewTo(wb, ms);
+                    }
                     return ms.ToArray();
                 }
             }

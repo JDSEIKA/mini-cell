@@ -1863,7 +1863,16 @@ namespace CalcRapido
                 File.WriteAllBytes(path, bytes);
                 Workbook back = XlsxIO.Load(path);
                 Check("memoria: valor", "42", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
-                Check("memoria: libro abierto usa paquete", "si", XlsxIO.SaveToBytes(back) == null ? "si" : "no");
+                byte[] again = XlsxIO.SaveToBytes(back);
+                Check("memoria: libro abierto tambien se guarda", "si", again != null && again.Length > 100 ? "si" : "no");
+                string path2 = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mem2-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    File.WriteAllBytes(path2, again);
+                    Workbook back2 = XlsxIO.Load(path2);
+                    Check("memoria: conserva el valor", "42", back2.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                }
+                finally { try { if (File.Exists(path2)) File.Delete(path2); } catch { } }
             }
             finally
             {
