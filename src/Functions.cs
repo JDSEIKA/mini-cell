@@ -310,6 +310,31 @@ namespace CalcRapido
         AddAlias(d, "ADDRESS", "DIRECCION");
         AddAlias(d, "TEXTSPLIT", "DIVIDIRTEXTO");
         AddAlias(d, "NUMBERVALUE", "VALOR.NUMERO");
+        AddAlias(d, "DSUM", "BDSUMA");
+        AddAlias(d, "DAVERAGE", "BDPROMEDIO");
+        AddAlias(d, "DCOUNT", "BDCONTAR");
+        AddAlias(d, "DCOUNTA", "BDCONTAR.A");
+        AddAlias(d, "DGET", "BDEXTRAER");
+        AddAlias(d, "DMAX", "BDMAX");
+        AddAlias(d, "DMIN", "BDMIN");
+        AddAlias(d, "DPRODUCT", "BDPRODUCTO");
+        AddAlias(d, "DSTDEV", "BDDESVEST");
+        AddAlias(d, "DVAR", "BDVAR");
+        AddAlias(d, "CONVERT", "CONVERTIR");
+        AddAlias(d, "DEC2BIN", "DEC.A.BIN");
+        AddAlias(d, "BIN2DEC", "BIN.A.DEC");
+        AddAlias(d, "DEC2HEX", "DEC.A.HEX");
+        AddAlias(d, "HEX2DEC", "HEX.A.DEC");
+        AddAlias(d, "DEC2OCT", "DEC.A.OCT");
+        AddAlias(d, "OCT2DEC", "OCT.A.DEC");
+        AddAlias(d, "CELL", "CELDA");
+        AddAlias(d, "INFO", "INFO");
+        AddAlias(d, "LINEST", "ESTIMACION.LINEAL");
+        AddAlias(d, "BYROW", "PORFILA");
+        AddAlias(d, "BYCOL", "PORCOLUMNA");
+        AddAlias(d, "PRICE", "PRECIO");
+        AddAlias(d, "YIELD", "RENDTO");
+        AddAlias(d, "DURATION", "DURACION");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -788,6 +813,31 @@ namespace CalcRapido
             case "ADDRESS": return ExtraFunctions.FnAddress(n, ctx);
             case "TEXTSPLIT": return ExtraFunctions.FnTextSplit(n, ctx);
             case "NUMBERVALUE": return ExtraFunctions.FnNumberValue(n, ctx);
+            case "DSUM": return DatabaseFunctions.FnDbSum(n, ctx);
+            case "DAVERAGE": return DatabaseFunctions.FnDbAverage(n, ctx);
+            case "DCOUNT": return DatabaseFunctions.FnDbCount(n, ctx);
+            case "DCOUNTA": return DatabaseFunctions.FnDbCountA(n, ctx);
+            case "DGET": return DatabaseFunctions.FnDbGet(n, ctx);
+            case "DMAX": return DatabaseFunctions.FnDbMax(n, ctx);
+            case "DMIN": return DatabaseFunctions.FnDbMin(n, ctx);
+            case "DPRODUCT": return DatabaseFunctions.FnDbProduct(n, ctx);
+            case "DSTDEV": return DatabaseFunctions.FnDbStDev(n, ctx);
+            case "DVAR": return DatabaseFunctions.FnDbVar(n, ctx);
+            case "CONVERT": return EngineeringFunctions.FnConvert(n, ctx);
+            case "DEC2BIN": return EngineeringFunctions.FnDec2Bin(n, ctx);
+            case "BIN2DEC": return EngineeringFunctions.FnBin2Dec(n, ctx);
+            case "DEC2HEX": return EngineeringFunctions.FnDec2Hex(n, ctx);
+            case "HEX2DEC": return EngineeringFunctions.FnHex2Dec(n, ctx);
+            case "DEC2OCT": return EngineeringFunctions.FnDec2Oct(n, ctx);
+            case "OCT2DEC": return EngineeringFunctions.FnOct2Dec(n, ctx);
+            case "CELL": return MoreFunctions.FnCell(n, ctx);
+            case "INFO": return MoreFunctions.FnInfo(n, ctx);
+            case "LINEST": return MoreFunctions.FnLinest(n, ctx);
+            case "BYROW": return MoreFunctions.FnByRow(n, ctx);
+            case "BYCOL": return MoreFunctions.FnByCol(n, ctx);
+            case "PRICE": return BondFunctions.FnPrice(n, ctx);
+            case "YIELD": return BondFunctions.FnYield(n, ctx);
+            case "DURATION": return BondFunctions.FnDuration(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);
@@ -4202,7 +4252,7 @@ namespace CalcRapido
             return days / DaysInYear(a, b, 1);
         }
 
-        private static bool DateArg(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out DateTime dt)
+        internal static bool DateArg(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out DateTime dt)
         {
             dt = DateTime.MinValue;
             double serial;

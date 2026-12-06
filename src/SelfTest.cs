@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1891,6 +1891,34 @@ namespace CalcRapido
             wb.Recalculate();
             Check("contar.blanco: columna completa", "1048575", s.GetCell(1, 1).Value.ToDisplayString());
             Check("contar.blanco: rango corto", "9", s.GetCell(2, 1).Value.ToDisplayString());
+        }
+
+        /// <summary>Base de datos, ingenieria y bonos.</summary>
+        private static void TestDbEngBond()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Mes"); s.SetTextLiteral(0, 2, "Ventas");
+            s.SetTextLiteral(1, 0, "Este"); s.SetTextLiteral(1, 1, "Ene"); s.SetNumber(1, 2, 100);
+            s.SetTextLiteral(2, 0, "Oeste"); s.SetTextLiteral(2, 1, "Ene"); s.SetNumber(2, 2, 200);
+            s.SetTextLiteral(0, 4, "Zona"); s.SetTextLiteral(1, 4, "Este");
+            s.SetInput(0, 6, "=BDSUMA(A1:C3;\"Ventas\";E1:E2)");
+            s.SetInput(1, 6, "=BDPROMEDIO(A1:C3;\"Ventas\";E1:E2)");
+            s.SetInput(2, 6, "=BDCONTAR(A1:C3;\"Ventas\";E1:E2)");
+            s.SetInput(3, 6, "=BDEXTRAER(A1:C3;\"Ventas\";E1:E2)");
+            s.SetInput(4, 6, "=CONVERTIR(100;\"km\";\"mi\")");
+            s.SetInput(5, 6, "=BIN.A.DEC(\"1111111111\")");
+            s.SetInput(6, 6, "=PRECIO(FECHA(2008;2;15);FECHA(2017;11;15);0,0575;0,065;100;2;0)");
+            s.SetInput(7, 6, "=CELDA(\"direccion\";B3)");
+            wb.Recalculate();
+            Check("bd suma", "100", s.GetCell(0, 6).Value.ToDisplayString());
+            Check("bd promedio", "100", s.GetCell(1, 6).Value.ToDisplayString());
+            Check("bd contar", "1", s.GetCell(2, 6).Value.ToDisplayString());
+            Check("bd extraer", "100", s.GetCell(3, 6).Value.ToDisplayString());
+            CheckClose("convertir km a mi", 62.1371192237, s.GetCell(4, 6).Value, 1e-6);
+            Check("bin a dec negativo", "-1", s.GetCell(5, 6).Value.ToDisplayString());
+            CheckClose("precio bono", 94.63436162, s.GetCell(6, 6).Value, 1e-6);
+            Check("celda direccion", "$B$3", s.GetCell(7, 6).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

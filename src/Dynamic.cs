@@ -42,6 +42,10 @@ namespace CalcRapido
             return true;
         }
 
+        internal static CellValue CallLambdaPublic(string[] names, FormulaNode body, CellValue[] args, EvalContext ctx)
+        {
+            return CallLambda(names, body, args, ctx);
+        }
         private static CellValue CallLambda(string[] names, FormulaNode body, CellValue[] args, EvalContext ctx)
         {
             Dictionary<string, CellValue> previous = new Dictionary<string, CellValue>(StringComparer.OrdinalIgnoreCase);
