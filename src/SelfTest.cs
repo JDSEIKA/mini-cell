@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1488,6 +1488,71 @@ namespace CalcRapido
             Check("LEN con saltos de linea", "1003", s.GetCell(0, 0).Value.ToDisplayString());
             Check("LEN con emoji", "17", s.GetCell(1, 0).Value.ToDisplayString());
             Check("LEN de un error", "#REF!", s.GetCell(3, 0).Value.ToDisplayString());
+        }
+
+        /// <summary>
+        /// Abre los archivos corruptos de tests\fixtures\corruptos: los no
+        /// recuperables deben rechazarse con mensaje y el resto abrirse sin
+        /// colgarse, avisando cuando se omiten celdas.
+        /// </summary>
+        private static void TestCorruptFiles()
+        {
+            string dir = FindCorruptFixtures();
+            if (dir == null) return;
+            string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "15_", "16_", "21_", "23_" };
+            foreach (string file in Directory.GetFiles(dir))
+            {
+                string name = Path.GetFileName(file);
+                if (name.StartsWith("LEEME", StringComparison.OrdinalIgnoreCase)) continue;
+                bool debeFallar = false;
+                foreach (string prefix in rechazar)
+                    if (name.StartsWith(prefix, StringComparison.Ordinal)) { debeFallar = true; break; }
+                System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+                Workbook wb = null;
+                Exception fallo = null;
+                try { wb = FileIO.Open(file); }
+                catch (Exception ex) { fallo = ex; }
+                sw.Stop();
+                Check("corrupto " + name + ": responde rapido", "si", sw.ElapsedMilliseconds < 15000 ? "si" : "no");
+                if (debeFallar)
+                {
+                    Check("corrupto " + name + ": se rechaza", "si", fallo != null ? "si" : "no");
+                    Check("corrupto " + name + ": mensaje claro", "si",
+                        (fallo != null && fallo.Message != null && fallo.Message.Length > 10) ? "si" : "no");
+                }
+                else
+                {
+                    Check("corrupto " + name + ": abre", "si", wb != null ? "si" : "no");
+                    if (wb != null)
+                    {
+                        Check("corrupto " + name + ": tiene hoja", "si", wb.Sheets.Count > 0 ? "si" : "no");
+                        if (name.StartsWith("07_", StringComparison.Ordinal) || name.StartsWith("22_", StringComparison.Ordinal))
+                            Check("corrupto " + name + ": avisa de celdas omitidas", "si", wb.LoadWarnings.Count > 0 ? "si" : "no");
+                        if (name.StartsWith("11_", StringComparison.Ordinal))
+                        {
+                            long cells = 0;
+                            foreach (Sheet sh in wb.Sheets) cells += sh.Cells.Count;
+                            Check("corrupto " + name + ": no infla celdas", "si", cells <= 20 ? "si" : "no");
+                        }
+                    }
+                }
+            }
+            Check("zip slip: nada fuera de la carpeta", "si",
+                File.Exists(Path.Combine(Path.GetTempPath(), "PRUEBA_ZIP_SLIP.txt")) ? "no" : "si");
+        }
+
+        private static string FindCorruptFixtures()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string a = Path.Combine(dir, "tests", "fixtures", "corruptos");
+                if (Directory.Exists(a)) return a;
+                string b = Path.Combine(dir, "fixtures", "corruptos");
+                if (Directory.Exists(b)) return b;
+                dir = Path.GetDirectoryName(dir);
+            }
+            return null;
         }
 
         private static void TestDiagnostics()

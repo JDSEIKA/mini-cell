@@ -38,6 +38,7 @@ namespace CalcRapido
         internal static bool LastLoadUsedStreaming;
         [ThreadStatic]
         private static long _readBudgetRemaining = -1;
+        private static int _skippedCells;   // celdas de texto sin cadena compartida
         [ThreadStatic]
         private static bool _encryptTemporaryFiles;
         internal static bool EncryptTemporaryFiles
@@ -69,9 +70,13 @@ namespace CalcRapido
         public static Workbook Load(string path)
         {
             LastLoadUsedStreaming = false;
+            _skippedCells = 0;
             try
             {
-                return LoadCore(path);
+                Workbook wb = LoadCore(path);
+                if (_skippedCells > 0)
+                    wb.AddLoadWarning("Se omitieron " + _skippedCells + " celdas con texto ilegible.");
+                return wb;
             }
             finally
             {
@@ -1311,6 +1316,12 @@ namespace CalcRapido
                                             List<CellStyle> styles)
         {
             if (rec.Row < 0 || rec.Col < 0 || rec.Row >= Limits.MaxRows || rec.Col >= Limits.MaxCols) return;
+            if (!rec.HasFormula && string.Equals(rec.Type, "s", StringComparison.OrdinalIgnoreCase))
+            {
+                int sharedIdx;
+                if (!int.TryParse(rec.Value, out sharedIdx) || sharedIdx < 0 || sharedIdx >= shared.Count)
+                    _skippedCells++;
+            }
             string formula = rec.Formula;
             if (rec.HasFormula && !string.IsNullOrEmpty(formula))
             {

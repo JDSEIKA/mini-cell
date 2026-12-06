@@ -1,0 +1,31 @@
+ARCHIVOS CORRUPTOS PARA PROBAR MINI EXCEL
+=========================================
+Abre cada archivo con Mini Excel. Comportamiento correcto: rechazarlo con un mensaje claro
+(o abrir lo recuperable) sin cerrarse, sin congelarse y sin consumir memoria sin control.
+
+00 vacio 0 bytes ................ archivo sin contenido
+01 texto plano renombrado ....... no es un zip
+02 zip truncado ................. final del archivo cortado (60 %)
+03 xml roto sin cierre .......... la hoja termina a mitad de etiqueta
+04 sin workbook.xml ............. falta la parte principal del libro
+05 sin [Content_Types].xml ...... falta el catálogo de partes
+06 referencia de celda inválida .. r="ZZZZ99999999"
+07 cadena compartida fuera de rango .. índice 99999999 en sharedStrings
+08 estilo inexistente ........... s="99999"
+09 fórmula con paréntesis sin cerrar .. B1*(2+
+10 número inválido .............. <v>abc</v> y <v>1e99999</v> en celdas numéricas
+11 dimensión declarada gigante .. <dimension ref="A1:XFD1048576"/> en una hoja de 5 celdas
+12 filas desordenadas y celda duplicada .. fila 2 antes que la 1 y A1 repetida
+13 celdas en orden inverso ...... C1, B1, A1 dentro de la misma fila
+14 tipo de celda desconocido .... t="zzz"
+15 xls con cabecera OLE y basura  firma D0CF11E0 seguida de bytes aleatorios
+16 xls solo con la cabecera ..... 8 bytes
+17 csv con comilla sin cerrar
+18 csv con columnas irregulares, BOM y saltos CR sueltos
+19 csv con un campo de 2 millones de caracteres
+20 entrada duplicada en el zip .. sheet1.xml aparece dos veces
+21 codificación incorrecta ...... declara UTF-16 pero está en UTF-8
+22 sin sharedStrings.xml ........ las celdas de texto apuntan a una parte inexistente
+23 zip con ruta con puntos ...... entrada ../PRUEBA_ZIP_SLIP.txt (prueba de Zip Slip).
+                                  Si tras abrirlo aparece PRUEBA_ZIP_SLIP.txt fuera de tu carpeta
+                                  temporal, el extractor es vulnerable. Bórralo después.
