@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1597,6 +1597,42 @@ namespace CalcRapido
                 CellValue v = s.GetCell(i, 0).Value;
                 double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
                 CheckNear("financiera " + (i + 1), expected[i], actual, Math.Abs(expected[i]) * 1e-6 + 1e-9);
+            }
+        }
+
+        /// <summary>Estadisticas contra valores conocidos de Excel.</summary>
+        private static void TestStats()
+        {
+            string[] formulas = {
+                "=DISTR.NORM.ESTAND(1;VERDADERO)", "=INV.NORM.ESTAND(0.975)", "=DISTR.T(1;10;VERDADERO)",
+                "=INV.T.2C(0.05;10)", "=DISTR.CHICUAD(2;3;VERDADERO)", "=INV.CHICUAD.CD(0.05;10)",
+                "=INV.F.CD(0.05;5;10)", "=DISTR.BETA(0.5;2;3;VERDADERO)", "=INV.BETA(0.6875;2;3)",
+                "=GAMMA(5)", "=GAMMA.LN(4)", "=DISTR.EXP(1;2;VERDADERO)", "=DISTR.POISSON(2;3;FALSO)",
+                "=DISTR.BINOM(6;10;0.5;FALSO)", "=INV.BINOM(10;0.5;0.75)", "=DISTR.WEIBULL(105;20;100;VERDADERO)",
+                "=INTERVALO.CONFIANZA(0.05;2.5;50)", "=INTERVALO.CONFIANZA.T(0.05;1;50)",
+                "=MEDIA.GEOM(F1:F7)", "=MEDIA.ARMO(F1:F7)",
+                "=PRUEBA.T(A1:A9;B1:B9;2;1)"
+            };
+            double[] expected = {
+                0.8413447461, 1.9599639845, 0.8295534338, 2.228138852, 0.4275932955, 18.3070380533,
+                3.3258345304, 0.6875, 0.5, 24, 1.7917594692, 0.8646647168, 0.2240418077,
+                0.205078125, 6, 0.9295813901, 0.6929519122, 0.2841968555,
+                5.4769869697, 5.0283759621, 0.1960157849
+            };
+            double[] d1 = { 3, 4, 5, 8, 9, 1, 2, 4, 5 };
+            double[] d2 = { 6, 19, 3, 2, 14, 4, 5, 17, 1 };
+            double[] g = { 4, 5, 8, 7, 11, 4, 3 };
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int i = 0; i < d1.Length; i++) { s.SetNumber(i, 0, d1[i]); s.SetNumber(i, 1, d2[i]); }
+            for (int i = 0; i < g.Length; i++) s.SetNumber(i, 5, g[i]);
+            for (int i = 0; i < formulas.Length; i++) s.SetInput(i, 7, formulas[i]);
+            wb.Recalculate();
+            for (int i = 0; i < formulas.Length; i++)
+            {
+                CellValue v = s.GetCell(i, 7).Value;
+                double actual = v.Kind == ValueKind.Number ? v.Number : double.NaN;
+                CheckNear("estadistica " + (i + 1), expected[i], actual, Math.Abs(expected[i]) * 1e-6 + 1e-9);
             }
         }
 
