@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1878,6 +1878,19 @@ namespace CalcRapido
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
             }
+        }
+
+        /// <summary>COUNTBLANK cuenta la columna completa, como Excel.</summary>
+        private static void TestCountBlank()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 5);
+            s.SetInput(1, 1, "=CONTAR.BLANCO(A:A)");
+            s.SetInput(2, 1, "=CONTAR.BLANCO(A1:A10)");
+            wb.Recalculate();
+            Check("contar.blanco: columna completa", "1048575", s.GetCell(1, 1).Value.ToDisplayString());
+            Check("contar.blanco: rango corto", "9", s.GetCell(2, 1).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()
