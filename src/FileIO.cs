@@ -673,7 +673,7 @@ namespace CalcRapido
                         // protegido al exportar también vuelve como texto, y un
                         // apóstrofo inicial literal se conserva tal cual.
                         if (guarded || (value.Length > 1 && value[0] == '+' && LooksLikePhone(value)) ||
-                            (value.Length > 1 && value[0] == '\''))
+                            value[0] == '\'')
                             sheet.SetTextLiteral(row, c, value);
                         else
                             sheet.SetInput(row, c, value);
@@ -832,8 +832,14 @@ namespace CalcRapido
         public static string Protect(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            if (StartsDangerous(text) || text[0] == '\'') return "'" + text;
-            return text;
+            if (text[0] == '\'')
+            {
+                // Apostrofo literal: solo se duplica si lo que sigue parece
+                // formula; asi no se confunde con la marca de proteccion.
+                if (text.Length > 1 && StartsDangerous(text.Substring(1))) return "'" + text;
+                return text;
+            }
+            return StartsDangerous(text) ? "'" + text : text;
         }
 
         /// <summary>
@@ -846,15 +852,16 @@ namespace CalcRapido
             unguarded = text;
             if (string.IsNullOrEmpty(text) || text[0] != '\'' || text.Length < 2) return false;
             // Apóstrofo literal duplicado: se devuelve uno solo.
-            if (text[1] == '\'')
+            string rest = text.Substring(1);
+            if (StartsDangerous(rest)) { unguarded = rest; return true; }
+            // Apostrofo duplicado solo cuando lo que sigue es formula:
+            // asi un valor ajeno como ''texto se conserva intacto.
+            if (rest.Length > 1 && rest[0] == '\'' && StartsDangerous(rest.Substring(1)))
             {
-                unguarded = text.Substring(1);
+                unguarded = rest;
                 return true;
             }
-            string rest = text.Substring(1);
-            if (!StartsDangerous(rest)) return false;
-            unguarded = rest;
-            return true;
+            return false;
         }
     }
 }
