@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1848,6 +1848,27 @@ namespace CalcRapido
             CellValue v = wb.Sheets[0].GetCell(0, 0).Value;
             Check("signos: es numero", "Number", v.Kind.ToString());
             Check("signos: valor", "1", v.ToDisplayString());
+        }
+
+        /// <summary>Guardar en memoria sirve para recuperacion sin tocar disco.</summary>
+        private static void TestSaveToBytes()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetNumber(0, 0, 42);
+            byte[] bytes = XlsxIO.SaveToBytes(wb);
+            Check("memoria: genera bytes", "si", bytes != null && bytes.Length > 100 ? "si" : "no");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mem-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                File.WriteAllBytes(path, bytes);
+                Workbook back = XlsxIO.Load(path);
+                Check("memoria: valor", "42", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                Check("memoria: libro abierto usa paquete", "si", XlsxIO.SaveToBytes(back) == null ? "si" : "no");
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
         }
 
         private static void TestDiagnostics()

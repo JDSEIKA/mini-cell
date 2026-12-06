@@ -137,24 +137,36 @@ namespace CalcRapido
             if (workbook == null) return;
             string directory = DirectoryPath;
             if (!Directory.Exists(directory)) return;
-            string plain = Path.Combine(directory, "~recovery_" + Guid.NewGuid().ToString("N") + ".xlsx");
-            try
+            // En libros nuevos el paquete se genera en memoria: no hay un .xlsx
+            // en claro en disco. Solo un libro abierto desde .xlsx necesita
+            // conservar su paquete original y usa un temporal breve.
+            byte[] inMemory = XlsxIO.SaveToBytes(workbook);
+            if (inMemory != null)
             {
-                bool oldEncrypt = XlsxIO.EncryptTemporaryFiles;
-                XlsxIO.EncryptTemporaryFiles = true;
-                try { XlsxIO.Save(workbook, plain); }
-                finally { XlsxIO.EncryptTemporaryFiles = oldEncrypt; }
-                byte[] snapshot = File.ReadAllBytes(plain);
-                byte[] sealedSnapshot = ProtectedData.Protect(snapshot, null,
-                    DataProtectionScope.CurrentUser);
-                AtomicIO.Save(SnapshotPath, delegate(string temp)
-                {
-                    File.WriteAllBytes(temp, sealedSnapshot);
-                });
+                byte[] sealedMemory = ProtectedData.Protect(inMemory, null, DataProtectionScope.CurrentUser);
+                AtomicIO.Save(SnapshotPath, delegate(string temp) { File.WriteAllBytes(temp, sealedMemory); });
             }
-            finally
+            else
             {
-                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("borrar recuperación antigua", caught); }
+                string plain = Path.Combine(directory, "~recovery_" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    bool oldEncrypt = XlsxIO.EncryptTemporaryFiles;
+                    XlsxIO.EncryptTemporaryFiles = true;
+                    try { XlsxIO.Save(workbook, plain); }
+                    finally { XlsxIO.EncryptTemporaryFiles = oldEncrypt; }
+                    byte[] snapshot = File.ReadAllBytes(plain);
+                    byte[] sealedSnapshot = ProtectedData.Protect(snapshot, null,
+                        DataProtectionScope.CurrentUser);
+                    AtomicIO.Save(SnapshotPath, delegate(string temp)
+                    {
+                        File.WriteAllBytes(temp, sealedSnapshot);
+                    });
+                }
+                finally
+                {
+                    try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("borrar recuperaciÃ³n antigua", caught); }
+                }
             }
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("version=2");

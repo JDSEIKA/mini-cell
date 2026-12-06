@@ -861,7 +861,7 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.82\r\n" +
+                "Mini Excel · Beta 0.0.83\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +

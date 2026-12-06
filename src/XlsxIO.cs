@@ -3843,6 +3843,32 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>Escribe el paquete en un flujo, sin tocar el disco.</summary>
+        public static void SaveNewTo(Workbook wb, Stream output)
+        {
+            _readBudgetRemaining = -1;
+            using (ZipArchive zip = new ZipArchive(output, ZipArchiveMode.Create, true))
+                WritePackage(zip, wb);
+        }
+
+        /// <summary>
+        /// Devuelve el libro como bytes .xlsx, o null si necesita conservar el
+        /// paquete original (libro abierto desde un .xlsx).
+        /// </summary>
+        public static byte[] SaveToBytes(Workbook wb)
+        {
+            lock (SaveGate)
+            {
+                _readBudgetRemaining = -1;
+                if (wb != null && wb.XlsxSource != null) return null;
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    SaveNewTo(wb, ms);
+                    return ms.ToArray();
+                }
+            }
+        }
+
         private static bool CanStreamSheet(Sheet sheet)
         {
             if (sheet == null || sheet.Charts.Count > 0 || sheet.Images.Count > 0 ||
