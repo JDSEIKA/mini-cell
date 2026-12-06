@@ -11,10 +11,16 @@ namespace CalcRapido
         public int RowField;
         public int ColField;
         public int ValueField;
+        public int GroupKind;
+        public int GroupField = -1;
+        public double GroupSize = 1;
 
         private readonly ComboBox _row;
         private readonly ComboBox _col;
         private readonly ComboBox _value;
+        private readonly ComboBox _group;
+        private readonly ComboBox _groupField;
+        private readonly NumericUpDown _groupSize;
 
         public PivotDialog(string[] headers, string range)
         {
@@ -25,7 +31,7 @@ namespace CalcRapido
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(420, 220);
+            ClientSize = new Size(420, 300);
             BackColor = Color.White;
             Font = new Font("Segoe UI", 9f);
 
@@ -47,26 +53,39 @@ namespace CalcRapido
             _value = AddCombo(130, 111, headers);
             if (headers.Length > 1) { _value.SelectedIndex = headers.Length - 1; }
 
+            AddLabel("Agrupar", 14, 148);
+            _group = AddCombo(130, 145, new string[] { "(ninguna)", "Mes", "Trimestre", "Año", "Intervalo" });
+            AddLabel("Campo a agrupar", 14, 182);
+            _groupField = AddCombo(130, 179, headers);
+            AddLabel("Tamaño", 14, 216);
+            _groupSize = new NumericUpDown();
+            _groupSize.SetBounds(130, 213, 70, 22);
+            _groupSize.Minimum = 1; _groupSize.Maximum = 1000000; _groupSize.Value = 10;
+            Controls.Add(_groupSize);
+
             Label note = new Label();
             note.Text = "La tabla se escribe debajo de los datos y se puede actualizar con clic derecho.";
-            note.SetBounds(14, 148, 390, 30);
+            note.SetBounds(14, 246, 390, 26);
             note.ForeColor = Color.FromArgb(90, 90, 90);
             Controls.Add(note);
 
             Button ok = new Button();
             ok.Text = "Aceptar";
-            ok.SetBounds(236, 186, 80, 26);
+            ok.SetBounds(236, 272, 80, 26);
             ok.DialogResult = DialogResult.OK;
             ok.Click += delegate
             {
                 RowField = Math.Max(0, _row.SelectedIndex);
                 ColField = _col.SelectedIndex - 1;
                 ValueField = Math.Max(0, _value.SelectedIndex);
+                GroupKind = Math.Max(0, _group.SelectedIndex);
+                GroupField = _groupField.SelectedIndex;
+                GroupSize = (double)_groupSize.Value;
             };
             Controls.Add(ok);
             Button cancel = new Button();
             cancel.Text = "Cancelar";
-            cancel.SetBounds(324, 186, 80, 26);
+            cancel.SetBounds(324, 272, 80, 26);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
             AcceptButton = ok;

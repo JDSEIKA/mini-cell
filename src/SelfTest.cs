@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1981,6 +1981,48 @@ namespace CalcRapido
             Check("trimrange filas", "2", s.GetCell(1, 6).Value.ToDisplayString());
             Check("trimrange columnas", "2", s.GetCell(2, 6).Value.ToDisplayString());
             Check("percentof", "0,1", s.GetCell(3, 6).Value.ToDisplayString());
+        }
+
+        /// <summary>Agrupacion de fechas por mes en una tabla dinamica.</summary>
+        private static void TestPivotGroup()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Fecha"); s.SetTextLiteral(0, 2, "Ventas");
+            DateTime d1 = new DateTime(2024, 1, 15), d2 = new DateTime(2024, 1, 20), d3 = new DateTime(2024, 2, 5);
+            s.SetTextLiteral(1, 0, "Este"); s.SetNumber(1, 1, d1.ToOADate() - 1); s.SetNumber(1, 2, 10);
+            s.SetTextLiteral(2, 0, "Este"); s.SetNumber(2, 1, d2.ToOADate() - 1); s.SetNumber(2, 2, 20);
+            s.SetTextLiteral(3, 0, "Este"); s.SetNumber(3, 1, d3.ToOADate() - 1); s.SetNumber(3, 2, 30);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Fecha"); cache.FieldNames.Add("Ventas");
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                for (int c = 0; c <= 2; c++) rec.Add(s.GetCell(r, c).Value);
+                cache.Rows.Add(rec);
+            }
+            PivotRange p = new PivotRange();
+            p.Row1 = 6; p.Col1 = 0; p.Row2 = 12; p.Col2 = 5;
+            p.Cache = cache;
+            p.RowField = 0; p.RowFields.Add(0);
+            p.ColField = 1;
+            p.DataFields.Add(2); p.DataNames.Add("Ventas");
+            p.FirstDataCol = 1;
+            p.GroupKind = 1; p.GroupFieldName = "Fecha";
+            s.PivotRanges.Add(p);
+            Check("pivote agrupado: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            int thirties = 0; bool totalOk = false;
+            for (int r = 6; r <= 12; r++)
+                for (int c = 0; c <= 5; c++)
+                {
+                    Cell cell = s.GetCell(r, c);
+                    if (cell == null || cell.Value.Kind != ValueKind.Number) continue;
+                    if (cell.Value.Number == 30) thirties++;
+                    if (cell.Value.Number == 60) totalOk = true;
+                }
+            Check("pivote agrupado: dos columnas de 30", "si", thirties >= 2 ? "si" : "no");
+            Check("pivote agrupado: total 60", "si", totalOk ? "si" : "no");
+
         }
 
         private static void TestDiagnostics()

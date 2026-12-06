@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Drawing;
 using System.Text;
 
@@ -286,7 +287,7 @@ namespace CalcRapido
                 string[] values = new string[rowFields.Count];
                 for (int i = 0; i < rowFields.Count; i++)
                 {
-                    values[i] = record[rowFields[i]].ToDisplayString();
+                    values[i] = GroupLabel(pivot, rowFields[i], record[rowFields[i]]);
                     keyBuilder.Append(values[i]).Append('\u001f');
                 }
                 string key = keyBuilder.ToString();
@@ -347,6 +348,44 @@ namespace CalcRapido
             return true;
         }
 
+        /// <summary>Etiqueta de una celda del cache, aplicando la agrupacion del campo.</summary>
+        private static string GroupLabel(PivotRange pivot, int field, CellValue value)
+        {
+            if (pivot.GroupKind <= 0 || string.IsNullOrEmpty(pivot.GroupFieldName)) return value.ToDisplayString();
+            if (field < 0 || field >= pivot.Cache.FieldNames.Count) return value.ToDisplayString();
+            if (!string.Equals(pivot.Cache.FieldNames[field], pivot.GroupFieldName, StringComparison.CurrentCultureIgnoreCase))
+                return value.ToDisplayString();
+            if (pivot.GroupKind == 4)
+            {
+                if (value.Kind != ValueKind.Number) return value.ToDisplayString();
+                double size = pivot.GroupSize > 0 ? pivot.GroupSize : 1;
+                double start = Math.Floor(value.Number / size) * size;
+                return start.ToString("0.###") + " - " + (start + size).ToString("0.###");
+            }
+            DateTime date;
+            if (!TryGroupDate(value, out date)) return value.ToDisplayString();
+            switch (pivot.GroupKind)
+            {
+                case 1: return date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
+                case 2: return "T" + ((date.Month - 1) / 3 + 1) + " " + date.Year;
+                case 3: return date.Year.ToString(CultureInfo.InvariantCulture);
+            }
+            return value.ToDisplayString();
+        }
+
+        private static bool TryGroupDate(CellValue value, out DateTime date)
+        {
+            date = DateTime.MinValue;
+            if (value.Kind == ValueKind.Number && value.Number > 0 && value.Number < 2958466)
+            {
+                date = DateTime.FromOADate(value.Number + 1);
+                return true;
+            }
+            if (value.Kind == ValueKind.Text)
+                return DateTime.TryParse(value.Text, CultureInfo.CurrentCulture, DateTimeStyles.None, out date);
+            return false;
+        }
+
         private static bool RefreshColumns(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
             List<int> rowFields = new List<int>();
@@ -393,14 +432,14 @@ namespace CalcRapido
                 bool exists = false;
                 foreach (List<CellValue> record in pivot.Cache.Rows)
                     if (pivot.ColField < record.Count &&
-                        string.Equals(record[pivot.ColField].ToDisplayString(), label, StringComparison.OrdinalIgnoreCase))
+                        string.Equals(GroupLabel(pivot, pivot.ColField, record[pivot.ColField]), label, StringComparison.OrdinalIgnoreCase))
                     { exists = true; break; }
                 if (exists && colSeen.Add(label)) colOrder.Add(label);
             }
             foreach (List<CellValue> record in pivot.Cache.Rows)
                 if (pivot.ColField < record.Count)
                 {
-                    string v = record[pivot.ColField].ToDisplayString();
+                    string v = GroupLabel(pivot, pivot.ColField, record[pivot.ColField]);
                     if (colSeen.Add(v)) colOrder.Add(v);
                 }
 
@@ -419,7 +458,7 @@ namespace CalcRapido
                 string[] values = new string[rowFields.Count];
                 for (int i = 0; i < rowFields.Count; i++)
                 {
-                    values[i] = record[rowFields[i]].ToDisplayString();
+                    values[i] = GroupLabel(pivot, rowFields[i], record[rowFields[i]]);
                     rk.Append(values[i]).Append('\u001f');
                 }
                 string rowKey = rk.ToString();
@@ -428,7 +467,7 @@ namespace CalcRapido
                     rowKeys[rowKey] = values;
                     rowOrder.Add(rowKey);
                 }
-                string col = record[pivot.ColField].ToDisplayString();
+                string col = GroupLabel(pivot, pivot.ColField, record[pivot.ColField]);
                 string key = rowKey + "\u001e" + col;
                 double[] sums;
                 if (!cells.TryGetValue(key, out sums))

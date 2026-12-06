@@ -143,6 +143,10 @@ namespace CalcRapido
         public readonly List<int> RowFields = new List<int>();
         public readonly List<int> DataFields = new List<int>();
         public readonly List<string> DataNames = new List<string>();
+        /// <summary>Agrupacion de un campo: 0 ninguna, 1 mes, 2 trimestre, 3 anio, 4 intervalo.</summary>
+        public string GroupFieldName;
+        public int GroupKind;
+        public double GroupSize = 1;
         public PivotCache Cache;
 
         public PivotRange Clone()

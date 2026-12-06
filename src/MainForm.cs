@@ -888,6 +888,14 @@ namespace CalcRapido
                 pivot.DataFields.Add(dlg.ValueField);
                 pivot.DataNames.Add(headers[dlg.ValueField]);
                 pivot.FirstDataCol = 1;
+                if (dlg.GroupKind > 0 && dlg.GroupField >= 0 && dlg.GroupField < headers.Length)
+                {
+                    pivot.GroupKind = dlg.GroupKind;
+                    pivot.GroupFieldName = headers[dlg.GroupField];
+                    pivot.GroupSize = dlg.GroupSize;
+                    pivot.Row2 += 4;
+                    pivot.Col2 += 4;
+                }
                 sheet.PivotRanges.Add(pivot);
                 if (!PivotEngine.Refresh(sheet, pivot))
                 {
