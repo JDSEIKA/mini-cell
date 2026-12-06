@@ -829,6 +829,77 @@ namespace CalcRapido
             }
         }
 
+        /// <summary>Crea una tabla dinamica real (con cache y refresco) debajo de los datos.</summary>
+        private void InsertPivot()
+        {
+            if (_workbook == null) return;
+            if (_grid.IsEditing && !_grid.CommitEdit()) return;
+            int r1 = _grid.SelectionTop, c1 = _grid.SelectionLeft;
+            int r2 = _grid.SelectionBottom, c2 = _grid.SelectionRight;
+            if (r2 <= r1 || c2 <= c1)
+            {
+                MessageBox.Show(this, "Selecciona un rango con encabezados en la primera fila.",
+                    "Tabla dinámica", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            Sheet sheet = _workbook.ActiveSheet;
+            string[] headers = new string[c2 - c1 + 1];
+            for (int c = c1; c <= c2; c++)
+            {
+                Cell cell = sheet.GetCell(r1, c);
+                string name = cell == null ? "" : cell.Value.ToDisplayString();
+                headers[c - c1] = string.IsNullOrEmpty(name) ? "Columna " + (c - c1 + 1) : name;
+            }
+            string range = AddressUtil.ColumnName(c1) + (r1 + 1) + ":" + AddressUtil.ColumnName(c2) + (r2 + 1);
+            using (PivotDialog dlg = new PivotDialog(headers, range))
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                PushUndo();
+                PivotCache cache = new PivotCache();
+                for (int c = c1; c <= c2; c++) cache.FieldNames.Add(headers[c - c1]);
+                for (int r = r1 + 1; r <= r2; r++)
+                {
+                    List<CellValue> record = new List<CellValue>();
+                    for (int c = c1; c <= c2; c++)
+                    {
+                        Cell cell = sheet.GetCell(r, c);
+                        record.Add(cell == null ? CellValue.Empty : cell.Value);
+                    }
+                    cache.Rows.Add(record);
+                }
+                HashSet<string> distinctRows = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                HashSet<string> distinctCols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (List<CellValue> rec in cache.Rows)
+                {
+                    if (dlg.RowField < rec.Count) distinctRows.Add(rec[dlg.RowField].ToDisplayString());
+                    if (dlg.ColField >= 0 && dlg.ColField < rec.Count) distinctCols.Add(rec[dlg.ColField].ToDisplayString());
+                }
+                int targetRow = r2 + 2;
+                PivotRange pivot = new PivotRange();
+                pivot.Row1 = targetRow;
+                pivot.Col1 = c1;
+                pivot.Row2 = targetRow + Math.Max(2, distinctRows.Count + 2);
+                pivot.Col2 = c1 + (dlg.ColField >= 0 ? Math.Max(1, distinctCols.Count) + 2 : 3);
+                pivot.Cache = cache;
+                pivot.RowFields.Add(dlg.RowField);
+                pivot.ColField = dlg.ColField;
+                pivot.DataFields.Add(dlg.ValueField);
+                pivot.DataNames.Add(headers[dlg.ValueField]);
+                pivot.FirstDataCol = 1;
+                sheet.PivotRanges.Add(pivot);
+                if (!PivotEngine.Refresh(sheet, pivot))
+                {
+                    sheet.PivotRanges.Remove(pivot);
+                    MessageBox.Show(this, "No se pudo crear la tabla dinámica con esos campos.",
+                        "Tabla dinámica", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                _dirty = true;
+                _grid.Invalidate();
+                UpdateTitle();
+                _statusLabel.Text = "Tabla dinámica creada en la fila " + (targetRow + 1);
+            }
+        }
         private void InsertChart()
         {
             if (_workbook == null) return;
@@ -1982,6 +2053,7 @@ namespace CalcRapido
                 case "new": NewBook(true); break;
                 case "print": ShowPrintDialog(); break;
                 case "insertchart": InsertChart(); break;
+                case "insertpivot": InsertPivot(); break;
                 case "open":
                     using (OpenFileDialog dlg = new OpenFileDialog())
                     {

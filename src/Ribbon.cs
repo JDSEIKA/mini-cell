@@ -666,6 +666,7 @@ namespace CalcRapido
             sheets.Finish();
             RibbonGroup insertData = NewGroup(insert, "Datos");
             AddButton(insertData, "find", "Buscar", IconKind.Find, true, 0, 0, 2, 3);
+            AddButton(insertData, "insertpivot", "Tabla dinámica", IconKind.Table, true, 2, 0, 2, 3);
             insertData.Finish();
             RibbonGroup insertCharts = NewGroup(insert, "Gráficos");
             AddButton(insertCharts, "insertchart", "Insertar gráfico", IconKind.Chart, true, 0, 0, 2, 3);
@@ -860,7 +861,7 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.67\r\n" +
+                "Mini Excel · Beta 0.0.68\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +

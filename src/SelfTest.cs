@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1689,6 +1689,40 @@ namespace CalcRapido
             Check("ESREF", "VERDADERO", s.GetCell(21, 3).Value.ToDisplayString());
             Check("DIRECCION", "$A$1", s.GetCell(22, 3).Value.ToDisplayString());
             Check("DIVIDIRTEXTO", "c", s.GetCell(23, 3).Value.ToDisplayString());
+        }
+
+        /// <summary>Tabla dinamica: cache, refresco y totales.</summary>
+        private static void TestPivot()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "Norte"); s.SetNumber(1, 1, 10);
+            s.SetTextLiteral(2, 0, "Norte"); s.SetNumber(2, 1, 20);
+            s.SetTextLiteral(3, 0, "Sur"); s.SetNumber(3, 1, 5);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Ventas");
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                rec.Add(s.GetCell(r, 0).Value);
+                rec.Add(s.GetCell(r, 1).Value);
+                cache.Rows.Add(rec);
+            }
+            PivotRange pivot = new PivotRange();
+            pivot.Row1 = 6; pivot.Col1 = 0; pivot.Row2 = 12; pivot.Col2 = 3;
+            pivot.Cache = cache;
+            pivot.RowFields.Add(0);
+            pivot.ColField = -1;
+            pivot.DataFields.Add(1);
+            pivot.DataNames.Add("Ventas");
+            pivot.FirstDataCol = 1;
+            s.PivotRanges.Add(pivot);
+            Check("pivote: refresca", "si", PivotEngine.Refresh(s, pivot) ? "si" : "no");
+            Check("pivote: fila 1", "Norte", s.GetCell(7, 0).Value.ToDisplayString());
+            Check("pivote: suma Norte", "30", s.GetCell(7, 1).Value.ToDisplayString());
+            Check("pivote: suma Sur", "5", s.GetCell(8, 1).Value.ToDisplayString());
+            Check("pivote: total", "35", s.GetCell(9, 1).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()
