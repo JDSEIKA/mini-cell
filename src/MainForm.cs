@@ -867,6 +867,8 @@ namespace CalcRapido
                     }
                     cache.Rows.Add(record);
                 }
+                cache.SourceSheet = sheet.Name;
+                cache.SourceRef = range;
                 HashSet<string> distinctRows = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 HashSet<string> distinctCols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (List<CellValue> rec in cache.Rows)

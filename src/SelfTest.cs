@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1784,6 +1784,33 @@ namespace CalcRapido
             PivotEngine.Refresh(s, p);
             Check("pivote cols: estable", "50", CellText(s, 4, 4));
             Check("pivote cols: cabecera intacta", "Zona", CellText(s, 1, 0));
+        }
+
+        /// <summary>El refresco vuelve a leer el rango de origen.</summary>
+        private static void TestPivotReload()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Mes"); s.SetTextLiteral(0, 2, "Ventas");
+            s.SetTextLiteral(1, 0, "Este"); s.SetTextLiteral(1, 1, "Ene"); s.SetNumber(1, 2, 10);
+            s.SetTextLiteral(2, 0, "Sur"); s.SetTextLiteral(2, 1, "Ene"); s.SetNumber(2, 2, 5);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Mes"); cache.FieldNames.Add("Ventas");
+            cache.SourceRef = "A1:C3";
+            PivotRange p = new PivotRange();
+            p.Row1 = 5; p.Col1 = 0; p.Row2 = 10; p.Col2 = 2;
+            p.Cache = cache;
+            p.RowFields.Add(0);
+            p.ColField = -1;
+            p.DataFields.Add(2);
+            p.DataNames.Add("Ventas");
+            p.FirstDataCol = 1;
+            s.PivotRanges.Add(p);
+            Check("pivote recarga: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            Check("pivote recarga: total 15", "15", CellText(s, 8, 1));
+            s.SetNumber(1, 2, 110);
+            PivotEngine.Refresh(s, p);
+            Check("pivote recarga: ve el cambio", "115", CellText(s, 8, 1));
         }
 
         private static void TestDiagnostics()

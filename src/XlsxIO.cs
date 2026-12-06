@@ -461,7 +461,7 @@ namespace CalcRapido
             if (tables > 0)
                 wb.AddLoadWarning("El libro contiene tablas. Se conservan al guardar, pero no se editan como tabla.");
             if (pivots > 0)
-                wb.AddLoadWarning("El libro contiene tablas dinámicas. No se recalculan ni se editan.");
+                wb.AddLoadWarning("El libro contiene tablas dinámicas. Se muestran y se actualizan, pero no todas las opciones de Excel (segmentadores, agrupaciones, campos calculados).");
             if (macros)
                 wb.AddLoadWarning("El libro contiene macros. Mini Excel no las ejecuta ni las edita.");
             if (externalLinks > 0)
@@ -1808,6 +1808,12 @@ namespace CalcRapido
             XDocument def = ReadXmlIfExists(zip, cachePart);
             if (def == null || def.Root == null) return null;
             PivotCache cache = new PivotCache();
+            XElement cacheSource = FirstDescendant(def.Root, "worksheetSource");
+            if (cacheSource != null)
+            {
+                cache.SourceRef = Attr(cacheSource, "ref");
+                cache.SourceSheet = Attr(cacheSource, "sheet");
+            }
             foreach (XElement field in Descendants(def.Root, "cacheField"))
             {
                 cache.FieldNames.Add(Attr(field, "name") ?? "");

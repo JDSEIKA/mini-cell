@@ -111,8 +111,46 @@ namespace CalcRapido
             return RefreshCore(sheet, pivot, field, value);
         }
 
+        /// <summary>Vuelve a leer el rango de origen para que el refresco vea los cambios.</summary>
+        private static void ReloadCache(Sheet sheet, PivotRange pivot)
+        {
+            if (sheet == null || pivot == null || pivot.Cache == null) return;
+            string reference = pivot.Cache.SourceRef;
+            if (string.IsNullOrEmpty(reference)) return;
+            Sheet source = sheet;
+            if (!string.IsNullOrEmpty(pivot.Cache.SourceSheet))
+            {
+                source = null;
+                foreach (Sheet candidate in sheet.Workbook.Sheets)
+                    if (string.Equals(candidate.Name, pivot.Cache.SourceSheet, StringComparison.OrdinalIgnoreCase))
+                    { source = candidate; break; }
+                if (source == null) return;
+            }
+            int r1, c1, r2, c2;
+            if (!AddressUtil.TryParseRange(reference, out r1, out c1, out r2, out c2)) return;
+            PivotCache cache = pivot.Cache;
+            if (cache.FieldNames.Count == 0)
+                for (int c = c1; c <= c2; c++)
+                {
+                    Cell header = source.GetCell(r1, c);
+                    cache.FieldNames.Add(header == null ? "" : header.Value.ToDisplayString());
+                }
+            cache.Rows.Clear();
+            for (int r = r1 + 1; r <= r2; r++)
+            {
+                List<CellValue> record = new List<CellValue>();
+                for (int c = c1; c <= c2; c++)
+                {
+                    Cell cell = source.GetCell(r, c);
+                    record.Add(cell == null ? CellValue.Empty : cell.Value);
+                }
+                cache.Rows.Add(record);
+            }
+        }
+
         private static bool RefreshCore(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
+            ReloadCache(sheet, pivot);
             if (sheet == null || pivot == null || pivot.Cache == null) return false;
             if (pivot.ColField >= 0) return RefreshColumns(sheet, pivot, filterField, filterValue);
             List<int> rowFields = new List<int>();

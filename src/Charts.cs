@@ -111,11 +111,15 @@ namespace CalcRapido
     {
         public readonly List<string> FieldNames = new List<string>();
         public readonly List<List<CellValue>> Rows = new List<List<CellValue>>();
+        public string SourceSheet;
+        public string SourceRef;
 
         public PivotCache Clone()
         {
             PivotCache c = new PivotCache();
             c.FieldNames.AddRange(FieldNames);
+            c.SourceSheet = SourceSheet;
+            c.SourceRef = SourceRef;
             foreach (List<CellValue> row in Rows)
                 c.Rows.Add(new List<CellValue>(row));
             return c;
