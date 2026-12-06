@@ -1985,6 +1985,10 @@ namespace CalcRapido
             PivotRange pivot = PivotFormatting.Find(_grid.Sheet, _grid.ActiveRow, _grid.ActiveCol);
             if (pivot != null)
             {
+                m.Items.Add(UiFactory.Item(pivot.SortByValue ? "Ordenar por valor (activado)" : "Ordenar por valor",
+                    delegate { pivot.SortByValue = !pivot.SortByValue; _dirty = true; RefreshPivot(pivot); }));
+                m.Items.Add(UiFactory.Item(pivot.ShowSubtotals ? "Mostrar subtotales (activado)" : "Mostrar subtotales",
+                    delegate { pivot.ShowSubtotals = !pivot.ShowSubtotals; _dirty = true; RefreshPivot(pivot); }));
                 m.Items.Add(UiFactory.Item("Actualizar tabla dinámica",
                     delegate { RefreshPivot(pivot); }));
                 m.Items.Add(UiFactory.Item("Añadir campo calculado...",                     delegate                     {                         using (CalculatedFieldDialog dlg = new CalculatedFieldDialog())                         {                             if (dlg.ShowDialog(this) != DialogResult.OK) return;                             if (string.IsNullOrEmpty(dlg.FieldName) || string.IsNullOrEmpty(dlg.FieldFormula)) return;                             PushUndo();                             pivot.CalculatedFields.Add(new PivotCalculated { Name = dlg.FieldName, Formula = dlg.FieldFormula });                             _dirty = true;                             RefreshPivot(pivot);                         }                     }));

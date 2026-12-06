@@ -149,6 +149,10 @@ namespace CalcRapido
         public double GroupSize = 1;
         /// <summary>Campos calculados que se agregan como columnas de datos.</summary>
         public readonly List<PivotCalculated> CalculatedFields = new List<PivotCalculated>();
+        /// <summary>Ordena las filas por el total del primer campo de datos.</summary>
+        public bool SortByValue;
+        /// <summary>Muestra subtotales por grupo cuando hay varios campos de fila.</summary>
+        public bool ShowSubtotals;
         public PivotCache Cache;
 
         public PivotRange Clone()

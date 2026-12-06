@@ -862,7 +862,7 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Shift | Keys
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.93\r\n" +
+                "Mini Excel · Beta 0.0.94\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel), .ods (lectura) y .csv; .xls (lectura)\r\n\r\n" +

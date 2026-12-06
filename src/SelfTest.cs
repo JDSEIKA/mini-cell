@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPdf, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2110,6 +2110,56 @@ namespace CalcRapido
             CheckClose("aseno", 90, s.GetCell(3, 0).Value, 1e-9);
             CheckClose("cot", 1, s.GetCell(4, 0).Value, 1e-9);
             Check("hojas", "1", s.GetCell(5, 0).Value.ToDisplayString());
+        }
+
+        /// <summary>Orden por valor y subtotales por grupo.</summary>
+        private static void TestPivotSort()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Mes"); s.SetTextLiteral(0, 2, "Ventas");
+            s.SetTextLiteral(1, 0, "Este"); s.SetTextLiteral(1, 1, "Ene"); s.SetNumber(1, 2, 10);
+            s.SetTextLiteral(2, 0, "Oeste"); s.SetTextLiteral(2, 1, "Ene"); s.SetNumber(2, 2, 30);
+            s.SetTextLiteral(3, 0, "Sur"); s.SetTextLiteral(3, 1, "Ene"); s.SetNumber(3, 2, 20);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Mes"); cache.FieldNames.Add("Ventas");
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                for (int c = 0; c <= 2; c++) rec.Add(s.GetCell(r, c).Value);
+                cache.Rows.Add(rec);
+            }
+            PivotRange p = new PivotRange();
+            p.Row1 = 6; p.Col1 = 0; p.Row2 = 16; p.Col2 = 6;
+            p.Cache = cache;
+            p.RowField = 0; p.RowFields.Add(0);
+            p.ColField = 1;
+            p.DataFields.Add(2); p.DataNames.Add("Ventas");
+            p.FirstDataCol = 1;
+            p.SortByValue = true;
+            s.PivotRanges.Add(p);
+            Check("pivote ordenado: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            string firstRowLabel = "";
+            for (int r = 7; r <= 16; r++)
+            {
+                string text = CellText(s, r, 0);
+                if (!string.IsNullOrEmpty(text) && !text.StartsWith("Total", StringComparison.OrdinalIgnoreCase))
+                {
+                    firstRowLabel = text;
+                    break;
+                }
+            }
+            Check("pivote ordenado: mayor primero", "Oeste", firstRowLabel);
+            p.SortByValue = false;
+            p.RowFields.Clear(); p.RowFields.Add(0); p.RowFields.Add(1);
+            p.FirstDataCol = 2;
+            p.ShowSubtotals = true;
+            p.Row2 = 24;
+            Check("pivote subtotales: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
+            bool subtotal = false;
+            for (int r = 7; r <= 24; r++)
+                if (CellText(s, r, 0).StartsWith("Total ", StringComparison.OrdinalIgnoreCase)) subtotal = true;
+            Check("pivote subtotales: fila total", "si", subtotal ? "si" : "no");
         }
 
         private static void TestDiagnostics()
