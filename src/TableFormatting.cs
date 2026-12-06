@@ -114,6 +114,7 @@ namespace CalcRapido
             {
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("hoja=" + sheet.Name + " origen=[" + pivot.Cache.SourceSheet + "][" + pivot.Cache.SourceRef + "] filas=" + pivot.Cache.Rows.Count);
+                sb.AppendLine("config: rowFields=" + pivot.RowFields.Count + " colField=" + pivot.ColField + " dataFields=" + pivot.DataFields.Count + " dataNames=" + pivot.DataNames.Count + " firstDataCol=" + pivot.FirstDataCol);
                 for (int i = 0; i < Math.Min(3, pivot.Cache.Rows.Count); i++)
                 {
                     sb.Append("  registro " + i + ": ");
@@ -133,6 +134,7 @@ namespace CalcRapido
 
         private static bool RefreshGuarded(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
+            HealPivot(pivot);
             List<CellValue> snapshot = Snapshot(sheet, pivot);
             WritePivotLog(sheet, pivot, "antes: campos=" + pivot.Cache.FieldNames.Count + " filas=" + pivot.Cache.Rows.Count);
             bool ok = RefreshCore(sheet, pivot, filterField, filterValue);
@@ -145,6 +147,26 @@ namespace CalcRapido
                 return false;
             }
             return true;
+        }
+
+        /// <summary>Si el pivote llego sin campos de datos, se deduce el ultimo campo como valor.</summary>
+        private static void HealPivot(PivotRange pivot)
+        {
+            if (pivot == null || pivot.Cache == null) return;
+            if (pivot.DataFields.Count > 0 && pivot.DataNames.Count > 0) return;
+            int fields = pivot.Cache.FieldNames.Count;
+            if (fields == 0) return;
+            if (pivot.DataFields.Count == 0)
+            {
+                int candidate = fields - 1;
+                bool numeric = false;
+                foreach (List<CellValue> record in pivot.Cache.Rows)
+                    if (candidate < record.Count && record[candidate].Kind == ValueKind.Number) { numeric = true; break; }
+                if (!numeric) return;
+                pivot.DataFields.Add(candidate);
+            }
+            if (pivot.DataNames.Count == 0)
+                pivot.DataNames.Add(pivot.Cache.FieldNames[pivot.DataFields[0]]);
         }
 
         private static List<CellValue> Snapshot(Sheet sheet, PivotRange pivot)
