@@ -862,10 +862,10 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Shift | Keys
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.92\r\n" +
+                "Mini Excel · Beta 0.0.93\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
-                "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +
+                "Formatos: .crb (nativo), .xlsx (Excel), .ods (lectura) y .csv; .xls (lectura)\r\n\r\n" +
                 "Atajos principales\r\n" +
                 "Ctrl+S  Guardar          Ctrl+O  Abrir\r\n" +
                 "Ctrl+Z  Deshacer         Ctrl+Y  Rehacer\r\n" +
@@ -874,7 +874,7 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Shift | Keys
                 "Ctrl+C / X / V  Copiar, cortar, pegar\r\n" +
                 "Alt+=  Autosuma          F9  Recalcular\r\n" +
                 "Ctrl+F  Buscar           Ctrl+G  Ir a una celda\r\n" +
-                "Ctrl+P  Imprimir           F9  Recalcular\r\n" +
+                "Ctrl+P  Imprimir           Ctrl+Shift+P  Exportar a PDF\r\n" +
                 "F2  Editar celda         Supr  Borrar contenido";
             MessageBox.Show(FindForm(), text, "Acerca de Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }

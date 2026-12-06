@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPdf, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPdf, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2090,6 +2090,26 @@ namespace CalcRapido
             {
                 try { if (File.Exists(path)) File.Delete(path); } catch { }
             }
+        }
+
+        /// <summary>Trigonometria completa.</summary>
+        private static void TestTrig()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=SENO(0)");
+            s.SetInput(1, 0, "=ACOS(1)");
+            s.SetInput(2, 0, "=GRADOS(PI())");
+            s.SetInput(3, 0, "=GRADOS(ASENO(1))");
+            s.SetInput(4, 0, "=COT(PI()/4)");
+            s.SetInput(5, 0, "=HOJAS()");
+            wb.Recalculate();
+            Check("seno", "0", s.GetCell(0, 0).Value.ToDisplayString());
+            Check("acos", "0", s.GetCell(1, 0).Value.ToDisplayString());
+            CheckClose("grados", 180, s.GetCell(2, 0).Value, 1e-9);
+            CheckClose("aseno", 90, s.GetCell(3, 0).Value, 1e-9);
+            CheckClose("cot", 1, s.GetCell(4, 0).Value, 1e-9);
+            Check("hojas", "1", s.GetCell(5, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

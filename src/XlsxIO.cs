@@ -461,7 +461,7 @@ namespace CalcRapido
             if (tables > 0)
                 wb.AddLoadWarning("El libro contiene tablas. Se conservan al guardar, pero no se editan como tabla.");
             if (pivots > 0)
-                wb.AddLoadWarning("El libro contiene tablas dinámicas. Se muestran y se actualizan, pero no todas las opciones de Excel (segmentadores, agrupaciones, campos calculados).");
+                wb.AddLoadWarning("El libro contiene tablas dinámicas. Se muestran y se actualizan, con agrupaciones, campos calculados y segmentadores; otras opciones avanzadas de Excel pueden no conservarse.");
             if (macros)
                 wb.AddLoadWarning("El libro contiene macros. Mini Excel no las ejecuta ni las edita.");
             if (externalLinks > 0)
