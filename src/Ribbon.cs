@@ -847,6 +847,7 @@ namespace CalcRapido
             m.Items.Add(recent);
             m.Items.Add(UiFactory.Separator());
             m.Items.Add(UiFactory.Item("Guardar", Keys.Control | Keys.S, delegate { Raise("save"); }));
+m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Shift | Keys.P, delegate { Raise("exportpdf"); }));
             m.Items.Add(UiFactory.Item("Guardar como...", Keys.Control | Keys.Shift | Keys.S, delegate { Raise("saveas"); }));
             m.Items.Add(UiFactory.Item("Guardar copia OOXML strict...", delegate { Raise("savestrict"); }));
             m.Items.Add(UiFactory.Item("Exportar a CSV...", delegate { Raise("exportcsv"); }));
@@ -861,7 +862,7 @@ namespace CalcRapido
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.91\r\n" +
+                "Mini Excel · Beta 0.0.92\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel) y .csv\r\n\r\n" +

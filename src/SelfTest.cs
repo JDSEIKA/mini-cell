@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPdf, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2063,6 +2063,33 @@ namespace CalcRapido
                 }
             Check("campo calculado: encabezado", "si", header ? "si" : "no");
             Check("campo calculado: total", "si", total ? "si" : "no");
+        }
+
+        /// <summary>El PDF propio tiene cabecera, xref, texto y paginacion.</summary>
+        private static void TestPdf()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Hola");
+            s.SetNumber(1, 0, 42);
+            for (int r = 0; r < 120; r++) s.SetNumber(r, 1, r);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdf-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                int pages = PdfExport.Export(wb, new Sheet[] { s }, path, false);
+                byte[] bytes = File.ReadAllBytes(path);
+                string head = Encoding.ASCII.GetString(bytes, 0, 8);
+                string all = Encoding.GetEncoding(1252).GetString(bytes);
+                Check("pdf: cabecera", "%PDF-1.4", head);
+                Check("pdf: tiene xref y fin", "si", all.Contains("xref") && all.Contains("%%EOF") ? "si" : "no");
+                Check("pdf: texto presente", "si", all.Contains("Hola") ? "si" : "no");
+                Check("pdf: pagina declarada", "si", all.Contains("/Type /Page") ? "si" : "no");
+                Check("pdf: mas de una pagina", "si", pages > 1 ? "si" : "no");
+            }
+            finally
+            {
+                try { if (File.Exists(path)) File.Delete(path); } catch { }
+            }
         }
 
         private static void TestDiagnostics()

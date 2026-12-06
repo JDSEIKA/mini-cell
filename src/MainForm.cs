@@ -1995,6 +1995,30 @@ namespace CalcRapido
             m.Show(Cursor.Position);
         }
 
+
+        private void ExportPdf()
+        {
+            using (SaveFileDialog dlg = new SaveFileDialog())
+            {
+                dlg.Filter = "PDF (*.pdf)|*.pdf";
+                dlg.FileName = "Libro.pdf";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    List<Sheet> sheets = new List<Sheet>();
+                    if (_grid.Sheet != null) sheets.Add(_grid.Sheet);
+                    int pages = PdfExport.Export(_workbook, sheets, dlg.FileName, false);
+                    MessageBox.Show(this, "PDF creado con " + pages + " página(s).", "Exportar a PDF",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudo crear el PDF: " + ex.Message, "Exportar a PDF",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
         private void UnprotectSheet()
         {
             Sheet sheet = _grid.Sheet;
@@ -2084,7 +2108,8 @@ namespace CalcRapido
                         if (dlg.ShowDialog(this) == DialogResult.OK) OpenPath(dlg.FileName);
                     }
                     break;
-                case "save": SaveBook(); break;
+                case "exportpdf": ExportPdf(); break;
+            case "save": SaveBook(); break;
                 case "saveas": SaveBookAs(); break;
                 case "savestrict": SaveStrictAs(); break;
                 case "exportcsv": ExportCsv(); break;
