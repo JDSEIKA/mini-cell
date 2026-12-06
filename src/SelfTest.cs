@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1467,6 +1467,27 @@ namespace CalcRapido
             Check("2^3^2", "64", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
             Check("2^-2^2", "0,0625", wb.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
             Check("-2^2", "4", wb.Sheets[0].GetCell(2, 0).Value.ToDisplayString());
+        }
+
+        /// <summary>
+        /// LEN con caracteres extremos, verificado contra Excel: los saltos de
+        /// linea cuentan, cada emoji son dos unidades UTF-16 y un error se
+        /// propaga.
+        /// </summary>
+        private static void TestTextLengths()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=LEN(REPT(CHAR(10);1000)&\"fin\")");
+            string cara = "\U0001F600\U0001F389\U0001F680";
+            string familia = "\U0001F468\u200D\U0001F469\u200D\U0001F467\u200D\U0001F466";
+            s.SetInput(1, 0, "=LEN(\"" + cara + familia + "\")");
+            s.SetError(2, 0, "#REF!");
+            s.SetInput(3, 0, "=LEN(A3)");
+            wb.Recalculate();
+            Check("LEN con saltos de linea", "1003", s.GetCell(0, 0).Value.ToDisplayString());
+            Check("LEN con emoji", "17", s.GetCell(1, 0).Value.ToDisplayString());
+            Check("LEN de un error", "#REF!", s.GetCell(3, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()
