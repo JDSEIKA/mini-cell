@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1434,6 +1434,17 @@ namespace CalcRapido
             Check("serial negativo", "####", NumberFormatter.FormatDate(-1, false, 0));
         }
         /// <summary>El registro de fallos silenciosos guarda contexto y mensaje.</summary>
+        /// <summary>Una concatenacion mayor que el limite se recorta a 32.767, como Excel.</summary>
+        private static void TestConcatLimit()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetInput(0, 0, "=CONCATENATE(REPT(" + (char)34 + "x" + (char)34 + ",30000),REPT(" + (char)34 + "y" + (char)34 + ",30000))");
+            wb.Recalculate();
+            CellValue v = wb.Sheets[0].GetCell(0, 0).Value;
+            Check("concat: es texto", "Text", v.Kind.ToString());
+            Check("concat: recortado", "32767", v.Kind == ValueKind.Text ? v.Text.Length.ToString() : "-1");
+        }
+
         private static void TestDiagnostics()
         {
             Diagnostics.Clear();

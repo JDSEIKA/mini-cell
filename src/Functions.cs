@@ -1837,7 +1837,7 @@ namespace CalcRapido
                         if (cv.IsError) return cv;
                         if (cv.Kind == ValueKind.Empty) continue;
                         sb.Append(cv.ToDisplayString());
-                        if (sb.Length > 32767) return CellValue.FromError(Errors.Value);
+
                     }
                 }
                 else
@@ -1848,10 +1848,10 @@ namespace CalcRapido
                     string s = EvalUtil.ToText(v, ctx, out err);
                     if (err.IsError) return err;
                     sb.Append(s);
-                    if (sb.Length > 32767) return CellValue.FromError(Errors.Value);
+
                 }
             }
-            return CellValue.FromText(sb.ToString());
+        return CellValue.FromText(sb.Length > 32767 ? sb.ToString(0, 32767) : sb.ToString());   // Excel recorta al limite de celda
         }
 
         private static CellValue FnTextJoin(FunctionNode n, EvalContext ctx)
