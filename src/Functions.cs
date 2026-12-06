@@ -274,8 +274,6 @@ namespace CalcRapido
         AddAlias(d, "DOLLARFR", "MONEDA.FRAC");
         AddAlias(d, "TBILLPRICE", "LETRA.PRECIO");
         AddAlias(d, "TBILLYIELD", "LETRA.REND");
-        AddAlias(d, "DISC", "TASA.DESC");
-        AddAlias(d, "INTRATE", "TASA.INT");
         AddAlias(d, "RECEIVED", "RECIBIDO");
         AddAlias(d, "PRICEDISC", "PRECIO.DESC");
         AddAlias(d, "YIELDDISC", "RENDTO.DESC");
@@ -335,6 +333,14 @@ namespace CalcRapido
         AddAlias(d, "PRICE", "PRECIO");
         AddAlias(d, "YIELD", "RENDTO");
         AddAlias(d, "DURATION", "DURACION");
+        AddAlias(d, "DSTDEVP", "BDDESVESTP");
+        AddAlias(d, "DVARP", "BDVARP");
+        AddAlias(d, "MDURATION", "MDURACION");
+        AddAlias(d, "DISC", "TASA.DESC");
+        AddAlias(d, "INTRATE", "TASA.INT");
+        AddAlias(d, "FORECAST.LINEAR", "PRONOSTICO.LINEAL");
+        AddAlias(d, "VALUETOTEXT", "VALORATEXTO");
+        AddAlias(d, "ARRAYTOTEXT", "MATRIZATEXTO");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
@@ -387,8 +393,7 @@ namespace CalcRapido
             AddAlias(d, "DAYS360", "DIAS360");
             AddAlias(d, "FREQUENCY", "FRECUENCIA");
             AddAlias(d, "FORECAST", "PRONOSTICO");
-            AddAlias(d, "FORECAST.LINEAR", "PRONOSTICO.LINEAL");
-            AddAlias(d, "SUMSQ", "SUMA.CUADRADOS");
+                AddAlias(d, "SUMSQ", "SUMA.CUADRADOS");
             AddAlias(d, "CORREL", "COEF.DE.CORREL");
             AddAlias(d, "CHOOSE", "ELEGIR");
             AddAlias(d, "ROW", "FILA");
@@ -838,6 +843,11 @@ namespace CalcRapido
             case "PRICE": return BondFunctions.FnPrice(n, ctx);
             case "YIELD": return BondFunctions.FnYield(n, ctx);
             case "DURATION": return BondFunctions.FnDuration(n, ctx);
+            case "DSTDEVP": return MoreFunctions4.FnDbStDevP(n, ctx);
+            case "DVARP": return MoreFunctions4.FnDbVarP(n, ctx);
+            case "MDURATION": return MoreFunctions4.FnMDuration(n, ctx);
+            case "VALUETOTEXT": return MoreFunctions4.FnValueToText(n, ctx);
+            case "ARRAYTOTEXT": return MoreFunctions4.FnArrayToText(n, ctx);
             case "GEOMEAN": return StatisticalFunctions.FnGeoMean(n, ctx);
             case "HARMEAN": return StatisticalFunctions.FnHarMean(n, ctx);
             case "AVEDEV": return StatisticalFunctions.FnAveDev(n, ctx);

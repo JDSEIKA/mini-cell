@@ -2747,6 +2747,13 @@ namespace CalcRapido
             {
                 if (!CommitEdit()) return;
             }
+            if (e.Button == MouseButtons.Left && !_editing && Sheet != null &&
+                ValidationAt(_activeRow, _activeCol) != null)
+            {
+                Rectangle activeRect = CellRect(_activeRow, _activeCol);
+                Rectangle arrowRect = new Rectangle(activeRect.Right - 17, activeRect.Bottom - 16, 16, 15);
+                if (arrowRect.Contains(e.Location)) { ShowValidationList(); return; }
+            }
             if (_painterStyle != null && e.Button == MouseButtons.Left &&
                 e.X > _headerWidth && e.Y > _headerHeight)
             {
@@ -3579,7 +3586,21 @@ namespace CalcRapido
             // Esquina inferior de las barras
             using (SolidBrush b = new SolidBrush(Color.FromArgb(243, 243, 243)))
                 g.FillRectangle(b, _viewWidth, _viewHeight, ClientSize.Width - _viewWidth, ClientSize.Height - _viewHeight);
-        }
+        
+            // Flecha de la lista de validacion en la celda activa.
+            if (!_editing && ValidationAt(_activeRow, _activeCol) != null)
+            {
+                Rectangle cellRect = CellRect(_activeRow, _activeCol);
+                Rectangle arrow = new Rectangle(cellRect.Right - 17, cellRect.Bottom - 16, 16, 15);
+                if (cellRect.Width > 24 && cellRect.Height > 14 && viewport.Contains(arrow))
+                {
+                    using (SolidBrush back = new SolidBrush(Color.FromArgb(242, 242, 242))) g.FillRectangle(back, arrow);
+                    using (Pen border = new Pen(Color.FromArgb(150, 150, 150))) g.DrawRectangle(border, arrow.Left, arrow.Top, arrow.Width - 1, arrow.Height - 1);
+                    Point[] triangle = { new Point(arrow.Left + 4, arrow.Top + 5), new Point(arrow.Right - 5, arrow.Top + 5), new Point(arrow.Left + arrow.Width / 2, arrow.Bottom - 4) };
+                    using (SolidBrush dark = new SolidBrush(Color.FromArgb(70, 70, 70))) g.FillPolygon(dark, triangle);
+                }
+            }
+}
 
         private Rectangle RectForCells(int r1, int c1, int r2, int c2)
         {

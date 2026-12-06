@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1919,6 +1919,28 @@ namespace CalcRapido
             Check("bin a dec negativo", "-1", s.GetCell(5, 6).Value.ToDisplayString());
             CheckClose("precio bono", 94.63436162, s.GetCell(6, 6).Value, 1e-6);
             Check("celda direccion", "$B$3", s.GetCell(7, 6).Value.ToDisplayString());
+        }
+
+        /// <summary>Funciones naturales restantes y texto moderno.</summary>
+        private static void TestMore4()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "Este"); s.SetNumber(1, 1, 100);
+            s.SetTextLiteral(2, 0, "Este"); s.SetNumber(2, 1, 200);
+            s.SetTextLiteral(0, 3, "Zona"); s.SetTextLiteral(1, 3, "Este");
+            s.SetInput(0, 5, "=BDDESVESTP(A1:B3;\"Ventas\";D1:D2)");
+            s.SetInput(1, 5, "=BDVARP(A1:B3;\"Ventas\";D1:D2)");
+            s.SetInput(2, 5, "=MDURACION(FECHA(2018;1;1);FECHA(2048;1;1);0,08;0,09;2;1)");
+            s.SetInput(3, 5, "=VALORATEXTO(5)");
+            s.SetInput(4, 5, "=MATRIZATEXTO(A1:B2)");
+            wb.Recalculate();
+            Check("bd desvestp", "50", s.GetCell(0, 5).Value.ToDisplayString());
+            Check("bd varp", "2500", s.GetCell(1, 5).Value.ToDisplayString());
+            Check("mduration es numero", "Number", s.GetCell(2, 5).Value.Kind.ToString());
+            Check("valora texto", "5", s.GetCell(3, 5).Value.ToDisplayString());
+            Check("matriz a texto", "si", s.GetCell(4, 5).Value.ToDisplayString().IndexOf((char)123) >= 0 ? "si" : "no");
         }
 
         private static void TestDiagnostics()
