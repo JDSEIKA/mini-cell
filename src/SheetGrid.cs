@@ -1400,7 +1400,9 @@ namespace CalcRapido
             _editor.Font = GetFont(st);
             _editor.ForeColor = st.FontColor;
             _editor.Bounds = new Rectangle(r.X + 1, r.Y + 1, Math.Max(4, r.Width - 2), Math.Max(4, r.Height - 2));
-            _editor.Text = _editOriginal;
+            // Al teclear, el editor arranca con el caracter pulsado (reemplaza el valor);
+            // con F2 o doble clic arranca con el contenido y el cursor al final.
+            _editor.Text = initial != null ? initial : _editOriginal;
             _editing = true;
             _editor.Visible = true;
             _editor.BringToFront();
