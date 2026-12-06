@@ -1,0 +1,12 @@
+hoja=Hoja1 origen=[][] filas=2
+config: rowFields=0 colField=-1 dataFields=1 dataNames=1 firstDataCol=1
+  registro 0: [Text:A][Number:10]
+  registro 1: [Text:A][Number:5]
+area R1C1..R9C4
+estado: antes: campos=2 filas=2
+hoja=Hoja1 origen=[][] filas=2
+config: rowFields=0 colField=-1 dataFields=1 dataNames=1 firstDataCol=1
+  registro 0: [Text:A][Number:10]
+  registro 1: [Text:A][Number:5]
+area R1C1..R9C4
+estado: despues: ok=True ceros=False teniaNumeros=False

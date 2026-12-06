@@ -229,6 +229,25 @@ public static class GridLogicTest
             grid.ToggleAutoFilter();
             Check("autofiltro atajo desactiva", "", wb7.Sheets[0].AutoFilterRef ?? "");
         }
+        Workbook wbSum = new Workbook();
+        Sheet sumSheet = wbSum.Sheets[0];
+        Set(sumSheet, "A1", "10"); Set(sumSheet, "A2", "20"); Set(sumSheet, "A3", "30");
+        wbSum.Recalculate();
+        using (SheetGrid sumGrid = new SheetGrid())
+        {
+            sumGrid.Attach(wbSum, 0);
+            sumGrid.SelectRange(0, 0, 3, 0);
+            sumGrid.AutoSum();
+            wbSum.Recalculate();
+            Check("autosuma: celda final vacia", "=SUMA(A1:A3)", Raw(sumSheet, "A4"));
+            Check("autosuma: valor en la celda vacia", "60", Val(sumSheet, "A4"));
+            sumGrid.SelectRange(0, 0, 3, 0);
+            sumGrid.AutoSum();
+            wbSum.Recalculate();
+            Check("autosuma: sin hueco escribe debajo", "=SUMA(A1:A4)", Raw(sumSheet, "A5"));
+            Check("autosuma: valor debajo", "120", Val(sumSheet, "A5"));
+        }
+
         Console.WriteLine("GridLogic: " + _ok + " correctas, " + _bad + " fallidas.");
         return _bad == 0 ? 0 : 1;
     }

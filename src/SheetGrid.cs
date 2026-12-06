@@ -2271,6 +2271,13 @@ namespace CalcRapido
             if (src.Style != null) Sheet.SetStyle(dstRow, dstCol, src.Style.Clone());
         }
 
+        private bool IsBlankCell(int row, int col)
+        {
+            if (Sheet == null) return true;
+            Cell cell = Sheet.GetCell(row, col);
+            return cell == null || cell.Value.Kind == ValueKind.Empty;
+        }
+
         public void AutoSum()
         {
             if (!EnsureWritable()) return;
@@ -2279,13 +2286,18 @@ namespace CalcRapido
             int selCols = _selRight - _selLeft + 1;
             if (selRows > 1 && selCols == 1)
             {
-                int target = _selBottom + 1;
+                // Excel escribe la suma en la ultima celda si esta vacia;
+                // si no, en la siguiente fila.
+                bool lastEmpty = IsBlankCell(_selBottom, _selLeft);
+                int target = lastEmpty ? _selBottom : _selBottom + 1;
+                int lastData = lastEmpty ? _selBottom - 1 : _selBottom;
+                if (lastData < _selTop) { target = _selBottom + 1; lastData = _selBottom; }
                 if (target < Limits.MaxRows)
                 {
                     OnBeforeChange(false);
                     Sheet.SetInput(target, _selLeft, "=SUMA(" +
                         AddressUtil.CellName(_selTop, _selLeft) + ":" +
-                        AddressUtil.CellName(_selBottom, _selLeft) + ")");
+                        AddressUtil.CellName(lastData, _selLeft) + ")");
                     _activeRow = target; _activeCol = _selLeft;
                     _selTop = _selBottom = target;
                     _selLeft = _selRight = _selLeft;
@@ -2297,13 +2309,16 @@ namespace CalcRapido
             }
             if (selCols > 1 && selRows == 1)
             {
-                int target = _selRight + 1;
+                bool lastEmpty = IsBlankCell(_selTop, _selRight);
+                int target = lastEmpty ? _selRight : _selRight + 1;
+                int lastData = lastEmpty ? _selRight - 1 : _selRight;
+                if (lastData < _selLeft) { target = _selRight + 1; lastData = _selRight; }
                 if (target < Limits.MaxCols)
                 {
                     OnBeforeChange(false);
                     Sheet.SetInput(_selTop, target, "=SUMA(" +
                         AddressUtil.CellName(_selTop, _selLeft) + ":" +
-                        AddressUtil.CellName(_selTop, _selRight) + ")");
+                        AddressUtil.CellName(_selTop, lastData) + ")");
                     _activeRow = _selTop; _activeCol = target;
                     _selTop = _selBottom = _selTop;
                     _selLeft = _selRight = target;
