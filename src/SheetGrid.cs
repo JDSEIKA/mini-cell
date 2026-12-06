@@ -1534,6 +1534,14 @@ namespace CalcRapido
                     return false;
                 }
             }
+            try
+{
+    string log = "edicion R" + (_editRow + 1) + "C" + (_editCol + 1) + " original=[" + (_editOriginal ?? "") + "] nuevo=[" + text + "]";
+
+
+    System.IO.File.AppendAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "edit-log.txt"), log + Environment.NewLine, new System.Text.UTF8Encoding(false));
+}
+catch { }
             DataValidationRule rule = ValidationAt(_editRow, _editCol);
             if (rule != null)
             {
