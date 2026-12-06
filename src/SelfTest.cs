@@ -33,7 +33,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestSigns, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1834,6 +1834,20 @@ namespace CalcRapido
             Check("pivote heal: refresca", "si", PivotEngine.Refresh(s, p) ? "si" : "no");
             Check("pivote heal: deduce el valor", "50", CellText(s, 8, 1));
             Check("pivote heal: nombre del campo", "Ventas", p.DataNames.Count > 0 ? p.DataNames[0] : "-");
+        }
+
+        /// <summary>Miles de signos no deben agotar la pila del analizador.</summary>
+        private static void TestSigns()
+        {
+            Workbook wb = Book();
+            StringBuilder sb = new StringBuilder("=");
+            for (int i = 0; i < 3000; i++) sb.Append(i % 2 == 0 ? '-' : '+');
+            sb.Append('1');
+            wb.Sheets[0].SetInput(0, 0, sb.ToString());
+            wb.Recalculate();
+            CellValue v = wb.Sheets[0].GetCell(0, 0).Value;
+            Check("signos: es numero", "Number", v.Kind.ToString());
+            Check("signos: valor", "1", v.ToDisplayString());
         }
 
         private static void TestDiagnostics()

@@ -418,11 +418,11 @@ namespace CalcRapido
 
         private FormulaNode ParseUnary()
         {
-            if (IsOp("+") || IsOp("-"))
+            int signs = ReadSigns();
+            if (signs >= 0)
             {
-                string op = Advance().Text;
-                if (IsOp("+") || IsOp("-")) return new UnaryNode(op, ParseUnary());
-                FormulaNode left = new UnaryNode(op, ParsePostfix());
+                FormulaNode left = ParsePostfix();
+                if ((signs & 1) == 1) left = new UnaryNode("-", left);
                 while (IsOp("^"))
                 {
                     Advance();
@@ -433,15 +433,29 @@ namespace CalcRapido
             return ParsePower();
         }
 
+        /// <summary>
+        /// Consume una secuencia de signos y devuelve cuantos son menos (-1 si no
+        /// habia ninguno). Se hace en bucle: una cadena larga de signos no debe
+        /// agotar la pila del analizador.
+        /// </summary>
+        private int ReadSigns()
+        {
+            int minus = 0;
+            bool any = false;
+            while (IsOp("+") || IsOp("-"))
+            {
+                any = true;
+                if (Advance().Text == "-") minus++;
+            }
+            return any ? minus : -1;
+        }
+
         /// <summary>Operando de una potencia: signos opcionales y luego el atomo, sin encadenar ^.</summary>
         private FormulaNode ParseSignedPostfix()
         {
-            if (IsOp("+") || IsOp("-"))
-            {
-                string op = Advance().Text;
-                return new UnaryNode(op, ParseSignedPostfix());
-            }
-            return ParsePostfix();
+            int signs = ReadSigns();
+            FormulaNode node = ParsePostfix();
+            return signs >= 0 && (signs & 1) == 1 ? new UnaryNode("-", node) : node;
         }
 
         private FormulaNode ParsePower()

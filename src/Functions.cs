@@ -1347,16 +1347,20 @@ namespace CalcRapido
             if (v.Kind != ValueKind.Range)
                 return CellValue.FromNumber(v.Kind == ValueKind.Empty ||
                     (v.Kind == ValueKind.Text && (v.Text ?? "").Length == 0) ? 1 : 0);
-            RangeRef r = ClampRange(v.Range);
-            int count = 0;
+            RangeRef full = v.Range;
+            int fr1 = Math.Min(full.Row1, full.Row2), fr2 = Math.Max(full.Row1, full.Row2);
+            int fc1 = Math.Min(full.Col1, full.Col2), fc2 = Math.Max(full.Col1, full.Col2);
+            long total = (long)(fr2 - fr1 + 1) * (fc2 - fc1 + 1);
+            RangeRef r = ClampRange(full);
+            long filled = 0;
             for (int row = r.Row1; row <= r.Row2; row++)
-                for (int col = r.Col1; col <= r.Col2; col++)
-                {
-                    CellValue cv = ctx.GetCell(r.Sheet, row, col);
-                    if (cv.Kind == ValueKind.Empty ||
-                        (cv.Kind == ValueKind.Text && (cv.Text ?? "").Length == 0)) count++;
-                }
-            return CellValue.FromNumber(count);
+            for (int col = r.Col1; col <= r.Col2; col++)
+            {
+                CellValue cv = ctx.GetCell(r.Sheet, row, col);
+                if (!(cv.Kind == ValueKind.Empty ||
+                      (cv.Kind == ValueKind.Text && (cv.Text ?? "").Length == 0))) filled++;
+            }
+            return CellValue.FromNumber(total - filled);
         }
 
         private static CellValue FnMedian(FunctionNode n, EvalContext ctx)
