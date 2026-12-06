@@ -103,12 +103,94 @@ namespace CalcRapido
     {
         public static bool Refresh(Sheet sheet, PivotRange pivot)
         {
-            return RefreshCore(sheet, pivot, -1, null);
+            return RefreshGuarded(sheet, pivot, -1, null);
+        }
+
+        /// <summary>Refresca sin dejar la tabla en ceros: si el calculo sale vacio, restaura.</summary>
+        /// <summary>Diagnostico temporal: deja rastro de cada actualizacion en pivot-log.txt.</summary>
+        private static void WritePivotLog(Sheet sheet, PivotRange pivot)
+        {
+            try
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("hoja=" + sheet.Name + " origen=[" + pivot.Cache.SourceSheet + "][" + pivot.Cache.SourceRef + "] filas=" + pivot.Cache.Rows.Count);
+                for (int i = 0; i < Math.Min(3, pivot.Cache.Rows.Count); i++)
+                {
+                    sb.Append("  registro " + i + ": ");
+                    foreach (CellValue v in pivot.Cache.Rows[i]) sb.Append("[" + v.Kind + ":" + v.ToDisplayString() + "]");
+                    sb.AppendLine();
+                }
+                sb.AppendLine("area R" + (pivot.Row1 + 1) + "C" + (pivot.Col1 + 1) + "..R" + (pivot.Row2 + 1) + "C" + (pivot.Col2 + 1));
+                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-log.txt");
+                System.IO.File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        private static bool RefreshGuarded(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
+        {
+            List<CellValue> snapshot = Snapshot(sheet, pivot);
+            bool ok = RefreshCore(sheet, pivot, filterField, filterValue);
+            if (!ok) return false;
+            WritePivotLog(sheet, pivot);
+            if (AllZero(sheet, pivot) && HasNumbers(snapshot))
+            {
+                Restore(sheet, pivot, snapshot);
+                return false;
+            }
+            return true;
+        }
+
+        private static List<CellValue> Snapshot(Sheet sheet, PivotRange pivot)
+        {
+            List<CellValue> list = new List<CellValue>();
+            for (int r = pivot.Row1; r <= pivot.Row2; r++)
+                for (int c = pivot.Col1; c <= pivot.Col2; c++)
+                {
+                    Cell cell = sheet.GetCell(r, c);
+                    list.Add(cell == null ? CellValue.Empty : cell.Value);
+                }
+            return list;
+        }
+
+        private static void Restore(Sheet sheet, PivotRange pivot, List<CellValue> snapshot)
+        {
+            int i = 0;
+            for (int r = pivot.Row1; r <= pivot.Row2; r++)
+                for (int c = pivot.Col1; c <= pivot.Col2; c++, i++)
+                {
+                    if (i >= snapshot.Count) return;
+                    CellValue v = snapshot[i];
+                    if (v.IsError) sheet.SetError(r, c, v.Error);
+                    else if (v.Kind == ValueKind.Number) sheet.SetNumber(r, c, v.Number);
+                    else if (v.Kind == ValueKind.Text) sheet.SetTextLiteral(r, c, v.Text);
+                    else if (v.Kind == ValueKind.Bool) sheet.SetInput(r, c, v.Bool ? "VERDADERO" : "FALSO");
+                    else sheet.ClearContents(r, c);
+                }
+        }
+
+        private static bool AllZero(Sheet sheet, PivotRange pivot)
+        {
+            for (int r = pivot.Row1; r <= pivot.Row2; r++)
+                for (int c = pivot.Col1; c <= pivot.Col2; c++)
+                {
+                    Cell cell = sheet.GetCell(r, c);
+                    if (cell == null) continue;
+                    if (cell.Value.Kind == ValueKind.Number && cell.Value.Number != 0) return false;
+                }
+            return true;
+        }
+
+        private static bool HasNumbers(List<CellValue> snapshot)
+        {
+            foreach (CellValue v in snapshot)
+                if (v.Kind == ValueKind.Number && v.Number != 0) return true;
+            return false;
         }
 
         public static bool RefreshFiltered(Sheet sheet, PivotRange pivot, int field, string value)
         {
-            return RefreshCore(sheet, pivot, field, value);
+            return RefreshGuarded(sheet, pivot, field, value);
         }
 
         /// <summary>Vuelve a leer el rango de origen para que el refresco vea los cambios.</summary>
