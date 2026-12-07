@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestSharedStringNoWarning, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2865,6 +2865,28 @@ namespace CalcRapido
         }
 
         /// <summary>Un .xlsm conserva el proyecto VBA al abrir y guardar.</summary>
+        private static void TestSharedStringNoWarning()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            string fixture = null;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string candidate = Path.Combine(dir, "tests", "corpus", "macro-shared-strings.xlsm");
+                if (File.Exists(candidate)) { fixture = candidate; break; }
+                candidate = Path.Combine(dir, "corpus", "macro-shared-strings.xlsm");
+                if (File.Exists(candidate)) { fixture = candidate; break; }
+                dir = Path.GetDirectoryName(dir);
+            }
+            if (fixture == null) return;
+            Workbook wb = FileIO.Open(fixture);
+            Check("texto compartido: A1", "Mini Excel - Libro de prueba de macros", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+            bool unknown = false;
+            foreach (string warning in wb.LoadWarnings)
+                if (warning.IndexOf("tipo de celda desconocido", StringComparison.OrdinalIgnoreCase) >= 0) unknown = true;
+            Check("texto compartido: sin aviso falso", "si", unknown ? "no" : "si");
+            Check("texto compartido: macros", "si", wb.HasMacros ? "si" : "no");
+        }
+
         private static void TestMacroPreservation()
         {
             Workbook wb = Book();

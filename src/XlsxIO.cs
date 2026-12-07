@@ -1501,6 +1501,12 @@ namespace CalcRapido
                     }
                     else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteral(rec.Row, rec.Col, text);
                 }
+                else if (string.Equals(type, "s", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(type, "inlineStr", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(type, "str", StringComparison.OrdinalIgnoreCase))
+                {
+                    sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                }
                 else if (!string.IsNullOrEmpty(text))
                 {
                     if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "tipo de celda desconocido"))
