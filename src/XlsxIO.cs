@@ -2989,6 +2989,14 @@ namespace CalcRapido
                                 XElement links = BuildHyperlinks(info.Sheet, ref srels, out linkChanged);
                                 sheetDoc = BuildFreshSheet(info.Sheet, styleIndexer, links, wb.Date1904);
                             }
+                            else if (CanStreamSheet(info.Sheet) && info.Sheet.Cells.Count > 0)
+                            {
+                                WriteSheetStreaming(dz, info.Part, info.Sheet, styleIndexer, wb.Date1904);
+                                XDocument originalRels = ReadXmlIfExists(sz, SheetRelsPath(info.Part));
+                                if (originalRels != null && originalRels.Root != null && originalRels.Root.HasElements)
+                                    WriteXml(dz, SheetRelsPath(info.Part), originalRels);
+                                continue;
+                            }
                             else
                             {
                                 sheetDoc = ReadXml(sz, info.Part);
