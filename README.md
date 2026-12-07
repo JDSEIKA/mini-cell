@@ -1,8 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.153**
+> **Mini Excel Beta 0.0.154**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.154
+
+- Las tablas dinámicas nuevas se guardan como OOXML nativo: `pivotTables`, `pivotCacheDefinition` y `pivotCacheRecords`.
+- Excel reconoce la tabla al abrir el archivo y puede refrescarla.
+- Pruebas: 1.068 comprobaciones.
 
 ## Novedades de la Beta 0.0.153
 
@@ -752,7 +758,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
-| Motor de fórmulas | Pruebas: 847 correctas |
+| Motor de fórmulas | Pruebas: 851 correctas |
 | Compatibilidad de funciones básicas | Pruebas: 47 correctas |
 | Funciones modernas | Pruebas: 33 correctas |
 | Nombres y fórmulas .xls | Pruebas: 7 correctas |
@@ -763,7 +769,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **1.064 comprobaciones** |
+| **Total** | **1.068 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

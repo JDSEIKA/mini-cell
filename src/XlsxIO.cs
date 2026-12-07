@@ -4266,6 +4266,8 @@ namespace CalcRapido
                 names.Add(n);
             }
 
+            List<PivotWriter.Job> pivotJobs = PivotWriter.Collect(wb);
+
             StyleCollector styles = new StyleCollector(wb);
             // Medido: con deflate la tabla de cadenas no reduce el archivo en hojas repetitivas,
             // así que se deja desactivada. El código queda para poder activarla por hoja.
@@ -4312,6 +4314,7 @@ namespace CalcRapido
                 contentTypes.Add(new XElement(ct + "Override",
                     new XAttribute("PartName", "/xl/sharedStrings.xml"),
                     new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml")));
+            PivotWriter.AddContentTypes(contentTypes, pivotJobs);
             WriteXml(zip, "[Content_Types].xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), contentTypes));
 
             XElement rootRels = new XElement(PkgRel + "Relationships",
@@ -4338,6 +4341,7 @@ namespace CalcRapido
             wbRels.Add(new XElement(PkgRel + "Relationship", new XAttribute("Id", "rIdStyles"),
                 new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"),
                 new XAttribute("Target", "styles.xml")));
+            PivotWriter.AddWorkbookRels(wbRels, pivotJobs);
             WriteXml(zip, "xl/_rels/workbook.xml.rels", new XDocument(wbRels));
 
             XElement workbookPr = new XElement(Ns + "workbookPr", new XAttribute("defaultThemeVersion", "164011"));
@@ -4366,6 +4370,8 @@ namespace CalcRapido
                 sheetElements);
             if (definedNames != null) workbook.Add(definedNames);
             workbook.Add(new XElement(Ns + "calcPr", new XAttribute("calcId", "191029"), new XAttribute("fullCalcOnLoad", "1")));
+            XElement pivotCaches = PivotWriter.BuildPivotCaches(pivotJobs);
+            if (pivotCaches != null) workbook.Add(pivotCaches);
             WriteXml(zip, "xl/workbook.xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), workbook));
 
             WriteXml(zip, "xl/styles.xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), styles.BuildStylesXml()));
@@ -4401,11 +4407,19 @@ namespace CalcRapido
                         WriteXml(zip, "xl/drawings/_rels/drawing" + drawingNo + ".xml.rels",
                             ChartWriter.DrawingRels(chartRels));
                     }
+                    foreach (PivotWriter.Job job in pivotJobs)
+                        if (ReferenceEquals(job.Sheet, sheets[i]))
+                        {
+                            if (srels == null || srels.Root == null)
+                                srels = new XDocument(new XElement(PkgRel + "Relationships"));
+                            PivotWriter.AddSheetPart(sheetDoc, srels, job);
+                        }
                     WriteXml(zip, sheetPart, sheetDoc);
                 }
                 if (srels != null && srels.Root != null && srels.Root.HasElements)
                     WriteXml(zip, SheetRelsPath(sheetPart), srels);
             }
+            PivotWriter.WriteParts(zip, pivotJobs);
             if (sharedStrings != null) WriteXml(zip, "xl/sharedStrings.xml", sharedStrings.ToXml());
         }
 
