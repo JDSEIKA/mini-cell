@@ -1,7 +1,7 @@
 # Seguridad al abrir archivos
 
-Fecha: 2026-11-17
-Alcance: lector `.xlsx`, `.xls`, `.crb` y CSV de Mini Excel Beta 0.0.9.
+Fecha: 2026-12-07
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Excel Beta 0.0.140.
 
 ## Modelo de amenaza
 
@@ -25,10 +25,12 @@ Mini Excel trata cada archivo como **no confiable**. Los riesgos considerados so
 |---|---:|
 | Archivo comprimido máximo | 120 MB |
 | Entradas máximas | 10.000 |
-| Parte individual descomprimida | 60 MB |
-| Total descomprimido declarado | 256 MB |
-| Presupuesto real leído por carga | 256 MB |
-| Ratio de compresión máximo | 500:1 |
+| Parte individual descomprimida | 128 MB |
+| Total descomprimido declarado | 384 MB |
+| Presupuesto real leído por carga | 384 MB |
+| Ratio de compresión máximo | 500:1 en partes de más de 1 MB |
+| Archivo ODS comprimido máximo | 512 MB |
+| Entradas ODS máximas | 10.000 |
 
 - Se rechazan rutas absolutas y segmentos `../`.
 - El presupuesto real se descuenta mientras se leen las partes, aunque el ZIP declare tamaños falsos.
@@ -71,6 +73,10 @@ Mini Excel trata cada archivo como **no confiable**. Los riesgos considerados so
 - Profundidad de evaluación limitada.
 - Lector OLE2 con límites de archivo, flujo, sectores, cadenas y detección de cadenas circulares.
 - Libros `.xls` se abren en modo compatible de solo lectura.
+
+### Protección de hoja
+
+La contraseña de protección de hoja se guarda con el mecanismo compatible con Excel. Sirve para evitar cambios accidentales desde la interfaz y para interoperar con otros programas, pero **no es seguridad criptográfica**: alguien que pueda inspeccionar o modificar el archivo puede alterar o quitar la protección. No debe usarse para proteger información confidencial.
 
 ### Escritura y recuperación
 

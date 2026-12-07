@@ -108,7 +108,6 @@ namespace CalcRapido
                     List<string> shared = ParseSharedStrings(sharedDoc);
                     ThemeColors theme = ParseTheme(ReadXmlIfExists(zip, themePath));
                     Color[] themePalette = theme.AccentPalette();
-                    ChartData.ThemePalette = themePalette;
                     XDocument stylesDoc = ReadXmlIfExists(zip, stylesPath);
                     List<CellStyle> styles = ParseStyles(stylesDoc, theme);
                     List<CellStyle> dxfs = ParseDxfs(stylesDoc, theme);
@@ -478,9 +477,12 @@ namespace CalcRapido
             if (zip.Entries.Count > MaxZipEntries)
                 throw new FileFormatException("El archivo .xlsx contiene demasiadas partes internas.");
             long total = 0;
+            HashSet<string> seenParts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ZipArchiveEntry entry in zip.Entries)
             {
                 string entryName = entry.FullName.Replace('\\', '/');
+                if (!seenParts.Add(entryName))
+                    throw new FileFormatException("El .xlsx contiene una parte interna duplicada: " + entryName);
                 if (entryName.StartsWith("/", StringComparison.Ordinal) ||
                     entryName.IndexOf("../", StringComparison.Ordinal) >= 0)
                     throw new FileFormatException("El paquete .xlsx contiene una ruta no válida.");
@@ -2071,8 +2073,8 @@ namespace CalcRapido
                 try { chart = ChartXml.Parse(chartDoc); }
                 catch { chart = null; }
                 if (chart == null) continue;
-                chart.ThemePalette = ChartData.ThemePalette == null
-                    ? null : (Color[])ChartData.ThemePalette.Clone();
+                chart.ThemePalette = sheet.Workbook.ThemePalette == null
+                    ? null : (Color[])sheet.Workbook.ThemePalette.Clone();
 
                 XElement from = FirstDescendant(anchor, "from");
                 int fromRow, fromCol;

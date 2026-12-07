@@ -1,8 +1,16 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.139**
+> **Mini Excel Beta 0.0.140**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.140
+
+- CSV con comillas sin cerrar se rechaza con mensaje claro.
+- XLSX con partes ZIP duplicadas se rechaza al abrir.
+- La paleta de gráficos deja de usar el estado global compartido.
+- Documentación de seguridad y límites actualizada; el ZIP incluye la guía de seguridad.
+- La guía de compilación aclara que `build.ps1` está en el repositorio fuente.
 
 ## Novedades de la Beta 0.0.139
 
@@ -28,7 +36,7 @@
 - **Pruebas:** estilo ajeno copiado, estilo compartido con la misma instancia y compartición conservada tras abrir un archivo.
 ## Novedades de la Beta 0.0.132
 
-- **Seguridad de apertura:** el presupuesto del ZIP baja a 128 MB por parte y 384 MB en total, y cualquier parte de más de 16 MB debe comprimir como máximo 200:1. Eso sigue admitiendo libros de un millón de filas y corta los archivos preparados para agotar memoria.
+- **Seguridad de apertura:** el presupuesto del ZIP baja a 128 MB por parte y 384 MB en total, y cualquier parte de más de 1 MB debe comprimir como máximo 500:1. Eso sigue admitiendo libros de un millón de filas y corta los archivos preparados para agotar memoria.
 - **Caché de fuentes:** se contabiliza el tamaño de las fuentes cargadas y se libera al terminar la exportación si supera 32 MB, así un PDF con chino no deja 20 MB retenidos toda la sesión.
 - **Limpieza interna:** `RowHeightFor` ya no arrastra parámetros muertos y la caché de fuentes está sincronizada.
 ## Novedades de la Beta 0.0.131
@@ -667,6 +675,8 @@ es propio: `ZipArchive`, `XDocument` y un escritor OOXML pequeño, sin bibliotec
 ## Compilar y probar
 
 Requisitos: Windows 10/11 y .NET Framework 4.8 (el compilador `csc.exe` viene con Windows).
+
+El ZIP de descarga contiene el ejecutable y la documentación de uso, no el árbol fuente. Para compilar y ejecutar las pruebas hay que usar el repositorio de GitHub, donde están `build.ps1`, `src/`, `assets/` y `tests/`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1

@@ -405,6 +405,7 @@ namespace CalcRapido
                             for (int ci = 0; ci < chartCount; ci++)
                             {
                                 SheetChart chart = new SheetChart();
+                                chart.ThemePalette = wb.ThemePalette == null ? null : (Color[])wb.ThemePalette.Clone();
                                 chart.Kind = (ChartKind)r.ReadByte();
                                 if ((int)chart.Kind < 0 || (int)chart.Kind > (int)ChartKind.Unknown)
                                     chart.Kind = ChartKind.Column;
@@ -761,6 +762,8 @@ namespace CalcRapido
                 }
                 else field.Append(c);
             }
+            if (quoted)
+                throw new FileFormatException("El CSV tiene comillas sin cerrar.");
             if (field.Length > 0 || row.Count > 0)
             {
                 row.Add(field.ToString());

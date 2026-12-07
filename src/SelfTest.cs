@@ -1500,7 +1500,7 @@ namespace CalcRapido
         {
             string dir = FindCorruptFixtures();
             if (dir == null) return;
-            string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "15_", "16_", "21_", "23_" };
+            string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "15_", "16_", "17_", "20_", "21_", "23_" };
             foreach (string file in Directory.GetFiles(dir))
             {
                 string name = Path.GetFileName(file);

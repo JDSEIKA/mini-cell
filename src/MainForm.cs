@@ -375,7 +375,6 @@ namespace CalcRapido
         private void BindWorkbook()
         {
             ConditionalEvaluator.Reset();
-            ChartData.ThemePalette = _workbook.ThemePalette;
             if (_workbook.Sheets.Count == 0) _workbook.AddSheet("Hoja1");
             if (_workbook.ActiveSheetIndex < 0 || _workbook.ActiveSheetIndex >= _workbook.Sheets.Count)
                 _workbook.ActiveSheetIndex = 0;

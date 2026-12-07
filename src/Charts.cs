@@ -249,8 +249,6 @@ namespace CalcRapido
 
     public static class ChartData
     {
-        public static Color[] ThemePalette;
-
         public static RangeRef ResolveRange(Workbook wb, Sheet context, string formula)
         {
             if (wb == null || string.IsNullOrEmpty(formula)) return null;
@@ -1887,8 +1885,7 @@ namespace CalcRapido
 
         private static Color PieColor(int index, SheetChart chart)
         {
-            Color[] theme = chart != null && chart.ThemePalette != null
-                ? chart.ThemePalette : ChartData.ThemePalette;
+            Color[] theme = chart == null ? null : chart.ThemePalette;
             if (theme != null && theme.Length > 0)
             {
                 Color baseColor = theme[index % theme.Length];
@@ -1939,8 +1936,7 @@ namespace CalcRapido
         {
             if (index < chart.Series.Count && !chart.Series[index].Color.IsEmpty)
                 return chart.Series[index].Color;
-            Color[] theme = chart != null && chart.ThemePalette != null
-                ? chart.ThemePalette : ChartData.ThemePalette;
+            Color[] theme = chart == null ? null : chart.ThemePalette;
             if (theme != null && theme.Length > 0) return theme[index % theme.Length];
             return Palette[index % Palette.Length];
         }
