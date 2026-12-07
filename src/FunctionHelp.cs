@@ -442,6 +442,18 @@ namespace CalcRapido
             Add(d, "MODE.SNGL", "MODE.SNGL(valor1; ...)", "Estadistica", "Moda unica de un conjunto.");
             Add(d, "LOGEST", "LOGEST(valores_y; valores_x; [const])", "Estadistica", "Ajuste exponencial por regresion.");
             Add(d, "SKEW.P", "SKEW.P(valor1; ...)", "Estadistica", "Asimetria poblacional.");
+            Add(d, "ACCRINT", "ACCRINT(emision; primer_cupon; liquidacion; tasa; nominal; frecuencia; [base]; [metodo])", "Financieras", "Interes acumulado de un bono.");
+            Add(d, "ACCRINTM", "ACCRINTM(emision; vencimiento; tasa; nominal; [base])", "Financieras", "Interes acumulado al vencimiento.");
+            Add(d, "COUPPCD", "COUPPCD(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Cupon anterior a la liquidacion.");
+            Add(d, "COUPNCD", "COUPNCD(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Cupon siguiente a la liquidacion.");
+            Add(d, "COUPNUM", "COUPNUM(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Numero de cupones pendientes.");
+            Add(d, "COUPDAYS", "COUPDAYS(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Dias del periodo de cupon.");
+            Add(d, "COUPDAYBS", "COUPDAYBS(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Dias desde el cupon anterior.");
+            Add(d, "COUPDAYSNC", "COUPDAYSNC(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Dias hasta el cupon siguiente.");
+            Add(d, "TBILLEQ", "TBILLEQ(liquidacion; vencimiento; descuento)", "Financieras", "Rendimiento equivalente de una letra.");
+            Add(d, "MIRR", "MIRR(valores; tasa_financiacion; tasa_reinversion)", "Financieras", "Tasa interna de retorno modificada.");
+            Add(d, "PDURATION", "PDURATION(tasa; va; vf)", "Financieras", "Periodos para alcanzar un valor futuro.");
+            Add(d, "RRI", "RRI(nper; va; vf)", "Financieras", "Tasa de rendimiento por periodo.");
             Add(d, "VF.PLAN", "VF.PLAN(principal; programa)", "Financieras", "Valor futuro aplicando una serie de tasas.");
 
             return d;

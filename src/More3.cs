@@ -292,5 +292,139 @@ namespace CalcRapido
             if (pv <= 0) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(weighted / pv);
         }
+        private static bool CouponDates(DateTime settlement, DateTime maturity, int freq, int basis,
+                                        out DateTime previous, out DateTime next, out double periodDays,
+                                        out double daysBefore, out double daysAfter)
+        {
+            previous = DateTime.MinValue; next = DateTime.MinValue;
+            periodDays = daysBefore = daysAfter = 0;
+            if (freq <= 0 || settlement >= maturity) return false;
+            int step = 12 / freq;
+            next = maturity;
+            while (next.AddMonths(-step) > settlement) next = next.AddMonths(-step);
+            previous = next.AddMonths(-step);
+            periodDays = Days(previous, next, basis);
+            daysBefore = Days(previous, settlement, basis);
+            daysAfter = Days(settlement, next, basis);
+            return periodDays > 0 && daysBefore >= 0 && daysAfter >= 0;
+        }
+
+        private static bool CouponArgs(FunctionNode n, EvalContext ctx, out DateTime settlement,
+                                       out DateTime maturity, out int freq, out int basis, out CellValue err)
+        {
+            settlement = maturity = DateTime.MinValue; freq = 0; basis = 0; err = CellValue.Empty;
+            if (Builtins.WrongArgs(n, 3, 4)) { err = CellValue.FromError(Errors.Value); return false; }
+            if (!DateArg2(n, 0, ctx, ref err, out settlement)) return false;
+            if (!DateArg2(n, 1, ctx, ref err, out maturity)) return false;
+            double f, b = 0;
+            if (!Builtins.GetNumber(n, 2, ctx, out f, out err)) return false;
+            if (n.Args.Count >= 4 && !Builtins.GetNumber(n, 3, ctx, out b, out err)) return false;
+            freq = Freq(f); basis = Basis(b);
+            if (freq == 0 || basis < 0 || settlement >= maturity) { err = CellValue.FromError(Errors.Num); return false; }
+            return true;
+        }
+
+        public static CellValue FnCoupPcd(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m, prev, next; int f, b; CellValue err; double p, before, after;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            if (!CouponDates(s, m, f, b, out prev, out next, out p, out before, out after)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Builtins.ToSerial(ctx, prev));
+        }
+
+        public static CellValue FnCoupNcd(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m, prev, next; int f, b; CellValue err; double p, before, after;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            if (!CouponDates(s, m, f, b, out prev, out next, out p, out before, out after)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Builtins.ToSerial(ctx, next));
+        }
+
+        public static CellValue FnCoupNum(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m; int f, b; CellValue err;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            int step = 12 / f, count = 0;
+            DateTime d = m;
+            while (d > s) { count++; d = d.AddMonths(-step); }
+            return CellValue.FromNumber(count);
+        }
+
+        public static CellValue FnCoupDays(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m, prev, next; int f, b; CellValue err; double p, before, after;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            if (!CouponDates(s, m, f, b, out prev, out next, out p, out before, out after)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(p);
+        }
+
+        public static CellValue FnCoupDaysBs(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m, prev, next; int f, b; CellValue err; double p, before, after;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            if (!CouponDates(s, m, f, b, out prev, out next, out p, out before, out after)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(before);
+        }
+
+        public static CellValue FnCoupDaysNc(FunctionNode n, EvalContext ctx)
+        {
+            DateTime s, m, prev, next; int f, b; CellValue err; double p, before, after;
+            if (!CouponArgs(n, ctx, out s, out m, out f, out b, out err)) return err;
+            if (!CouponDates(s, m, f, b, out prev, out next, out p, out before, out after)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(after);
+        }
+
+        public static CellValue FnAccrint(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 6, 8)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            DateTime issue, first, settlement; double rate, par, f, b = 0;
+            if (!DateArg2(n, 0, ctx, ref err, out issue)) return err;
+            if (!DateArg2(n, 1, ctx, ref err, out first)) return err;
+            if (!DateArg2(n, 2, ctx, ref err, out settlement)) return err;
+            if (!Builtins.GetNumber(n, 3, ctx, out rate, out err)) return err;
+            if (!Builtins.GetNumber(n, 4, ctx, out par, out err)) return err;
+            if (!Builtins.GetNumber(n, 5, ctx, out f, out err)) return err;
+            if (n.Args.Count >= 7 && !Builtins.GetNumber(n, 6, ctx, out b, out err)) return err;
+            int freq = Freq(f), basis = Basis(b);
+            if (freq == 0 || basis < 0 || issue >= settlement || rate <= 0 || par <= 0) return CellValue.FromError(Errors.Num);
+            double days = Days(issue, settlement, basis);
+            double year = DaysInYearBasis(issue, settlement, basis);
+            return CellValue.FromNumber(par * rate * days / year);
+        }
+
+        private static double DaysInYearBasis(DateTime a, DateTime b, int basis)
+        {
+            if (basis == 0 || basis == 2 || basis == 4) return 360;
+            if (basis == 3) return 365;
+            return (b - a).TotalDays > 365 ? 366 : 365;
+        }
+
+        public static CellValue FnAccrintM(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 4, 5)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; DateTime issue, maturity; double rate, par, b = 0;
+            if (!DateArg2(n, 0, ctx, ref err, out issue)) return err;
+            if (!DateArg2(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Builtins.GetNumber(n, 2, ctx, out rate, out err)) return err;
+            if (!Builtins.GetNumber(n, 3, ctx, out par, out err)) return err;
+            if (n.Args.Count >= 5 && !Builtins.GetNumber(n, 4, ctx, out b, out err)) return err;
+            int basis = Basis(b);
+            if (basis < 0 || issue >= maturity || rate <= 0 || par <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(par * rate * Days(issue, maturity, basis) / DaysInYearBasis(issue, maturity, basis));
+        }
+
+        public static CellValue FnTbillEq(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; DateTime settlement, maturity; double discount;
+            if (!DateArg2(n, 0, ctx, ref err, out settlement)) return err;
+            if (!DateArg2(n, 1, ctx, ref err, out maturity)) return err;
+            if (!Builtins.GetNumber(n, 2, ctx, out discount, out err)) return err;
+            double days = (maturity - settlement).TotalDays;
+            if (days <= 0 || days > 366 || discount <= 0 || discount >= 1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(365 * discount / (360 - discount * days));
+        }
+
     }
 }

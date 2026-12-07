@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
-                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
@@ -2983,6 +2983,21 @@ namespace CalcRapido
             else Check("LOGEST", "matriz", logest.ToDisplayString());
             CheckNum("SKEW.P", 0, Calc(wb, "=SKEW.P({1;2;3})"));
             CheckClose("CHISQ.TEST", 0.1888756028, Calc(wb, "=CHISQ.TEST({10;20;30};{15;15;30})"), 1e-5);
+        }
+
+        private static void TestPhase3Functions()
+        {
+            Workbook wb = Book();
+            CheckClose("PDURATION", Math.Log(2) / Math.Log(1.1), Calc(wb, "=PDURATION(0.1;1000;2000)"), 1e-9);
+            CheckClose("RRI", 0.1, Calc(wb, "=RRI(2;1000;1210)"), 1e-9);
+            CheckClose("MIRR", 0.0981, Calc(wb, "=MIRR({-1000;300;400;500};0.1;0.12)"), 1e-3);
+            CheckNum("ACCRINTM", 25, Calc(wb, "=ACCRINTM(DATE(2024;1;1);DATE(2024;7;1);0.05;1000;0)"));
+            CheckNum("COUPDAYS", 180, Calc(wb, "=COUPDAYS(DATE(2024;1;15);DATE(2025;1;1);2;0)"));
+            CheckNum("COUPDAYBS", 14, Calc(wb, "=COUPDAYBS(DATE(2024;1;15);DATE(2025;1;1);2;0)"));
+            CheckNum("COUPDAYSNC", 166, Calc(wb, "=COUPDAYSNC(DATE(2024;1;15);DATE(2025;1;1);2;0)"));
+            CheckNum("COUPNUM", 2, Calc(wb, "=COUPNUM(DATE(2024;1;15);DATE(2025;1;1);2;0)"));
+            Check("COUPPCD", "1", Calc(wb, "=DAY(COUPPCD(DATE(2024;1;15);DATE(2025;1;1);2;0))").ToDisplayString());
+            Check("COUPNCD", "1", Calc(wb, "=DAY(COUPNCD(DATE(2024;1;15);DATE(2025;1;1);2;0))").ToDisplayString());
         }
 
         private static void TestDataTools()

@@ -180,6 +180,18 @@ namespace CalcRapido
             AddAlias(d, "MODE.SNGL", "MODA.UNICA");
             AddAlias(d, "LOGEST", "EST.LOG");
             AddAlias(d, "SKEW.P", "COEF.ASIMETRIA.P");
+            AddAlias(d, "ACCRINT", "INTERES.ACUM");
+            AddAlias(d, "ACCRINTM", "INTERES.ACUM.VENC");
+            AddAlias(d, "COUPPCD", "CUPON.ANT");
+            AddAlias(d, "COUPNCD", "CUPON.SIG");
+            AddAlias(d, "COUPNUM", "NUM.CUPONES");
+            AddAlias(d, "COUPDAYS", "DIAS.CUPON");
+            AddAlias(d, "COUPDAYBS", "DIAS.CUPON.ANT");
+            AddAlias(d, "COUPDAYSNC", "DIAS.CUPON.SIG");
+            AddAlias(d, "TBILLEQ", "LETRA.REND.EQ");
+            AddAlias(d, "MIRR", "TIR.M");
+            AddAlias(d, "PDURATION", "DURACION.P");
+            AddAlias(d, "RRI", "TASA.REND");
             AddAlias(d, "MROUND", "REDONDEAR.MULTIPLO");
             AddAlias(d, "COMBIN", "COMBINAT");
             AddAlias(d, "EVEN", "REDONDEAR.PAR");
@@ -976,6 +988,18 @@ namespace CalcRapido
             case "BYROW": return MoreFunctions.FnByRow(n, ctx);
             case "BYCOL": return MoreFunctions.FnByCol(n, ctx);
             case "PRICE": return BondFunctions.FnPrice(n, ctx);
+            case "ACCRINT": return BondFunctions.FnAccrint(n, ctx);
+            case "ACCRINTM": return BondFunctions.FnAccrintM(n, ctx);
+            case "COUPPCD": return BondFunctions.FnCoupPcd(n, ctx);
+            case "COUPNCD": return BondFunctions.FnCoupNcd(n, ctx);
+            case "COUPNUM": return BondFunctions.FnCoupNum(n, ctx);
+            case "COUPDAYS": return BondFunctions.FnCoupDays(n, ctx);
+            case "COUPDAYBS": return BondFunctions.FnCoupDaysBs(n, ctx);
+            case "COUPDAYSNC": return BondFunctions.FnCoupDaysNc(n, ctx);
+            case "TBILLEQ": return BondFunctions.FnTbillEq(n, ctx);
+            case "MIRR": return FinancialFunctions.FnMirr(n, ctx);
+            case "PDURATION": return FinancialFunctions.FnPduration(n, ctx);
+            case "RRI": return FinancialFunctions.FnRri(n, ctx);
             case "YIELD": return BondFunctions.FnYield(n, ctx);
             case "DURATION": return BondFunctions.FnDuration(n, ctx);
             case "DSTDEVP": return MoreFunctions4.FnDbStDevP(n, ctx);
@@ -4563,6 +4587,16 @@ namespace CalcRapido
                     list.Add(cv.Number);
                 }
             }
+            else if (arg.Kind == ValueKind.Array && arg.Values != null)
+            {
+                foreach (CellValue cv in arg.Values)
+                {
+                    if (cv.IsError) { err = cv; return false; }
+                    if (cv.Kind == ValueKind.Empty) continue;
+                    if (cv.Kind != ValueKind.Number) { err = CellValue.FromError(Errors.Value); return false; }
+                    list.Add(cv.Number);
+                }
+            }
             else
             {
                 if (arg.Kind != ValueKind.Number) { err = CellValue.FromError(Errors.Value); return false; }
@@ -5118,5 +5152,44 @@ namespace CalcRapido
             double year = DaysInYear(settlement, maturity, basis);
             return CellValue.FromNumber((redemption - price) / price * year / days);
         }
+        public static CellValue FnMirr(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double[] values;
+            if (!ReadVector(n, 0, ctx, ref err, out values)) return err;
+            double finance, reinvest;
+            if (!Num(n, 1, ctx, ref err, out finance) || !Num(n, 2, ctx, ref err, out reinvest)) return err;
+            if (values.Length < 2) return CellValue.FromError(Errors.Num);
+            double negative = 0, positive = 0;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] < 0) negative += values[i] / Math.Pow(1 + finance, i);
+                else if (values[i] > 0) positive += values[i] * Math.Pow(1 + reinvest, values.Length - 1 - i);
+            }
+            if (negative >= 0 || positive <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Pow(positive / -negative, 1.0 / (values.Length - 1)) - 1);
+        }
+
+        public static CellValue FnPduration(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double rate, pv, fv;
+            if (!Num(n, 0, ctx, ref err, out rate) || !Num(n, 1, ctx, ref err, out pv) ||
+                !Num(n, 2, ctx, ref err, out fv)) return err;
+            if (rate <= 0 || pv <= 0 || fv <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Log(fv / pv) / Math.Log(1 + rate));
+        }
+
+        public static CellValue FnRri(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double nper, pv, fv;
+            if (!Num(n, 0, ctx, ref err, out nper) || !Num(n, 1, ctx, ref err, out pv) ||
+                !Num(n, 2, ctx, ref err, out fv)) return err;
+            if (nper <= 0 || pv <= 0 || fv <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Pow(fv / pv, 1.0 / nper) - 1);
+        }
+
     }
 }
