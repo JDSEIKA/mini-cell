@@ -1,8 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.171**
+> **Mini Excel Beta 0.0.172**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.172
+
+- Instalador básico x64 para Windows, con instalación por usuario, accesos directos y desinstalador.
+- Pruebas: 1.351 comprobaciones.
 
 ## Novedades de la Beta 0.0.171
 
