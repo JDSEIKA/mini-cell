@@ -528,7 +528,18 @@ namespace CalcRapido
             SourceStyleIndex = -1;
         }
 
-        public string Raw { get; private set; }
+        private string _raw;
+        public string Raw
+        {
+            get
+            {
+                if (_raw != null) return _raw;
+                // Los numeros no guardan texto: se formatea solo si alguien lo pide.
+                if (Value.Kind == ValueKind.Number) return NumberFormatter.FormatGeneral(Value.Number);
+                return null;
+            }
+            private set { _raw = value; }
+        }
         public string Formula { get; private set; }
         public CellValue Value { get; private set; }
         public CellValue CachedValue { get; private set; }
@@ -587,7 +598,7 @@ namespace CalcRapido
         public Cell Clone()
         {
             Cell c = new Cell();
-            c.Raw = Raw;
+            c.SetRaw(_raw);
             c.Formula = Formula;
             c.Value = Value;
             c.CachedValue = CachedValue;

@@ -989,6 +989,7 @@ namespace CalcRapido
             List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels)
         {
             bool warnedInvalidNumber = false;
+            Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
             bool warnedUnknownType = false;
             ZipArchiveEntry entry = GetEntry(zip, part);
             if (entry == null || entry.Length < 8L * 1024 * 1024) return null;
@@ -1076,7 +1077,7 @@ namespace CalcRapido
                                         }
                                         rec.Inline = sb.ToString();
                                     }
-                                    ApplyCellRecord(sheet, rec, shared, styles);
+                                    ApplyCellRecord(sheet, rec, shared, styles, styleCache);
                                 }
                             }
                             rowIndex++;
@@ -1284,6 +1285,7 @@ namespace CalcRapido
                 if (rec.HasFormula && rec.Shared && !string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)
                     masters[rec.SharedIndex] = new SharedFormula(rec.Formula, rec.Row, rec.Col);
             }
+            Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
             foreach (XlsxCell rec in records)
             {
                 if (rec.HasFormula && rec.Shared && string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)
@@ -1295,7 +1297,7 @@ namespace CalcRapido
             }
 
             foreach (XlsxCell rec in records)
-                ApplyCellRecord(sheet, rec, shared, styles);
+                ApplyCellRecord(sheet, rec, shared, styles, styleCache);
             ParsePageSetup(sheet, doc);
             ParseConditionalFormats(sheet, doc, dxfs, theme);
             ParseDataValidations(sheet, doc);
@@ -1323,7 +1325,7 @@ namespace CalcRapido
         }
 
         private static void ApplyCellRecord(Sheet sheet, XlsxCell rec, List<string> shared,
-                                            List<CellStyle> styles)
+                                            List<CellStyle> styles, Dictionary<int, CellStyle> styleCache)
         {
             if (rec.Row < 0 || rec.Col < 0 || rec.Row >= Limits.MaxRows || rec.Col >= Limits.MaxCols) return;
             if (!rec.HasFormula && string.Equals(rec.Type, "s", StringComparison.OrdinalIgnoreCase))
@@ -1407,7 +1409,17 @@ namespace CalcRapido
             if (validStyle > 0)
             {
                 CellStyle st = styles[validStyle];
-                if (st != null && !st.IsDefault()) sheet.SetStyle(rec.Row, rec.Col, st.Clone());
+                if (st != null && !st.IsDefault())
+                {
+                    CellStyle sharedStyle;
+                    if (styleCache != null && styleCache.TryGetValue(validStyle, out sharedStyle)) st = sharedStyle;
+                    else
+                    {
+                        st = st.Clone();
+                        if (styleCache != null) styleCache[validStyle] = st;
+                    }
+                    sheet.SetStyle(rec.Row, rec.Col, st);
+                }
             }
             Cell cell = sheet.GetCell(rec.Row, rec.Col);
             if (cell != null)
