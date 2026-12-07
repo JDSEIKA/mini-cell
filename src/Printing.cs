@@ -79,10 +79,9 @@ namespace CalcRapido
             _selTop = selTop; _selLeft = selLeft; _selBottom = selBottom; _selRight = selRight;
             DocumentName = "Mini Excel";
             DefaultPageSettings.Landscape = options.Landscape;
-            DefaultPageSettings.Margins = new Margins(
-                MmToHundredths(options.MarginMm), MmToHundredths(options.MarginMm),
-                MmToHundredths(options.MarginMm), MmToHundredths(options.MarginMm));
             DefaultPageSettings.PaperSize = PaperSizeFor(options.Paper);
+            int mm = MmToHundredths(options.MarginMm);
+            DefaultPageSettings.Margins = new Margins(mm, mm, mm, mm);
         }
 
         private static int MmToHundredths(float mm)
@@ -725,10 +724,10 @@ namespace CalcRapido
                                     SizeF natural = g.MeasureString(text, font);
                                     if (natural.Width > textW && natural.Width > 0)
                                     {
-                                        float factor = Math.Max(0.55f, textW / natural.Width);
+                                        float factor = Math.Max(0.4f, textW / natural.Width);
                                         if (factor < 0.98f)
                                             fitted = new Font(font.FontFamily,
-                                                Math.Max(4f, font.SizeInPoints * factor),
+                                                Math.Max(3.5f, font.SizeInPoints * factor),
                                                 font.Style, GraphicsUnit.Point);
                                     }
                                 }
@@ -745,7 +744,7 @@ namespace CalcRapido
                                     }
                                     else
                                     {
-                                        sf.Trimming = StringTrimming.EllipsisCharacter;
+                                        sf.Trimming = StringTrimming.EllipsisWord;
                                         sf.FormatFlags |= StringFormatFlags.NoWrap;
                                     }
                                     g.DrawString(text, fitted ?? font, brush,
@@ -1269,9 +1268,9 @@ namespace CalcRapido
             _paper.Items.Add("A4"); _paper.Items.Add("Carta"); _paper.Items.Add("Legal");
             _paper.SelectedIndex = 0; _paper.SetBounds(292, 21, 130, 24); page.Controls.Add(_paper);
 
-            Label lm = new Label(); lm.Text = "Margen (mm):"; lm.SetBounds(12, 58, 90, 20); page.Controls.Add(lm);
+            Label lm = new Label(); lm.Text = "Margen (mm):"; lm.SetBounds(12, 58, 110, 20); page.Controls.Add(lm);
             _margin = new NumericUpDown(); _margin.Minimum = 5; _margin.Maximum = 40; _margin.Value = 12;
-            _margin.SetBounds(100, 56, 70, 24); page.Controls.Add(_margin);
+            _margin.SetBounds(124, 56, 70, 24); page.Controls.Add(_margin);
 
             Label lf = new Label(); lf.Text = "Ajuste:"; lf.SetBounds(12, 92, 80, 20); page.Controls.Add(lf);
             _fit = new ComboBox(); _fit.DropDownStyle = ComboBoxStyle.DropDownList;
