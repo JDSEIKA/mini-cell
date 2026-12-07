@@ -14,7 +14,7 @@ Fecha: 2026-12-07
   - se vuelve a abrir;
   - se comprueban las partes `pivotTables` y `pivotCache`.
 - Prueba de preservación de macros: `.xlsm`, `vbaProject.bin` y aviso de macros.
-- 1.068 comprobaciones en total.
+- 1.071 comprobaciones en total.
 
 ## Completado en 0.0.150
 
@@ -24,7 +24,7 @@ Fecha: 2026-12-07
 ## Completado en 0.0.154
 
 - Escritura OOXML nativa de tablas dinámicas nuevas: tabla, caché y registros.
-- Excel abre la tabla y la reconoce.
+- Excel abre la tabla y la reconoce, también con campo de columna.
 
 ## Pendiente de P0
 

@@ -1,14 +1,14 @@
 # Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-12-07  
-Versión: Mini Excel Beta 0.0.154  
+Versión: Mini Excel Beta 0.0.155  
 Artefacto: `dist/MiniExcel.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | Beta 0.0.154 |
+| Fase | Beta 0.0.155 |
 | Compilación | Correcta, sin errores ni warnings |
 | Pruebas automatizadas | 633 correctas, 0 fallidas |
 | Tamaño del proyecto | 79 archivos, ~4,5 MB |
@@ -104,7 +104,7 @@ Reemplazo:                 5 correctas
 Features:                 22 correctas
 Cuadrícula:               51 correctas
 Regresión:                32 correctas
-Total:                   1.068 correctas, 0 fallidas
+Total:                   1.071 correctas, 0 fallidas
 ```
 
 ## Arquitectura de cálculo

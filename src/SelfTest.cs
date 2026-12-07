@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1852,6 +1852,47 @@ namespace CalcRapido
                 }
                 Workbook reopened = FileIO.Open(path);
                 Check("pivote nativo: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        private static void TestPivotNativeWriteColumn()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Mes"); s.SetTextLiteral(0, 2, "Ventas");
+            string[,] data = { { "Este", "Ene", "10" }, { "Este", "Feb", "20" }, { "Sur", "Ene", "5" } };
+            for (int i = 0; i < 3; i++)
+            {
+                s.SetTextLiteral(i + 1, 0, data[i, 0]); s.SetTextLiteral(i + 1, 1, data[i, 1]);
+                s.SetNumber(i + 1, 2, double.Parse(data[i, 2], CultureInfo.InvariantCulture));
+            }
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Mes"); cache.FieldNames.Add("Ventas");
+            cache.SourceSheet = s.Name; cache.SourceRef = "A1:C4";
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                for (int j = 0; j < 3; j++) rec.Add(s.GetCell(r, j).Value);
+                cache.Rows.Add(rec);
+            }
+            PivotRange p = new PivotRange();
+            p.Row1 = 5; p.Col1 = 0; p.Row2 = 9; p.Col2 = 4; p.Cache = cache;
+            p.RowFields.Add(0); p.ColField = 1; p.DataFields.Add(2); p.DataNames.Add("Ventas"); p.FirstDataCol = 1;
+            s.PivotRanges.Add(p); PivotEngine.Refresh(s, p);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-col-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(path))
+                using (System.IO.StreamReader reader = new System.IO.StreamReader(zip.GetEntry("xl/pivotTables/pivotTable1.xml").Open()))
+                {
+                    string xml = reader.ReadToEnd();
+                    Check("pivote nativo col: axisCol", "si", xml.IndexOf("axisCol", StringComparison.Ordinal) >= 0 ? "si" : "no");
+                    Check("pivote nativo col: colFields", "si", xml.IndexOf("colFields", StringComparison.Ordinal) >= 0 ? "si" : "no");
+                }
+                Workbook reopened = FileIO.Open(path);
+                Check("pivote nativo col: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
