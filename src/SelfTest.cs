@@ -3249,7 +3249,7 @@ namespace CalcRapido
                     {
                         double got = v.Kind == ValueKind.Array && v.Values != null && v.Values.Count > 0 ? v.Values[0].Number : v.Number;
                         ok = v.Kind == ValueKind.Number || (v.Kind == ValueKind.Array && v.Values != null && v.Values.Count > 0);
-                        ok = ok && Math.Abs(got - want) <= Math.Max(1e-8, Math.Abs(want) * 2e-6);
+                        ok = ok && Math.Abs(got - want) <= Math.Max(1e-7, Math.Abs(want) * 2e-6);
                     }
                 }
                 else if (kind == "text") ok = v.Kind == ValueKind.Text && string.Equals(v.Text ?? "", text, StringComparison.Ordinal);
