@@ -14,7 +14,7 @@ Fecha: 2026-12-07
   - se vuelve a abrir;
   - se comprueban las partes `pivotTables` y `pivotCache`.
 - Prueba de preservación de macros: `.xlsm`, `vbaProject.bin` y aviso de macros.
-- 1.074 comprobaciones en total.
+- 1.075 comprobaciones en total.
 
 ## Completado en 0.0.150
 

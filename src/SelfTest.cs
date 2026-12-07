@@ -2902,6 +2902,19 @@ namespace CalcRapido
                 for (int i = 0; sameMacro && i < beforeMacro.Length; i++)
                     if (beforeMacro[i] != afterMacro[i]) sameMacro = false;
                 Check("xlsm: conserva bytes VBA", "si", sameMacro ? "si" : "no");
+                byte[] beforeSignature, afterSignature;
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(xlsm))
+                using (System.IO.Stream stream = zip.GetEntry("xl/vbaProjectSignature.bin").Open())
+                using (System.IO.MemoryStream memory = new System.IO.MemoryStream())
+                { stream.CopyTo(memory); beforeSignature = memory.ToArray(); }
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(outPath))
+                using (System.IO.Stream stream = zip.GetEntry("xl/vbaProjectSignature.bin").Open())
+                using (System.IO.MemoryStream memory = new System.IO.MemoryStream())
+                { stream.CopyTo(memory); afterSignature = memory.ToArray(); }
+                bool sameSignature = beforeSignature.Length == afterSignature.Length;
+                for (int i = 0; sameSignature && i < beforeSignature.Length; i++)
+                    if (beforeSignature[i] != afterSignature[i]) sameSignature = false;
+                Check("xlsm: conserva bytes de firma", "si", sameSignature ? "si" : "no");
                 bool refused = false;
                 try { FileIO.Save(loaded, Path.ChangeExtension(outPath, ".xlsx")); }
                 catch (Exception) { refused = true; }
@@ -2948,6 +2961,9 @@ namespace CalcRapido
                 }
                 System.IO.Compression.ZipArchiveEntry macroEntry = output.CreateEntry("xl/vbaProject.bin");
                 using (System.IO.Stream to = macroEntry.Open()) to.Write(macro, 0, macro.Length);
+                byte[] signature = new byte[] { 0x01, 0x02, 0x03, 0x04 };
+                System.IO.Compression.ZipArchiveEntry signatureEntry = output.CreateEntry("xl/vbaProjectSignature.bin");
+                using (System.IO.Stream to = signatureEntry.Open()) to.Write(signature, 0, signature.Length);
             }
         }
 
