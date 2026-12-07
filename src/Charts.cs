@@ -198,6 +198,8 @@ namespace CalcRapido
         public string AxisTitleY = "";
         public bool ShowDataLabels;
         public bool ShowGridlines = true;
+        /// <summary>La segunda serie y siguientes se dibujan en un eje secundario.</summary>
+        public bool SecondaryAxis;
         public bool Stacked;
         public bool PlotVisibleOnly = true;
         public bool OfPie;
@@ -678,6 +680,7 @@ namespace CalcRapido
                                     new XElement(A + "t", chart.Title)))))));
             }
             XElement catTitle = null, valTitle = null;
+            XElement secondaryEl = null;
             XElement plot = new XElement(C + "plotArea", new XElement(C + "layout"));
             ChartKind kind = chart.Kind == ChartKind.Unknown ? ChartKind.Column : chart.Kind;
             XElement typeEl = new XElement(C + KindName(kind));
@@ -737,7 +740,16 @@ namespace CalcRapido
                     if (!string.IsNullOrEmpty(s.ValuesFormula))
                         ser.Add(new XElement(C + "val", NumRef(s.ValuesFormula)));
                 }
-                typeEl.Add(ser);
+                if (chart.SecondaryAxis && chart.Series.Count > 1 && i > 0)
+                {
+                    if (secondaryEl == null)
+                        secondaryEl = new XElement(typeEl.Name);
+                    secondaryEl.Add(ser);
+                }
+                else
+                {
+                    typeEl.Add(ser);
+                }
             }
             if (kind == ChartKind.Bar || kind == ChartKind.Column)
                 typeEl.Add(new XElement(C + "gapWidth", new XAttribute("val", "150")));
@@ -749,6 +761,7 @@ namespace CalcRapido
             typeEl.Add(new XElement(C + "axId", new XAttribute("val", "10")));
             typeEl.Add(new XElement(C + "axId", new XAttribute("val", "100")));
             plot.Add(typeEl);
+            if (secondaryEl != null) plot.Add(secondaryEl);
             if (kind != ChartKind.Pie && kind != ChartKind.Doughnut)
             {
                 if (!string.IsNullOrEmpty(chart.AxisTitleX))
@@ -785,6 +798,23 @@ namespace CalcRapido
                     new XElement(C + "crossBetween", new XAttribute("val", "between")),
                     new XElement(C + "majorUnit", new XAttribute("val", "1")),
                     new XElement(C + "minorUnit", new XAttribute("val", "1"))));
+            }
+            if (secondaryEl != null)
+            {
+                plot.Add(new XElement(C + "catAx",
+                    new XElement(C + "axId", new XAttribute("val", "200")),
+                    new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
+                    new XElement(C + "delete", new XAttribute("val", "1")),
+                    new XElement(C + "axPos", new XAttribute("val", "b")),
+                    new XElement(C + "crossAx", new XAttribute("val", "300")),
+                    new XElement(C + "crosses", new XAttribute("val", "max"))));
+                plot.Add(new XElement(C + "valAx",
+                    new XElement(C + "axId", new XAttribute("val", "300")),
+                    new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
+                    new XElement(C + "delete", new XAttribute("val", "0")),
+                    new XElement(C + "axPos", new XAttribute("val", "r")),
+                    new XElement(C + "crossAx", new XAttribute("val", "200")),
+                    new XElement(C + "crosses", new XAttribute("val", "max"))));
             }
             chartEl.Add(plot);
             if (chart.ShowLegend)
@@ -890,6 +920,7 @@ namespace CalcRapido
         public string AxisTitleX = "";
         public string AxisTitleY = "";
         public bool ShowGridlines;
+        public bool SecondaryAxis;
         public bool ShowDataLabels;
         public bool Stacked;
         public bool LegendTop;
@@ -905,12 +936,13 @@ namespace CalcRapido
         private readonly TextBox _axisX;
         private readonly TextBox _axisY;
         private readonly CheckBox _gridlines;
+        private readonly CheckBox _secondary;
 
         public ChartInsertDialog(string defaultTitle)
             : this(defaultTitle, ChartKind.Column, true, true, false) { }
 
         public ChartInsertDialog(string defaultTitle, ChartKind kind, bool legend, bool axes,
-                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "", bool showGridlines = true)
+                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "", bool showGridlines = true, bool secondaryAxis = false)
         {
             Text = "Insertar gráfico";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -963,6 +995,8 @@ namespace CalcRapido
             _labels.SetBounds(90, 196, 160, 22); _labels.Checked = showLabels; Controls.Add(_labels);
             _gridlines = new CheckBox(); _gridlines.Text = "Líneas de división"; _gridlines.Checked = showGridlines;
             _gridlines.SetBounds(250, 196, 150, 22); Controls.Add(_gridlines);
+            _secondary = new CheckBox(); _secondary.Text = "Series 2+ en eje secundario"; _secondary.Checked = secondaryAxis;
+            _secondary.SetBounds(90, 288, 250, 22); Controls.Add(_secondary);
             Label ax = new Label(); ax.Text = "Título eje X:"; ax.SetBounds(14, 228, 70, 20); Controls.Add(ax);
             _axisX = new TextBox(); _axisX.SetBounds(90, 225, 270, 24); _axisX.Text = axisX ?? ""; Controls.Add(_axisX);
             Label ay = new Label(); ay.Text = "Título eje Y:"; ay.SetBounds(14, 260, 70, 20); Controls.Add(ay);
@@ -1156,6 +1190,7 @@ namespace CalcRapido
                             new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
 
                 List<double[]> values = new List<double[]>();
+                List<double[]> secondaryData = new List<double[]>();
                 List<double[]> xvalues = new List<double[]>();
                 List<string[]> cats = new List<string[]>();
                 int maxLen = 0;
@@ -1176,7 +1211,19 @@ namespace CalcRapido
                     if (s.CachedCategories.Count > 0 &&
                         (cs.Length == 0 || cs.Length != s.CachedCategories.Count))
                         cs = s.CachedCategories.ToArray();
-                    values.Add(vals);
+                    bool secondary = chart.SecondaryAxis && chart.Series.Count > 1 && i > 0;
+                    if (secondary)
+                    {
+                        double[] blank = new double[vals.Length];
+                        for (int k = 0; k < blank.Length; k++) blank[k] = double.NaN;
+                        values.Add(blank);
+                        secondaryData.Add(vals);
+                    }
+                    else
+                    {
+                        values.Add(vals);
+                        secondaryData.Add(null);
+                    }
                     xvalues.Add(xs);
                     cats.Add(cs);
                     maxLen = Math.Max(maxLen, vals.Length);
@@ -1203,7 +1250,10 @@ namespace CalcRapido
                         DrawPie(g, plot, chart, values, cats.Count > 0 ? cats[0] : null, scale);
                 }
                 else
+                {
                     DrawCartesian(g, plot, chart, values, xvalues, cats, maxLen, scale);
+                    DrawSecondary(g, plot, chart, secondaryData, cats, maxLen, scale);
+                }
 
                 if (legendH > 0)
                 {
@@ -1226,6 +1276,58 @@ namespace CalcRapido
                 catch (Exception caught) { Diagnostics.NoteOnce("dibujo de gráfico", caught); }
             }
             finally { g.Restore(state); }
+        }
+
+        private static void DrawSecondary(Graphics g, RectangleF plot, SheetChart chart,
+                                          List<double[]> secondaryData, List<string[]> cats, int maxLen, float scale)
+        {
+            if (secondaryData == null) return;
+            double min = double.MaxValue, max = double.MinValue;
+            for (int i = 0; i < secondaryData.Count; i++)
+            {
+                double[] values = secondaryData[i];
+                if (values == null) continue;
+                foreach (double v in values)
+                {
+                    if (double.IsNaN(v)) continue;
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                }
+            }
+            if (min == double.MaxValue) return;
+            if (max - min < 1e-9) max = min + 1;
+            double span = max - min;
+            int count = Math.Max(1, maxLen);
+            float slot = plot.Width / count;
+            using (Font f = new Font("Segoe UI", Math.Max(6f, 7.5f * scale)))
+            using (SolidBrush labelBrush = new SolidBrush(Color.FromArgb(110, 110, 110)))
+            {
+                for (int i = 0; i < secondaryData.Count; i++)
+                {
+                    double[] values = secondaryData[i];
+                    if (values == null) continue;
+                    using (Pen pen = new Pen(SeriesColor(chart, i), Math.Max(1f, 2f * scale)))
+                    {
+                        PointF? previous = null;
+                        for (int k = 0; k < values.Length; k++)
+                        {
+                            if (double.IsNaN(values[k])) { previous = null; continue; }
+                            float x = plot.Left + slot * (k + 0.5f);
+                            float y = plot.Bottom - (float)((values[k] - min) / span * plot.Height);
+                            PointF point = new PointF(x, y);
+                            if (previous.HasValue) g.DrawLine(pen, previous.Value, point);
+                            g.FillEllipse(new SolidBrush(pen.Color), x - 2f * scale, y - 2f * scale, 4f * scale, 4f * scale);
+                            previous = point;
+                        }
+                    }
+                }
+                for (int step = 0; step <= 4; step++)
+                {
+                    double value = max - span * step / 4;
+                    float y = plot.Top + plot.Height * step / 4f;
+                    g.DrawString(NumberFormatter.FormatGeneral(value), f, labelBrush, plot.Right + 2 * scale, y - 6 * scale);
+                }
+            }
         }
 
         private static void DrawCartesian(Graphics g, RectangleF plot, SheetChart chart,

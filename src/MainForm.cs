@@ -939,6 +939,7 @@ namespace CalcRapido
             chart.AxisTitleX = dlg.AxisTitleX;
             chart.AxisTitleY = dlg.AxisTitleY;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
                 chart.Title = dlg.ChartTitle;
                 chart.ShowLegend = dlg.ShowLegend;
                 chart.ShowAxes = dlg.ShowAxes;
@@ -949,11 +950,15 @@ namespace CalcRapido
                 chart.AxisTitleX = dlg.AxisTitleX;
                 chart.AxisTitleY = dlg.AxisTitleY;
                 chart.ShowGridlines = dlg.ShowGridlines;
+                chart.SecondaryAxis = dlg.SecondaryAxis;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
             chart.ShowDataLabels = dlg.ShowDataLabels;
             chart.AxisTitleX = dlg.AxisTitleX;
             chart.AxisTitleY = dlg.AxisTitleY;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
                 chart.FromRow = r1;
                 chart.FromCol = Math.Min(Limits.MaxCols - 1, c2 + 1);
                 if (chart.FromCol <= c2) chart.FromCol = c1;
@@ -1256,7 +1261,7 @@ namespace CalcRapido
             SheetChart chart = _grid.SelectedChart;
             if (chart == null) return;
             using (ChartInsertDialog dlg = new ChartInsertDialog(chart.Title, chart.Kind,
-                chart.ShowLegend, chart.ShowAxes, chart.Stacked, chart.ShowDataLabels, chart.AxisTitleX, chart.AxisTitleY, chart.ShowGridlines))
+                chart.ShowLegend, chart.ShowAxes, chart.Stacked, chart.ShowDataLabels, chart.AxisTitleX, chart.AxisTitleY, chart.ShowGridlines, chart.SecondaryAxis))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 PushUndo();
@@ -1267,6 +1272,7 @@ namespace CalcRapido
             chart.AxisTitleX = dlg.AxisTitleX;
             chart.AxisTitleY = dlg.AxisTitleY;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
                 chart.Title = dlg.ChartTitle;
                 chart.ShowLegend = dlg.ShowLegend;
                 chart.ShowAxes = dlg.ShowAxes;
@@ -1277,11 +1283,15 @@ namespace CalcRapido
                 chart.AxisTitleX = dlg.AxisTitleX;
                 chart.AxisTitleY = dlg.AxisTitleY;
                 chart.ShowGridlines = dlg.ShowGridlines;
+                chart.SecondaryAxis = dlg.SecondaryAxis;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
             chart.ShowDataLabels = dlg.ShowDataLabels;
             chart.AxisTitleX = dlg.AxisTitleX;
             chart.AxisTitleY = dlg.AxisTitleY;
             chart.ShowGridlines = dlg.ShowGridlines;
+            chart.SecondaryAxis = dlg.SecondaryAxis;
                 chart.Dirty = true;
                 _workbook.ActiveSheet.ChartsDirty = true;
                 _dirty = true;

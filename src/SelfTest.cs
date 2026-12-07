@@ -2287,6 +2287,7 @@ namespace CalcRapido
             Check("xml grafico: eje X", "si", xml.Contains("Meses") ? "si" : "no");
             Check("xml grafico: eje Y", "si", xml.Contains("Total") ? "si" : "no");
             Check("xml grafico: paleta", "si", xml.Contains("010203") ? "si" : "no");
+            SheetChart two = new SheetChart();             two.Kind = ChartKind.Column;             two.SecondaryAxis = true;             two.Series.Add(new ChartSeries { Name = "A", ValuesFormula = "Hoja!$B$1:$B$3" });             two.Series.Add(new ChartSeries { Name = "B", ValuesFormula = "Hoja!$C$1:$C$3" });             string secondaryXml = ChartWriter.ChartXml(two).ToString();             Check("xml grafico: eje secundario", "si", secondaryXml.Contains("300") ? "si" : "no");             Check("xml grafico: dos grupos", "si", secondaryXml.Split(new string[] { "Chart>" }, StringSplitOptions.None).Length > 2 ? "si" : "no");
         }
 
         /// <summary>El catalogo de ayuda lista todas las funciones.</summary>
