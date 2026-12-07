@@ -39,7 +39,7 @@ namespace CalcRapido
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(820, 560);
+            ClientSize = new Size(860, 620);
             BackColor = Color.White;
             Font = new Font("Segoe UI", 9f);
 
@@ -55,7 +55,7 @@ namespace CalcRapido
             _scope.SelectedIndexChanged += delegate { UpdateEnabled(); InvalidatePreview(); };
 
             _sheets = new CheckedListBox();
-            _sheets.SetBounds(120, 75, 260, 96);
+            _sheets.SetBounds(120, 75, 280, 100);
             _sheets.CheckOnClick = true;
             for (int i = 0; i < _all.Length; i++) _sheets.Items.Add(_all[i].Name);
             if (_activeIndex >= 0 && _activeIndex < _sheets.Items.Count) _sheets.SetItemChecked(_activeIndex, true);
@@ -63,29 +63,29 @@ namespace CalcRapido
             Controls.Add(_sheets);
 
             AddLabel("Margen (cm)", 14, 184);
-            _left = AddNumber(120, 181); _right = AddNumber(182, 181);
-            _top = AddNumber(244, 181); _bottom = AddNumber(306, 181);
-            Label l1 = new Label(); l1.Text = "Izq."; l1.SetBounds(120, 205, 40, 16); Controls.Add(l1);
-            Label l2 = new Label(); l2.Text = "Der."; l2.SetBounds(182, 205, 40, 16); Controls.Add(l2);
-            Label l3 = new Label(); l3.Text = "Sup."; l3.SetBounds(244, 205, 40, 16); Controls.Add(l3);
-            Label l4 = new Label(); l4.Text = "Inf."; l4.SetBounds(306, 205, 40, 16); Controls.Add(l4);
+            _left = AddNumber(120, 187); _right = AddNumber(182, 187);
+            _top = AddNumber(244, 187); _bottom = AddNumber(306, 187);
+            Label l1 = new Label(); l1.Text = "Izq."; l1.SetBounds(120, 211, 40, 16); Controls.Add(l1);
+            Label l2 = new Label(); l2.Text = "Der."; l2.SetBounds(182, 211, 40, 16); Controls.Add(l2);
+            Label l3 = new Label(); l3.Text = "Sup."; l3.SetBounds(244, 211, 40, 16); Controls.Add(l3);
+            Label l4 = new Label(); l4.Text = "Inf."; l4.SetBounds(306, 211, 40, 16); Controls.Add(l4);
 
             AddLabel("Ajuste", 14, 228);
-            _scale = AddCombo(120, 225, new string[] { "Tamaño real", "Ajustar a una página", "Ajustar al ancho" }, 300);
+            _scale = AddCombo(120, 231, new string[] { "Tamaño real", "Ajustar a una página", "Ajustar al ancho" }, 260);
             _scale.SelectedIndexChanged += delegate { InvalidatePreview(); };
 
-            _orientation = AddCombo(430, 225, new string[] { "Vertical", "Horizontal" }, 120);
-            _size = AddCombo(560, 225, new string[] { "A4", "Carta" }, 110);
-            Label lo = new Label(); lo.Text = "Orient."; lo.SetBounds(430, 248, 45, 16); Controls.Add(lo);
-            Label ls = new Label(); ls.Text = "Tamaño"; ls.SetBounds(560, 248, 55, 16); Controls.Add(ls);
+            _orientation = AddCombo(400, 231, new string[] { "Vertical", "Horizontal" }, 120);
+            _size = AddCombo(540, 231, new string[] { "A4", "Carta" }, 110);
+            Label lo = new Label(); lo.Text = "Orient."; lo.SetBounds(400, 257, 45, 16); Controls.Add(lo);
+            Label ls = new Label(); ls.Text = "Tamaño"; ls.SetBounds(540, 257, 55, 16); Controls.Add(ls);
             _orientation.SelectedIndexChanged += delegate { InvalidatePreview(); };
             _size.SelectedIndexChanged += delegate { InvalidatePreview(); };
 
-            _grid = AddCheck("Cuadrícula", 14, 262);
-            _headerRow = AddCheck("Repetir fila de encabezado", 14, 288);
-            _headerCol = AddCheck("Repetir columna de encabezado", 14, 314);
-            _centerH = AddCheck("Centrar horizontalmente", 14, 340);
-            _centerV = AddCheck("Centrar verticalmente", 14, 366);
+            _grid = AddCheck("Cuadrícula", 14, 290);
+            _headerRow = AddCheck("Repetir fila de encabezado", 14, 318);
+            _headerCol = AddCheck("Repetir columna de encabezado", 14, 346);
+            _centerH = AddCheck("Centrar horizontalmente", 14, 374);
+            _centerV = AddCheck("Centrar verticalmente", 14, 402);
             _headerRow.Checked = true;
             _grid.Checked = true;
             foreach (CheckBox box in new CheckBox[] { _grid, _headerRow, _headerCol, _centerH, _centerV })
@@ -93,17 +93,17 @@ namespace CalcRapido
 
             GroupBox previewBox = new GroupBox();
             previewBox.Text = "Vista previa";
-            previewBox.SetBounds(392, 44, 412, 500);
+            previewBox.SetBounds(400, 44, 440, 520);
             Controls.Add(previewBox);
             _preview = new PictureBox();
-            _preview.SetBounds(10, 20, 392, 470);
+            _preview.SetBounds(10, 20, 420, 490);
             _preview.BackColor = Color.FromArgb(232, 232, 232);
             _preview.Paint += delegate(object sender, PaintEventArgs e) { DrawPreview(e.Graphics); };
             previewBox.Controls.Add(_preview);
 
             Button ok = new Button();
             ok.Text = "Crear PDF";
-            ok.SetBounds(620, 552, 90, 30);
+            ok.SetBounds(660, 570, 90, 30);
             ok.DialogResult = DialogResult.OK;
             ok.Click += delegate
             {
@@ -132,7 +132,7 @@ namespace CalcRapido
             Controls.Add(ok);
             Button cancel = new Button();
             cancel.Text = "Cancelar";
-            cancel.SetBounds(716, 552, 90, 30);
+            cancel.SetBounds(756, 570, 90, 30);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
             AcceptButton = ok;
