@@ -4168,8 +4168,7 @@ namespace CalcRapido
                         rowOpen = true;
                     }
                     Cell cell = cellEntry.Cell;
-                    XElement c = BuildCell(col, row, cell, styles, date1904, strings);
-                    if (c != null) c.WriteTo(writer);
+                    WriteCell(writer, col, row, cell, styles, strings);
                 }
                 if (rowOpen) writer.WriteEndElement();
                 writer.WriteEndElement();
@@ -4517,6 +4516,100 @@ namespace CalcRapido
                 else sb.Append('\uFFFD');
             }
             return sb.ToString();
+        }
+
+        private static void WriteCell(XmlWriter writer, int col, int row, Cell cell, IStyleIndexer styles,
+                                       SharedStringsWriter strings)
+        {
+            if (cell == null) return;
+            int styleIndex = styles.IndexFor(cell);
+            bool hasValue = cell.IsFormula || cell.Value.Kind != ValueKind.Empty;
+            if (!hasValue && styleIndex == 0 && string.IsNullOrEmpty(cell.Hyperlink)) return;
+            writer.WriteStartElement("c", Ns.NamespaceName);
+            writer.WriteAttributeString("r", AddressUtil.CellName(row, col));
+            if (styleIndex > 0) writer.WriteAttributeString("s", styleIndex.ToString(CultureInfo.InvariantCulture));
+            if (cell.IsFormula)
+            {
+                if (cell.Value.Kind == ValueKind.Text) writer.WriteAttributeString("t", "str");
+                else if (cell.Value.Kind == ValueKind.Bool) writer.WriteAttributeString("t", "b");
+                else if (cell.Value.Kind == ValueKind.Error) writer.WriteAttributeString("t", "e");
+                string formula = null;
+                if (!cell.FormulaDirty && !string.IsNullOrEmpty(cell.SourceFormulaText)) formula = cell.SourceFormulaText;
+                if (string.IsNullOrEmpty(formula)) formula = FormulaExport.ToExcel(cell.Formula);
+                if (formula.StartsWith("=", StringComparison.Ordinal)) formula = formula.Substring(1);
+                writer.WriteStartElement("f", Ns.NamespaceName);
+                if (!cell.FormulaDirty)
+                {
+                    if (!string.IsNullOrEmpty(cell.SourceFormulaType)) writer.WriteAttributeString("t", cell.SourceFormulaType);
+                    if (!string.IsNullOrEmpty(cell.SourceFormulaRef)) writer.WriteAttributeString("ref", cell.SourceFormulaRef);
+                    if (cell.SourceFormulaAca) writer.WriteAttributeString("aca", "1");
+                    if (cell.SourceFormulaBx) writer.WriteAttributeString("bx", "1");
+                }
+                writer.WriteString(formula);
+                writer.WriteEndElement();
+                WriteCachedValue(writer, cell.Value);
+            }
+            else
+            {
+                switch (cell.Value.Kind)
+                {
+                    case ValueKind.Text:
+                        writer.WriteAttributeString("t", "inlineStr");
+                        writer.WriteStartElement("is", Ns.NamespaceName);
+                        writer.WriteStartElement("t", Ns.NamespaceName);
+                        writer.WriteAttributeString("xml", "space", null, "preserve");
+                        writer.WriteString(XmlSafe(cell.Value.Text));
+                        writer.WriteEndElement();
+                        writer.WriteEndElement();
+                        break;
+                    case ValueKind.Number:
+                        writer.WriteStartElement("v", Ns.NamespaceName);
+                        writer.WriteString(cell.Value.Number.ToString("G17", CultureInfo.InvariantCulture));
+                        writer.WriteEndElement();
+                        break;
+                    case ValueKind.Bool:
+                        writer.WriteAttributeString("t", "b");
+                        writer.WriteStartElement("v", Ns.NamespaceName);
+                        writer.WriteString(cell.Value.Bool ? "1" : "0");
+                        writer.WriteEndElement();
+                        break;
+                    case ValueKind.Error:
+                        writer.WriteAttributeString("t", "e");
+                        writer.WriteStartElement("v", Ns.NamespaceName);
+                        writer.WriteString(ToEnglishError(cell.Value.Error));
+                        writer.WriteEndElement();
+                        break;
+                }
+            }
+            writer.WriteEndElement();
+        }
+
+        private static void WriteCachedValue(XmlWriter writer, CellValue value)
+        {
+            if (value.Kind == ValueKind.Number)
+            {
+                writer.WriteStartElement("v", Ns.NamespaceName);
+                writer.WriteString(value.Number.ToString("G17", CultureInfo.InvariantCulture));
+                writer.WriteEndElement();
+            }
+            else if (value.Kind == ValueKind.Text)
+            {
+                writer.WriteStartElement("v", Ns.NamespaceName);
+                writer.WriteString(XmlSafe(value.Text));
+                writer.WriteEndElement();
+            }
+            else if (value.Kind == ValueKind.Bool)
+            {
+                writer.WriteStartElement("v", Ns.NamespaceName);
+                writer.WriteString(value.Bool ? "1" : "0");
+                writer.WriteEndElement();
+            }
+            else if (value.Kind == ValueKind.Error)
+            {
+                writer.WriteStartElement("v", Ns.NamespaceName);
+                writer.WriteString(ToEnglishError(value.Error));
+                writer.WriteEndElement();
+            }
         }
 
         private static void AddCachedValue(XElement cEl, CellValue v)

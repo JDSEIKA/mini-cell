@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.135**
+> **Mini Excel Beta 0.0.136**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.136
+
+- **Guardado más rápido:** las celdas se escriben directamente con `XmlWriter` en la hoja por flujo, sin crear un `XElement` por celda. En el libro de 1.000.000 de celdas, guardar pasa de 2,69 s a **2,11 s** (−21 %) y el archivo queda igual (4.709 KB).
 ## Novedades de la Beta 0.0.135
 
 - **Tabla de cadenas compartidas: evaluada y descartada.** Se implementó y se midió con el libro de 1.000.000 de celdas (200.000 textos repetidos): el archivo pasó de 4.709 a 4.776 KB. La compresión deflate ya deduplica el texto repetido, así que la tabla solo añadía índices. El código queda desactivado y documentado para poder activarlo por hoja si algún caso lo justifica.
