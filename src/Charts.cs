@@ -194,6 +194,9 @@ namespace CalcRapido
         public bool ShowLegend = true;
         public bool LegendTop;
         public bool ShowAxes = true;
+        public string AxisTitleX = "";
+        public string AxisTitleY = "";
+        public bool ShowDataLabels;
         public bool Stacked;
         public bool PlotVisibleOnly = true;
         public bool OfPie;
@@ -854,6 +857,9 @@ namespace CalcRapido
         public string ChartTitle = "Gráfico";
         public bool ShowLegend = true;
         public bool ShowAxes = true;
+        public string AxisTitleX = "";
+        public string AxisTitleY = "";
+        public bool ShowDataLabels;
         public bool Stacked;
         public bool LegendTop;
         public int PaletteIndex;
@@ -864,12 +870,15 @@ namespace CalcRapido
         private readonly CheckBox _stacked;
         private readonly CheckBox _legendTop;
         private readonly ComboBox _palette;
+        private readonly CheckBox _labels;
+        private readonly TextBox _axisX;
+        private readonly TextBox _axisY;
 
         public ChartInsertDialog(string defaultTitle)
             : this(defaultTitle, ChartKind.Column, true, true, false) { }
 
         public ChartInsertDialog(string defaultTitle, ChartKind kind, bool legend, bool axes,
-                                 bool stacked = false)
+                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "")
         {
             Text = "Insertar gráfico";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -877,7 +886,7 @@ namespace CalcRapido
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(390, 262);
+            ClientSize = new Size(390, 380);
             Font = new Font("Segoe UI", 9f);
 
             Label lt = new Label(); lt.Text = "Tipo:"; lt.SetBounds(14, 18, 70, 20); Controls.Add(lt);
@@ -918,7 +927,14 @@ namespace CalcRapido
             _palette.Items.Add("Verde"); _palette.Items.Add("Cálido"); _palette.Items.Add("Monocromo");
             _palette.SelectedIndex = 0; _palette.SetBounds(90, 163, 270, 24); Controls.Add(_palette);
 
-            Button ok = new Button(); ok.Text = "Insertar"; ok.SetBounds(180, 205, 90, 30);
+            _labels = new CheckBox(); _labels.Text = "Etiquetas de datos";
+            _labels.SetBounds(90, 196, 160, 22); _labels.Checked = showLabels; Controls.Add(_labels);
+            Label ax = new Label(); ax.Text = "Título eje X:"; ax.SetBounds(14, 228, 70, 20); Controls.Add(ax);
+            _axisX = new TextBox(); _axisX.SetBounds(90, 225, 270, 24); _axisX.Text = axisX ?? ""; Controls.Add(_axisX);
+            Label ay = new Label(); ay.Text = "Título eje Y:"; ay.SetBounds(14, 260, 70, 20); Controls.Add(ay);
+            _axisY = new TextBox(); _axisY.SetBounds(90, 257, 270, 24); _axisY.Text = axisY ?? ""; Controls.Add(_axisY);
+
+            Button ok = new Button(); ok.Text = "Insertar"; ok.SetBounds(180, 320, 90, 30);
             ok.Click += delegate
             {
                 Kind = _type.SelectedIndex == 1 ? ChartKind.Bar :
@@ -1078,6 +1094,25 @@ namespace CalcRapido
                 RectangleF plot = new RectangleF(bounds.X + pad, plotTop,
                     Math.Max(1, bounds.Width - pad * 2),
                     Math.Max(1, bounds.Height - pad * 2 - titleH - legendH));
+
+                using (Font af = new Font("Segoe UI", Math.Max(6f, 8f * scale)))
+                using (SolidBrush ab = new SolidBrush(Color.FromArgb(80, 80, 80)))
+                {
+                    if (!string.IsNullOrEmpty(chart.AxisTitleX))
+                        g.DrawString(chart.AxisTitleX, af, ab,
+                            new RectangleF(plot.Left, bounds.Bottom - 12 * scale, plot.Width, 11 * scale),
+                            new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
+                    if (!string.IsNullOrEmpty(chart.AxisTitleY))
+                    {
+                        GraphicsState axisState = g.Save();
+                        g.TranslateTransform(bounds.Left + 8 * scale, plot.Top + plot.Height / 2);
+                        g.RotateTransform(-90);
+                        g.DrawString(chart.AxisTitleY, af, ab,
+                            new RectangleF(-plot.Height / 2, 0, plot.Height, 11 * scale),
+                            new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
+                        g.Restore(axisState);
+                    }
+                }
 
                 using (Font tf = new Font("Segoe UI", Math.Max(7f, 10f * scale), FontStyle.Bold))
                 using (SolidBrush tb = new SolidBrush(Color.FromArgb(35, 35, 35)))
@@ -1328,6 +1363,12 @@ namespace CalcRapido
                                     float yy = v >= 0 ? area.Bottom - h : area.Bottom;
                                     using (SolidBrush b = new SolidBrush(SeriesColor(chart, s)))
                                         g.FillRectangle(b, xx, yy, Math.Max(1, bw - 1), h);
+                                    if (chart.ShowDataLabels && n <= 20)
+                                    {
+                                        string label = NumberFormatter.FormatGeneral(v);
+                                        SizeF size = g.MeasureString(label, lf);
+                                        g.DrawString(label, lf, lb, xx + (bw - size.Width) / 2, yy - size.Height);
+                                    }
                                 }
                             }
                         }
