@@ -1,9 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.131**
+> **Mini Excel Beta 0.0.132**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.132
+
+- **Seguridad de apertura:** el presupuesto del ZIP baja a 128 MB por parte y 384 MB en total, y cualquier parte de más de 16 MB debe comprimir como máximo 200:1. Eso sigue admitiendo libros de un millón de filas y corta los archivos preparados para agotar memoria.
+- **Caché de fuentes:** se contabiliza el tamaño de las fuentes cargadas y se libera al terminar la exportación si supera 32 MB, así un PDF con chino no deja 20 MB retenidos toda la sesión.
+- **Limpieza interna:** `RowHeightFor` ya no arrastra parámetros muertos y la caché de fuentes está sincronizada.
 ## Novedades de la Beta 0.0.131
 
 - **Estilos compartidos seguros:** escribir una fecha en una celda ya no cambia el formato de las demás celdas que comparten ese estilo (la auditoría lo detectó y se clona antes de mutar).

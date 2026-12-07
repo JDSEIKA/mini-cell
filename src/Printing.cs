@@ -329,7 +329,7 @@ namespace CalcRapido
                     while (row <= r2)
                     {
                         if (sheet.HiddenRows.Contains(row)) { row++; continue; }
-                        float h = RowHeightFor(sheet, row, startCol, endCol, scale, pageW);
+                        float h = RowHeightFor(sheet, row, scale);
                         if (row > startRow && height + h > pageH) break;
                         height += h;
                         row++;
@@ -351,7 +351,7 @@ namespace CalcRapido
         }
 
         /// <summary>Alto necesario de la fila, ampliando si hay texto ajustado.</summary>
-        private float RowHeightFor(Sheet sheet, int row, int startCol, int endCol, float scale, float pageWidth)
+        private static float RowHeightFor(Sheet sheet, int row, float scale)
         {
             // Se respeta el alto de la fila de la hoja: ampliarla por el texto
             // rompía la paginación y dejaba huecos enormes.
@@ -468,7 +468,7 @@ namespace CalcRapido
                 {
                     if (page.Sheet.HiddenRows.Contains(r)) continue;
                     rows.Add(r);
-                    rowH.Add(RowHeightFor(page.Sheet, r, page.Col1, page.Col2, scale, area.Width));
+                    rowH.Add(RowHeightFor(page.Sheet, r, scale));
                 }
 
                 float offsetX = 0;

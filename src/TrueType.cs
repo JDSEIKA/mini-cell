@@ -389,6 +389,8 @@ namespace CalcRapido
     internal static class UnicodeFonts
     {
         private static readonly Dictionary<string, TrueTypeFace> Cache = new Dictionary<string, TrueTypeFace>();
+        private static readonly object CacheLock = new object();
+        private static long _cachedBytes;
 
         public static TrueTypeFace Pick(int code, bool bold)
         {
@@ -420,14 +422,34 @@ namespace CalcRapido
             return File.Exists(path) ? path : null;
         }
 
+        /// <summary>Libera la caché si supera el presupuesto indicado.</summary>
+        public static void Trim(long maxBytes)
+        {
+            lock (CacheLock)
+            {
+                if (_cachedBytes <= maxBytes) return;
+                Cache.Clear();
+                _cachedBytes = 0;
+            }
+        }
+
+        public static long CachedBytes { get { lock (CacheLock) return _cachedBytes; } }
+
         public static TrueTypeFace Load(string path, bool bold)
         {
             string key = path + "|" + bold;
-            TrueTypeFace face;
-            if (Cache.TryGetValue(key, out face)) return face;
-            face = TrueTypeFace.Load(path, bold);
-            Cache[key] = face;
-            return face;
+            lock (CacheLock)
+            {
+                TrueTypeFace cached;
+                if (Cache.TryGetValue(key, out cached)) return cached;
+                TrueTypeFace face = TrueTypeFace.Load(path, bold);
+                if (face != null)
+                {
+                    Cache[key] = face;
+                    _cachedBytes += face.Data == null ? 0 : face.Data.Length;
+                }
+                return face;
+            }
         }
     }
 }

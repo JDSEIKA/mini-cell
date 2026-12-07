@@ -58,7 +58,9 @@ namespace CalcRapido
             doc.Save(path);
             LastUnsupportedCharacters = doc.UnsupportedCharacters;
             LastSkippedGraphics = _skippedGraphics;
+            UnicodeFonts.Trim(32L * 1024 * 1024);
             LastSkippedGraphics = _skippedGraphics;
+            UnicodeFonts.Trim(32L * 1024 * 1024);
             return pages;
         }
 

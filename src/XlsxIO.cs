@@ -17,8 +17,8 @@ namespace CalcRapido
         private static readonly XNamespace Rns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         private static readonly XNamespace PkgRel = "http://schemas.openxmlformats.org/package/2006/relationships";
         private const long MaxFileBytes = 120L * 1024 * 1024;
-        private const long MaxEntryBytes = 192L * 1024 * 1024;
-        private const long MaxTotalUncompressedBytes = 512L * 1024 * 1024;
+        private const long MaxEntryBytes = 128L * 1024 * 1024;
+        private const long MaxTotalUncompressedBytes = 384L * 1024 * 1024;
         private const long MaxCompressionRatio = 500;
         private const long MaxImageBytes = 20L * 1024 * 1024;
         private const long MaxImagePixels = 25000000;
