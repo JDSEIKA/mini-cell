@@ -2318,6 +2318,39 @@ namespace CalcRapido
             }
         }
 
+        private void ShowPasteSpecialMenu()
+        {
+            ContextMenuStrip menu = UiFactory.CreateMenu();
+            menu.Items.Add(UiFactory.Item("Solo valores", delegate { _grid.PasteSpecial(true, false); }));
+            menu.Items.Add(UiFactory.Item("Solo formatos", delegate { _grid.PasteSpecial(false, true); }));
+            menu.Show(Cursor.Position);
+        }
+
+        private void ApplyShortcutNumberFormat(int kind)
+        {
+            _grid.ApplyStyle(delegate(CellStyle st)
+            {
+                switch (kind)
+                {
+                    case 1: st.SetFormat(NumberFormatKind.Number); st.SetDecimalsValue(2); break;
+                    case 2: st.SetFormat(NumberFormatKind.Time); break;
+                    case 3: st.SetFormat(NumberFormatKind.Date); break;
+                    case 4: st.SetFormat(NumberFormatKind.Currency); st.SetDecimalsValue(2); break;
+                    case 5: st.SetFormat(NumberFormatKind.Percent); st.SetDecimalsValue(0); break;
+                    case 6: st.SetFormat(NumberFormatKind.Custom); st.SetCustomFormat("0.00E+00"); break;
+                    default: st.SetFormat(NumberFormatKind.General); break;
+                }
+            });
+        }
+
+        private void ApplyShortcutBorders(bool all)
+        {
+            _grid.ApplyStyle(delegate(CellStyle st)
+            {
+                st.SetBorders(all ? BorderFlags.All : BorderFlags.None);
+            });
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             Keys key = keyData & Keys.KeyCode;
@@ -2326,6 +2359,56 @@ namespace CalcRapido
             bool alt = (keyData & Keys.Alt) != 0;
             bool textEditing = _formulaBox.Focused || _nameBox.Focused || _grid.IsEditing;
 
+            if (ctrl && alt && key == Keys.P)
+            {
+                Execute("exportpdf");
+                return true;
+            }
+            if (ctrl && alt && key == Keys.V)
+            {
+                ShowPasteSpecialMenu();
+                return true;
+            }
+            if (ctrl && !alt && !shift && key == Keys.Oemtilde)
+            {
+                Execute("showformulas");
+                return true;
+            }
+            if (ctrl && !alt && key == Keys.OemQuotes)
+            {
+                _grid.CopyFromAbove(shift);
+                return true;
+            }
+            if (ctrl && alt && (key == Keys.OemMinus || key == Keys.Subtract))
+            {
+                _grid.DeleteRow();
+                return true;
+            }
+            if (shift && key == Keys.F11 && !textEditing)
+            {
+                AddSheet();
+                return true;
+            }
+            if (key == Keys.F11 && !textEditing)
+            {
+                InsertChart();
+                return true;
+            }
+            if (alt && key == Keys.F1)
+            {
+                InsertChart();
+                return true;
+            }
+            if (ctrl && key == Keys.W && !textEditing)
+            {
+                Close();
+                return true;
+            }
+            if (ctrl && (key == Keys.F9) && (alt || shift))
+            {
+                Execute("recalc");
+                return true;
+            }
             if (alt && (key == Keys.Oemplus || key == Keys.Add))
             {
                 Execute("autosum");
@@ -2392,24 +2475,59 @@ namespace CalcRapido
                         break;
                     case Keys.OemMinus:
                     case Keys.Subtract:
-                        if (shift) { _grid.DeleteRow(); return true; }
+                        if (shift) { ApplyShortcutBorders(false); return true; }
+                        break;
+                    case Keys.OemPeriod:
+                        if (shift) { Execute("fontgrow"); return true; }
+                        break;
+                    case Keys.Oemcomma:
+                        if (shift) { Execute("fontshrink"); return true; }
+                        break;
+                    case Keys.Oemtilde:
+                        if (shift) { ApplyShortcutNumberFormat(0); return true; }
                         break;
                     case Keys.B: Execute("bold"); return true;
                     case Keys.I: Execute("italic"); return true;
                     case Keys.U: Execute("underline"); return true;
-                    case Keys.P: ShowPrintDialog(); return true;
+                    case Keys.P:
+                        if (shift) { ShowFormatCells(); return true; }
+                        ShowPrintDialog(); return true;
                     case Keys.C: Execute("copy"); return true;
                     case Keys.X: Execute("cut"); return true;
                     case Keys.V: Execute("paste"); return true;
-                    case Keys.F: ShowFind(); return true;
+                    case Keys.F:
+                        if (shift) { ShowFormatCells(); return true; }
+                        ShowFind(); return true;
                     case Keys.H: ShowFind(); return true;
                     case Keys.G:
                         _nameBox.Focus();
                         _nameBox.SelectAll();
                         return true;
                     case Keys.D1:
+                        if (shift) { ApplyShortcutNumberFormat(1); return true; }
                         ShowFormatCells();
                         return true;
+                    case Keys.D2:
+                        if (shift) { ApplyShortcutNumberFormat(2); return true; }
+                        break;
+                    case Keys.D3:
+                        if (shift) { ApplyShortcutNumberFormat(3); return true; }
+                        break;
+                    case Keys.D4:
+                        if (shift) { ApplyShortcutNumberFormat(4); return true; }
+                        break;
+                    case Keys.D5:
+                        if (shift) { ApplyShortcutNumberFormat(5); return true; }
+                        break;
+                    case Keys.D6:
+                        if (shift) { ApplyShortcutNumberFormat(6); return true; }
+                        break;
+                    case Keys.D7:
+                        if (shift) { ApplyShortcutBorders(true); return true; }
+                        break;
+                    case Keys.D8:
+                        if (shift) { _grid.SelectCurrentRegion(); return true; }
+                        break;
                 }
             }
             return base.ProcessCmdKey(ref msg, keyData);

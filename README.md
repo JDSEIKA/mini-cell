@@ -1,8 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.140**
+> **Mini Excel Beta 0.0.141**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.141
+
+- Atajos de Excel añadidos: mostrar fórmulas, copiar fórmula/valor de arriba, formatos rápidos, bordes, tamaño de fuente, región actual, selección completa, pegado especial, gráfico, nueva hoja y cierre.
+- `Ctrl+Shift+P` vuelve a Formato de celdas; la exportación a PDF pasa a `Ctrl+Alt+P`.
+- `Ctrl+Shift+-` queda para quitar bordes; eliminar fila pasa a `Ctrl+Alt+-`.
 
 ## Novedades de la Beta 0.0.140
 
@@ -530,7 +536,26 @@ Excel, LibreOffice ni bibliotecas externas.
 | Rehacer | `Ctrl+Y` o `Ctrl+Shift+Z` |
 | Ocultar/mostrar columnas | `Ctrl+0` / `Ctrl+Shift+0` |
 | Ocultar/mostrar filas | `Ctrl+9` / `Ctrl+Shift+9` |
-| Insertar/eliminar filas | `Ctrl+Shift++` / `Ctrl+-` |
+| Mostrar/ocultar fórmulas | ``Ctrl+` `` |
+| Copiar fórmula de arriba | `Ctrl+'` |
+| Copiar valor de arriba | `Ctrl+Shift+"` |
+| Pegado especial | `Ctrl+Alt+V` |
+| Formato de celdas (Fuente) | `Ctrl+Shift+F` o `Ctrl+Shift+P` |
+| Formatos rápidos | `Ctrl+Shift+1` a `6` |
+| Moneda / porcentaje / fecha / hora / número / científico | `Ctrl+Shift+$`, `%`, `#`, `@`, `!`, `^` |
+| Formato general | `Ctrl+Shift+~` |
+| Bordes / sin bordes | `Ctrl+Shift+&` / `Ctrl+Shift+_` |
+| Fuente más grande / más pequeña | `Ctrl+Shift+>` / `<` |
+| Insertar gráfico | `F11` o `Alt+F1` |
+| Nueva hoja | `Shift+F11` |
+| Cerrar libro | `Ctrl+W` |
+| Seleccionar toda la hoja usada | `Ctrl+Shift+Espacio` |
+| Seleccionar región actual | `Ctrl+Shift+8` |
+| Recalcular todo | `Ctrl+Alt+F9` |
+| Exportar a PDF | `Ctrl+Alt+P` |
+| Insertar fila / eliminar fila | `Ctrl+Shift++` / `Ctrl+Alt+-` |
+
+`Ctrl+Shift+P` queda reservado para **Formato de celdas**, como en Excel. La exportación a PDF se movió a `Ctrl+Alt+P`.
 
 **Autosuma** no vuelve a sumar las operaciones de bloques anteriores: si encuentra un subtotal
 previo (`SUMA`, `SUM`, `SUBTOTAL`), lo incluye como saldo de partida y se detiene ahí. Si hay una

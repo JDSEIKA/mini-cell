@@ -1001,6 +1001,46 @@ namespace CalcRapido
             MoveActive(dRow, dCol, false, true);
         }
 
+        /// <summary>Selecciona el área usada completa (Ctrl+Mayús+Espacio).</summary>
+        public void SelectAllCells()
+        {
+            if (Sheet == null) return;
+            SelectRange(0, 0, Math.Max(0, Sheet.UsedMaxRow), Math.Max(0, Sheet.UsedMaxCol));
+        }
+
+        /// <summary>Selecciona la región contigua actual (Ctrl+Mayús+8).</summary>
+        public void SelectCurrentRegion()
+        {
+            if (Sheet == null) return;
+            int top, left, bottom, right;
+            FindCurrentRegion(out top, out left, out bottom, out right);
+            SelectRange(top, left, bottom, right);
+        }
+
+        /// <summary>Copia el valor o la fórmula de la celda superior (Ctrl+' / Ctrl+Mayús+").</summary>
+        public void CopyFromAbove(bool valuesOnly)
+        {
+            if (!EnsureWritable() || Sheet == null || _activeRow <= 0) return;
+            Cell source = Sheet.GetCell(_activeRow - 1, _activeCol);
+            if (source == null || source.Value.Kind == ValueKind.Empty)
+            {
+                Sheet.SetInput(_activeRow, _activeCol, "");
+                return;
+            }
+            if (!valuesOnly && source.IsFormula)
+            {
+                string formula = FormulaEngine.TranslateFormula(source.Raw, 1, 0);
+                Sheet.SetInput(_activeRow, _activeCol, formula);
+                return;
+            }
+            CellValue value = source.Value;
+            if (value.Kind == ValueKind.Number) Sheet.SetNumber(_activeRow, _activeCol, value.Number);
+            else if (value.Kind == ValueKind.Text) Sheet.SetTextLiteral(_activeRow, _activeCol, value.Text);
+            else if (value.Kind == ValueKind.Bool) Sheet.SetInput(_activeRow, _activeCol, value.Bool ? "VERDADERO" : "FALSO");
+            else if (value.Kind == ValueKind.Error) Sheet.SetInput(_activeRow, _activeCol, value.Error);
+            else Sheet.SetInput(_activeRow, _activeCol, "");
+        }
+
         public void SelectRange(int r1, int c1, int r2, int c2)
         {
             if (Sheet == null) return;
@@ -1174,7 +1214,12 @@ namespace CalcRapido
                     else MoveActive(0, _colCount - 1 - _activeCol, shift, true);
                     e.Handled = true; break;
                 case Keys.Space:
-                    if (ctrl)
+                    if (ctrl && shift)
+                    {
+                        SelectAllCells();
+                        e.Handled = true;
+                    }
+                    else if (ctrl)
                     {
                         SelectRange(0, _activeCol, Math.Max(_activeRow, Sheet.UsedMaxRow), _activeCol);
                         e.Handled = true;
@@ -1182,6 +1227,13 @@ namespace CalcRapido
                     else if (shift)
                     {
                         SelectRange(_activeRow, 0, _activeRow, Math.Max(_activeCol, Sheet.UsedMaxCol));
+                        e.Handled = true;
+                    }
+                    break;
+                case Keys.D8:
+                    if (ctrl && shift)
+                    {
+                        SelectCurrentRegion();
                         e.Handled = true;
                     }
                     break;
