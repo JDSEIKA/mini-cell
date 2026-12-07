@@ -128,5 +128,52 @@ namespace CalcRapido
             if (sheet == null || sheet.Workbook == null) return CellValue.FromError(Errors.Ref);
             return CellValue.FromNumber(sheet.Workbook.Sheets.Count);
         }
+
+        public static CellValue FnSech(FunctionNode n, EvalContext ctx)
+        {
+            return Unary(n, ctx, delegate(double x) { double c = Math.Cosh(x); return c == 0 ? double.NaN : 1 / c; });
+        }
+        public static CellValue FnCsch(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            double x; CellValue err;
+            if (!Num(n, ctx, 0, out x, out err)) return err;
+            double s = Math.Sinh(x);
+            if (s == 0) return CellValue.FromError(Errors.Div0);
+            return CellValue.FromNumber(1 / s);
+        }
+        public static CellValue FnCoth(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            double x; CellValue err;
+            if (!Num(n, ctx, 0, out x, out err)) return err;
+            double t = Math.Tanh(x);
+            if (t == 0) return CellValue.FromError(Errors.Div0);
+            return CellValue.FromNumber(1 / t);
+        }
+        public static CellValue FnAsech(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            double x; CellValue err;
+            if (!Num(n, ctx, 0, out x, out err)) return err;
+            if (x <= 0 || x > 1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Log((1 + Math.Sqrt(1 - x * x)) / x));
+        }
+        public static CellValue FnAcsch(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            double x; CellValue err;
+            if (!Num(n, ctx, 0, out x, out err)) return err;
+            if (x == 0) return CellValue.FromError(Errors.Div0);
+            return CellValue.FromNumber(Math.Log(1 / x + Math.Sqrt(1 / (x * x) + 1)));
+        }
+        public static CellValue FnAcoth(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            double x; CellValue err;
+            if (!Num(n, ctx, 0, out x, out err)) return err;
+            if (Math.Abs(x) <= 1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(0.5 * Math.Log((x + 1) / (x - 1)));
     }
+}
 }

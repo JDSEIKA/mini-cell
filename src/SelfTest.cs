@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2237,6 +2237,32 @@ namespace CalcRapido
                 finally { try { if (File.Exists(titlePath)) File.Delete(titlePath); } catch { } }
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Numeros complejos y reciprocas hiperbolicas.</summary>
+        private static void TestComplex()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=IM.REAL(\"3+4i\")");
+            s.SetInput(1, 0, "=IM.ABS(\"3+4i\")");
+            s.SetInput(2, 0, "=IM.SUMA(\"1+i\";\"1-i\")");
+            s.SetInput(3, 0, "=IM.COCIENTE(\"1+i\";\"1-i\")");
+            s.SetInput(4, 0, "=IM.RAIZ2(\"-1\")");
+            s.SetInput(5, 0, "=IM.SENO(\"0\")");
+            s.SetInput(6, 0, "=SECH(0)");
+            s.SetInput(7, 0, "=COTH(1)");
+            s.SetInput(8, 0, "=ACSCH(1)");
+            wb.Recalculate();
+            Check("complejo real", "3", s.GetCell(0, 0).Value.ToDisplayString());
+            Check("complejo abs", "5", s.GetCell(1, 0).Value.ToDisplayString());
+            Check("complejo suma", "2", s.GetCell(2, 0).Value.ToDisplayString());
+            Check("complejo division", "i", s.GetCell(3, 0).Value.ToDisplayString());
+            Check("complejo raiz", "i", s.GetCell(4, 0).Value.ToDisplayString());
+            Check("complejo seno", "0", s.GetCell(5, 0).Value.ToDisplayString());
+            CheckClose("sech", 1, s.GetCell(6, 0).Value, 1e-9);
+            CheckClose("coth", 1.3130352855, s.GetCell(7, 0).Value, 1e-6);
+            CheckClose("acsch", 0.8813735870, s.GetCell(8, 0).Value, 1e-6);
         }
 
         private static void TestDiagnostics()
