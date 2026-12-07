@@ -23,6 +23,29 @@ namespace CalcRapido
             public int Height;
         }
 
+        /// <summary>Fuente Unicode embebida (Type0/CIDFontType2) con los glifos usados.</summary>
+        internal sealed class EmbeddedFont
+        {
+            public TrueTypeFace Face;
+            public readonly List<int> Used = new List<int>();
+            public readonly Dictionary<int, int> CodeOf = new Dictionary<int, int>();
+            public string Resource;
+            public string Tag;
+        }
+
+        private readonly List<EmbeddedFont> _fonts = new List<EmbeddedFont>();
+
+        private EmbeddedFont FontFor(TrueTypeFace face)
+        {
+            for (int i = 0; i < _fonts.Count; i++) if (_fonts[i].Face == face) return _fonts[i];
+            EmbeddedFont font = new EmbeddedFont();
+            font.Face = face;
+            font.Resource = "/FU" + (_fonts.Count + 1);
+            font.Tag = "MEX" + (_fonts.Count + 1).ToString("00");
+            _fonts.Add(font);
+            return font;
+        }
+
         private readonly List<Page> _pages = new List<Page>();
         private readonly List<ImageRef> _images = new List<ImageRef>();
         private Page _page;
@@ -68,12 +91,68 @@ namespace CalcRapido
                          int red, int green, int blue)
         {
             if (_page == null || string.IsNullOrEmpty(text)) return;
+            if (HasUnicode(text))
+            {
+                WriteUnicode(x, y, text, size, bold, red, green, blue);
+                return;
+            }
             string font = bold && italic ? "/F4" : bold ? "/F2" : italic ? "/F3" : "/F1";
             Write("BT " + font + " " + Num(size) + " Tf " +
                   Num(red / 255.0) + " " + Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " +
                   Num(x) + " " + Num(_page.Height - y - size * 0.8) + " Tm (");
             WriteText(text);
             Write(") Tj ET\n");
+        }
+
+        private static bool HasUnicode(string text)
+        {
+            for (int i = 0; i < text.Length; i++) if (text[i] > 255) return true;
+            return false;
+        }
+
+        private void WriteUnicode(double x, double y, string text, double size, bool bold,
+                                  int red, int green, int blue)
+        {
+            int i = 0;
+            while (i < text.Length)
+            {
+                TrueTypeFace face = UnicodeFonts.Pick(text[i], bold);
+                if (face == null || !face.AllowsEmbedding)
+                {
+                    string f = bold ? "/F2" : "/F1";
+                    UnsupportedCharacters++;
+                    Write("BT " + f + " " + Num(size) + " Tf " + Num(red / 255.0) + " " +
+                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " + Num(x) + " " +
+                        Num(_page.Height - y - size * 0.8) + " Tm (?) Tj ET\n");
+                    x += size * 0.5;
+                    i++;
+                    continue;
+                }
+                EmbeddedFont embedded = FontFor(face);
+                StringBuilder hex = new StringBuilder();
+                double advance = 0;
+                int j = i;
+                while (j < text.Length)
+                {
+                    TrueTypeFace next = UnicodeFonts.Pick(text[j], bold);
+                    if (next != face) break;
+                    int glyph = face.Glyph(text[j]);
+                    if (glyph == 0) glyph = face.Glyph(63);
+                    if (glyph != 0)
+                    {
+                        if (!embedded.CodeOf.ContainsKey(glyph)) { embedded.CodeOf[glyph] = text[j]; embedded.Used.Add(glyph); }
+                        advance += face.Advance(glyph);
+                        hex.Append(glyph.ToString("X4"));
+                    }
+                    j++;
+                }
+                if (hex.Length > 0)
+                    Write("BT " + embedded.Resource + " " + Num(size) + " Tf " + Num(red / 255.0) + " " +
+                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " + Num(x) + " " +
+                        Num(_page.Height - y - size * 0.8) + " Tm <" + hex + "> Tj ET\n");
+                x += advance * size / Math.Max(1, face.UnitsPerEm);
+                i = j;
+            }
         }
 
         public void Line(double x1, double y1, double x2, double y2, double width, int gray)
@@ -159,7 +238,9 @@ namespace CalcRapido
 
                 int firstPage = 8;
                 int firstImage = firstPage + _pages.Count * 2;
+                int firstFont = firstImage + _images.Count;
                 int objectCount = firstImage + _images.Count - 1;
+                if (_fonts.Count > 0) objectCount = firstFont + _fonts.Count * 5 - 1;
 
                 offsets.Add(output.Position);
                 put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
@@ -181,6 +262,9 @@ namespace CalcRapido
                 StringBuilder xobjects = new StringBuilder();
                 for (int i = 0; i < _images.Count; i++)
                     xobjects.Append("/Im").Append(i + 1).Append(' ').Append(firstImage + i).Append(" 0 R ");
+                StringBuilder embedded = new StringBuilder();
+                for (int i = 0; i < _fonts.Count; i++)
+                    embedded.Append("/FU").Append(i + 1).Append(' ').Append(firstFont + i * 5).Append(" 0 R ");
 
                 for (int i = 0; i < _pages.Count; i++)
                 {
@@ -190,8 +274,8 @@ namespace CalcRapido
                     offsets.Add(output.Position);
                     put(pageObj + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
                         Num(_pages[i].Width) + " " + Num(_pages[i].Height) +
-                        "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << " +
-                        xobjects + ">> >> /Contents " + contentObj + " 0 R >>\nendobj\n");
+                        "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R " + embedded +
+                        ">> /XObject << " + xobjects + ">> >> /Contents " + contentObj + " 0 R >>\nendobj\n");
                     offsets.Add(output.Position);
                     put(contentObj + " 0 obj\n<< /Length " + content.Length + " >>\nstream\n");
                     output.Write(content, 0, content.Length);
@@ -209,6 +293,53 @@ namespace CalcRapido
                     put("\nendstream\nendobj\n");
                 }
 
+                for (int i = 0; i < _fonts.Count; i++)
+                {
+                    EmbeddedFont ef = _fonts[i];
+                    int baseObj = firstFont + i * 5;
+                    int[] widths;
+                    int[] newToOld;
+                    byte[] subset = ef.Face.Subset(ef.Used, out widths, out newToOld);
+                    double unit = 1000.0 / ef.Face.UnitsPerEm;
+                    int ascent = (int)Math.Round(ef.Face.Ascent * unit);
+                    int descent = (int)Math.Round(ef.Face.Descent * unit);
+                    int xMin = (int)Math.Round(ef.Face.XMin * unit);
+                    int yMin = (int)Math.Round(ef.Face.YMin * unit);
+                    int xMax = (int)Math.Round(ef.Face.XMax * unit);
+                    int yMax = (int)Math.Round(ef.Face.YMax * unit);
+                    string name = "/" + ef.Tag + "+" + CleanName(ef.Face.Family);
+                    StringBuilder widthsArray = new StringBuilder("[");
+                    for (int gid = 0; gid < widths.Length; gid++)
+                    {
+                        int advance = (int)Math.Round(widths[gid] * unit);
+                        if (advance <= 0) continue;
+                        widthsArray.Append(' ').Append(gid).Append(" [").Append(advance).Append(']');
+                    }
+                    widthsArray.Append(" ]");
+                    offsets.Add(output.Position);
+                    put(baseObj + " 0 obj\n<< /Type /Font /Subtype /Type0 /BaseFont " + name +
+                        " /Encoding /Identity-H /DescendantFonts [" + (baseObj + 1) + " 0 R] /ToUnicode " +
+                        (baseObj + 4) + " 0 R >>\nendobj\n");
+                    offsets.Add(output.Position);
+                    put((baseObj + 1) + " 0 obj\n<< /Type /Font /Subtype /CIDFontType2 /BaseFont " + name +
+                        " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " +
+                        (baseObj + 2) + " 0 R /CIDToGIDMap /Identity /DW 1000 /W " + widthsArray + " >>\nendobj\n");
+                    offsets.Add(output.Position);
+                    put((baseObj + 2) + " 0 obj\n<< /Type /FontDescriptor /FontName " + name +
+                        " /Flags 4 /FontBBox [" + xMin + " " + yMin + " " + xMax + " " + yMax +
+                        "] /ItalicAngle 0 /Ascent " + ascent + " /Descent " + descent +
+                        " /CapHeight " + ascent + " /StemV 80 /FontFile2 " + (baseObj + 3) + " 0 R >>\nendobj\n");
+                    offsets.Add(output.Position);
+                    put((baseObj + 3) + " 0 obj\n<< /Length " + subset.Length + " /Length1 " + subset.Length +
+                        " >>\nstream\n");
+                    output.Write(subset, 0, subset.Length);
+                    put("\nendstream\nendobj\n");
+                    string cmap = BuildToUnicode(ef, newToOld);
+                    offsets.Add(output.Position);
+                    put((baseObj + 4) + " 0 obj\n<< /Length " + Encoding.ASCII.GetByteCount(cmap) +
+                        " >>\nstream\n" + cmap + "\nendstream\nendobj\n");
+                }
+
                 long xref = output.Position;
                 put("xref\n0 " + (objectCount + 1) + "\n");
                 put("0000000000 65535 f \n");
@@ -217,6 +348,43 @@ namespace CalcRapido
                 put("trailer\n<< /Size " + (objectCount + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
                 return output.ToArray();
             }
+        }
+
+        private static string CleanName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "Unicode";
+            StringBuilder clean = new StringBuilder();
+            for (int i = 0; i < name.Length; i++)
+            {
+                char ch = name[i];
+                if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) clean.Append(ch);
+            }
+            return clean.Length == 0 ? "Unicode" : clean.ToString();
+        }
+
+        private static string BuildToUnicode(EmbeddedFont font, int[] newToOld)
+        {
+            StringBuilder map = new StringBuilder();
+            map.Append("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n");
+            map.Append("/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n");
+            map.Append("/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n");
+            map.Append("1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n");
+            List<string> lines = new List<string>();
+            for (int i = 0; i < newToOld.Length; i++)
+            {
+                int code;
+                if (!font.CodeOf.TryGetValue(newToOld[i], out code)) continue;
+                lines.Add("<" + i.ToString("X4") + "> <" + code.ToString("X4") + ">");
+            }
+            for (int start = 0; start < lines.Count; start += 100)
+            {
+                int count = Math.Min(100, lines.Count - start);
+                map.Append(count).Append(" beginbfchar\n");
+                for (int i = 0; i < count; i++) map.Append(lines[start + i]).Append('\n');
+                map.Append("endbfchar\n");
+            }
+            map.Append("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
+            return map.ToString();
         }
 
         private static string EscapeInfo(string text)

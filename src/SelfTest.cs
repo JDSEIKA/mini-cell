@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2373,6 +2373,48 @@ namespace CalcRapido
                 s.SetInput(r, 0, "=A" + ((r + 1) % 600 + 1));
             wb.Recalculate();
             Check("ciclo largo: es circular", "si", s.GetCell(0, 0).Value.IsError && s.GetCell(0, 0).Value.Error == Errors.Circular ? "si" : "no");
+        }
+
+        /// <summary>PDF con chino y árabe: fuente embebida y aviso en cero.</summary>
+        private static void TestPdfUnicode()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Hola 世界");
+            s.SetTextLiteral(1, 0, "日本語テスト");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfu-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                PdfExport.Export(wb, new Sheet[] { s }, path, new PdfExport.Options());
+                byte[] bytes = File.ReadAllBytes(path);
+                string all = Encoding.GetEncoding(1252).GetString(bytes);
+                Check("pdf unicode: sin aviso", "0", PdfExport.LastUnsupportedCharacters.ToString());
+                Check("pdf unicode: Type0", "si", all.Contains("/Type0") ? "si" : "no");
+                Check("pdf unicode: FontFile2", "si", all.Contains("/FontFile2") ? "si" : "no");
+                Check("pdf unicode: Identity-H", "si", all.Contains("/Identity-H") ? "si" : "no");
+                Check("pdf unicode: ToUnicode", "si", all.Contains("beginbfchar") ? "si" : "no");
+                Check("pdf unicode: tamaño razonable", "si", bytes.Length < 3 * 1024 * 1024 ? "si" : "no");
+                Workbook rtl = Book();
+                rtl.Sheets[0].SetTextLiteral(0, 0, "مرحبا");
+                string rtlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfr-" + Guid.NewGuid().ToString("N") + ".pdf");
+                try
+                {
+                    PdfExport.Export(rtl, new Sheet[] { rtl.Sheets[0] }, rtlPath, new PdfExport.Options());
+                    Check("pdf árabe: se avisa", "si", PdfExport.LastUnsupportedCharacters > 0 ? "si" : "no");
+                }
+                finally { try { if (File.Exists(rtlPath)) File.Delete(rtlPath); } catch { } }
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            Workbook ascii = Book();
+            ascii.Sheets[0].SetTextLiteral(0, 0, "Solo texto latino 123");
+            string plain = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfa-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                PdfExport.Export(ascii, new Sheet[] { ascii.Sheets[0] }, plain, new PdfExport.Options());
+                string text = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(plain));
+                Check("pdf latino: sin fuentes embebidas", "no", text.Contains("/FontFile2") ? "si" : "no");
+            }
+            finally { try { if (File.Exists(plain)) File.Delete(plain); } catch { } }
         }
 
         private static void TestDiagnostics()
