@@ -454,6 +454,18 @@ namespace CalcRapido
             Add(d, "MIRR", "MIRR(valores; tasa_financiacion; tasa_reinversion)", "Financieras", "Tasa interna de retorno modificada.");
             Add(d, "PDURATION", "PDURATION(tasa; va; vf)", "Financieras", "Periodos para alcanzar un valor futuro.");
             Add(d, "RRI", "RRI(nper; va; vf)", "Financieras", "Tasa de rendimiento por periodo.");
+            Add(d, "SORTBY", "SORTBY(matriz; por_matriz1; orden1; ...)", "Matrices", "Ordena una matriz por una o varias claves.");
+            Add(d, "AREAS", "AREAS(referencia)", "Busqueda", "Numero de areas de una referencia.");
+            Add(d, "BESSELJ", "BESSELJ(x; n)", "Ingenieria", "Funcion de Bessel de primera especie.");
+            Add(d, "BESSELI", "BESSELI(x; n)", "Ingenieria", "Funcion de Bessel modificada de primera especie.");
+            Add(d, "BESSELK", "BESSELK(x; n)", "Ingenieria", "Funcion de Bessel modificada de segunda especie.");
+            Add(d, "BESSELY", "BESSELY(x; n)", "Ingenieria", "Funcion de Bessel de segunda especie.");
+            Add(d, "ERF", "ERF(limite_inferior; [limite_superior])", "Ingenieria", "Funcion de error.");
+            Add(d, "ERF.PRECISE", "ERF.PRECISE(x)", "Ingenieria", "Funcion de error.");
+            Add(d, "ERFC", "ERFC(x)", "Ingenieria", "Funcion de error complementaria.");
+            Add(d, "ERFC.PRECISE", "ERFC.PRECISE(x)", "Ingenieria", "Funcion de error complementaria.");
+            Add(d, "DELTA", "DELTA(numero1; [numero2])", "Ingenieria", "Verdadero si dos numeros son iguales.");
+            Add(d, "GESTEP", "GESTEP(numero; [paso])", "Ingenieria", "Verdadero si el numero es mayor o igual al paso.");
             Add(d, "VF.PLAN", "VF.PLAN(principal; programa)", "Financieras", "Valor futuro aplicando una serie de tasas.");
 
             return d;

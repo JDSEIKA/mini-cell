@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
-                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
@@ -2998,6 +2998,26 @@ namespace CalcRapido
             CheckNum("COUPNUM", 2, Calc(wb, "=COUPNUM(DATE(2024;1;15);DATE(2025;1;1);2;0)"));
             Check("COUPPCD", "1", Calc(wb, "=DAY(COUPPCD(DATE(2024;1;15);DATE(2025;1;1);2;0))").ToDisplayString());
             Check("COUPNCD", "1", Calc(wb, "=DAY(COUPNCD(DATE(2024;1;15);DATE(2025;1;1);2;0))").ToDisplayString());
+        }
+
+        private static void TestPhase4Functions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.ActiveSheet;
+            s.SetNumber(0, 0, 3); s.SetNumber(1, 0, 1); s.SetNumber(2, 0, 2);
+            s.SetNumber(0, 1, 3); s.SetNumber(1, 1, 1); s.SetNumber(2, 1, 2);
+            CellValue sorted = Calc(wb, "=SORTBY(A1:A3;B1:B3;1)");
+            CellValue sortedDesc = Calc(wb, "=SORTBY(A1:A3;B1:B3;-1)");
+            Check("SORTBY descendente", "3", sortedDesc.Values[0].ToDisplayString());
+            CheckNum("AREAS", 1, Calc(wb, "=AREAS(A1)"));
+            CheckClose("BESSELJ", 0.7651976866, Calc(wb, "=BESSELJ(1;0)"), 1e-8);
+            CheckClose("BESSELI", 1.2660658778, Calc(wb, "=BESSELI(1;0)"), 1e-8);
+            CheckClose("ERF", 0.8427007929, Calc(wb, "=ERF(1)"), 2e-7);
+            CheckClose("ERFC", 0.1572992071, Calc(wb, "=ERFC(1)"), 2e-7);
+            CheckNum("DELTA", 1, Calc(wb, "=DELTA(5;5)"));
+            CheckNum("GESTEP", 1, Calc(wb, "=GESTEP(5;4)"));
+            Check("BESSELK finito", "si", Calc(wb, "=BESSELK(1;0)").Kind == ValueKind.Number ? "si" : "no");
+            Check("BESSELY finito", "si", Calc(wb, "=BESSELY(1;0)").Kind == ValueKind.Number ? "si" : "no");
         }
 
         private static void TestDataTools()

@@ -362,5 +362,85 @@ namespace CalcRapido
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
             return CellValue.FromBool(false);
         }
+        public static CellValue FnSortBy(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 9)) return CellValue.FromError(Errors.Value);
+            Matrix source = Builtins.ToMatrix(Builtins.Arg(n, 0, ctx), ctx);
+            bool byCol = false;
+            int end = n.Args.Count;
+            if (end % 2 == 0)
+            {
+                CellValue last = Builtins.Arg(n, end - 1, ctx);
+                if (last.Kind == ValueKind.Bool) { byCol = last.Bool; end--; }
+                else if (last.Kind == ValueKind.Number) { byCol = last.Number != 0; end--; }
+            }
+            if (end < 3 || (end - 1) % 2 != 0) return CellValue.FromError(Errors.Value);
+            int pairs = (end - 1) / 2;
+            Matrix[] keys = new Matrix[pairs];
+            int[] order = new int[pairs];
+            bool[] transposed = new bool[pairs];
+            CellValue err = CellValue.Empty;
+            for (int p = 0; p < pairs; p++)
+            {
+                keys[p] = Builtins.ToMatrix(Builtins.Arg(n, 1 + p * 2, ctx), ctx);
+                double dir;
+                if (!Num(n, 2 + p * 2, ctx, ref err, out dir)) return err;
+                order[p] = dir < 0 ? -1 : 1;
+                int length = byCol ? source.Cols : source.Rows;
+                if ((byCol ? keys[p].Cols : keys[p].Rows) == length) transposed[p] = false;
+                else if ((byCol ? keys[p].Rows : keys[p].Cols) == length) transposed[p] = true;
+                else return CellValue.FromError(Errors.Value);
+            }
+            int count = byCol ? source.Cols : source.Rows;
+            List<int> indices = new List<int>();
+            for (int i = 0; i < count; i++) indices.Add(i);
+            indices.Sort(delegate(int a, int b)
+            {
+                for (int p = 0; p < pairs; p++)
+                {
+                    CellValue x = transposed[p]
+                        ? (byCol ? keys[p].At(a, 0) : keys[p].At(0, a))
+                        : (byCol ? keys[p].At(0, a) : keys[p].At(a, 0));
+                    CellValue y = transposed[p]
+                        ? (byCol ? keys[p].At(b, 0) : keys[p].At(0, b))
+                        : (byCol ? keys[p].At(0, b) : keys[p].At(b, 0));
+                    int cmp = CompareValues(x, y);
+                    if (cmp != 0) return order[p] < 0 ? -cmp : cmp;
+                }
+                return a.CompareTo(b);
+            });
+            Matrix result = new Matrix();
+            if (byCol)
+            {
+                result.Rows = source.Rows; result.Cols = source.Cols;
+                for (int r = 0; r < source.Rows; r++)
+                    for (int c = 0; c < source.Cols; c++) result.Cells.Add(source.At(r, indices[c]));
+            }
+            else
+            {
+                result.Rows = source.Rows; result.Cols = source.Cols;
+                for (int r = 0; r < source.Rows; r++)
+                    for (int c = 0; c < source.Cols; c++) result.Cells.Add(source.At(indices[r], c));
+            }
+            return Builtins.FromMatrix(result);
+        }
+
+        private static int CompareValues(CellValue a, CellValue b)
+        {
+            if (a.IsError || b.IsError) return 0;
+            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) return a.Number.CompareTo(b.Number);
+            if (a.Kind == ValueKind.Bool && b.Kind == ValueKind.Bool) return a.Bool.CompareTo(b.Bool);
+            return string.Compare(a.ToDisplayString(), b.ToDisplayString(), StringComparison.CurrentCultureIgnoreCase);
+        }
+
+        public static CellValue FnAreas(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue v = Builtins.Arg(n, 0, ctx);
+            if (v.IsError) return v;
+            if (v.Kind != ValueKind.Error) return CellValue.FromNumber(1);
+            return v;
+        }
+
     }
 }
