@@ -329,7 +329,7 @@ namespace CalcRapido
                     while (row <= r2)
                     {
                         if (sheet.HiddenRows.Contains(row)) { row++; continue; }
-                        float h = RowPoints(sheet, row) * scale;
+                        float h = RowHeightFor(sheet, row, startCol, endCol, scale);
                         if (row > startRow && height + h > pageH) break;
                         height += h;
                         row++;
@@ -348,6 +348,28 @@ namespace CalcRapido
                     });
                 }
             }
+        }
+
+        /// <summary>Alto necesario de la fila, ampliando si hay texto ajustado.</summary>
+        private float RowHeightFor(Sheet sheet, int row, int startCol, int endCol, float scale)
+        {
+            float needed = RowPoints(sheet, row) * scale;
+            double offset = sheet.Workbook != null && sheet.Workbook.Date1904 ? 1462 : 0;
+            for (int c = startCol; c <= endCol; c++)
+            {
+                if (sheet.HiddenCols.Contains(c)) continue;
+                Cell cell = sheet.GetCell(row, c);
+                if (cell == null) continue;
+                string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, offset);
+                if (string.IsNullOrEmpty(text)) continue;
+                float width = Math.Max(8f, ColPoints(sheet, c) * scale - 2f);
+                float fontSize = Math.Max(3.5f, cell.EffectiveStyle.FontSize * 0.75f * scale);
+                int perLine = Math.Max(1, (int)(width / Math.Max(1f, fontSize * 0.52f)));
+                int lines = (text.Length + perLine - 1) / perLine;
+                float height = lines * fontSize * 1.25f + 2f;
+                if (height > needed) needed = height;
+            }
+            return needed;
         }
 
         private static float ColPoints(Sheet sheet, int col)
@@ -458,7 +480,7 @@ namespace CalcRapido
                 {
                     if (page.Sheet.HiddenRows.Contains(r)) continue;
                     rows.Add(r);
-                    rowH.Add(RowPoints(page.Sheet, r) * scale);
+                    rowH.Add(RowHeightFor(page.Sheet, r, page.Col1, page.Col2, scale));
                 }
 
                 float offsetX = 0;
@@ -707,19 +729,12 @@ namespace CalcRapido
                                 float pad = Math.Max(0.15f, 1.2f * scale);
                                 float textW = Math.Max(0.5f, rect.Width - pad * 2);
                                 int textAlign = NumberFormatter.EffectiveAlign(cell.Value, st);
-                                if (!st.WrapText && textAlign == 0 && merge == null)
-                                {
-                                    for (int k = ci + 1; k < cols.Count; k++)
-                                    {
-                                        Cell next = page.Sheet.GetCell(row, cols[k]);
-                                        if (next != null && next.Value.Kind != ValueKind.Empty) break;
-                                        textW += colW[k];
-                                    }
-                                }
+
                                 textW = Math.Min(textW, Math.Max(1f, area.Right - (rect.X + pad)));
                                 Font font = fonts.Get(st, scale);
                                 Font fitted = null;
-                                if (!st.WrapText)
+                                bool drawWrapped = st.WrapText || g.MeasureString(text, font).Width > textW;
+                                if (!drawWrapped)
                                 {
                                     SizeF natural = g.MeasureString(text, font);
                                     if (natural.Width > textW && natural.Width > 0)
@@ -738,7 +753,7 @@ namespace CalcRapido
                                     sf.Alignment = align == 0 ? StringAlignment.Near :
                                                    align == 1 ? StringAlignment.Center : StringAlignment.Far;
                                     sf.LineAlignment = StringAlignment.Center;
-                                    if (st.WrapText)
+                                    if (drawWrapped)
                                     {
                                         sf.Trimming = StringTrimming.None;
                                     }
@@ -747,8 +762,11 @@ namespace CalcRapido
                                         sf.Trimming = StringTrimming.EllipsisWord;
                                         sf.FormatFlags |= StringFormatFlags.NoWrap;
                                     }
+                                    Region savedClip = g.Clip;
+                                    g.SetClip(RectangleF.Intersect(rect, area));
                                     g.DrawString(text, fitted ?? font, brush,
                                         new RectangleF(rect.X + pad, rect.Y, textW, rect.Height), sf);
+                                    g.Clip = savedClip;
                                 }
                                 if (fitted != null) fitted.Dispose();
                             }
