@@ -84,6 +84,8 @@ namespace CalcRapido
             DefaultPageSettings.Margins = new Margins(mm, mm, mm, mm);
         }
 
+        private float MarginPoints { get { return _options.MarginMm * 72f / 25.4f; } }
+
         private static int MmToHundredths(float mm)
         {
             return Math.Max(0, (int)Math.Round(mm / 25.4 * 100.0));
@@ -252,10 +254,8 @@ namespace CalcRapido
             // PaperSize y Margins están en centésimas de pulgada; la tabla se
             // mide en puntos. Convertir antes de comparar es imprescindible:
             // sin esto una selección grande se sale de la página.
-            float usableW = (paperW -
-                DefaultPageSettings.Margins.Left - DefaultPageSettings.Margins.Right) * 72f / 100f;
-            float usableH = (paperH -
-                DefaultPageSettings.Margins.Top - DefaultPageSettings.Margins.Bottom) * 72f / 100f;
+            float usableW = paperW * 72f / 100f - MarginPoints * 2f;
+            float usableH = paperH * 72f / 100f - MarginPoints * 2f;
             if (usableW < 100) usableW = 100;
             if (usableH < 100) usableH = 100;
             // Reserva para encabezado, pie y nombre de la hoja.
@@ -363,10 +363,23 @@ namespace CalcRapido
                 string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, offset);
                 if (string.IsNullOrEmpty(text)) continue;
                 float width = Math.Max(8f, ColPoints(sheet, c) * scale - 2f);
-                float fontSize = Math.Max(3.5f, cell.EffectiveStyle.FontSize * 0.75f * scale);
-                int perLine = Math.Max(1, (int)(width / Math.Max(1f, fontSize * 0.52f)));
-                int lines = (text.Length + perLine - 1) / perLine;
-                float height = lines * fontSize * 1.25f + 2f;
+                float fontSize = Math.Max(4f, cell.EffectiveStyle.FontSize * 0.75f * scale);
+                float height;
+                try
+                {
+                    using (Font measureFont = new Font(cell.EffectiveStyle.FontName ?? "Segoe UI", fontSize))
+                    {
+                        Size measured = TextRenderer.MeasureText(text, measureFont,
+                            new Size((int)Math.Max(8f, width * 96f / 72f), int.MaxValue),
+                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.TextBoxControl);
+                        height = measured.Height * 72f / 96f + 2f;
+                    }
+                }
+                catch (Exception)
+                {
+                    int perLine = Math.Max(1, (int)(width / Math.Max(1f, fontSize * 0.52f)));
+                    height = ((text.Length + perLine - 1) / perLine) * fontSize * 1.25f + 2f;
+                }
                 if (height > needed) needed = height;
             }
             return needed;
@@ -402,11 +415,13 @@ namespace CalcRapido
             g.PageUnit = GraphicsUnit.Point;
             try
             {
-                RectangleF area = new RectangleF(
-                    e.MarginBounds.Left * 72f / 100f,
-                    e.MarginBounds.Top * 72f / 100f,
-                    e.MarginBounds.Width * 72f / 100f,
-                    e.MarginBounds.Height * 72f / 100f);
+                float paperW = (DefaultPageSettings.Landscape
+                    ? DefaultPageSettings.PaperSize.Height : DefaultPageSettings.PaperSize.Width) * 72f / 100f;
+                float paperH = (DefaultPageSettings.Landscape
+                    ? DefaultPageSettings.PaperSize.Width : DefaultPageSettings.PaperSize.Height) * 72f / 100f;
+                float marginPt = MarginPoints;
+                RectangleF area = new RectangleF(marginPt, marginPt,
+                    Math.Max(40f, paperW - marginPt * 2f), Math.Max(40f, paperH - marginPt * 2f));
                 float headerW = _options.PrintHeadings ? 24f * page.Scale : 0f;
                 float headerH = _options.PrintHeadings ? 16f * page.Scale : 0f;
                 float x0 = area.Left + headerW;
@@ -1287,7 +1302,7 @@ namespace CalcRapido
             _paper.SelectedIndex = 0; _paper.SetBounds(292, 21, 130, 24); page.Controls.Add(_paper);
 
             Label lm = new Label(); lm.Text = "Margen (mm):"; lm.SetBounds(12, 58, 110, 20); page.Controls.Add(lm);
-            _margin = new NumericUpDown(); _margin.Minimum = 5; _margin.Maximum = 40; _margin.Value = 12;
+            _margin = new NumericUpDown(); _margin.Minimum = 5; _margin.Maximum = 40; _margin.Value = 15;
             _margin.SetBounds(124, 56, 70, 24); page.Controls.Add(_margin);
 
             Label lf = new Label(); lf.Text = "Ajuste:"; lf.SetBounds(12, 92, 80, 20); page.Controls.Add(lf);
