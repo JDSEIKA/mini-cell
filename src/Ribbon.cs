@@ -863,7 +863,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.133\r\n" +
+                "Mini Excel · Beta 0.0.134\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel), .ods (lectura) y .csv; .xls (lectura)\r\n\r\n" +

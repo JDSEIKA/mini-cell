@@ -985,6 +985,28 @@ namespace CalcRapido
             return Color.Empty;
         }
 
+        private static void SkipElement(XmlReader reader)
+        {
+            if (reader.IsEmptyElement) { reader.Read(); return; }
+            int depth = reader.Depth;
+            while (reader.Read())
+                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth) break;
+        }
+
+        private static string ReadElementText(XmlReader reader)
+        {
+            if (reader.IsEmptyElement) return "";
+            int depth = reader.Depth;
+            StringBuilder text = new StringBuilder();
+            while (reader.Read())
+            {
+                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth) break;
+                if (reader.NodeType == XmlNodeType.Text || reader.NodeType == XmlNodeType.CDATA ||
+                    reader.NodeType == XmlNodeType.SignificantWhitespace) text.Append(reader.Value);
+            }
+            return text.ToString();
+        }
+
         private static Sheet TryLoadSheetStreaming(ZipArchive zip, string part, Workbook wb, string name,
             List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels)
         {
@@ -1002,6 +1024,8 @@ namespace CalcRapido
                 {
                     int rowIndex = 0;
                     int cells = 0;
+                    Dictionary<string, SharedFormula> masters = new Dictionary<string, SharedFormula>();
+                    List<XlsxCell> deferredShared = new List<XlsxCell>();
                     while (reader.Read())
                     {
                         if (reader.NodeType != XmlNodeType.Element) continue;
@@ -1024,61 +1048,99 @@ namespace CalcRapido
                         }
                         else if (local == "row")
                         {
-                            XElement rowEl;
-                            using (XmlReader sub = reader.ReadSubtree())
-                                rowEl = XElement.Load(sub);
-                            int rAttribute = ParseInt(Attr(rowEl, "r"));
+                            int rAttribute = ParseInt(reader.GetAttribute("r"));
                             if (rAttribute > 0) rowIndex = rAttribute - 1;
                             if (rowIndex >= 0 && rowIndex < Limits.MaxRows)
                             {
                                 float height;
-                                if (float.TryParse(Attr(rowEl, "ht"), NumberStyles.Float,
+                                if (float.TryParse(reader.GetAttribute("ht"), NumberStyles.Float,
                                     CultureInfo.InvariantCulture, out height) && height > 0)
                                     sheet.SetRowHeightPointsImported(rowIndex, height);
-                                if (IsTrue(Attr(rowEl, "hidden"))) sheet.SetRowHiddenImported(rowIndex, true);
+                                if (IsTrue(reader.GetAttribute("hidden"))) sheet.SetRowHiddenImported(rowIndex, true);
                                 int colIndex = 0;
-                                foreach (XElement cEl in rowEl.Elements())
+                                if (!reader.IsEmptyElement)
                                 {
-                                    if (cEl.Name.LocalName != "c") continue;
-                                    if (++cells > MaxCellsPerSheet)
-                                        throw new FileFormatException("La hoja .xlsx contiene demasiadas celdas.");
-                                    XlsxCell rec = new XlsxCell();
-                                    rec.Row = rowIndex; rec.Col = colIndex;
-                                    int rr, cc; bool ar, ac;
-                                    string r = Attr(cEl, "r");
-                                    if (!string.IsNullOrEmpty(r) && AddressUtil.TryParseCell(r, out rr, out cc, out ar, out ac))
-                                    { rec.Row = rr; rec.Col = cc; }
-                                    colIndex = rec.Col + 1;
-                                    rec.Type = Attr(cEl, "t");
-                                    rec.StyleIndex = ParseInt(Attr(cEl, "s"));
-                                    bool deferThis = false;
-                                    XElement fEl = FirstDescendant(cEl, "f");
-                                    if (fEl != null)
+                                    int rowDepth = reader.Depth;
+                                    while (reader.Read())
                                     {
-                                        string ftype = Attr(fEl, "t");
-                                        if (string.Equals(ftype, "shared", StringComparison.OrdinalIgnoreCase))
-                                            throw new NotSupportedException("fórmula compartida");
-                                        rec.HasFormula = true;
-                                        rec.Formula = fEl.Value;
-                                        rec.FormulaType = ftype;
-                                        rec.FormulaRef = Attr(fEl, "ref");
-                                    }
-                                    XElement vEl = FirstDescendant(cEl, "v");
-                                    if (vEl != null) rec.Value = vEl.Value;
-                                    XElement isEl = FirstDescendant(cEl, "is");
-                                    if (isEl != null)
-                                    {
-                                        StringBuilder sb = new StringBuilder();
-                                        foreach (XElement te in Descendants(isEl, "t"))
+                                        if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == rowDepth) break;
+                                        if (reader.NodeType != XmlNodeType.Element) continue;
+                                        if (reader.LocalName != "c")
                                         {
-                                            if (te.Value == null) continue;
-                                            int take = Math.Min(te.Value.Length, MaxStringChars - sb.Length);
-                                            if (take > 0) sb.Append(te.Value, 0, take);
-                                            if (sb.Length >= MaxStringChars) break;
+                                            SkipElement(reader);
+                                            continue;
                                         }
-                                        rec.Inline = sb.ToString();
+                                        if (++cells > MaxCellsPerSheet)
+                                            throw new FileFormatException("La hoja .xlsx contiene demasiadas celdas.");
+                                        XlsxCell rec = new XlsxCell();
+                                        rec.Row = rowIndex; rec.Col = colIndex;
+                                        int rr, cc; bool ar, ac;
+                                        string r = reader.GetAttribute("r");
+                                        if (!string.IsNullOrEmpty(r) && AddressUtil.TryParseCell(r, out rr, out cc, out ar, out ac))
+                                        { rec.Row = rr; rec.Col = cc; }
+                                        colIndex = rec.Col + 1;
+                                        rec.Type = reader.GetAttribute("t");
+                                        rec.StyleIndex = ParseInt(reader.GetAttribute("s"));
+                                        bool deferThis = false;
+                                        if (!reader.IsEmptyElement)
+                                        {
+                                            int cellDepth = reader.Depth;
+                                            while (reader.Read())
+                                            {
+                                                if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == cellDepth) break;
+                                                if (reader.NodeType != XmlNodeType.Element) continue;
+                                                string child = reader.LocalName;
+                                                if (child == "f")
+                                                {
+                                                    string ftype = reader.GetAttribute("t");
+                                                    string formula = ReadElementText(reader);
+                                                    if (string.Equals(ftype, "shared", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        rec.Shared = true;
+                                                        rec.SharedIndex = reader.GetAttribute("si");
+                                                        rec.HasFormula = true;
+                                                        rec.Formula = formula;
+                                                        rec.FormulaType = ftype;
+                                                        rec.FormulaRef = reader.GetAttribute("ref");
+                                                        if (!string.IsNullOrEmpty(formula) && rec.SharedIndex != null)
+                                                            masters[rec.SharedIndex] = new SharedFormula(formula, rec.Row, rec.Col);
+                                                        else
+                                                        {
+                                                            deferredShared.Add(rec);
+                                                            deferThis = true;
+                                                        }
+                                                    }
+                                                    else
+                                                    {
+                                                        rec.HasFormula = true;
+                                                        rec.Formula = formula;
+                                                        rec.FormulaType = ftype;
+                                                        rec.FormulaRef = reader.GetAttribute("ref");
+                                                    }
+                                                }
+                                                else if (child == "v") rec.Value = ReadElementText(reader);
+                                                else if (child == "is")
+                                                {
+                                                    if (reader.IsEmptyElement) { reader.Read(); continue; }
+                                                    int isDepth = reader.Depth;
+                                                    StringBuilder text = new StringBuilder();
+                                                    while (reader.Read())
+                                                    {
+                                                        if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == isDepth) break;
+                                                        if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "t") continue;
+                                                        string textPart = ReadElementText(reader);
+                                                        if (string.IsNullOrEmpty(textPart)) continue;
+                                                        int take = Math.Min(textPart.Length, MaxStringChars - text.Length);
+                                                        if (take > 0) text.Append(textPart, 0, take);
+                                                        if (text.Length >= MaxStringChars) break;
+                                                    }
+                                                    rec.Inline = text.ToString();
+                                                }
+                                                else SkipElement(reader);
+                                            }
+                                        }
+                                        if (!deferThis) ApplyCellRecord(sheet, rec, shared, styles, styleCache);
                                     }
-                                    if (!deferThis) ApplyCellRecord(sheet, rec, shared, styles, styleCache);
                                 }
                             }
                             rowIndex++;

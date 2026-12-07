@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.133**
+> **Mini Excel Beta 0.0.134**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.134
+
+- **Apertura más rápida:** el lector por flujo ya no crea un árbol XML por fila; lee las celdas directamente con XmlReader. En el libro de 1.000.000 de celdas, abrir pasa de 5,48 s a 4,15–4,49 s (≈20 % menos) con la misma memoria retenida.
 ## Novedades de la Beta 0.0.133
 
 - **Propiedad de estilos:** `SetStyle` guarda una copia si el estilo no es una instancia recién creada, así que un llamador no puede alterar por accidente el formato de varias celdas. Los estilos que vienen de un `.xlsx` se comparten a propósito (una instancia por índice) y se marcan como tales.
