@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
-                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
@@ -3018,6 +3018,16 @@ namespace CalcRapido
             CheckNum("GESTEP", 1, Calc(wb, "=GESTEP(5;4)"));
             Check("BESSELK finito", "si", Calc(wb, "=BESSELK(1;0)").Kind == ValueKind.Number ? "si" : "no");
             Check("BESSELY finito", "si", Calc(wb, "=BESSELY(1;0)").Kind == ValueKind.Number ? "si" : "no");
+        }
+
+        private static void TestPhase5Functions()
+        {
+            Workbook wb = Book();
+            CheckNum("FORECAST.ETS", 5, Calc(wb, "=FORECAST.ETS(5;{1;2;3;4};{1;2;3;4})"));
+            CellValue conf = Calc(wb, "=FORECAST.ETS.CONFINT(5;{1;2;3;4};{1;2;3;4})");
+            Check("FORECAST.ETS.CONFINT", "positivo", conf.Kind == ValueKind.Number && conf.Number >= 0 ? "positivo" : "no");
+            CheckNum("FORECAST.ETS.SEASONALITY", 1, Calc(wb, "=FORECAST.ETS.SEASONALITY({1;2;3;4};{1;2;3;4};1)"));
+            CheckClose("FORECAST.ETS.STAT RMSE", 0, Calc(wb, "=FORECAST.ETS.STAT({1;2;3;4};{1;2;3;4};7)"), 1e-9);
         }
 
         private static void TestDataTools()

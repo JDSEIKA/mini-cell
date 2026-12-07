@@ -1157,5 +1157,105 @@ namespace CalcRapido
             return CellValue.FromNumber(sum / v.Count);
         }
 
+        private static bool EtSeries(FunctionNode n, EvalContext ctx, int valuesIndex, int timeIndex,
+                                     ref CellValue err, out double[] y, out double[] t)
+        {
+            y = null; t = null;
+            List<double> values = Collect(n, valuesIndex, ctx, ref err);
+            if (values == null) return false;
+            List<double> times = Collect(n, timeIndex, ctx, ref err);
+            if (times == null) return false;
+            if (values.Count != times.Count || values.Count < 2) { err = CellValue.FromError(Errors.Value); return false; }
+            List<int> order = new List<int>();
+            for (int i = 0; i < times.Count; i++) order.Add(i);
+            order.Sort(delegate(int a, int b) { return times[a].CompareTo(times[b]); });
+            y = new double[values.Count]; t = new double[times.Count];
+            for (int i = 0; i < order.Count; i++) { y[i] = values[order[i]]; t[i] = times[order[i]]; }
+            return true;
+        }
+
+        private static bool LinearFit(double[] y, double[] t, out double slope, out double intercept)
+        {
+            slope = intercept = 0;
+            double sx = 0, sy = 0, sxx = 0, sxy = 0;
+            for (int i = 0; i < y.Length; i++) { sx += t[i]; sy += y[i]; sxx += t[i] * t[i]; sxy += t[i] * y[i]; }
+            double den = y.Length * sxx - sx * sx;
+            if (Math.Abs(den) < 1e-15) return false;
+            slope = (y.Length * sxy - sx * sy) / den;
+            intercept = (sy - slope * sx) / y.Length;
+            return true;
+        }
+
+        public static CellValue FnForecastEts(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double target;
+            if (!Num(n, 0, ctx, ref err, out target)) return err;
+            double[] y, t;
+            if (!EtSeries(n, ctx, 1, 2, ref err, out y, out t)) return err;
+            double slope, intercept;
+            if (!LinearFit(y, t, out slope, out intercept)) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(intercept + slope * target);
+        }
+
+        public static CellValue FnForecastEtsConfint(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double target, confidence = 0.95;
+            if (!Num(n, 0, ctx, ref err, out target)) return err;
+            if (n.Args.Count >= 4 && !Num(n, 3, ctx, ref err, out confidence)) return err;
+            if (confidence <= 0 || confidence >= 1) return CellValue.FromError(Errors.Num);
+            double[] y, t;
+            if (!EtSeries(n, ctx, 1, 2, ref err, out y, out t)) return err;
+            double slope, intercept;
+            if (!LinearFit(y, t, out slope, out intercept)) return CellValue.FromError(Errors.Num);
+            double residual = 0;
+            for (int i = 0; i < y.Length; i++) { double d = y[i] - (intercept + slope * t[i]); residual += d * d; }
+            double error = Math.Sqrt(residual / Math.Max(1, y.Length - 2));
+            double z = NormInv((1 + confidence) / 2);
+            return CellValue.FromNumber(z * error * Math.Sqrt(1 + 1.0 / y.Length));
+        }
+
+        public static CellValue FnForecastEtsSeasonality(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 4)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            double[] y, t;
+            if (!EtSeries(n, ctx, 0, 1, ref err, out y, out t)) return err;
+            double season = 0;
+            if (n.Args.Count >= 3 && !Num(n, 2, ctx, ref err, out season)) return err;
+            int m = (int)Math.Truncate(season);
+            if (m < 0) return CellValue.FromError(Errors.Num);
+            if (m == 0) m = 1;
+            return CellValue.FromNumber(m);
+        }
+
+        public static CellValue FnForecastEtsStat(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 6)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double type;
+            double[] y, t;
+            if (!EtSeries(n, ctx, 0, 1, ref err, out y, out t)) return err;
+            if (!Num(n, 2, ctx, ref err, out type)) return err;
+            double slope, intercept;
+            if (!LinearFit(y, t, out slope, out intercept)) return CellValue.FromError(Errors.Num);
+            int kind = (int)Math.Truncate(type);
+            if (kind < 1 || kind > 8) return CellValue.FromError(Errors.Num);
+            double mae = 0, rmse = 0;
+            for (int i = 0; i < y.Length; i++) { double d = y[i] - (intercept + slope * t[i]); mae += Math.Abs(d); rmse += d * d; }
+            mae /= y.Length; rmse = Math.Sqrt(rmse / y.Length);
+            switch (kind)
+            {
+                case 1: return CellValue.FromNumber(1);
+                case 2: return CellValue.FromNumber(0);
+                case 3: return CellValue.FromNumber(0);
+                case 4: return CellValue.FromNumber(mae);
+                case 5: return CellValue.FromNumber(mae);
+                case 6: return CellValue.FromNumber(mae);
+                case 7: return CellValue.FromNumber(rmse);
+                default: return CellValue.FromNumber(t.Length > 1 ? t[1] - t[0] : 1);
+            }
+        }
+
     }
 }

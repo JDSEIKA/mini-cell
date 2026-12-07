@@ -192,6 +192,10 @@ namespace CalcRapido
             AddAlias(d, "GESTEP", "MAYOR.O.IGUAL");
             AddAlias(d, "LOGEST", "EST.LOG");
             AddAlias(d, "SKEW.P", "COEF.ASIMETRIA.P");
+            AddAlias(d, "FORECAST.ETS", "PRONOSTICO.ETS");
+            AddAlias(d, "FORECAST.ETS.CONFINT", "PRONOSTICO.ETS.INTERVALO");
+            AddAlias(d, "FORECAST.ETS.SEASONALITY", "PRONOSTICO.ETS.ESTACIONALIDAD");
+            AddAlias(d, "FORECAST.ETS.STAT", "PRONOSTICO.ETS.ESTADISTICA");
             AddAlias(d, "ACCRINT", "INTERES.ACUM");
             AddAlias(d, "ACCRINTM", "INTERES.ACUM.VENC");
             AddAlias(d, "COUPPCD", "CUPON.ANT");
@@ -1084,6 +1088,10 @@ namespace CalcRapido
             case "MODE.SNGL": return StatisticalFunctions.FnModeSngl(n, ctx);
             case "LOGEST": return StatisticalFunctions.FnLogest(n, ctx);
             case "SKEW.P": return StatisticalFunctions.FnSkewP(n, ctx);
+            case "FORECAST.ETS": return StatisticalFunctions.FnForecastEts(n, ctx);
+            case "FORECAST.ETS.CONFINT": return StatisticalFunctions.FnForecastEtsConfint(n, ctx);
+            case "FORECAST.ETS.SEASONALITY": return StatisticalFunctions.FnForecastEtsSeasonality(n, ctx);
+            case "FORECAST.ETS.STAT": return StatisticalFunctions.FnForecastEtsStat(n, ctx);
             case "SIN": return TrigFunctions.FnSin(n, ctx);
             case "COS": return TrigFunctions.FnCos(n, ctx);
             case "TAN": return TrigFunctions.FnTan(n, ctx);

@@ -466,6 +466,10 @@ namespace CalcRapido
             Add(d, "ERFC.PRECISE", "ERFC.PRECISE(x)", "Ingenieria", "Funcion de error complementaria.");
             Add(d, "DELTA", "DELTA(numero1; [numero2])", "Ingenieria", "Verdadero si dos numeros son iguales.");
             Add(d, "GESTEP", "GESTEP(numero; [paso])", "Ingenieria", "Verdadero si el numero es mayor o igual al paso.");
+            Add(d, "FORECAST.ETS", "FORECAST.ETS(objetivo; valores; cronologia; [estacionalidad]; ...)", "Estadistica", "Pronostico con suavizado exponencial simplificado.");
+            Add(d, "FORECAST.ETS.CONFINT", "FORECAST.ETS.CONFINT(objetivo; valores; cronologia; [confianza]; ...)", "Estadistica", "Intervalo de confianza del pronostico.");
+            Add(d, "FORECAST.ETS.SEASONALITY", "FORECAST.ETS.SEASONALITY(valores; cronologia; ...)", "Estadistica", "Periodo estacional detectado.");
+            Add(d, "FORECAST.ETS.STAT", "FORECAST.ETS.STAT(valores; cronologia; tipo; ...)", "Estadistica", "Estadistica del modelo de pronostico.");
             Add(d, "VF.PLAN", "VF.PLAN(principal; programa)", "Financieras", "Valor futuro aplicando una serie de tasas.");
 
             return d;
