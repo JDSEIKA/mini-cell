@@ -442,6 +442,9 @@ namespace CalcRapido
             Add(d, "MODE.SNGL", "MODE.SNGL(valor1; ...)", "Estadistica", "Moda unica de un conjunto.");
             Add(d, "LOGEST", "LOGEST(valores_y; valores_x; [const])", "Estadistica", "Ajuste exponencial por regresion.");
             Add(d, "SKEW.P", "SKEW.P(valor1; ...)", "Estadistica", "Asimetria poblacional.");
+            Add(d, "TRIMMEAN", "TRIMMEAN(matriz; porcentaje)", "Estadística", "Media recortada de un conjunto.");
+            Add(d, "STANDARDIZE", "STANDARDIZE(valor; media; desviacion)", "Estadística", "Valor normalizado de una distribución.");
+            Add(d, "PEARSON", "PEARSON(matriz1; matriz2)", "Estadística", "Coeficiente de correlación de Pearson.");
             Add(d, "ACCRINT", "ACCRINT(emision; primer_cupon; liquidacion; tasa; nominal; frecuencia; [base]; [metodo])", "Financieras", "Interes acumulado de un bono.");
             Add(d, "ACCRINTM", "ACCRINTM(emision; vencimiento; tasa; nominal; [base])", "Financieras", "Interes acumulado al vencimiento.");
             Add(d, "COUPPCD", "COUPPCD(liquidacion; vencimiento; frecuencia; [base])", "Financieras", "Cupon anterior a la liquidacion.");

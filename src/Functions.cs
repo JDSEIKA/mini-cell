@@ -192,6 +192,9 @@ namespace CalcRapido
             AddAlias(d, "GESTEP", "MAYOR.O.IGUAL");
             AddAlias(d, "LOGEST", "EST.LOG");
             AddAlias(d, "SKEW.P", "COEF.ASIMETRIA.P");
+            AddAlias(d, "TRIMMEAN", "MEDIA.RECORTADA");
+            AddAlias(d, "STANDARDIZE", "TIPIFICAR");
+            AddAlias(d, "PEARSON", "PEARSON");
             AddAlias(d, "FORECAST.ETS", "PRONOSTICO.ETS");
             AddAlias(d, "FORECAST.ETS.CONFINT", "PRONOSTICO.ETS.INTERVALO");
             AddAlias(d, "FORECAST.ETS.SEASONALITY", "PRONOSTICO.ETS.ESTACIONALIDAD");
@@ -1088,6 +1091,9 @@ namespace CalcRapido
             case "MODE.SNGL": return StatisticalFunctions.FnModeSngl(n, ctx);
             case "LOGEST": return StatisticalFunctions.FnLogest(n, ctx);
             case "SKEW.P": return StatisticalFunctions.FnSkewP(n, ctx);
+            case "TRIMMEAN": return StatisticalFunctions.FnTrimMean(n, ctx);
+            case "STANDARDIZE": return StatisticalFunctions.FnStandardize(n, ctx);
+            case "PEARSON": return StatisticalFunctions.FnPearson(n, ctx);
             case "FORECAST.ETS": return StatisticalFunctions.FnForecastEts(n, ctx);
             case "FORECAST.ETS.CONFINT": return StatisticalFunctions.FnForecastEtsConfint(n, ctx);
             case "FORECAST.ETS.SEASONALITY": return StatisticalFunctions.FnForecastEtsSeasonality(n, ctx);

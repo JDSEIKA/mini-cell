@@ -1141,6 +1141,49 @@ namespace CalcRapido
             return CellValue.FromArray(result, 1, 2);
         }
 
+        public static CellValue FnTrimMean(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double percent;
+            if (!Num(n, 1, ctx, ref err, out percent)) return err;
+            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            if (v.Count == 0 || percent < 0 || percent >= 1) return CellValue.FromError(Errors.Num);
+            v.Sort();
+            int trim = (int)Math.Floor(v.Count * percent / 2);
+            double sum = 0; int count = 0;
+            for (int i = trim; i < v.Count - trim; i++) { sum += v[i]; count++; }
+            if (count == 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(sum / count);
+        }
+
+        public static CellValue FnStandardize(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 3, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x, mean, sd;
+            if (!Num(n, 0, ctx, ref err, out x)) return err;
+            if (!Num(n, 1, ctx, ref err, out mean)) return err;
+            if (!Num(n, 2, ctx, ref err, out sd)) return err;
+            if (sd <= 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber((x - mean) / sd);
+        }
+
+        public static CellValue FnPearson(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            List<double> x = Collect(n, 0, ctx, ref err); if (x == null) return err;
+            List<double> y = Collect(n, 1, ctx, ref err); if (y == null) return err;
+            if (x.Count != y.Count || x.Count < 2) return CellValue.FromError(Errors.NA);
+            double mx = Mean(x), my = Mean(y), num = 0, dx = 0, dy = 0;
+            for (int i = 0; i < x.Count; i++)
+            {
+                double a = x[i] - mx, b = y[i] - my;
+                num += a * b; dx += a * a; dy += b * b;
+            }
+            if (dx <= 0 || dy <= 0) return CellValue.FromError(Errors.Div0);
+            return CellValue.FromNumber(num / Math.Sqrt(dx * dy));
+        }
+
         public static CellValue FnSkewP(FunctionNode n, EvalContext ctx)
         {
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
