@@ -78,14 +78,28 @@ namespace CalcRapido
             int i = 0;
             while (i < text.Length)
             {
-                if (!IsRtl(text[i])) { result.Append(text[i]); i++; continue; }
-                int start = i;
-                while (i < text.Length && (IsRtl(text[i]) || text[i] == ' ' || text[i] == '\t')) i++;
-                string run = text.Substring(start, i - start);
-                if (IsArabic(run[0])) run = ShapeArabic(run);
-                char[] chars = run.ToCharArray();
-                Array.Reverse(chars);
-                result.Append(chars);
+                int code = text[i];
+                if (IsArabic(code))
+                {
+                    int start = i;
+                    while (i < text.Length && (IsArabic(text[i]) || IsMark(text[i]))) i++;
+                    string arabic = ShapeArabic(text.Substring(start, i - start));
+                    char[] chars = arabic.ToCharArray();
+                    Array.Reverse(chars);
+                    result.Append(chars);
+                    continue;
+                }
+                if (IsHebrew(code))
+                {
+                    int start = i;
+                    while (i < text.Length && IsHebrew(text[i])) i++;
+                    char[] chars = text.Substring(start, i - start).ToCharArray();
+                    Array.Reverse(chars);
+                    result.Append(chars);
+                    continue;
+                }
+                result.Append(text[i]);
+                i++;
             }
             return result.ToString();
         }
@@ -122,7 +136,7 @@ namespace CalcRapido
                 else if (prevJoins) form = Fin;
                 else if (nextJoins) form = Ini;
                 int mapped = forms[form];
-                if (mapped == 0) mapped = forms[Iso];
+                if (mapped == 0) mapped = prevJoins && forms[Fin] != 0 ? forms[Fin] : forms[Iso];
                 output.Append((char)mapped);
             }
             return output.ToString();
