@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2455,6 +2455,26 @@ namespace CalcRapido
             Check("sum columna completa", "100", s.GetCell(0, 2).Value.ToDisplayString());
             Check("sumproduct filas", "100", s.GetCell(1, 2).Value.ToDisplayString());
             Check("cadena de 4000 sumandos", "4000", s.GetCell(2, 2).Value.ToDisplayString());
+        }
+
+        /// <summary>PDF: escritura por flujo y tope de páginas.</summary>
+        private static void TestPdfStream()
+        {
+            PdfDoc doc = new PdfDoc();
+            doc.AddPage(595, 842);
+            doc.Text(40, 40, "hola", 12, false, false, 0, 0, 0);
+            byte[] direct = doc.Build();
+            using (System.IO.MemoryStream stream = new System.IO.MemoryStream())
+            {
+                doc.BuildTo(stream);
+                Check("pdf flujo: mismo tamaño", direct.Length.ToString(), stream.Length.ToString());
+            }
+            PdfDoc capped = new PdfDoc();
+            capped.MaxPages = 1;
+            capped.AddPage(595, 842);
+            bool threw = false;
+            try { capped.AddPage(595, 842); } catch (InvalidOperationException) { threw = true; }
+            Check("pdf: tope de páginas", "si", threw ? "si" : "no");
         }
 
         private static void TestDiagnostics()

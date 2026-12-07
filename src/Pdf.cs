@@ -54,8 +54,12 @@ namespace CalcRapido
         /// <summary>Caracteres que no caben en WinAnsi y se sustituyeron por ?.</summary>
         public int UnsupportedCharacters;
 
+        public int MaxPages = 5000;
+
         public void AddPage(double width, double height)
         {
+            if (_pages.Count >= MaxPages)
+                throw new InvalidOperationException("El PDF supera el máximo de " + MaxPages + " páginas.");
             _page = new Page();
             _page.Width = width;
             _page.Height = height;
@@ -215,19 +219,28 @@ namespace CalcRapido
         public void Save(string path)
         {
             if (_pages.Count == 0) throw new InvalidOperationException("El PDF no tiene páginas.");
-            byte[] bytes = Build();
             string full = Path.GetFullPath(path);
             string temp = full + ".tmp-" + Guid.NewGuid().ToString("N");
-            File.WriteAllBytes(temp, bytes);
+            using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write,
+                FileShare.None, 65536))
+                BuildTo(stream);
             if (File.Exists(full)) File.Replace(temp, full, null);
             else File.Move(temp, full);
         }
 
         public byte[] Build()
         {
-            List<long> offsets = new List<long>();
             using (MemoryStream output = new MemoryStream())
             {
+                BuildTo(output);
+                return output.ToArray();
+            }
+        }
+
+        /// <summary>Escribe el PDF directamente en el flujo, sin copia intermedia.</summary>
+        public void BuildTo(Stream output)
+        {
+            List<long> offsets = new List<long>();
                 Action<string> put = delegate(string s)
                 {
                     byte[] data = Encoding.ASCII.GetBytes(s);
@@ -352,8 +365,6 @@ namespace CalcRapido
                 for (int i = 0; i < offsets.Count; i++)
                     put(offsets[i].ToString("0000000000") + " 00000 n \n");
                 put("trailer\n<< /Size " + (objectCount + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
-                return output.ToArray();
-            }
         }
 
         private static string CleanName(string name)
