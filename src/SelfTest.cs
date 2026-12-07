@@ -30,7 +30,7 @@ namespace CalcRapido
             Action[] tests =
             {
                 TestArithmetic, TestAggregates, TestLogic, TestText, TestLookup, TestDates,
-                TestPivotRoundTrip, TestParityGolden, TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
+                TestPivotRoundTrip, TestParityGolden, TestParityDispositions, TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
@@ -3265,6 +3265,42 @@ namespace CalcRapido
                 else if (kind == "bool") ok = v.Kind == ValueKind.Bool;
                 Check("paridad: " + name, "si", ok ? "si" : "no");
             }
+        }
+
+        private static void TestParityDispositions()
+        {
+            string dir = FindParityDir();
+            if (dir == null) return;
+            string funcPath = Path.Combine(dir, "functions-canonical.tsv");
+            string casePath = Path.Combine(dir, "cases.tsv");
+            string dispPath = Path.Combine(dir, "dispositions.tsv");
+            if (!File.Exists(funcPath) || !File.Exists(casePath) || !File.Exists(dispPath)) return;
+            HashSet<string> functions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in File.ReadAllLines(funcPath, Encoding.Default))
+            {
+                string[] p = line.Split('	');
+                if (p.Length >= 2 && p[1].Length > 0) functions.Add(p[1]);
+            }
+            HashSet<string> cases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in File.ReadAllLines(casePath))
+            {
+                if (line.StartsWith("name	", StringComparison.Ordinal)) continue;
+                string[] p = line.Split('	');
+                if (p.Length == 2) cases.Add(p[0]);
+            }
+            HashSet<string> dispositions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in File.ReadAllLines(dispPath))
+            {
+                if (line.StartsWith("name	", StringComparison.Ordinal)) continue;
+                string[] p = line.Split('	');
+                if (p.Length >= 2) dispositions.Add(p[0]);
+            }
+            int unclassified = 0;
+            foreach (string name in functions)
+                if (!cases.Contains(name) && !dispositions.Contains(name)) unclassified++;
+            Check("paridad: inventario 442", "442", functions.Count.ToString());
+            Check("paridad: todas clasificadas", "si", unclassified == 0 ? "si" : "no");
+            Check("paridad: disposiciones", "50", dispositions.Count.ToString());
         }
 
         private static void TestPhase1Functions()
