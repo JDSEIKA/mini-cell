@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.134**
+> **Mini Excel Beta 0.0.135**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.135
+
+- **Tabla de cadenas compartidas: evaluada y descartada.** Se implementó y se midió con el libro de 1.000.000 de celdas (200.000 textos repetidos): el archivo pasó de 4.709 a 4.776 KB. La compresión deflate ya deduplica el texto repetido, así que la tabla solo añadía índices. El código queda desactivado y documentado para poder activarlo por hoja si algún caso lo justifica.
 ## Novedades de la Beta 0.0.134
 
 - **Apertura más rápida:** el lector por flujo ya no crea un árbol XML por fila; lee las celdas directamente con XmlReader. En el libro de 1.000.000 de celdas, abrir pasa de 5,48 s a 4,15–4,49 s (≈20 % menos) con la misma memoria retenida.

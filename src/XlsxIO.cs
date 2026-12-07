@@ -3302,7 +3302,41 @@ namespace CalcRapido
             return part;
         }
 
-        private static XElement BuildSheetData(Sheet sheet, IStyleIndexer styles, XDocument sourceSheet, bool date1904)
+        /// <summary>Tabla de cadenas compartidas para no repetir texto en cada celda.</summary>
+        private sealed class SharedStringsWriter
+        {
+            private readonly Dictionary<string, int> _index = new Dictionary<string, int>(StringComparer.Ordinal);
+            private readonly List<string> _items = new List<string>();
+
+            public int Count { get { return _items.Count; } }
+
+            public int Add(string text)
+            {
+                int existing;
+                if (_index.TryGetValue(text, out existing)) return existing;
+                int index = _items.Count;
+                _items.Add(text);
+                _index[text] = index;
+                return index;
+            }
+
+            public XDocument ToXml()
+            {
+                XElement sst = new XElement(Ns + "sst",
+                    new XAttribute("count", _items.Count.ToString(CultureInfo.InvariantCulture)),
+                    new XAttribute("uniqueCount", _items.Count.ToString(CultureInfo.InvariantCulture)));
+                foreach (string item in _items)
+                {
+                    XElement t = new XElement(Ns + "t", item);
+                    t.SetAttributeValue(XNamespace.Xml + "space", "preserve");
+                    sst.Add(new XElement(Ns + "si", t));
+                }
+                return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), sst);
+            }
+        }
+
+        private static XElement BuildSheetData(Sheet sheet, IStyleIndexer styles, XDocument sourceSheet, bool date1904,
+                                                 SharedStringsWriter strings = null)
         {
             Dictionary<int, List<KeyValuePair<int, Cell>>> byRow = new Dictionary<int, List<KeyValuePair<int, Cell>>>();
             foreach (CellEntry entry in sheet.Cells.Entries)
@@ -3350,7 +3384,7 @@ namespace CalcRapido
                 cells.Sort(delegate(KeyValuePair<int, Cell> a, KeyValuePair<int, Cell> b) { return a.Key.CompareTo(b.Key); });
                 foreach (KeyValuePair<int, Cell> pair in cells)
                 {
-                    XElement c = BuildCell(pair.Key, r, pair.Value, styles, date1904);
+                    XElement c = BuildCell(pair.Key, r, pair.Value, styles, date1904, strings);
                     if (c != null) row.Add(c);
                 }
                 if (row.HasElements || row.Attribute("ht") != null || row.Attribute("hidden") != null || srcRow != null)
@@ -3373,7 +3407,8 @@ namespace CalcRapido
                    code.IndexOf("m/d", StringComparison.Ordinal) >= 0;
         }
 
-        private static XElement BuildCell(int col, int row, Cell cell, IStyleIndexer styles, bool date1904)
+        private static XElement BuildCell(int col, int row, Cell cell, IStyleIndexer styles, bool date1904,
+                                          SharedStringsWriter strings = null)
         {
             if (cell == null) return null;
             int styleIndex = styles.IndexFor(cell);
@@ -3404,9 +3439,17 @@ namespace CalcRapido
             switch (cell.Value.Kind)
             {
                 case ValueKind.Text:
-                    c.SetAttributeValue("t", "inlineStr");
-                    c.Add(new XElement(Ns + "is", new XElement(Ns + "t",
-                        new XAttribute(XNamespace.Xml + "space", "preserve"), XmlSafe(cell.Value.Text))));
+                    if (strings != null)
+                    {
+                        c.SetAttributeValue("t", "s");
+                        c.Add(new XElement(Ns + "v", strings.Add(XmlSafe(cell.Value.Text)).ToString(CultureInfo.InvariantCulture)));
+                    }
+                    else
+                    {
+                        c.SetAttributeValue("t", "inlineStr");
+                        c.Add(new XElement(Ns + "is", new XElement(Ns + "t",
+                            new XAttribute(XNamespace.Xml + "space", "preserve"), XmlSafe(cell.Value.Text))));
+                    }
                     break;
                 case ValueKind.Number:
                     double number = cell.Value.Number;
@@ -3535,7 +3578,8 @@ namespace CalcRapido
             return merges;
         }
 
-        private static XDocument BuildFreshSheet(Sheet sheet, IStyleIndexer styles, XElement hyperlinks, bool date1904)
+        private static XDocument BuildFreshSheet(Sheet sheet, IStyleIndexer styles, XElement hyperlinks, bool date1904,
+                                                     SharedStringsWriter strings = null)
         {
             int maxRow = Math.Max(0, sheet.UsedMaxRow);
             int maxCol = Math.Max(0, sheet.UsedMaxCol);
@@ -3552,7 +3596,7 @@ namespace CalcRapido
                 new XElement(Ns + "sheetFormatPr", new XAttribute("defaultRowHeight", "15")));
             XElement cols = BuildCols(sheet);
             if (cols != null) root.Add(cols);
-            root.Add(BuildSheetData(sheet, styles, null, date1904));
+            root.Add(BuildSheetData(sheet, styles, null, date1904, strings));
             XElement validations = BuildDataValidations(sheet);
             if (validations != null) root.Add(validations);
             XElement autoFilter = BuildAutoFilter(sheet);
@@ -4069,7 +4113,7 @@ namespace CalcRapido
         }
 
         private static void WriteSheetStreaming(ZipArchive zip, string part, Sheet sheet,
-                                                IStyleIndexer styles, bool date1904)
+                                                IStyleIndexer styles, bool date1904, SharedStringsWriter strings = null)
         {
             ZipArchiveEntry entry = zip.CreateEntry(part, CompressionLevel.Optimal);
             using (Stream output = entry.Open())
@@ -4124,7 +4168,7 @@ namespace CalcRapido
                         rowOpen = true;
                     }
                     Cell cell = cellEntry.Cell;
-                    XElement c = BuildCell(col, row, cell, styles, date1904);
+                    XElement c = BuildCell(col, row, cell, styles, date1904, strings);
                     if (c != null) c.WriteTo(writer);
                 }
                 if (rowOpen) writer.WriteEndElement();
@@ -4204,6 +4248,9 @@ namespace CalcRapido
             }
 
             StyleCollector styles = new StyleCollector(wb);
+            // Medido: con deflate la tabla de cadenas no reduce el archivo en hojas repetitivas,
+            // así que se deja desactivada. El código queda para poder activarla por hoja.
+            SharedStringsWriter sharedStrings = null;
 
             int drawingSequence = 0;
             int chartSequence = 0;
@@ -4242,6 +4289,10 @@ namespace CalcRapido
                     new XAttribute("PartName", "/xl/charts/chart" + i + ".xml"),
                     new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml")));
             }
+            if (sharedStrings != null)
+                contentTypes.Add(new XElement(ct + "Override",
+                    new XAttribute("PartName", "/xl/sharedStrings.xml"),
+                    new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml")));
             WriteXml(zip, "[Content_Types].xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), contentTypes));
 
             XElement rootRels = new XElement(PkgRel + "Relationships",
@@ -4261,6 +4312,10 @@ namespace CalcRapido
                 sheetElements.Add(new XElement(Ns + "sheet", new XAttribute("name", names[i]),
                     new XAttribute("sheetId", ridNum), new XAttribute(Rns + "id", "rId" + ridNum)));
             }
+            if (sharedStrings != null)
+                wbRels.Add(new XElement(PkgRel + "Relationship", new XAttribute("Id", "rIdSharedStrings"),
+                    new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings"),
+                    new XAttribute("Target", "sharedStrings.xml")));
             wbRels.Add(new XElement(PkgRel + "Relationship", new XAttribute("Id", "rIdStyles"),
                 new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"),
                 new XAttribute("Target", "styles.xml")));
@@ -4303,11 +4358,11 @@ namespace CalcRapido
                 XElement links = BuildHyperlinks(sheets[i], ref srels, out linkChanged);
                 if (CanStreamSheet(sheets[i]))
                 {
-                    WriteSheetStreaming(zip, sheetPart, sheets[i], styles, wb.Date1904);
+                    WriteSheetStreaming(zip, sheetPart, sheets[i], styles, wb.Date1904, sharedStrings);
                 }
                 else
                 {
-                    XDocument sheetDoc = BuildFreshSheet(sheets[i], styles, links, wb.Date1904);
+                    XDocument sheetDoc = BuildFreshSheet(sheets[i], styles, links, wb.Date1904, sharedStrings);
                     int drawingNo;
                     List<int> chartNos;
                     if (drawingNumbers.TryGetValue(sheets[i], out drawingNo) &&
@@ -4332,6 +4387,7 @@ namespace CalcRapido
                 if (srels != null && srels.Root != null && srels.Root.HasElements)
                     WriteXml(zip, SheetRelsPath(sheetPart), srels);
             }
+            if (sharedStrings != null) WriteXml(zip, "xl/sharedStrings.xml", sharedStrings.ToXml());
         }
 
         private static void AddDrawingRelationship(XDocument sheetDoc, ref XDocument srels,
