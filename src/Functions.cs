@@ -4149,8 +4149,18 @@ namespace CalcRapido
                 if (seen.Contains(Normalize(canonical)) || seen.Contains(Normalize(display))) continue;
                 string name = string.IsNullOrEmpty(display) ? canonical : display;
                 seen.Add(Normalize(name));
-                list.Add(new FunctionInfo(name, name + "(...)", CategoryFor(canonical),
-                    "Función de Mini Excel. Al escribir = y el nombre aparecen los argumentos; consulta la ayuda (F1) para el catálogo completo."));
+                string signature = name + "(...)";
+                string category = CategoryFor(canonical);
+                string description = "Función de Mini Excel. Al escribir = y el nombre aparecen los argumentos.";
+                string helpSignature, helpDescription, helpCategory;
+                if (FunctionHelp.TryGet(canonical, out helpSignature, out helpDescription, out helpCategory) ||
+                    FunctionHelp.TryGet(display, out helpSignature, out helpDescription, out helpCategory))
+                {
+                    signature = helpSignature;
+                    description = helpDescription;
+                    category = helpCategory;
+                }
+                list.Add(new FunctionInfo(name, signature, category, description));
             }
         }
 

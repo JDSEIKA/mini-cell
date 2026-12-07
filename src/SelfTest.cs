@@ -2311,6 +2311,7 @@ namespace CalcRapido
             Check("catalogo: incluye BDSUMA", "si", names.Contains("BDSUMA") ? "si" : "no");
             Check("catalogo: incluye PRECIO", "si", names.Contains("PRECIO") ? "si" : "no");
             Check("catalogo: incluye IM.SENO", "si", names.Contains("IM.SENO") ? "si" : "no");
+            string signature, description, category;             Check("fichas: DSUM descrita", "si", FunctionHelp.TryGet("DSUM", out signature, out description, out category) && description.Length > 20 ? "si" : "no");             Check("fichas: PRICE descrita", "si", FunctionHelp.TryGet("PRICE", out signature, out description, out category) ? "si" : "no");             int described = 0;             foreach (FunctionInfo info in FunctionCatalog.All)                 if (info.Description != null && info.Description.Length > 25) described++;             Check("catalogo: fichas redactadas", "si", described > 320 ? "si" : "no");
         }
 
         private static void TestDiagnostics()
