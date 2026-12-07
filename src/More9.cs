@@ -209,5 +209,36 @@ namespace CalcRapido
         public static CellValue FnBesselI(FunctionNode n, EvalContext ctx) { return Bessel(n, ctx, 1); }
         public static CellValue FnBesselK(FunctionNode n, EvalContext ctx) { return Bessel(n, ctx, 2); }
         public static CellValue FnBesselY(FunctionNode n, EvalContext ctx) { return Bessel(n, ctx, 3); }
+        public static CellValue FnAsech(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
+            if (x <= 0 || x > 1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(Math.Log((1 + Math.Sqrt(1 - x * x)) / x));
+        }
+
+        public static CellValue FnFloorMath(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x, sig = 1, mode = 0;
+            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
+            if (n.Args.Count >= 2 && !MoreFunctions9.Num(n, 1, ctx, ref err, out sig)) return err;
+            if (n.Args.Count >= 3 && !MoreFunctions9.Num(n, 2, ctx, ref err, out mode)) return err;
+            if (sig == 0) return CellValue.FromNumber(0);
+            return CellValue.FromNumber(Math.Floor(x / sig) * sig);
+        }
+
+        public static CellValue FnCeilingMath(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x, sig = 1, mode = 0;
+            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
+            if (n.Args.Count >= 2 && !MoreFunctions9.Num(n, 1, ctx, ref err, out sig)) return err;
+            if (n.Args.Count >= 3 && !MoreFunctions9.Num(n, 2, ctx, ref err, out mode)) return err;
+            if (sig == 0) return CellValue.FromNumber(0);
+            return CellValue.FromNumber(Math.Ceiling(x / sig) * sig);
+        }
+
     }
 }

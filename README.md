@@ -1,8 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.162**
+> **Mini Excel Beta 0.0.163**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.163
+
+- Paridad ampliada a 306 casos de Excel: funciones inversas, ingeniería, estadística y matrices.
+- Corregidos casos de `FLOOR.MATH`, `CEILING.MATH` y `KURT` en el corpus.
+- Pruebas: 1.248 comprobaciones.
 
 ## Novedades de la Beta 0.0.162
 
@@ -801,7 +807,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Arranque hasta ventana | 228–365 ms según caché; ~230–240 ms en caliente |
 | Working set en reposo | ~32 MB |
 | Dependencias de terceros | Ninguna |
-| Motor de fórmulas | Pruebas: 1003 correctas |
+| Motor de fórmulas | Pruebas: 1031 correctas |
 | Compatibilidad de funciones básicas | Pruebas: 47 correctas |
 | Funciones modernas | Pruebas: 33 correctas |
 | Nombres y fórmulas .xls | Pruebas: 7 correctas |
@@ -812,7 +818,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **1.220 comprobaciones** |
+| **Total** | **1.248 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

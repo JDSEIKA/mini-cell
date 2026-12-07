@@ -443,7 +443,12 @@ namespace CalcRapido
             Add(d, "LOGEST", "LOGEST(valores_y; valores_x; [const])", "Estadistica", "Ajuste exponencial por regresion.");
             Add(d, "SKEW.P", "SKEW.P(valor1; ...)", "Estadistica", "Asimetria poblacional.");
             Add(d, "RANK.AVG", "RANK.AVG(valor; matriz; [orden])", "Estadística", "Rango promedio, con empates compartidos.");
+            Add(d, "KURT", "KURT(valor1; ...)", "Estadística", "Curtosis de una muestra.");
             Add(d, "TRIMMEAN", "TRIMMEAN(matriz; porcentaje)", "Estadística", "Media recortada de un conjunto.");
+            Add(d, "ACSCH", "ACSCH(valor)", "Matemáticas", "Arcoseno hiperbólico inverso.");
+            Add(d, "ASECH", "ASECH(valor)", "Matemáticas", "Arcosecante hiperbólica inversa.");
+            Add(d, "FLOOR.MATH", "FLOOR.MATH(valor; [multiplo]; [modo])", "Matemáticas", "Redondea hacia abajo al múltiplo.");
+            Add(d, "CEILING.MATH", "CEILING.MATH(valor; [multiplo]; [modo])", "Matemáticas", "Redondea hacia arriba al múltiplo.");
             Add(d, "STANDARDIZE", "STANDARDIZE(valor; media; desviacion)", "Estadística", "Valor normalizado de una distribución.");
             Add(d, "PEARSON", "PEARSON(matriz1; matriz2)", "Estadística", "Coeficiente de correlación de Pearson.");
             Add(d, "ACCRINT", "ACCRINT(emision; primer_cupon; liquidacion; tasa; nominal; frecuencia; [base]; [metodo])", "Financieras", "Interes acumulado de un bono.");

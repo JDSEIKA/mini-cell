@@ -303,6 +303,7 @@ namespace CalcRapido
             AddAlias(d, "YEARFRAC", "FRAC.AÑO", "FRAC.ANO");
                 AddAlias(d, "RANK.EQ", "JERARQUIA.EQ");
             AddAlias(d, "RANK.AVG", "JERARQUIA.MEDIA");
+            AddAlias(d, "KURT", "CURTOSIS");
             AddAlias(d, "PERCENTILE", "PERCENTIL");
             AddAlias(d, "PERCENTILE.INC", "PERCENTIL.INC");
             AddAlias(d, "QUARTILE", "CUARTIL");
