@@ -146,7 +146,29 @@ namespace CalcRapido
             AddAlias(d, "ROUND", "REDONDEAR");
             AddAlias(d, "ROUNDUP", "REDONDEAR.MAS", "REDONDEAR.ARRIBA");
             AddAlias(d, "ROUNDDOWN", "REDONDEAR.MENOS", "REDONDEAR.ABAJO");
-            AddAlias(d, "FIXED", "DECIMAL");
+            AddAlias(d, "FIXED", "FIJO");
+            AddAlias(d, "COMBINA", "COMBINATIVA");
+            AddAlias(d, "PERMUTATIONA", "PERMUTACIONA");
+            AddAlias(d, "MULTINOMIAL", "MULTINOMIAL");
+            AddAlias(d, "SQRTPI", "RAIZ.PI");
+            AddAlias(d, "SERIESSUM", "SUMA.SERIES");
+            AddAlias(d, "SUMX2MY2", "SUMA.X2.MENOS.Y2");
+            AddAlias(d, "SUMX2PY2", "SUMA.X2.MAS.Y2");
+            AddAlias(d, "SUMXMY2", "SUMA.XMENOSY2");
+            AddAlias(d, "CEILING.PRECISE", "MULTIPLO.SUPERIOR.EXACTO");
+            AddAlias(d, "FLOOR.PRECISE", "MULTIPLO.INFERIOR.EXACTO");
+            AddAlias(d, "ISO.CEILING", "MULTIPLO.SUPERIOR.ISO");
+            AddAlias(d, "BASE", "BASE");
+            AddAlias(d, "DECIMAL", "DECIMAL");
+            AddAlias(d, "UNICHAR", "UNICAR");
+            AddAlias(d, "UNICODE", "UNICODE");
+            AddAlias(d, "LEFTB", "IZQUIERDA.B");
+            AddAlias(d, "MIDB", "EXTRAE.B");
+            AddAlias(d, "RIGHTB", "DERECHA.B");
+            AddAlias(d, "FINDB", "ENCONTRAR.B");
+            AddAlias(d, "SEARCHB", "HALLAR.B");
+            AddAlias(d, "REPLACEB", "REEMPLAZAR.B");
+            AddAlias(d, "LENB", "LARGO.B");
             AddAlias(d, "MROUND", "REDONDEAR.MULTIPLO");
             AddAlias(d, "COMBIN", "COMBINAT");
             AddAlias(d, "EVEN", "REDONDEAR.PAR");
@@ -233,6 +255,8 @@ namespace CalcRapido
             AddAlias(d, "DAYS", "DIAS");
             AddAlias(d, "DATEDIF", "SIFECHA");
             AddAlias(d, "NETWORKDAYS", "DIAS.LAB");
+            AddAlias(d, "NETWORKDAYS.INTL", "DIAS.LAB.INTL");
+            AddAlias(d, "WORKDAY.INTL", "DIA.LAB.INTL");
             AddAlias(d, "WORKDAY", "DIA.LAB");
             AddAlias(d, "YEARFRAC", "FRAC.AÑO", "FRAC.ANO");
                 AddAlias(d, "RANK.EQ", "JERARQUIA.EQ");
@@ -781,6 +805,8 @@ namespace CalcRapido
                 case "DATEDIF": return FnDateDif(n, ctx);
                 case "NETWORKDAYS": return FnNetworkDays(n, ctx);
                 case "WORKDAY": return FnWorkday(n, ctx);
+                case "NETWORKDAYS.INTL": return FnNetworkDaysIntl(n, ctx);
+                case "WORKDAY.INTL": return FnWorkdayIntl(n, ctx);
                 case "YEARFRAC": return FnYearFrac(n, ctx);
                 case "RANK":
                 case "RANK.EQ": return FnRank(n, ctx);
@@ -966,6 +992,28 @@ namespace CalcRapido
             case "ROMAN": return MoreFunctions7.FnRoman(n, ctx);
             case "ARABIC": return MoreFunctions7.FnArabic(n, ctx);
             case "DOLLAR": return MoreFunctions7.FnDollar(n, ctx);
+            case "COMBINA": return MoreFunctions8.FnCombina(n, ctx);
+            case "PERMUTATIONA": return MoreFunctions8.FnPermutationA(n, ctx);
+            case "MULTINOMIAL": return MoreFunctions8.FnMultinomial(n, ctx);
+            case "SQRTPI": return MoreFunctions8.FnSqrtPi(n, ctx);
+            case "SERIESSUM": return MoreFunctions8.FnSeriesSum(n, ctx);
+            case "SUMX2MY2": return MoreFunctions8.FnSumX2MY2(n, ctx);
+            case "SUMX2PY2": return MoreFunctions8.FnSumX2PY2(n, ctx);
+            case "SUMXMY2": return MoreFunctions8.FnSumXMY2(n, ctx);
+            case "CEILING.PRECISE": return MoreFunctions8.FnCeilingPrecise(n, ctx);
+            case "FLOOR.PRECISE": return MoreFunctions8.FnFloorPrecise(n, ctx);
+            case "ISO.CEILING": return MoreFunctions8.FnIsoCeiling(n, ctx);
+            case "BASE": return MoreFunctions8.FnBase(n, ctx);
+            case "DECIMAL": return MoreFunctions8.FnDecimal(n, ctx);
+            case "UNICHAR": return MoreFunctions8.FnUnichar(n, ctx);
+            case "UNICODE": return MoreFunctions8.FnUnicode(n, ctx);
+            case "LEFTB": return MoreFunctions8.FnLeftB(n, ctx);
+            case "MIDB": return MoreFunctions8.FnMidB(n, ctx);
+            case "RIGHTB": return MoreFunctions8.FnRightB(n, ctx);
+            case "FINDB": return MoreFunctions8.FnFindB(n, ctx, true);
+            case "SEARCHB": return MoreFunctions8.FnFindB(n, ctx, false);
+            case "REPLACEB": return MoreFunctions8.FnReplaceB(n, ctx);
+            case "LENB": return MoreFunctions8.FnLenB(n, ctx);
             case "SIN": return TrigFunctions.FnSin(n, ctx);
             case "COS": return TrigFunctions.FnCos(n, ctx);
             case "TAN": return TrigFunctions.FnTan(n, ctx);
@@ -2779,6 +2827,96 @@ namespace CalcRapido
             {
                 d = d.AddDays(step);
                 if (d.DayOfWeek == DayOfWeek.Saturday || d.DayOfWeek == DayOfWeek.Sunday) continue;
+                if (holidays.Contains((int)ToSerial(ctx, d))) continue;
+                left--;
+            }
+            if (left != 0) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(ToSerial(ctx, d));
+        }
+
+        private static bool WeekendMask(FunctionNode n, int index, EvalContext ctx,
+                                        out bool[] mask, out CellValue error)
+        {
+            mask = new bool[7];
+            error = CellValue.Empty;
+            if (index >= n.Args.Count)
+            {
+                mask[5] = true; mask[6] = true;
+                return true;
+            }
+            CellValue v = Arg(n, index, ctx);
+            if (v.IsError) { error = v; return false; }
+            if (v.Kind == ValueKind.Number)
+            {
+                int code = (int)Math.Truncate(v.Number);
+                if (code >= 1 && code <= 7)
+                {
+                    mask = new bool[7];
+                    int[] starts = { 5, 6, 0, 1, 2, 3, 4 };
+                    mask[starts[code - 1]] = true;
+                    mask[(starts[code - 1] + 1) % 7] = true;
+                    return true;
+                }
+                if (code >= 11 && code <= 17)
+                {
+                    mask = new bool[7];
+                    mask[(code - 11 + 6) % 7] = true;
+                    return true;
+                }
+                error = CellValue.FromError(Errors.Num);
+                return false;
+            }
+            string text = EvalUtil.ToText(v, ctx, out error);
+            if (error.IsError) return false;
+            if (text.Length != 7) { error = CellValue.FromError(Errors.Value); return false; }
+            mask = new bool[7];
+            for (int i = 0; i < 7; i++)
+            {
+                if (text[i] != '0' && text[i] != '1') { error = CellValue.FromError(Errors.Value); return false; }
+                mask[i] = text[i] == '1';
+            }
+            return true;
+        }
+
+        private static bool WeekendDay(DateTime date, bool[] mask)
+        {
+            int index = ((int)date.DayOfWeek + 6) % 7;
+            return index >= 0 && index < mask.Length && mask[index];
+        }
+
+        private static CellValue FnNetworkDaysIntl(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 2, 4)) return CellValue.FromError(Errors.Value);
+            double start, end; CellValue err = CellValue.Empty;
+            if (!GetNumber(n, 0, ctx, out start, out err) || !GetNumber(n, 1, ctx, out end, out err)) return err;
+            DateTime a, b;
+            if (!TryDate(ctx, start, out a) || !TryDate(ctx, end, out b)) return CellValue.FromError(Errors.Num);
+            bool[] mask; if (!WeekendMask(n, 2, ctx, out mask, out err)) return err;
+            HashSet<int> holidays = HolidaySerials(n, 3, ctx);
+            if (b < a) { DateTime t = a; a = b; b = t; }
+            int count = 0;
+            for (DateTime d = a.Date; d <= b.Date; d = d.AddDays(1))
+                if (!WeekendDay(d, mask) && !holidays.Contains((int)ToSerial(ctx, d))) count++;
+            return CellValue.FromNumber(count);
+        }
+
+        private static CellValue FnWorkdayIntl(FunctionNode n, EvalContext ctx)
+        {
+            if (WrongArgs(n, 2, 4)) return CellValue.FromError(Errors.Value);
+            double start, daysD; CellValue err = CellValue.Empty;
+            if (!GetNumber(n, 0, ctx, out start, out err) || !GetNumber(n, 1, ctx, out daysD, out err)) return err;
+            DateTime d;
+            if (!TryDate(ctx, start, out d)) return CellValue.FromError(Errors.Num);
+            bool[] mask; if (!WeekendMask(n, 2, ctx, out mask, out err)) return err;
+            HashSet<int> holidays = HolidaySerials(n, 3, ctx);
+            int days = (int)Math.Truncate(daysD);
+            if (days == 0) return CellValue.FromNumber(ToSerial(ctx, d));
+            int step = days > 0 ? 1 : -1;
+            int left = Math.Abs(days);
+            for (int guard = 0; guard < 4000000 && left > 0; guard++)
+            {
+                d = d.AddDays(step);
+                if (WeekendDay(d, mask)) continue;
                 if (holidays.Contains((int)ToSerial(ctx, d))) continue;
                 left--;
             }

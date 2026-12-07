@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
-                TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestHeaderDetection, TestPhase1Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
@@ -2927,6 +2927,41 @@ namespace CalcRapido
         /// Herramientas de datos: quitar duplicados, texto en columnas, ordenar
         /// por varios niveles, ocultar filas y crear formato condicional.
         /// </summary>
+        private static void TestPhase1Functions()
+        {
+            Workbook wb = Book();
+            CheckNum("COMBINA", 15, Calc(wb, "=COMBINA(5;2)"));
+            CheckNum("PERMUTATIONA", 9, Calc(wb, "=PERMUTATIONA(3;2)"));
+            CheckNum("MULTINOMIAL", 10, Calc(wb, "=MULTINOMIAL(2;3)"));
+            CheckClose("SQRTPI", Math.Sqrt(Math.PI * 4), Calc(wb, "=SQRTPI(4)"), 1e-9);
+            CheckNum("SERIESSUM", 34, Calc(wb, "=SERIESSUM(2;1;1;{1;2;3})"));
+            CheckNum("SUMX2MY2", -20, Calc(wb, "=SUMX2MY2({1;2};{3;4})"));
+            CheckNum("SUMX2PY2", 30, Calc(wb, "=SUMX2PY2({1;2};{3;4})"));
+            CheckNum("SUMXMY2", 8, Calc(wb, "=SUMXMY2({1;2};{3;4})"));
+            CheckNum("CEILING.PRECISE negativo", -4, Calc(wb, "=CEILING.PRECISE(-4.3;2)"));
+            CheckNum("FLOOR.PRECISE negativo", -6, Calc(wb, "=FLOOR.PRECISE(-4.3;2)"));
+            Check("BASE", "FF", Calc(wb, "=BASE(255;16)").ToDisplayString());
+            CheckNum("DECIMAL", 255, Calc(wb, "=DECIMAL(\"FF\";16)"));
+            Check("UNICHAR", "A", Calc(wb, "=UNICHAR(65)").ToDisplayString());
+            CheckNum("UNICODE", 65, Calc(wb, "=UNICODE(\"A\")"));
+            CheckNum("LENB", 2, Calc(wb, "=LENB(\"AB\")"));
+            Check("LEFTB", "A", Calc(wb, "=LEFTB(\"AB\";1)").ToDisplayString());
+            Check("MIDB", "BC", Calc(wb, "=MIDB(\"ABCD\";2;2)").ToDisplayString());
+            Check("RIGHTB", "CD", Calc(wb, "=RIGHTB(\"ABCD\";2)").ToDisplayString());
+            CheckNum("FINDB", 2, Calc(wb, "=FINDB(\"B\";\"ABC\")"));
+            Check("REPLACEB", "AXC", Calc(wb, "=REPLACEB(\"ABC\";2;1;\"X\")").ToDisplayString());
+            CheckNum("NETWORKDAYS.INTL fin de semana", 5,
+                Calc(wb, "=NETWORKDAYS.INTL(DATE(2024;1;1);DATE(2024;1;7);1)"));
+            CheckNum("NETWORKDAYS.INTL solo domingo", 6,
+                Calc(wb, "=NETWORKDAYS.INTL(DATE(2024;1;1);DATE(2024;1;7);11)"));
+            Check("NETWORKDAYS.INTL mascara", "5",
+                Calc(wb, "=NETWORKDAYS.INTL(DATE(2024;1;1);DATE(2024;1;7);\"0000011\")").ToDisplayString());
+            Check("WORKDAY.INTL", "8",
+                Calc(wb, "=DAY(WORKDAY.INTL(DATE(2024;1;5);1;1))").ToDisplayString());
+            Check("WORKDAY.INTL solo domingo", "6",
+                Calc(wb, "=DAY(WORKDAY.INTL(DATE(2024;1;5);1;11))").ToDisplayString());
+        }
+
         private static void TestDataTools()
         {
             Workbook wb = Book();
