@@ -240,7 +240,7 @@ namespace CalcRapido
                 int firstImage = firstPage + _pages.Count * 2;
                 int firstFont = firstImage + _images.Count;
                 int objectCount = firstImage + _images.Count - 1;
-                if (_fonts.Count > 0) objectCount = firstFont + _fonts.Count * 5 - 1;
+                if (_fonts.Count > 0) objectCount = firstFont + _fonts.Count * 6 - 1;
 
                 offsets.Add(output.Position);
                 put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
@@ -296,7 +296,7 @@ namespace CalcRapido
                 for (int i = 0; i < _fonts.Count; i++)
                 {
                     EmbeddedFont ef = _fonts[i];
-                    int baseObj = firstFont + i * 5;
+                    int baseObj = firstFont + i * 6;
                     int[] widths;
                     int[] newToOld;
                     byte[] subset = ef.Face.Subset(ef.Used, out widths, out newToOld);
@@ -309,11 +309,11 @@ namespace CalcRapido
                     int yMax = (int)Math.Round(ef.Face.YMax * unit);
                     string name = "/" + ef.Tag + "+" + CleanName(ef.Face.Family);
                     StringBuilder widthsArray = new StringBuilder("[");
-                    for (int gid = 0; gid < widths.Length; gid++)
+                    for (int ni = 0; ni < newToOld.Length; ni++)
                     {
-                        int advance = (int)Math.Round(widths[gid] * unit);
+                        int advance = (int)Math.Round(widths[ni] * unit);
                         if (advance <= 0) continue;
-                        widthsArray.Append(' ').Append(gid).Append(" [").Append(advance).Append(']');
+                        widthsArray.Append(' ').Append(newToOld[ni]).Append(" [").Append(advance).Append(']');
                     }
                     widthsArray.Append(" ]");
                     offsets.Add(output.Position);
@@ -323,7 +323,7 @@ namespace CalcRapido
                     offsets.Add(output.Position);
                     put((baseObj + 1) + " 0 obj\n<< /Type /Font /Subtype /CIDFontType2 /BaseFont " + name +
                         " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " +
-                        (baseObj + 2) + " 0 R /CIDToGIDMap /Identity /DW 1000 /W " + widthsArray + " >>\nendobj\n");
+                        (baseObj + 2) + " 0 R /CIDToGIDMap " + (baseObj + 5) + " 0 R /DW 1000 /W " + widthsArray + " >>\nendobj\n");
                     offsets.Add(output.Position);
                     put((baseObj + 2) + " 0 obj\n<< /Type /FontDescriptor /FontName " + name +
                         " /Flags 4 /FontBBox [" + xMin + " " + yMin + " " + xMax + " " + yMax +
@@ -333,6 +333,11 @@ namespace CalcRapido
                     put((baseObj + 3) + " 0 obj\n<< /Length " + subset.Length + " /Length1 " + subset.Length +
                         " >>\nstream\n");
                     output.Write(subset, 0, subset.Length);
+                    put("\nendstream\nendobj\n");
+                    byte[] cidMap = BuildCidToGid(ef, newToOld);
+                    offsets.Add(output.Position);
+                    put((baseObj + 5) + " 0 obj\n<< /Length " + cidMap.Length + " >>\nstream\n");
+                    output.Write(cidMap, 0, cidMap.Length);
                     put("\nendstream\nendobj\n");
                     string cmap = BuildToUnicode(ef, newToOld);
                     offsets.Add(output.Position);
@@ -362,6 +367,20 @@ namespace CalcRapido
             return clean.Length == 0 ? "Unicode" : clean.ToString();
         }
 
+        private static byte[] BuildCidToGid(EmbeddedFont font, int[] newToOld)
+        {
+            int maxCid = 0;
+            for (int i = 0; i < newToOld.Length; i++) if (newToOld[i] > maxCid) maxCid = newToOld[i];
+            byte[] map = new byte[(maxCid + 1) * 2];
+            for (int ni = 0; ni < newToOld.Length; ni++)
+            {
+                int cid = newToOld[ni];
+                map[cid * 2] = (byte)(ni >> 8);
+                map[cid * 2 + 1] = (byte)ni;
+            }
+            return map;
+        }
+
         private static string BuildToUnicode(EmbeddedFont font, int[] newToOld)
         {
             StringBuilder map = new StringBuilder();
@@ -374,7 +393,7 @@ namespace CalcRapido
             {
                 int code;
                 if (!font.CodeOf.TryGetValue(newToOld[i], out code)) continue;
-                lines.Add("<" + i.ToString("X4") + "> <" + code.ToString("X4") + ">");
+                lines.Add("<" + newToOld[i].ToString("X4") + "> <" + code.ToString("X4") + ">");
             }
             for (int start = 0; start < lines.Count; start += 100)
             {
