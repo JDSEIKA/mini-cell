@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -33,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2160,6 +2161,38 @@ namespace CalcRapido
             for (int r = 7; r <= 24; r++)
                 if (CellText(s, r, 0).StartsWith("Total ", StringComparison.OrdinalIgnoreCase)) subtotal = true;
             Check("pivote subtotales: fila total", "si", subtotal ? "si" : "no");
+        }
+
+        /// <summary>PDF con celdas combinadas e imagen embebida.</summary>
+        private static void TestPdfAdvanced()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Titulo combinado");
+            s.Merges.Add(new MergeRange(0, 0, 0, 2));
+            s.SetTextLiteral(1, 0, "dato");
+            s.SetNumber(2, 0, 99);
+            using (Bitmap bmp = new Bitmap(24, 16))
+            {
+                using (Graphics g = Graphics.FromImage(bmp)) { g.Clear(Color.Red); }
+                SheetImage image = new SheetImage();
+                image.Image = bmp;
+                image.FromRow = 3; image.FromCol = 0;
+                image.WidthPx = 60; image.HeightPx = 40;
+                s.Images.Add(image);
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pda-" + Guid.NewGuid().ToString("N") + ".pdf");
+                try
+                {
+                    PdfExport.Options options = new PdfExport.Options();
+                    options.PageSize = "A4";
+                    PdfExport.Export(wb, new Sheet[] { s }, path, options);
+                    string all = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(path));
+                    Check("pdf: texto combinado", "si", all.Contains("Titulo combinado") ? "si" : "no");
+                    Check("pdf: imagen DCTDecode", "si", all.Contains("/DCTDecode") ? "si" : "no");
+                    Check("pdf: xobject", "si", all.Contains("/XObject") ? "si" : "no");
+                }
+                finally { s.Images.Clear(); try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            }
         }
 
         private static void TestDiagnostics()

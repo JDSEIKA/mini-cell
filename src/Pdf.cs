@@ -6,7 +6,7 @@ using System.Text;
 
 namespace CalcRapido
 {
-    /// <summary>Escritor PDF minimo: texto, lineas, rectangulos y recortes.</summary>
+    /// <summary>Escritor PDF minimo: texto, lineas, rectangulos, recortes e imagenes JPEG.</summary>
     internal sealed class PdfDoc
     {
         private sealed class Page
@@ -16,13 +16,18 @@ namespace CalcRapido
             public MemoryStream Content = new MemoryStream();
         }
 
-        private readonly List<Page> _pages = new List<Page>();
-        private Page _page;
-        private readonly List<double> _clipStack = new List<double>();
-        public string Title = "Mini Excel";
+        private sealed class ImageRef
+        {
+            public byte[] Jpeg;
+            public int Width;
+            public int Height;
+        }
 
-        public double PageWidth { get { return _page == null ? 595.28 : _page.Width; } }
-        public double PageHeight { get { return _page == null ? 841.89 : _page.Height; } }
+        private readonly List<Page> _pages = new List<Page>();
+        private readonly List<ImageRef> _images = new List<ImageRef>();
+        private Page _page;
+        private readonly List<int> _clipStack = new List<int>();
+        public string Title = "Mini Excel";
 
         public void AddPage(double width, double height)
         {
@@ -45,8 +50,7 @@ namespace CalcRapido
             for (int i = 0; i < data.Length; i++)
             {
                 byte b = data[i];
-                if (b == (byte)'(' || b == (byte)')' || b == (byte)'\\')
-                    _page.Content.WriteByte((byte)'\\');
+                if (b == (byte)'(' || b == (byte)')' || b == (byte)'\\') _page.Content.WriteByte((byte)'\\');
                 _page.Content.WriteByte(b);
             }
         }
@@ -56,7 +60,6 @@ namespace CalcRapido
             return value.ToString("0.###", CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Escribe texto con la esquina superior izquierda en (x, y).</summary>
         public void Text(double x, double y, string text, double size, bool bold, bool italic,
                          int red, int green, int blue)
         {
@@ -81,8 +84,7 @@ namespace CalcRapido
         {
             if (_page == null) return;
             Write("q " + Num(red / 255.0) + " " + Num(green / 255.0) + " " + Num(blue / 255.0) + " rg " +
-                  Num(x) + " " + Num(_page.Height - y - height) + " " + Num(width) + " " + Num(height) +
-                  " re f Q\n");
+                  Num(x) + " " + Num(_page.Height - y - height) + " " + Num(width) + " " + Num(height) + " re f Q\n");
         }
 
         public void StrokeRect(double x, double y, double width, double height, double lineWidth, int gray)
@@ -107,13 +109,29 @@ namespace CalcRapido
             Write("Q\n");
         }
 
+        public int AddImage(byte[] jpeg, int width, int height)
+        {
+            ImageRef image = new ImageRef();
+            image.Jpeg = jpeg;
+            image.Width = Math.Max(1, width);
+            image.Height = Math.Max(1, height);
+            _images.Add(image);
+            return _images.Count;
+        }
+
+        public void Image(int index, double x, double y, double width, double height)
+        {
+            if (_page == null || index < 1 || index > _images.Count) return;
+            Write("q " + Num(width) + " 0 0 " + Num(height) + " " + Num(x) + " " +
+                  Num(_page.Height - y - height) + " cm /Im" + index + " Do Q\n");
+        }
+
         public int PageCount { get { return _pages.Count; } }
 
         public void Save(string path)
         {
             if (_pages.Count == 0) throw new InvalidOperationException("El PDF no tiene páginas.");
-            byte[] bytes = Build();
-            File.WriteAllBytes(path, bytes);
+            File.WriteAllBytes(path, Build());
         }
 
         public byte[] Build()
@@ -130,14 +148,15 @@ namespace CalcRapido
                 output.WriteByte((byte)'%'); output.WriteByte(0xE2); output.WriteByte(0xE3);
                 output.WriteByte(0xCF); output.WriteByte(0xD3); output.WriteByte((byte)'\n');
 
-                int pageObjects = 8;
-                int objectCount = pageObjects + _pages.Count * 2 - 1;
-                string[] kids = new string[_pages.Count];
-                for (int i = 0; i < _pages.Count; i++) kids[i] = (pageObjects + i * 2) + " 0 R";
+                int firstPage = 8;
+                int firstImage = firstPage + _pages.Count * 2;
+                int objectCount = firstImage + _images.Count - 1;
 
                 offsets.Add(output.Position);
                 put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
                 offsets.Add(output.Position);
+                string[] kids = new string[_pages.Count];
+                for (int i = 0; i < _pages.Count; i++) kids[i] = (firstPage + i * 2) + " 0 R";
                 put("2 0 obj\n<< /Type /Pages /Count " + _pages.Count + " /Kids [" + string.Join(" ", kids) + "] >>\nendobj\n");
                 offsets.Add(output.Position);
                 put("3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
@@ -150,18 +169,34 @@ namespace CalcRapido
                 offsets.Add(output.Position);
                 put("7 0 obj\n<< /Title (" + EscapeInfo(Title) + ") /Producer (Mini Excel) /Creator (Mini Excel) >>\nendobj\n");
 
+                StringBuilder xobjects = new StringBuilder();
+                for (int i = 0; i < _images.Count; i++)
+                    xobjects.Append("/Im").Append(i + 1).Append(' ').Append(firstImage + i).Append(" 0 R ");
+
                 for (int i = 0; i < _pages.Count; i++)
                 {
-                    int pageObj = pageObjects + i * 2;
+                    int pageObj = firstPage + i * 2;
                     int contentObj = pageObj + 1;
                     byte[] content = _pages[i].Content.ToArray();
                     offsets.Add(output.Position);
                     put(pageObj + " 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
-                        Num(_pages[i].Width) + " " + Num(_pages[i].Height) + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents " +
-                        contentObj + " 0 R >>\nendobj\n");
+                        Num(_pages[i].Width) + " " + Num(_pages[i].Height) +
+                        "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> /XObject << " +
+                        xobjects + ">> >> /Contents " + contentObj + " 0 R >>\nendobj\n");
                     offsets.Add(output.Position);
                     put(contentObj + " 0 obj\n<< /Length " + content.Length + " >>\nstream\n");
                     output.Write(content, 0, content.Length);
+                    put("\nendstream\nendobj\n");
+                }
+
+                for (int i = 0; i < _images.Count; i++)
+                {
+                    ImageRef image = _images[i];
+                    offsets.Add(output.Position);
+                    put((firstImage + i) + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + image.Width +
+                        " /Height " + image.Height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+                        image.Jpeg.Length + " >>\nstream\n");
+                    output.Write(image.Jpeg, 0, image.Jpeg.Length);
                     put("\nendstream\nendobj\n");
                 }
 

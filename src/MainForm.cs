@@ -2002,23 +2002,37 @@ namespace CalcRapido
 
         private void ExportPdf()
         {
-            using (SaveFileDialog dlg = new SaveFileDialog())
+            using (ExportPdfDialog options = new ExportPdfDialog(_workbook.Sheets.Count))
             {
-                dlg.Filter = "PDF (*.pdf)|*.pdf";
-                dlg.FileName = "Libro.pdf";
-                if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                try
+                if (options.ShowDialog(this) != DialogResult.OK) return;
+                using (SaveFileDialog dlg = new SaveFileDialog())
                 {
-                    List<Sheet> sheets = new List<Sheet>();
-                    if (_grid.Sheet != null) sheets.Add(_grid.Sheet);
-                    int pages = PdfExport.Export(_workbook, sheets, dlg.FileName, false);
-                    MessageBox.Show(this, "PDF creado con " + pages + " página(s).", "Exportar a PDF",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(this, "No se pudo crear el PDF: " + ex.Message, "Exportar a PDF",
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    dlg.Filter = "PDF (*.pdf)|*.pdf";
+                    dlg.FileName = "Libro.pdf";
+                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    try
+                    {
+                        List<Sheet> sheets = new List<Sheet>();
+                        if (options.AllSheets)
+                        {
+                            for (int i = 0; i < _workbook.Sheets.Count; i++) sheets.Add(_workbook.Sheets[i]);
+                        }
+                        else if (_grid.Sheet != null)
+                        {
+                            sheets.Add(_grid.Sheet);
+                        }
+                        PdfExport.Options export = new PdfExport.Options();
+                        export.Landscape = options.Landscape;
+                        export.PageSize = options.PageSize;
+                        int pages = PdfExport.Export(_workbook, sheets, dlg.FileName, export);
+                        MessageBox.Show(this, "PDF creado con " + pages + " página(s).", "Exportar a PDF",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(this, "No se pudo crear el PDF: " + ex.Message, "Exportar a PDF",
+                            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
                 }
             }
         }
