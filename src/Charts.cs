@@ -197,6 +197,7 @@ namespace CalcRapido
         public string AxisTitleX = "";
         public string AxisTitleY = "";
         public bool ShowDataLabels;
+        public bool ShowGridlines = true;
         public bool Stacked;
         public bool PlotVisibleOnly = true;
         public bool OfPie;
@@ -775,7 +776,7 @@ namespace CalcRapido
                     new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
                     new XElement(C + "delete", new XAttribute("val", chart.ShowAxes ? "0" : "1")),
                     new XElement(C + "axPos", new XAttribute("val", "l")),
-                    new XElement(C + "majorGridlines"),
+                    chart.ShowGridlines ? new XElement(C + "majorGridlines") : null,
                     new XElement(C + "majorTickMark", new XAttribute("val", "none")),
                     new XElement(C + "minorTickMark", new XAttribute("val", "none")),
                     new XElement(C + "tickLblPos", new XAttribute("val", "nextTo")),
@@ -888,6 +889,7 @@ namespace CalcRapido
         public bool ShowAxes = true;
         public string AxisTitleX = "";
         public string AxisTitleY = "";
+        public bool ShowGridlines;
         public bool ShowDataLabels;
         public bool Stacked;
         public bool LegendTop;
@@ -902,12 +904,13 @@ namespace CalcRapido
         private readonly CheckBox _labels;
         private readonly TextBox _axisX;
         private readonly TextBox _axisY;
+        private readonly CheckBox _gridlines;
 
         public ChartInsertDialog(string defaultTitle)
             : this(defaultTitle, ChartKind.Column, true, true, false) { }
 
         public ChartInsertDialog(string defaultTitle, ChartKind kind, bool legend, bool axes,
-                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "")
+                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "", bool showGridlines = true)
         {
             Text = "Insertar gráfico";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -958,6 +961,8 @@ namespace CalcRapido
 
             _labels = new CheckBox(); _labels.Text = "Etiquetas de datos";
             _labels.SetBounds(90, 196, 160, 22); _labels.Checked = showLabels; Controls.Add(_labels);
+            _gridlines = new CheckBox(); _gridlines.Text = "Líneas de división"; _gridlines.Checked = showGridlines;
+            _gridlines.SetBounds(250, 196, 150, 22); Controls.Add(_gridlines);
             Label ax = new Label(); ax.Text = "Título eje X:"; ax.SetBounds(14, 228, 70, 20); Controls.Add(ax);
             _axisX = new TextBox(); _axisX.SetBounds(90, 225, 270, 24); _axisX.Text = axisX ?? ""; Controls.Add(_axisX);
             Label ay = new Label(); ay.Text = "Título eje Y:"; ay.SetBounds(14, 260, 70, 20); Controls.Add(ay);
@@ -1303,7 +1308,7 @@ namespace CalcRapido
                 {
                     double v = max - span * t / 4.0;
                     float y = area.Top + area.Height * t / 4f;
-                    using (Pen grid = new Pen(Color.FromArgb(235, 235, 235), 1f))
+                    if (chart.ShowGridlines) using (Pen grid = new Pen(Color.FromArgb(235, 235, 235), 1f))
                         g.DrawLine(grid, area.Left, y, area.Right, y);
                     string text = NumberFormatter.FormatGeneral(v);
                     float lx = Math.Max(plot.Left + 1, area.Left - 30 * scale);
@@ -1458,7 +1463,7 @@ namespace CalcRapido
             float cx = area.Left + area.Width / 2f;
             float cy = area.Top + area.Height / 2f;
             float radius = Math.Min(area.Width, area.Height) * 0.42f;
-            using (Pen grid = new Pen(Color.FromArgb(225, 225, 225), 1f))
+            if (chart.ShowGridlines) using (Pen grid = new Pen(Color.FromArgb(225, 225, 225), 1f))
             using (SolidBrush text = new SolidBrush(Color.FromArgb(90, 90, 90)))
             using (Font f = new Font("Segoe UI", Math.Max(5.5f, 7f * scale)))
             {

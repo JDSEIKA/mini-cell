@@ -14,6 +14,23 @@ namespace CalcRapido
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, string> Aliases = BuildAliases();
 
+
+
+        /// <summary>Catalogo de funciones con su nombre en espanol, para la ayuda.</summary>
+        internal static List<string> CatalogLines()
+        {
+            List<string> lines = new List<string>();
+            foreach (KeyValuePair<string, string> pair in DisplayNames)
+            {
+                string line = pair.Key;
+                if (!string.Equals(pair.Value, pair.Key, StringComparison.Ordinal))
+                    line += "   (" + pair.Value + ")";
+                lines.Add(line);
+            }
+            lines.Sort(StringComparer.Ordinal);
+            return lines;
+        }
+
         private static void AddAlias(Dictionary<string, string> d, string canonical, params string[] aliases)
         {
             d[canonical] = canonical;
