@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2299,6 +2299,18 @@ namespace CalcRapido
             for (int i = 0; i < lines.Count; i++)
                 if (lines[i].StartsWith("XLOOKUP", StringComparison.Ordinal)) xlookup = true;
             Check("ayuda: incluye XLOOKUP", "si", xlookup ? "si" : "no");
+        }
+
+        /// <summary>El cuadro Insertar funcion incluye todas las funciones.</summary>
+        private static void TestCatalog()
+        {
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (FunctionInfo info in FunctionCatalog.All) names.Add(info.Name);
+            int catalogue = Builtins.CatalogLines().Count;
+            Check("catalogo: cubre todas", "si", names.Count >= catalogue ? "si" : "no");
+            Check("catalogo: incluye BDSUMA", "si", names.Contains("BDSUMA") ? "si" : "no");
+            Check("catalogo: incluye PRECIO", "si", names.Contains("PRECIO") ? "si" : "no");
+            Check("catalogo: incluye IM.SENO", "si", names.Contains("IM.SENO") ? "si" : "no");
         }
 
         private static void TestDiagnostics()

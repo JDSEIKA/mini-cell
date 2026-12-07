@@ -4130,6 +4130,61 @@ namespace CalcRapido
             list.Add(new FunctionInfo(name, sig, cat, desc));
         }
 
+        private static void CompleteCatalog(List<FunctionInfo> list)
+        {
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int k = 0; k < list.Count; k++) seen.Add(Normalize(list[k].Name));
+            List<string> catalog = Builtins.CatalogLines();
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                string line = catalog[i];
+                string canonical = line;
+                string display = line;
+                int marker = line.IndexOf("   (");
+                if (marker > 0)
+                {
+                    canonical = line.Substring(0, marker).Trim();
+                    display = line.Substring(marker + 4).Trim().TrimEnd(new char[] { ')' }).Trim();
+                }
+                if (seen.Contains(Normalize(canonical)) || seen.Contains(Normalize(display))) continue;
+                string name = string.IsNullOrEmpty(display) ? canonical : display;
+                seen.Add(Normalize(name));
+                list.Add(new FunctionInfo(name, name + "(...)", CategoryFor(canonical),
+                    "Función de Mini Excel. Al escribir = y el nombre aparecen los argumentos; consulta la ayuda (F1) para el catálogo completo."));
+            }
+        }
+
+        private static bool IsDatabase(string name)
+        {
+            switch (name)
+            {
+                case "DSUM": case "DAVERAGE": case "DCOUNT": case "DCOUNTA": case "DGET":
+                case "DMAX": case "DMIN": case "DPRODUCT": case "DSTDEV": case "DVAR":
+                case "DSTDEVP": case "DVARP": return true;
+            }
+            return false;
+        }
+
+        private static string CategoryFor(string canonical)
+        {
+            string name = (canonical ?? "").ToUpperInvariant();
+            if (name.StartsWith("IM") && name.Length > 2) return "Complejos";
+            if (IsDatabase(name)) return "Base de datos";
+            if (name.StartsWith("DEC.A.") || name.StartsWith("BIN.A.") || name.StartsWith("HEX.A.") ||
+                name.StartsWith("OCT.A.") || name == "CONVERT") return "Ingeniería";
+            if (name == "PRICE" || name == "YIELD" || name == "DURATION" || name == "MDURATION" ||
+                name == "DISC" || name == "INTRATE" || name.StartsWith("TASA")) return "Financieras";
+            if (name.StartsWith("REGEX") || name.Length == 0) return "Texto";
+            return "Otras";
+        }
+
+        private static string Normalize(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            string upper = text.Trim().ToUpperInvariant().Replace('Ñ', 'N');
+            return upper;
+        }
+
         private static List<FunctionInfo> Build()
         {
             List<FunctionInfo> l = new List<FunctionInfo>();
@@ -4194,6 +4249,11 @@ namespace CalcRapido
             Add(l, "DIAS360", "DIAS360(inicio; fin; [método])", "Fecha", "Días entre fechas con año de 360 días.");
             Add(l, "FRECUENCIA", "FRECUENCIA(datos; grupos)", "Estadística", "Cuenta valores por intervalos.");
             Add(l, "PRONOSTICO", "PRONOSTICO(x; valores_y; valores_x)", "Estadística", "Calcula un valor por regresión lineal.");
+            CompleteCatalog(l);
+            l.Sort(delegate(FunctionInfo a, FunctionInfo b)
+            {
+                return string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
+            });
             return l;
         }
     }
