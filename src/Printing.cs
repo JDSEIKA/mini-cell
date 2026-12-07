@@ -329,7 +329,7 @@ namespace CalcRapido
                     while (row <= r2)
                     {
                         if (sheet.HiddenRows.Contains(row)) { row++; continue; }
-                        float h = RowHeightFor(sheet, row, startCol, endCol, scale);
+                        float h = RowHeightFor(sheet, row, startCol, endCol, scale, pageW);
                         if (row > startRow && height + h > pageH) break;
                         height += h;
                         row++;
@@ -351,9 +351,10 @@ namespace CalcRapido
         }
 
         /// <summary>Alto necesario de la fila, ampliando si hay texto ajustado.</summary>
-        private float RowHeightFor(Sheet sheet, int row, int startCol, int endCol, float scale)
+        private float RowHeightFor(Sheet sheet, int row, int startCol, int endCol, float scale, float pageWidth)
         {
             float needed = RowPoints(sheet, row) * scale;
+            float cursor = 0;
             double offset = sheet.Workbook != null && sheet.Workbook.Date1904 ? 1462 : 0;
             for (int c = startCol; c <= endCol; c++)
             {
@@ -362,12 +363,17 @@ namespace CalcRapido
                 if (cell == null) continue;
                 string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, offset);
                 if (string.IsNullOrEmpty(text)) continue;
-                float width = Math.Max(8f, ColPoints(sheet, c) * scale - 2f);
-                float fontSize = Math.Max(4f, cell.EffectiveStyle.FontSize * 0.75f * scale);
+                float columnWidth = ColPoints(sheet, c) * scale;
+                float width = Math.Max(8f, Math.Min(columnWidth, Math.Max(8f, pageWidth - cursor)) - 2f);
+                cursor += columnWidth;
+                float fontSize = Math.Max(3.5f, Math.Min(72f, cell.EffectiveStyle.FontSize * scale));
                 float height;
                 try
                 {
-                    using (Font measureFont = new Font(cell.EffectiveStyle.FontName ?? "Segoe UI", fontSize))
+                    FontStyle measureStyle = FontStyle.Regular;
+                    if (cell.EffectiveStyle.Bold) measureStyle |= FontStyle.Bold;
+                    if (cell.EffectiveStyle.Italic) measureStyle |= FontStyle.Italic;
+                    using (Font measureFont = new Font(string.IsNullOrEmpty(cell.EffectiveStyle.FontName) ? "Segoe UI" : cell.EffectiveStyle.FontName, fontSize, measureStyle, GraphicsUnit.Point))
                     {
                         Size measured = TextRenderer.MeasureText(text, measureFont,
                             new Size((int)Math.Max(8f, width * 96f / 72f), int.MaxValue),
@@ -495,7 +501,7 @@ namespace CalcRapido
                 {
                     if (page.Sheet.HiddenRows.Contains(r)) continue;
                     rows.Add(r);
-                    rowH.Add(RowHeightFor(page.Sheet, r, page.Col1, page.Col2, scale));
+                    rowH.Add(RowHeightFor(page.Sheet, r, page.Col1, page.Col2, scale, area.Width));
                 }
 
                 float offsetX = 0;
@@ -1340,7 +1346,7 @@ namespace CalcRapido
                 _orientation.SelectedIndex = ps.PrintLandscape ? 1 : 0;
                 if (ps.PrintPaperSize == 1) _paper.SelectedIndex = 1;
                 else if (ps.PrintPaperSize == 5) _paper.SelectedIndex = 2;
-                if (ps.PrintMarginMm >= 5 && ps.PrintMarginMm <= 40)
+                if (ps.PrintMarginMm >= 5 && ps.PrintMarginMm <= 40 && Math.Abs(ps.PrintMarginMm - 25f) > 0.5f)
                     _margin.Value = Math.Max(_margin.Minimum, Math.Min(_margin.Maximum,
                         (decimal)Math.Round(ps.PrintMarginMm)));
                 _gridlines.Checked = ps.PrintGridLines;

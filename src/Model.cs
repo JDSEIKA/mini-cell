@@ -1390,7 +1390,7 @@ namespace CalcRapido
         public int PrintScalePercent = 100;
         public bool PrintFitToWidth;
         public bool PrintFitToHeight;
-        public float PrintMarginMm = -1f;
+        public float PrintMarginMm = 15f;
         public string PrintArea;
         public string PrintHeader;
         public string PrintFooter;
