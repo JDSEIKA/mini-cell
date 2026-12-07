@@ -36,6 +36,14 @@ namespace CalcRapido
                 }
             }
             else if (arg.Kind == ValueKind.Number) list.Add(arg.Number);
+            else if (arg.Kind == ValueKind.Array && arg.Values != null)
+            {
+                foreach (CellValue cv in arg.Values)
+                {
+                    if (cv.IsError) { err = cv; return null; }
+                    if (cv.Kind == ValueKind.Number) list.Add(cv.Number);
+                }
+            }
             else { err = CellValue.FromError(Errors.Value); return null; }
             return list;
         }
@@ -963,5 +971,191 @@ namespace CalcRapido
             if (rank == v.Count) return CellValue.FromError(Errors.NA);
             return CellValue.FromNumber(rank + 1);
         }
+        public static CellValue FnChiTest(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            Builtins.Matrix observed = Builtins.ToMatrix(Builtins.Arg(n, 0, ctx), ctx);
+            Builtins.Matrix expected = Builtins.ToMatrix(Builtins.Arg(n, 1, ctx), ctx);
+            if (observed.Rows != expected.Rows || observed.Cols != expected.Cols)
+                return CellValue.FromError(Errors.NA);
+            double chi = 0;
+            for (int i = 0; i < observed.Cells.Count; i++)
+            {
+                CellValue o = observed.Cells[i], e = expected.Cells[i];
+                if (o.Kind != ValueKind.Number || e.Kind != ValueKind.Number) return CellValue.FromError(Errors.Value);
+                if (e.Number <= 0) return CellValue.FromError(Errors.Div0);
+                double d = o.Number - e.Number;
+                chi += d * d / e.Number;
+            }
+            int df = observed.Rows > 1 && observed.Cols > 1
+                ? (observed.Rows - 1) * (observed.Cols - 1)
+                : Math.Max(1, observed.Cells.Count - 1);
+            return CellValue.FromNumber(GammaQ(df / 2.0, chi / 2.0));
+        }
+
+        public static CellValue FnGammaLnPrecise(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            if (!Num(n, 0, ctx, ref err, out x)) return err;
+            double v = LogGamma(x);
+            return double.IsNaN(v) ? CellValue.FromError(Errors.Num) : CellValue.FromNumber(v);
+        }
+
+        public static CellValue FnFisher(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            if (!Num(n, 0, ctx, ref err, out x)) return err;
+            if (x <= -1 || x >= 1) return CellValue.FromError(Errors.Num);
+            return CellValue.FromNumber(0.5 * Math.Log((1 + x) / (1 - x)));
+        }
+
+        public static CellValue FnFisherInv(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            if (!Num(n, 0, ctx, ref err, out x)) return err;
+            double e = Math.Exp(2 * x);
+            return CellValue.FromNumber((e - 1) / (e + 1));
+        }
+
+        private static double PercentileExc(List<double> values, double k)
+        {
+            if (values.Count == 0 || k <= 0 || k >= 1) return double.NaN;
+            values.Sort();
+            double rank = (values.Count + 1) * k;
+            if (rank < 1 || rank > values.Count) return double.NaN;
+            int lower = (int)Math.Floor(rank);
+            double fraction = rank - lower;
+            if (lower >= values.Count) return values[values.Count - 1];
+            return values[lower - 1] + fraction * (values[lower] - values[lower - 1]);
+        }
+
+        public static CellValue FnPercentileExc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double k;
+            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            if (!Num(n, 1, ctx, ref err, out k)) return err;
+            double result = PercentileExc(v, k);
+            return double.IsNaN(result) ? CellValue.FromError(Errors.Num) : CellValue.FromNumber(result);
+        }
+
+        public static CellValue FnQuartileExc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double q;
+            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            if (!Num(n, 1, ctx, ref err, out q)) return err;
+            int quart = (int)Math.Truncate(q);
+            if (quart < 1 || quart > 3) return CellValue.FromError(Errors.Num);
+            double result = PercentileExc(v, quart / 4.0);
+            return double.IsNaN(result) ? CellValue.FromError(Errors.Num) : CellValue.FromNumber(result);
+        }
+
+        public static CellValue FnPercentRankExc(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            if (!Num(n, 1, ctx, ref err, out x)) return err;
+            if (v.Count < 2) return CellValue.FromError(Errors.Num);
+            v.Sort();
+            if (x < v[0] || x > v[v.Count - 1]) return CellValue.FromError(Errors.NA);
+            int below = 0;
+            while (below < v.Count && v[below] < x) below++;
+            double position = below;
+            if (below < v.Count && v[below] == x) position = below + 1;
+            else if (below > 0 && below < v.Count)
+                position = below + (x - v[below - 1]) / (v[below] - v[below - 1]);
+            double result = position / (v.Count + 1.0);
+            if (n.Args.Count >= 3)
+            {
+                double digits; if (!Num(n, 2, ctx, ref err, out digits)) return err;
+                int d = Math.Max(0, Math.Min(15, (int)Math.Truncate(digits)));
+                result = Math.Round(result, d);
+            }
+            return CellValue.FromNumber(result);
+        }
+
+        private static List<double> Modes(FunctionNode n, EvalContext ctx, out CellValue err)
+        {
+            err = CellValue.Empty;
+            List<double> v = Collect(n, 0, ctx, ref err);
+            if (v == null) return null;
+            Dictionary<double, int> counts = new Dictionary<double, int>();
+            int best = 0;
+            foreach (double d in v)
+            {
+                int c; counts.TryGetValue(d, out c); c++; counts[d] = c;
+                if (c > best) best = c;
+            }
+            List<double> modes = new List<double>();
+            if (best < 2) { err = CellValue.FromError(Errors.NA); return null; }
+            foreach (double d in v)
+                if (counts[d] == best && !modes.Contains(d)) modes.Add(d);
+            modes.Sort();
+            return modes;
+        }
+
+        public static CellValue FnModeMult(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err; List<double> modes = Modes(n, ctx, out err);
+            if (modes == null) return err;
+            List<CellValue> values = new List<CellValue>();
+            foreach (double d in modes) values.Add(CellValue.FromNumber(d));
+            return CellValue.FromArray(values, modes.Count, 1);
+        }
+
+        public static CellValue FnModeSngl(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err; List<double> modes = Modes(n, ctx, out err);
+            if (modes == null) return err;
+            return CellValue.FromNumber(modes[0]);
+        }
+
+        public static CellValue FnLogest(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            List<double> y = Collect(n, 0, ctx, ref err); if (y == null) return err;
+            List<double> x = Collect(n, 1, ctx, ref err); if (x == null) return err;
+            if (y.Count != x.Count || y.Count < 2) return CellValue.FromError(Errors.Ref);
+            double sx = 0, sy = 0, sxx = 0, sxy = 0;
+            for (int i = 0; i < y.Count; i++)
+            {
+                if (y[i] <= 0) return CellValue.FromError(Errors.Num);
+                double ly = Math.Log(y[i]);
+                sx += x[i]; sy += ly; sxx += x[i] * x[i]; sxy += x[i] * ly;
+            }
+            double den = y.Count * sxx - sx * sx;
+            if (Math.Abs(den) < 1e-15) return CellValue.FromError(Errors.Div0);
+            double slope = (y.Count * sxy - sx * sy) / den;
+            double intercept = (sy - slope * sx) / y.Count;
+            List<CellValue> result = new List<CellValue>();
+            result.Add(CellValue.FromNumber(Math.Exp(slope)));
+            result.Add(CellValue.FromNumber(Math.Exp(intercept)));
+            return CellValue.FromArray(result, 1, 2);
+        }
+
+        public static CellValue FnSkewP(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty;
+            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            if (v.Count < 1) return CellValue.FromError(Errors.Div0);
+            double mean = Mean(v), variance = 0;
+            for (int i = 0; i < v.Count; i++) { double d = v[i] - mean; variance += d * d; }
+            variance /= v.Count;
+            double sd = Math.Sqrt(variance);
+            if (sd <= 0) return CellValue.FromError(Errors.Div0);
+            double sum = 0;
+            for (int i = 0; i < v.Count; i++) { double z = (v[i] - mean) / sd; sum += z * z * z; }
+            return CellValue.FromNumber(sum / v.Count);
+        }
+
     }
 }

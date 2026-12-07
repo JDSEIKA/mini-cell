@@ -36,7 +36,7 @@ namespace CalcRapido
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
                 TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
-                TestHeaderDetection, TestPhase1Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
+                TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
                 TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
@@ -2960,6 +2960,29 @@ namespace CalcRapido
                 Calc(wb, "=DAY(WORKDAY.INTL(DATE(2024;1;5);1;1))").ToDisplayString());
             Check("WORKDAY.INTL solo domingo", "6",
                 Calc(wb, "=DAY(WORKDAY.INTL(DATE(2024;1;5);1;11))").ToDisplayString());
+        }
+
+        private static void TestPhase2Functions()
+        {
+            Workbook wb = Book();
+            CheckClose("FISHER", 0.5493061443340549, Calc(wb, "=FISHER(0.5)"), 1e-10);
+            CheckClose("FISHERINV", 0.5, Calc(wb, "=FISHERINV(0.5493061443340549)"), 1e-10);
+            CheckClose("GAMMALN.PRECISE", Math.Log(24), Calc(wb, "=GAMMALN.PRECISE(5)"), 1e-10);
+            CheckNum("PERCENTILE.EXC", 2.5, Calc(wb, "=PERCENTILE.EXC({1;2;3;4};0.5)"));
+            CheckNum("QUARTILE.EXC", 2.5, Calc(wb, "=QUARTILE.EXC({1;2;3;4};2)"));
+            CheckClose("PERCENTRANK.EXC", 0.4, Calc(wb, "=PERCENTRANK.EXC({1;2;3;4};2)"), 1e-10);
+            CellValue mode = Calc(wb, "=MODE.MULT({1;2;2;3;3})");
+            Check("MODE.MULT", "2", mode.Kind == ValueKind.Array && mode.Values.Count == 2 ? mode.Values[0].ToDisplayString() : "?");
+            CheckNum("MODE.SNGL", 2, Calc(wb, "=MODE.SNGL({1;2;2;3;3})"));
+            CellValue logest = Calc(wb, "=LOGEST({2;4;8};{1;2;3})");
+            if (logest.Kind == ValueKind.Array && logest.Values != null && logest.Values.Count >= 2)
+            {
+                CheckClose("LOGEST m", 2, logest.Values[0], 1e-9);
+                CheckClose("LOGEST b", 1, logest.Values[1], 1e-9);
+            }
+            else Check("LOGEST", "matriz", logest.ToDisplayString());
+            CheckNum("SKEW.P", 0, Calc(wb, "=SKEW.P({1;2;3})"));
+            CheckClose("CHISQ.TEST", 0.1888756028, Calc(wb, "=CHISQ.TEST({10;20;30};{15;15;30})"), 1e-5);
         }
 
         private static void TestDataTools()

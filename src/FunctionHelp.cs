@@ -431,6 +431,17 @@ namespace CalcRapido
             Add(d, "LENB", "LENB(texto)", "Texto", "Longitud en bytes.");
             Add(d, "NETWORKDAYS.INTL", "NETWORKDAYS.INTL(inicio; fin; [fin_semana]; [festivos])", "Fecha", "Dias laborables con fin de semana personalizado.");
             Add(d, "WORKDAY.INTL", "WORKDAY.INTL(inicio; dias; [fin_semana]; [festivos])", "Fecha", "Fecha laboral con fin de semana personalizado.");
+            Add(d, "CHISQ.TEST", "CHISQ.TEST(observados; esperados)", "Estadistica", "Prueba chi cuadrado de independencia.");
+            Add(d, "GAMMALN.PRECISE", "GAMMALN.PRECISE(x)", "Estadistica", "Logaritmo gamma con precision.");
+            Add(d, "FISHER", "FISHER(x)", "Estadistica", "Transformacion z de Fisher.");
+            Add(d, "FISHERINV", "FISHERINV(y)", "Estadistica", "Inversa de la transformacion de Fisher.");
+            Add(d, "PERCENTILE.EXC", "PERCENTILE.EXC(matriz; k)", "Estadistica", "Percentil con interpolacion exclusiva.");
+            Add(d, "QUARTILE.EXC", "QUARTILE.EXC(matriz; cuartil)", "Estadistica", "Cuartil con interpolacion exclusiva.");
+            Add(d, "PERCENTRANK.EXC", "PERCENTRANK.EXC(matriz; x; [digitos])", "Estadistica", "Rango percentil exclusivo.");
+            Add(d, "MODE.MULT", "MODE.MULT(valor1; ...)", "Estadistica", "Todas las modas de un conjunto.");
+            Add(d, "MODE.SNGL", "MODE.SNGL(valor1; ...)", "Estadistica", "Moda unica de un conjunto.");
+            Add(d, "LOGEST", "LOGEST(valores_y; valores_x; [const])", "Estadistica", "Ajuste exponencial por regresion.");
+            Add(d, "SKEW.P", "SKEW.P(valor1; ...)", "Estadistica", "Asimetria poblacional.");
             Add(d, "VF.PLAN", "VF.PLAN(principal; programa)", "Financieras", "Valor futuro aplicando una serie de tasas.");
 
             return d;
