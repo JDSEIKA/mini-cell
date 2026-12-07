@@ -3219,6 +3219,14 @@ namespace CalcRapido
             int[] h = { 1, 2, 3, 4 }; for (int i = 0; i < 4; i++) s.SetNumber(i, 7, h[i]);
             int[] j = { -1000, 300, 400, 500 }; for (int i = 0; i < 4; i++) s.SetNumber(i, 9, j[i]);
             int[] k = { 3, 1, 2 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 10, k[i]);
+            s.SetTextLiteral(0, 11, "Zona"); s.SetTextLiteral(0, 12, "Ventas"); s.SetTextLiteral(0, 13, "Coste");
+            s.SetTextLiteral(1, 11, "Norte"); s.SetNumber(1, 12, 10); s.SetNumber(1, 13, 4);
+            s.SetTextLiteral(2, 11, "Sur"); s.SetNumber(2, 12, 5); s.SetNumber(2, 13, 2);
+            s.SetTextLiteral(3, 11, "Norte"); s.SetNumber(3, 12, 20); s.SetNumber(3, 13, 8);
+            s.SetTextLiteral(5, 11, "Zona"); s.SetTextLiteral(6, 11, "Norte");
+            s.SetTextLiteral(7, 11, "Zona"); s.SetTextLiteral(8, 11, "Sur");
+            s.SetNumber(30, 0, 1); s.SetNumber(30, 1, 2); s.SetNumber(31, 0, 3); s.SetNumber(31, 1, 4);
+            s.SetNumber(30, 2, 45292); s.SetNumber(31, 2, 45383); s.SetNumber(32, 2, 45474); s.SetNumber(33, 2, 45566);
             string[] cases = File.ReadAllLines(casesPath);
             string[] golden = File.ReadAllLines(goldenPath);
             Dictionary<string, string[]> expected = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);

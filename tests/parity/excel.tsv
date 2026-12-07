@@ -384,3 +384,15 @@ NORM.DIST	number	0.5
 DATEVALUE	number	45306
 TEXT	text	2024-01-15
 LET	number	2
+DSUM	number	30
+DCOUNT	number	2
+DCOUNTA	number	2
+DAVERAGE	number	15
+DMAX	number	20
+DMIN	number	10
+DPRODUCT	number	200
+DSTDEV	number	7.0710678118654755
+DSTDEVP	number	5
+DVAR	number	50
+DVARP	number	25
+DGET	number	5
