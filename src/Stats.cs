@@ -1226,7 +1226,7 @@ namespace CalcRapido
             if (n.Args.Count >= 3 && !Num(n, 2, ctx, ref err, out season)) return err;
             int m = (int)Math.Truncate(season);
             if (m < 0) return CellValue.FromError(Errors.Num);
-            if (m == 0) m = 1;
+            if (m <= 1) return CellValue.FromNumber(0);
             return CellValue.FromNumber(m);
         }
 

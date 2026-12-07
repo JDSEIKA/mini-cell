@@ -16,14 +16,43 @@ namespace CalcRapido
             return Builtins.GetNumber(n, i, ctx, out v, out err);
         }
 
-        private static CellValue ErfValue(double x)
+        private static double ErfSeries(double x)
         {
-            double t = 1.0 / (1.0 + 0.3275911 * Math.Abs(x));
-            double y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.Exp(-x * x);
-            return CellValue.FromNumber(x >= 0 ? y : -y);
+            double x2 = x * x, term = x, sum = x;
+            for (int n = 1; n < 400; n++)
+            {
+                term *= -x2 / n;
+                double add = term / (2 * n + 1);
+                sum += add;
+                if (Math.Abs(add) < 1e-18 * Math.Abs(sum)) break;
+            }
+            return 2.0 / Math.Sqrt(Math.PI) * sum;
         }
 
-        private static double ErfRaw(double x) { return ErfValue(x).Number; }
+        private static double ErfcCf(double x)
+        {
+            double tiny = 1e-300;
+            double f = x, c = x, d = 0;
+            for (int n = 1; n < 400; n++)
+            {
+                double an = n / 2.0;
+                d = x + an * d;
+                if (Math.Abs(d) < tiny) d = tiny;
+                c = x + an / c;
+                if (Math.Abs(c) < tiny) c = tiny;
+                d = 1 / d;
+                double delta = c * d;
+                f *= delta;
+                if (Math.Abs(delta - 1) < 1e-16) break;
+            }
+            return Math.Exp(-x * x) / Math.Sqrt(Math.PI) / f;
+        }
+
+        private static double ErfRaw(double x)
+        {
+            if (Math.Abs(x) < 2.0) return ErfSeries(x);
+            return x > 0 ? 1 - ErfcCf(x) : ErfcCf(-x) - 1;
+        }
 
         public static CellValue FnErf(FunctionNode n, EvalContext ctx)
         {
@@ -99,12 +128,28 @@ namespace CalcRapido
         private static double BesselK(double x, int order)
         {
             if (x <= 0) return double.NaN;
-            double t = 2 / x;
-            // K0/K1 approximation (Abramowitz & Stegun), good enough for spreadsheet use.
-            double k0 = Math.Exp(-x) * Math.Sqrt(Math.PI / (2 * x)) *
-                (1 + 1 / (8 * x) + 9 / (128 * x * x) - 225 / (3072 * x * x * x));
-            double k1 = Math.Exp(-x) * Math.Sqrt(Math.PI / (2 * x)) *
-                (1 + 3 / (8 * x) - 15 / (128 * x * x) + 105 / (1024 * x * x * x));
+            double y = x * x / 4;
+            double k0, k1;
+            if (x <= 2)
+            {
+                k0 = -Math.Log(x / 2) * BesselI(x, 0) +
+                    (-0.57721566 + y * (0.42278420 + y * (0.23069756 + y * (0.03488590 +
+                    y * (0.00262698 + y * (0.00010750 + y * 0.00000740))))));
+                k1 = Math.Log(x / 2) * BesselI(x, 1) +
+                    (1.0 / x) * (1 + y * (0.15443144 + y * (-0.67278579 + y * (-0.18156897 +
+                    y * (-0.01919402 + y * (-0.00110404 + y * -0.00004686))))));
+            }
+            else
+            {
+                double z = 2 / x;
+                double poly0 = 1.25331414 + z * (-0.07832358 + z * (0.02189568 + z * (-0.01062446 +
+                    z * (0.00587872 + z * (-0.00251540 + z * 0.00053208)))));
+                double poly1 = 1.25331414 + z * (0.23498619 + z * (-0.03655620 + z * (0.01504268 +
+                    z * (-0.00780353 + z * (0.00325614 + z * -0.00068245)))));
+                double factor = Math.Exp(-x) / Math.Sqrt(x);
+                k0 = factor * poly0;
+                k1 = factor * poly1;
+            }
             if (order == 0) return k0;
             if (order == 1) return k1;
             double a = k0, b = k1, c = 0;
@@ -112,13 +157,36 @@ namespace CalcRapido
             return c;
         }
 
+        private static double BesselY0(double x)
+        {
+            if (x <= 0) return double.NaN;
+            double j0 = BesselJ0(x);
+            double sum = 0, harmonic = 0, term = 1;
+            for (int k = 1; k < 500; k++)
+            {
+                harmonic += 1.0 / k;
+                double factor = Math.Pow(x / 2, 2 * k) / (Math.Pow(Factorial(k), 2));
+                term = (k % 2 == 1 ? 1 : -1) * harmonic * factor;
+                sum += term;
+                if (Math.Abs(term) < 1e-16) break;
+            }
+            return (2 / Math.PI) * (Math.Log(x / 2) + 0.5772156649015329) * j0 + (2 / Math.PI) * sum;
+        }
+
+        private static double Factorial(int n)
+        {
+            double f = 1;
+            for (int i = 2; i <= n; i++) f *= i;
+            return f;
+        }
+
         private static double BesselY(double x, int order)
         {
             if (x <= 0) return double.NaN;
-            // Y0/Y1 series/asymptotic approximation.
-            double y0 = Math.Sqrt(2 / (Math.PI * x)) * Math.Sin(x - Math.PI / 4);
-            double y1 = Math.Sqrt(2 / (Math.PI * x)) * Math.Sin(x - 3 * Math.PI / 4);
+            double y0 = BesselY0(x);
             if (order == 0) return y0;
+            double h = 1e-6;
+            double y1 = -(BesselY0(x + h) - BesselY0(x - h)) / (2 * h);
             if (order == 1) return y1;
             double a = y0, b = y1, c = 0;
             for (int k = 1; k < order; k++) { c = 2 * k / x * b - a; a = b; b = c; }

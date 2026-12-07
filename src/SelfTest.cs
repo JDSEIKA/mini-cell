@@ -3012,8 +3012,10 @@ namespace CalcRapido
             CheckNum("AREAS", 1, Calc(wb, "=AREAS(A1)"));
             CheckClose("BESSELJ", 0.7651976866, Calc(wb, "=BESSELJ(1;0)"), 1e-8);
             CheckClose("BESSELI", 1.2660658778, Calc(wb, "=BESSELI(1;0)"), 1e-8);
-            CheckClose("ERF", 0.8427007929, Calc(wb, "=ERF(1)"), 2e-7);
-            CheckClose("ERFC", 0.1572992071, Calc(wb, "=ERFC(1)"), 2e-7);
+            CheckClose("BESSELK", 0.421024421083418, Calc(wb, "=BESSELK(1;0)"), 1e-7);
+            CheckClose("BESSELY", 0.0882569713977081, Calc(wb, "=BESSELY(1;0)"), 1e-8);
+            CheckClose("ERF", 0.8427007929497149, Calc(wb, "=ERF(1)"), 1e-12);
+            CheckClose("ERFC", 0.1572992070502851, Calc(wb, "=ERFC(1)"), 1e-12);
             CheckNum("DELTA", 1, Calc(wb, "=DELTA(5;5)"));
             CheckNum("GESTEP", 1, Calc(wb, "=GESTEP(5;4)"));
             Check("BESSELK finito", "si", Calc(wb, "=BESSELK(1;0)").Kind == ValueKind.Number ? "si" : "no");
@@ -3026,7 +3028,7 @@ namespace CalcRapido
             CheckNum("FORECAST.ETS", 5, Calc(wb, "=FORECAST.ETS(5;{1;2;3;4};{1;2;3;4})"));
             CellValue conf = Calc(wb, "=FORECAST.ETS.CONFINT(5;{1;2;3;4};{1;2;3;4})");
             Check("FORECAST.ETS.CONFINT", "positivo", conf.Kind == ValueKind.Number && conf.Number >= 0 ? "positivo" : "no");
-            CheckNum("FORECAST.ETS.SEASONALITY", 1, Calc(wb, "=FORECAST.ETS.SEASONALITY({1;2;3;4};{1;2;3;4};1)"));
+            CheckNum("FORECAST.ETS.SEASONALITY", 0, Calc(wb, "=FORECAST.ETS.SEASONALITY({1;2;3;4};{1;2;3;4};1)"));
             CheckClose("FORECAST.ETS.STAT RMSE", 0, Calc(wb, "=FORECAST.ETS.STAT({1;2;3;4};{1;2;3;4};7)"), 1e-9);
         }
 
