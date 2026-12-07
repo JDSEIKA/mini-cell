@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2193,6 +2193,50 @@ namespace CalcRapido
                 }
                 finally { s.Images.Clear(); try { if (File.Exists(path)) File.Delete(path); } catch { } }
             }
+        }
+
+        /// <summary>Area de impresion, saltos, titulos y encabezado en el PDF.</summary>
+        private static void TestPdfSetup()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 40; r++)
+            {
+                s.SetTextLiteral(r, 0, "Fila" + r);
+                s.SetNumber(r, 1, r);
+                s.SetNumber(r, 2, r * 2);
+            }
+            s.SetTextLiteral(0, 5, "FUERA");
+            s.PrintArea = "A1:C40";
+            s.PrintHeader = "Informe &P";
+            s.PrintRowBreaks.Add(20);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfs-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                int pages = PdfExport.Export(wb, new Sheet[] { s }, path, false);
+                string all = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(path));
+                Check("pdf area: excluye fuera", "si", all.Contains("FUERA") ? "no" : "si");
+                Check("pdf area: encabezado", "si", all.Contains("Informe 1") ? "si" : "no");
+                Check("pdf area: salto manual", "si", pages >= 2 ? "si" : "no");
+                string titlePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdft-" + Guid.NewGuid().ToString("N") + ".pdf");
+                try
+                {
+                    Workbook wide = Book();
+                    Sheet w = wide.Sheets[0];
+                    for (int c = 0; c < 25; c++) w.SetTextLiteral(0, c, "Col" + c);
+                    for (int r = 1; r < 6; r++) { w.SetTextLiteral(r, 0, "etiqueta"); for (int c = 1; c < 25; c++) w.SetNumber(r, c, r * c); }
+                    w.PrintTitleCols = "A:A";
+                    int widePages = PdfExport.Export(wide, new Sheet[] { w }, titlePath, false);
+                    string wideText = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(titlePath));
+                    int repeats = 0;
+                    int from = 0;
+                    while ((from = wideText.IndexOf("etiqueta", from, StringComparison.Ordinal)) >= 0) { repeats++; from += 8; }
+                    Check("pdf titulos: varias paginas", "si", widePages >= 2 ? "si" : "no");
+                    Check("pdf titulos: columna repetida", "si", repeats >= 2 ? "si" : "no");
+                }
+                finally { try { if (File.Exists(titlePath)) File.Delete(titlePath); } catch { } }
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()
