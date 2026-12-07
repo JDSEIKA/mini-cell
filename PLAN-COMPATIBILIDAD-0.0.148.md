@@ -14,11 +14,11 @@ Fecha: 2026-12-07
   - se vuelve a abrir;
   - se comprueban las partes `pivotTables` y `pivotCache`.
 - Prueba de preservación de macros: `.xlsm`, `vbaProject.bin` y aviso de macros.
-- 989 comprobaciones en total.
+- 994 comprobaciones en total.
 
 ## Completado en 0.0.150
 
-- Agregaciones de tabla dinámica por filas: suma, cuenta, promedio, mínimo y máximo.
+- Agregaciones de tabla dinámica por filas y columnas: suma, cuenta, promedio, mínimo y máximo.
 - `.xlsm` solo se guarda con extensión `.xlsm`; prueba de bytes de `vbaProject.bin`.
 
 ## Pendiente de P0

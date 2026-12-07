@@ -328,6 +328,30 @@ namespace CalcRapido
         }
 
         private static void WriteSubtotal(Sheet sheet, PivotRange pivot, int row, int totalCol, int dataStart,
+                                          int stride, int colCount, string label, PivotAccumulator[] columns, PivotAccumulator[] totals)
+        {
+            if (row > pivot.Row2) return;
+            sheet.SetTextLiteral(row, pivot.Col1, "Total " + label);
+            if (columns != null)
+                for (int ci = 0; ci < colCount; ci++)
+                    for (int di = 0; di < stride; di++)
+                    {
+                        int index = ci * stride + di;
+                        if (index >= columns.Length) break;
+                        int c = dataStart + index;
+                        if (c <= pivot.Col2 && columns[index] != null)
+                            sheet.SetNumber(row, c, columns[index].Value(PivotCalc.AggregateAt(pivot, di)));
+                    }
+            if (totals != null)
+                for (int di = 0; di < totals.Length; di++)
+                {
+                    int c = totalCol + di;
+                    if (c <= pivot.Col2 && totals[di] != null)
+                        sheet.SetNumber(row, c, totals[di].Value(PivotCalc.AggregateAt(pivot, di)));
+                }
+        }
+
+        private static void WriteSubtotal(Sheet sheet, PivotRange pivot, int row, int totalCol, int dataStart,
                                           int stride, int colCount, string label, double[] columns, double[] totals)
         {
             if (row > pivot.Row2) return;
@@ -446,7 +470,7 @@ namespace CalcRapido
 
             List<string> rowOrder = new List<string>();
             Dictionary<string, string[]> rowKeys = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, double[]> cells = new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, PivotAccumulator[]> cells = new Dictionary<string, PivotAccumulator[]>(StringComparer.OrdinalIgnoreCase);
             foreach (List<CellValue> record in pivot.Cache.Rows)
             {
                 if (filterField >= 0 && filterField < record.Count &&
@@ -470,17 +494,17 @@ namespace CalcRapido
                 }
                 string col = GroupLabel(pivot, pivot.ColField, record[pivot.ColField]);
                 string key = rowKey + "\u001e" + col;
-                double[] sums;
+                PivotAccumulator[] sums;
                 if (!cells.TryGetValue(key, out sums))
                 {
-                    sums = new double[Math.Max(1, PivotCalc.Count(pivot))];
+                    sums = PivotCalc.NewAccumulators(pivot);
                     cells[key] = sums;
                 }
                 for (int i = 0; i < pivot.DataFields.Count; i++)
                 {
                     int field = pivot.DataFields[i];
                     if (field >= 0 && field < record.Count && record[field].Kind == ValueKind.Number)
-                        sums[i] += record[field].Number;
+                        sums[i].Add(record[field].Number);
                 }
                 PivotCalc.AccumulateCalculated(pivot, record, sums);
             }
@@ -495,8 +519,9 @@ namespace CalcRapido
                     double total = 0;
                     for (int ci = 0; ci < colOrder.Count; ci++)
                     {
-                        double[] sums;
-                        if (cells.TryGetValue(rowKey + "\u001e" + colOrder[ci], out sums) && sums.Length > 0) total += sums[0];
+                        PivotAccumulator[] sums;
+                        if (cells.TryGetValue(rowKey + "\u001e" + colOrder[ci], out sums) && sums.Length > 0)
+                            total += sums[0].Value(PivotCalc.AggregateAt(pivot, 0));
                     }
                     sortValues[rowKey] = total;
                 }
@@ -537,8 +562,8 @@ namespace CalcRapido
             }
 
             string outerGroup = null;
-            double[] outerTotals = null;
-            double[] outerColumns = null;
+            PivotAccumulator[] outerTotals = null;
+            PivotAccumulator[] outerColumns = null;
             bool withSubtotals = pivot.ShowSubtotals && rowFields.Count > 1;
             foreach (string rowKey in rowOrder)
             {
@@ -556,31 +581,32 @@ namespace CalcRapido
                     }
                     if (outerTotals == null)
                     {
-                        outerTotals = new double[Math.Max(1, PivotCalc.Count(pivot))];
-                        outerColumns = new double[Math.Max(1, colOrder.Count * stride)];
+                        outerTotals = PivotCalc.NewAccumulators(pivot);
+                        outerColumns = new PivotAccumulator[Math.Max(1, colOrder.Count * stride)];
+                        for (int oi = 0; oi < outerColumns.Length; oi++) outerColumns[oi] = new PivotAccumulator();
                     }
                 }
                 for (int i = 0; i < values.Length && pivot.Col1 + i <= pivot.Col2; i++)
                     sheet.SetTextLiteral(row, pivot.Col1 + i, values[i]);
-                double[] rowTotals = new double[Math.Max(1, PivotCalc.Count(pivot))];
+                PivotAccumulator[] rowTotals = PivotCalc.NewAccumulators(pivot);
                 for (int ci = 0; ci < colOrder.Count; ci++)
                 {
-                    double[] sums;
+                    PivotAccumulator[] sums;
                     if (!cells.TryGetValue(rowKey + "\u001e" + colOrder[ci], out sums)) continue;
                     for (int di = 0; di < sums.Length; di++)
                     {
                         int c = dataStart + ci * stride + di;
-                        if (c <= pivot.Col2) sheet.SetNumber(row, c, sums[di]);
-                        if (di < rowTotals.Length) rowTotals[di] += sums[di];
+                        if (c <= pivot.Col2) sheet.SetNumber(row, c, sums[di].Value(PivotCalc.AggregateAt(pivot, di)));
+                        if (di < rowTotals.Length) rowTotals[di].Merge(sums[di]);
                         if (outerColumns != null && ci * stride + di < outerColumns.Length)
-                            outerColumns[ci * stride + di] += sums[di];
+                            outerColumns[ci * stride + di].Merge(sums[di]);
                     }
                 }
                 for (int di = 0; di < rowTotals.Length; di++)
                 {
                     int c = totalCol + di;
-                    if (c <= pivot.Col2) sheet.SetNumber(row, c, rowTotals[di]);
-                    if (outerTotals != null && di < outerTotals.Length) outerTotals[di] += rowTotals[di];
+                    if (c <= pivot.Col2) sheet.SetNumber(row, c, rowTotals[di].Value(PivotCalc.AggregateAt(pivot, di)));
+                    if (outerTotals != null && di < outerTotals.Length) outerTotals[di].Merge(rowTotals[di]);
                 }
                 outerGroup = withSubtotals ? values[0] : null;
                 row++;
@@ -595,34 +621,29 @@ namespace CalcRapido
             if (row <= pivot.Row2)
             {
                 sheet.SetTextLiteral(row, pivot.Col1, "Total general");
+                PivotAccumulator[] grandTotals = PivotCalc.NewAccumulators(pivot);
                 for (int ci = 0; ci < colOrder.Count; ci++)
                     for (int di = 0; di < PivotCalc.Count(pivot); di++)
                     {
-                        double total = 0;
+                        PivotAccumulator total = new PivotAccumulator();
                         foreach (string key in rowOrder)
                         {
-                            double[] sums;
+                            PivotAccumulator[] sums;
                             if (cells.TryGetValue(key + "\u001e" + colOrder[ci], out sums) && di < sums.Length)
-                                total += sums[di];
+                            {
+                                total.Merge(sums[di]);
+                                grandTotals[di].Merge(sums[di]);
+                            }
                         }
                         int c = dataStart + ci * stride + di;
-                        if (c <= pivot.Col2) sheet.SetNumber(row, c, total);
-                        int tc = totalCol + di;
-                        if (tc <= pivot.Col2)
-                        {
-                            double grand = 0;
-                            foreach (string key in rowOrder)
-                            {
-                                double[] sums;
-                                if (cells.TryGetValue(key + "\u001e" + colOrder[ci], out sums) && di < sums.Length)
-                                    grand += sums[di];
-                            }
-                            double existing = 0;
-                            Cell cell = sheet.GetCell(row, tc);
-                            if (cell != null && cell.Value.Kind == ValueKind.Number) existing = cell.Value.Number;
-                            sheet.SetNumber(row, tc, existing + total);
-                        }
+                        if (c <= pivot.Col2) sheet.SetNumber(row, c, total.Value(PivotCalc.AggregateAt(pivot, di)));
                     }
+                for (int di = 0; di < grandTotals.Length; di++)
+                {
+                    int tc = totalCol + di;
+                    if (tc <= pivot.Col2)
+                        sheet.SetNumber(row, tc, grandTotals[di].Value(PivotCalc.AggregateAt(pivot, di)));
+                }
             }
             sheet.RecalculateUsedRange();
             return true;

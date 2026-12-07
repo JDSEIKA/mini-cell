@@ -894,6 +894,7 @@ namespace CalcRapido
                 pivot.ColField = dlg.ColField;
                 pivot.DataFields.Add(dlg.ValueField);
                 pivot.DataNames.Add(headers[dlg.ValueField]);
+                pivot.DataAggregates.Add(dlg.Aggregate);
                 pivot.FirstDataCol = 1;
                 if (dlg.GroupKind > 0 && dlg.GroupField >= 0 && dlg.GroupField < headers.Length)
                 {
