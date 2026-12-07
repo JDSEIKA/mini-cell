@@ -863,11 +863,19 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
 
         private void ShowAbout()
         {
+            Version assemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            long executableBytes = 0;
+            try { executableBytes = new FileInfo(Application.ExecutablePath).Length; }
+            catch (Exception caught) { Diagnostics.NoteOnce("tamaño en Acerca de", caught); }
+            string versionText = assemblyVersion == null ? "0.0.0" : assemblyVersion.ToString(3);
+            string sizeText = executableBytes > 0
+                ? Math.Round(executableBytes / 1024.0).ToString("0", CultureInfo.CurrentCulture) + " KB"
+                : "tamaño desconocido";
             string text =
-                "Mini Excel · Beta 0.0.172\r\n" +
-                "Hoja de cálculo nativa para Windows\r\n\r\n" +
-                "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
-                "Formatos: .crb (nativo), .xlsx (Excel), .ods (lectura) y .csv; .xls (lectura)\r\n\r\n" +
+                "Mini Excel · Beta " + versionText + "\r\n" +
+                "Hoja de cálculo para Windows\r\n\r\n" +
+                "Ejecutable: " + sizeText + " · sin dependencias externas\r\n" +
+                "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)\r\n\r\n" +
                 "Atajos principales\r\n" +
                 "Ctrl+S  Guardar          Ctrl+O  Abrir\r\n" +
                 "Ctrl+Z  Deshacer         Ctrl+Y  Rehacer\r\n" +

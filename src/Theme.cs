@@ -302,13 +302,14 @@ namespace CalcRapido
                         }
                     case IconKind.Sum:
                         {
-                            using (Font f = new Font("Segoe UI", s * 0.72f, FontStyle.Bold, GraphicsUnit.Pixel))
+                            Color sumColor = color.R < 120 ? Color.FromArgb(0, 138, 58) : color;
+                            using (Font f = new Font("Segoe UI", s * 0.88f, FontStyle.Bold, GraphicsUnit.Pixel))
                             using (StringFormat sf = new StringFormat())
                             {
                                 sf.Alignment = StringAlignment.Center;
                                 sf.LineAlignment = StringAlignment.Center;
-                                using (SolidBrush br = new SolidBrush(color))
-                                    g.DrawString("\u03A3", f, br, new RectangleF(x, y - s * 0.04f, s, s), sf);
+                                using (SolidBrush br = new SolidBrush(sumColor))
+                                    g.DrawString("\u03A3", f, br, new RectangleF(x, y - s * 0.07f, s, s), sf);
                             }
                             break;
                         }

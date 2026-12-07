@@ -3,7 +3,7 @@
 Genera:
 
 ```text
-dist/MiniExcel-Setup-0.0.172.exe
+dist/MiniExcel-Setup-0.0.173.exe
 ```
 
 Características:
@@ -38,7 +38,7 @@ El instalador se genera **sin firmar**. Windows SmartScreen puede mostrar una ad
 
 ```powershell
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
-  /f cert.pfx /p PASSWORD .\dist\MiniExcel-Setup-0.0.172.exe
+  /f cert.pfx /p PASSWORD .\dist\MiniExcel-Setup-0.0.173.exe
 ```
 
 ## Notas

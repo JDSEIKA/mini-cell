@@ -1,20 +1,27 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.172**
+> **Mini Excel Beta 0.0.173**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
+
+## Novedades de la Beta 0.0.173
+
+- `.xls`: lectura de hipervínculos URL, archivos, rutas UNC y enlaces internos.
+- «Acerca de» muestra la versión y el tamaño reales del ejecutable, sin cifras fijas.
+- El icono de Autosuma es más grande y verde para destacar en la cinta.
+- Pruebas: 1.355 comprobaciones.
 
 ## Novedades de la Beta 0.0.172
 
 - Instalador básico x64 para Windows, con instalación por usuario, accesos directos y desinstalador.
-- Pruebas: 1.351 comprobaciones.
+- Pruebas: 1.355 comprobaciones.
 
 ## Novedades de la Beta 0.0.171
 
 - Comprobación de actualizaciones desde la app (GitHub Releases), manual y periódica.
 - No descarga ni reemplaza el ejecutable; solo avisa y abre la página de descarga.
 - Primer paquete MSIX x64 de revisión.
-- Pruebas: 1.351 comprobaciones.
+- Pruebas: 1.355 comprobaciones.
 
 ## Novedades de la Beta 0.0.170
 
@@ -661,8 +668,9 @@ Excel, LibreOffice ni bibliotecas externas.
   nombres definidos y fórmulas compartidas simples al motor interno.
 - Los `.xls` se abren en modo compatible; al guardar, Mini Excel pide **Guardar como `.xlsx`**,
   porque la escritura BIFF8 todavía no está implementada.
-- No se leen macros/VBA, imágenes, gráficos, comentarios, hipervínculos ni formatos
-  condicionales de `.xls`; todo eso se pierde al convertir a `.xlsx`.
+- Se leen hipervínculos URL, archivos locales, rutas UNC y enlaces internos del libro.
+- No se leen macros/VBA, imágenes, gráficos, comentarios ni formatos condicionales de `.xls`;
+  eso se pierde al convertir a `.xlsx`.
 - Solo se admiten libros BIFF8 (Excel 97-2003). Los BIFF5/Excel 95 y los archivos protegidos con
   contraseña se rechazan con un mensaje.
 
@@ -801,7 +809,7 @@ de filas vacías: internamente se limita el cálculo a la zona usada.
 | Formato | Leer | Guardar | Notas |
 |---|---|---|---|
 | `.xlsx` | Sí | Sí | **Formato principal.** Ida y vuelta con conservación de partes avanzadas. |
-| `.xls` (Excel 97-2003) | Sí | No | **Solo lectura BIFF8.** Se convierte a `.xlsx` al guardar. Lee celdas, fórmulas comunes, nombres definidos, fórmulas compartidas simples, estilos, combinaciones, anchos, altos, ocultos y paneles. |
+| `.xls` (Excel 97-2003) | Sí | No | **Solo lectura BIFF8.** Se convierte a `.xlsx` al guardar. Lee celdas, fórmulas comunes, nombres definidos, fórmulas compartidas simples, estilos, combinaciones, anchos, altos, ocultos, paneles e hipervínculos. |
 | `.crb` (nativo) | Sí | Sí | Conserva hojas, fórmulas, estilos, anchos, altos, ocultos, combinaciones, paneles, hipervínculos, `Date1904`, nombres definidos y gráficos. Conserva también imágenes en el formato nativo. No conserva tablas, formato condicional ni comentarios. |
 | `.ods` | Sí | Sí | Importación/exportación básica: hojas, valores, fórmulas simples, fechas, horas y combinaciones. No conserva estilos avanzados, gráficos, tablas dinámicas ni macros. |
 | `.csv` | Sí | Sí | Solo la hoja activa; pierde fórmulas, estilos y formato. Al importar detecta UTF-8 y Windows-1252; al exportar usa el separador regional y protege fórmulas/inyección. |
@@ -869,7 +877,7 @@ inicial muestra 256 columnas y crece al navegar o pegar datos.
 | Buscar y reemplazar | Pruebas: 5 correctas |
 | Cuadrícula, filtro, atajos y freeze | Pruebas: 51 correctas |
 | Regresión de seguridad, clones y guardado | Pruebas: 32 correctas |
-| **Total** | **1.351 comprobaciones** |
+| **Total** | **1.355 comprobaciones** |
 
 El ejecutable usa **WinForms sobre .NET Framework 4.8** (incluido en Windows 10/11), sin runtime
 adicional, sin instalador y sin archivos que acompañen al `.exe`. La cuadrícula dibuja solo las

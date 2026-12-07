@@ -55,7 +55,8 @@ namespace CalcRapido
             wb.ActiveSheetIndex = Math.Max(0, Math.Min(wb.Sheets.Count - 1, ctx.ActiveSheet));
             wb.LegacyXlsPath = path;
             wb.AddLoadWarning("Libro Excel 97-2003 (.xls): se abre en modo compatible de solo lectura. " +
-                "Macros, imágenes, gráficos, comentarios y formatos condicionales no se conservan al convertir.");
+                "Macros, imágenes, gráficos, comentarios y formatos condicionales no se conservan al convertir. " +
+                "Los hipervínculos sí se leen.");
             wb.Recalculate();
             return wb;
         }
@@ -360,6 +361,9 @@ namespace CalcRapido
                             }
                             break;
                         }
+                    case 0x01B8: // HLINK
+                        if (len >= 32) ApplyHyperlink(sheet, data, d, len);
+                        break;
                     case 0x0201: // BLANK
                         {
                             int row = U16(data, d), col = U16(data, d + 2), xf = U16(data, d + 4);
@@ -556,6 +560,112 @@ namespace CalcRapido
         private static bool ValidCell(int row, int col)
         {
             return row >= 0 && row < Limits.MaxRows && col >= 0 && col < Limits.MaxCols;
+        }
+
+        private static void ApplyHyperlink(Sheet sheet, byte[] data, int d, int len)
+        {
+            int row1 = U16(data, d), row2 = U16(data, d + 2);
+            int col1 = U16(data, d + 4), col2 = U16(data, d + 6);
+            int flags = (int)U32(data, d + 28);
+            int p = 32;
+            string description = null;
+            string targetFrame = null;
+            string target = null;
+            string location = null;
+            if ((flags & 0x14) != 0) description = ReadHlinkString(data, d, len, ref p);
+            if ((flags & 0x80) != 0) targetFrame = ReadHlinkString(data, d, len, ref p);
+            if ((flags & 0x100) != 0)
+            {
+                target = ReadHlinkString(data, d, len, ref p);
+            }
+            else if ((flags & 0x01) != 0 && p + 16 <= len)
+            {
+                bool urlMoniker = IsGuid(data, d + p, 0xE0, 0xC9, 0xEA, 0x79, 0xF9, 0xBA, 0xCE, 0x11,
+                    0x8C, 0x82, 0x00, 0xAA, 0x00, 0x4B, 0xA9, 0x0B);
+                p += 16;
+                if (urlMoniker && p + 4 <= len)
+                {
+                    int size = (int)U32(data, d + p); p += 4;
+                    target = ReadUtf16(data, d + p, Math.Min(size, len - p)); p += Math.Max(0, size);
+                }
+                else if (p + 6 <= len)
+                {
+                    int uplevel = U16(data, d + p);
+                    int count = (int)U32(data, d + p + 2);
+                    p += 6;
+                    string dos = ReadAnsi(data, d + p, Math.Min(count, len - p));
+                    p += Math.Max(0, count) + 24;
+                    if (p + 10 <= len)
+                    {
+                        int total = (int)U32(data, d + p);
+                        int size = (int)U32(data, d + p + 4);
+                        p += 10;
+                        if (total > 0 && size > 0 && p + size <= len)
+                            target = ReadUtf16(data, d + p, size);
+                        else target = new string('.', 0) + dos;
+                    }
+                    else target = dos;
+                    if (!string.IsNullOrEmpty(target) && uplevel > 0)
+                    {
+                        StringBuilder prefix = new StringBuilder();
+                        for (int i = 0; i < uplevel; i++) prefix.Append("..\\");
+                        target = prefix.ToString() + target;
+                    }
+                }
+            }
+            if ((flags & 0x08) != 0) location = ReadHlinkString(data, d, len, ref p);
+            if (string.IsNullOrEmpty(target) && !string.IsNullOrEmpty(location))
+            {
+                target = location;
+                location = null;
+            }
+            if (string.IsNullOrEmpty(target)) return;
+            bool internalLink = location != null || target.StartsWith("#", StringComparison.Ordinal);
+            if (row2 < row1 || col2 < col1 || row2 >= Limits.MaxRows || col2 >= Limits.MaxCols) return;
+            for (int r = row1; r <= row2 && r - row1 < 10000; r++)
+            {
+                for (int c = col1; c <= col2 && c - col1 < 1000; c++)
+                {
+                    Cell cell = sheet.GetOrCreate(r, c);
+                    cell.SetHyperlink(target);
+                    cell.SetHyperlinkInternal(internalLink);
+                    if (!string.IsNullOrEmpty(description)) cell.SetHyperlinkTooltip(description);
+                }
+            }
+        }
+
+        private static bool IsGuid(byte[] data, int p, params byte[] bytes)
+        {
+            for (int i = 0; i < bytes.Length; i++) if (data[p + i] != bytes[i]) return false;
+            return true;
+        }
+
+        private static string ReadHlinkString(byte[] data, int d, int len, ref int p)
+        {
+            if (p + 4 > len) return null;
+            int count = (int)U32(data, d + p); p += 4;
+            int bytes = count * 2;
+            if (count <= 0 || bytes > len - p) return null;
+            string text = ReadUtf16(data, d + p, bytes);
+            p += bytes;
+            return text;
+        }
+
+        private static string ReadUtf16(byte[] data, int p, int bytes)
+        {
+            if (bytes <= 0 || p < 0 || p + bytes > data.Length) return "";
+            string text = Encoding.Unicode.GetString(data, p, bytes);
+            int zero = text.IndexOf('\0');
+            if (zero >= 0) text = text.Substring(0, zero);
+            return text;
+        }
+
+        private static string ReadAnsi(byte[] data, int p, int bytes)
+        {
+            if (bytes <= 0 || p < 0 || p + bytes > data.Length) return "";
+            int zero = Array.IndexOf(data, (byte)0, p, bytes);
+            if (zero < 0) zero = p + bytes;
+            return Encoding.Default.GetString(data, p, zero - p);
         }
 
         private static void PutText(Sheet sheet, int row, int col, int xf, string text, XlsContext ctx)
