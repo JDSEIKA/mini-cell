@@ -992,7 +992,7 @@ namespace CalcRapido
             Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
             bool warnedUnknownType = false;
             ZipArchiveEntry entry = GetEntry(zip, part);
-            if (entry == null || entry.Length < 8L * 1024 * 1024) return null;
+            if (entry == null || entry.Length < 64L * 1024) return null;
             if (sheetRels != null && sheetRels.Count > 0) return null;
             Sheet sheet = new Sheet(wb, MakeUniqueName(wb, name));
             try
@@ -1051,6 +1051,7 @@ namespace CalcRapido
                                     colIndex = rec.Col + 1;
                                     rec.Type = Attr(cEl, "t");
                                     rec.StyleIndex = ParseInt(Attr(cEl, "s"));
+                                    bool deferThis = false;
                                     XElement fEl = FirstDescendant(cEl, "f");
                                     if (fEl != null)
                                     {
@@ -1077,7 +1078,7 @@ namespace CalcRapido
                                         }
                                         rec.Inline = sb.ToString();
                                     }
-                                    ApplyCellRecord(sheet, rec, shared, styles, styleCache);
+                                    if (!deferThis) ApplyCellRecord(sheet, rec, shared, styles, styleCache);
                                 }
                             }
                             rowIndex++;
@@ -1098,6 +1099,44 @@ namespace CalcRapido
                                 sheet.FreezeCols = Math.Max(0, xs);
                                 sheet.FreezeRows = Math.Max(0, ys);
                             }
+                        }
+                        else if (local == "sheetView")
+                        {
+                            string grid = reader.GetAttribute("showGridLines");
+                            if (grid != null) sheet.ShowGridLines = IsTrue(grid);
+                        }
+                        else if (local == "pageSetup")
+                        {
+                            string orientation = reader.GetAttribute("orientation");
+                            if (!string.IsNullOrEmpty(orientation))
+                                sheet.PrintLandscape = orientation.IndexOf("landscape", StringComparison.OrdinalIgnoreCase) >= 0;
+                            int paperSize = ParseInt(reader.GetAttribute("paperSize"));
+                            if (paperSize > 0) sheet.PrintPaperSize = paperSize;
+                            int scale = ParseInt(reader.GetAttribute("scale"));
+                            if (scale > 0) sheet.PrintScalePercent = scale;
+                        }
+                        else if (local == "printOptions")
+                        {
+                            sheet.PrintGridLines = IsTrue(reader.GetAttribute("gridLines"));
+                            sheet.PrintHeadings = IsTrue(reader.GetAttribute("headings"));
+                        }
+                        else if (local == "oddHeader" || local == "oddFooter")
+                        {
+                            string text = reader.ReadString();
+                            if (local == "oddHeader") sheet.PrintHeader = text;
+                            else sheet.PrintFooter = text;
+                        }
+                        else if (local == "pageMargins")
+                        {
+                            float left;
+                            if (float.TryParse(reader.GetAttribute("left"), NumberStyles.Float,
+                                CultureInfo.InvariantCulture, out left) && left >= 0)
+                                sheet.PrintMarginMm = left * 25.4f;
+                        }
+                        else if (local == "brk")
+                        {
+                            int id = ParseInt(reader.GetAttribute("id"));
+                            if (id >= 0) sheet.PrintRowBreaks.Add(id);
                         }
                         else if (local == "drawing" || local == "legacyDrawing" || local == "tableParts" ||
                                  local == "hyperlinks" || local == "conditionalFormatting" ||
@@ -3458,9 +3497,25 @@ namespace CalcRapido
             XElement merges = BuildMerges(sheet);
             if (merges != null) root.Add(merges);
             if (hyperlinks != null) root.Add(hyperlinks);
-            root.Add(new XElement(Ns + "pageMargins", new XAttribute("left", "0.7"), new XAttribute("right", "0.7"),
-                new XAttribute("top", "0.75"), new XAttribute("bottom", "0.75"),
-                new XAttribute("header", "0.3"), new XAttribute("footer", "0.3")));
+            string marginInches = (sheet.PrintMarginMm / 25.4f).ToString("0.###", CultureInfo.InvariantCulture);
+            if (sheet.PrintGridLines || sheet.PrintHeadings)
+                root.Add(new XElement(Ns + "printOptions",
+                    new XAttribute("gridLines", sheet.PrintGridLines ? "1" : "0"),
+                    new XAttribute("headings", sheet.PrintHeadings ? "1" : "0")));
+            root.Add(new XElement(Ns + "pageMargins", new XAttribute("left", marginInches),
+                new XAttribute("right", marginInches), new XAttribute("top", marginInches),
+                new XAttribute("bottom", marginInches), new XAttribute("header", "0.3"), new XAttribute("footer", "0.3")));
+            root.Add(new XElement(Ns + "pageSetup",
+                new XAttribute("orientation", sheet.PrintLandscape ? "landscape" : "portrait"),
+                new XAttribute("paperSize", sheet.PrintPaperSize > 0 ? sheet.PrintPaperSize : 9),
+                new XAttribute("scale", sheet.PrintScalePercent > 0 ? sheet.PrintScalePercent : 100)));
+            if (!string.IsNullOrEmpty(sheet.PrintHeader) || !string.IsNullOrEmpty(sheet.PrintFooter))
+            {
+                XElement headerFooter = new XElement(Ns + "headerFooter");
+                if (!string.IsNullOrEmpty(sheet.PrintHeader)) headerFooter.Add(new XElement(Ns + "oddHeader", sheet.PrintHeader));
+                if (!string.IsNullOrEmpty(sheet.PrintFooter)) headerFooter.Add(new XElement(Ns + "oddFooter", sheet.PrintFooter));
+                root.Add(headerFooter);
+            }
             return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), root);
         }
 
@@ -4022,15 +4077,51 @@ namespace CalcRapido
                     }
                     writer.WriteEndElement();
                 }
-                writer.WriteStartElement("pageMargins", Ns.NamespaceName);
-                writer.WriteAttributeString("left", "0.7"); writer.WriteAttributeString("right", "0.7");
-                writer.WriteAttributeString("top", "0.75"); writer.WriteAttributeString("bottom", "0.75");
-                writer.WriteAttributeString("header", "0.3"); writer.WriteAttributeString("footer", "0.3");
-                writer.WriteEndElement();
+                WritePrintSettings(writer, sheet);
                 writer.WriteEndElement();
                 writer.WriteEndDocument();
             }
         }
+
+        private static void WritePrintSettings(XmlWriter writer, Sheet sheet)
+        {
+            string marginInches = (sheet.PrintMarginMm / 25.4f).ToString("0.###", CultureInfo.InvariantCulture);
+            if (sheet.PrintGridLines || sheet.PrintHeadings)
+            {
+                writer.WriteStartElement("printOptions", Ns.NamespaceName);
+                writer.WriteAttributeString("gridLines", sheet.PrintGridLines ? "1" : "0");
+                writer.WriteAttributeString("headings", sheet.PrintHeadings ? "1" : "0");
+                writer.WriteEndElement();
+            }
+            writer.WriteStartElement("pageMargins", Ns.NamespaceName);
+            writer.WriteAttributeString("left", marginInches); writer.WriteAttributeString("right", marginInches);
+            writer.WriteAttributeString("top", marginInches); writer.WriteAttributeString("bottom", marginInches);
+            writer.WriteAttributeString("header", "0.3"); writer.WriteAttributeString("footer", "0.3");
+            writer.WriteEndElement();
+            writer.WriteStartElement("pageSetup", Ns.NamespaceName);
+            writer.WriteAttributeString("orientation", sheet.PrintLandscape ? "landscape" : "portrait");
+            writer.WriteAttributeString("paperSize", (sheet.PrintPaperSize > 0 ? sheet.PrintPaperSize : 9).ToString(CultureInfo.InvariantCulture));
+            writer.WriteAttributeString("scale", (sheet.PrintScalePercent > 0 ? sheet.PrintScalePercent : 100).ToString(CultureInfo.InvariantCulture));
+            writer.WriteEndElement();
+            if (!string.IsNullOrEmpty(sheet.PrintHeader) || !string.IsNullOrEmpty(sheet.PrintFooter))
+            {
+                writer.WriteStartElement("headerFooter", Ns.NamespaceName);
+                if (!string.IsNullOrEmpty(sheet.PrintHeader))
+                {
+                    writer.WriteStartElement("oddHeader", Ns.NamespaceName);
+                    writer.WriteString(sheet.PrintHeader);
+                    writer.WriteEndElement();
+                }
+                if (!string.IsNullOrEmpty(sheet.PrintFooter))
+                {
+                    writer.WriteStartElement("oddFooter", Ns.NamespaceName);
+                    writer.WriteString(sheet.PrintFooter);
+                    writer.WriteEndElement();
+                }
+                writer.WriteEndElement();
+            }
+        }
+
 
         private static void WritePackage(ZipArchive zip, Workbook wb)
         {

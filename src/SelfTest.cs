@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2475,6 +2475,35 @@ namespace CalcRapido
             bool threw = false;
             try { capped.AddPage(595, 842); } catch (InvalidOperationException) { threw = true; }
             Check("pdf: tope de páginas", "si", threw ? "si" : "no");
+        }
+
+        /// <summary>Carga por flujo: configuración de página y fórmulas compartidas.</summary>
+        private static void TestStreamLoad()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 6000; r++) { s.SetNumber(r, 0, r); s.SetNumber(r, 1, r * 2); }
+            s.PrintLandscape = true;
+            s.PrintHeader = "&CPágina &P";
+            s.PrintFooter = "&F";
+            s.PrintGridLines = true;
+            s.PrintMarginMm = 20;
+            s.SetInput(0, 2, "=SUM(A1:A6000)");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "stream-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                bool sizeOk = new FileInfo(path).Length > 64 * 1024;
+                Workbook loaded = XlsxIO.Load(path);
+                Sheet ls = loaded.Sheets[0];
+                Check("carga flujo: archivo grande", "si", sizeOk ? "si" : "no");
+                Check("carga flujo: horizontal", "si", ls.PrintLandscape ? "si" : "no");
+                Check("carga flujo: encabezado", "&CPágina &P", ls.PrintHeader ?? "");
+                Check("carga flujo: pie", "&F", ls.PrintFooter ?? "");
+                Check("carga flujo: margen", "20", Math.Round(ls.PrintMarginMm).ToString());
+                Check("carga flujo: suma", "17997000", ls.GetCell(0, 2).Value.ToDisplayString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()
