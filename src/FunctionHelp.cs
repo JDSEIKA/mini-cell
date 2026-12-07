@@ -442,6 +442,7 @@ namespace CalcRapido
             Add(d, "MODE.SNGL", "MODE.SNGL(valor1; ...)", "Estadistica", "Moda unica de un conjunto.");
             Add(d, "LOGEST", "LOGEST(valores_y; valores_x; [const])", "Estadistica", "Ajuste exponencial por regresion.");
             Add(d, "SKEW.P", "SKEW.P(valor1; ...)", "Estadistica", "Asimetria poblacional.");
+            Add(d, "RANK.AVG", "RANK.AVG(valor; matriz; [orden])", "Estadística", "Rango promedio, con empates compartidos.");
             Add(d, "TRIMMEAN", "TRIMMEAN(matriz; porcentaje)", "Estadística", "Media recortada de un conjunto.");
             Add(d, "STANDARDIZE", "STANDARDIZE(valor; media; desviacion)", "Estadística", "Valor normalizado de una distribución.");
             Add(d, "PEARSON", "PEARSON(matriz1; matriz2)", "Estadística", "Coeficiente de correlación de Pearson.");

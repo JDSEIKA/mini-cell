@@ -302,6 +302,7 @@ namespace CalcRapido
             AddAlias(d, "WORKDAY", "DIA.LAB");
             AddAlias(d, "YEARFRAC", "FRAC.AÑO", "FRAC.ANO");
                 AddAlias(d, "RANK.EQ", "JERARQUIA.EQ");
+            AddAlias(d, "RANK.AVG", "JERARQUIA.MEDIA");
             AddAlias(d, "PERCENTILE", "PERCENTIL");
             AddAlias(d, "PERCENTILE.INC", "PERCENTIL.INC");
             AddAlias(d, "QUARTILE", "CUARTIL");
@@ -506,6 +507,7 @@ namespace CalcRapido
         AddAlias(d, "ACSCH", "ACSCH");
         AddAlias(d, "ACOTH", "ACOTH");
         AddAlias(d, "NORM.DIST", "DISTR.NORM");
+        AddAlias(d, "NORM.DIST", "NORMDIST");
         AddAlias(d, "NORM.INV", "INV.NORM");
         AddAlias(d, "NORM.S.DIST", "DISTR.NORM.ESTAND");
         AddAlias(d, "NORM.S.INV", "INV.NORM.ESTAND");
@@ -1091,6 +1093,7 @@ namespace CalcRapido
             case "MODE.SNGL": return StatisticalFunctions.FnModeSngl(n, ctx);
             case "LOGEST": return StatisticalFunctions.FnLogest(n, ctx);
             case "SKEW.P": return StatisticalFunctions.FnSkewP(n, ctx);
+            case "RANK.AVG": return StatisticalFunctions.FnRankAvg(n, ctx);
             case "TRIMMEAN": return StatisticalFunctions.FnTrimMean(n, ctx);
             case "STANDARDIZE": return StatisticalFunctions.FnStandardize(n, ctx);
             case "PEARSON": return StatisticalFunctions.FnPearson(n, ctx);

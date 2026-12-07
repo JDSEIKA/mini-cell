@@ -1141,6 +1141,24 @@ namespace CalcRapido
             return CellValue.FromArray(result, 1, 2);
         }
 
+        public static CellValue FnRankAvg(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x, order = 0;
+            if (!Num(n, 0, ctx, ref err, out x)) return err;
+            if (n.Args.Count >= 3 && !Num(n, 2, ctx, ref err, out order)) return err;
+            List<double> v = Collect(n, 1, ctx, ref err); if (v == null) return err;
+            if (v.Count == 0) return CellValue.FromError(Errors.NA);
+            int less = 0, equal = 0;
+            foreach (double y in v)
+            {
+                if (y == x) equal++;
+                else if (order == 0 ? y > x : y < x) less++;
+            }
+            if (equal == 0) return CellValue.FromError(Errors.NA);
+            return CellValue.FromNumber(less + (equal + 1) / 2.0);
+        }
+
         public static CellValue FnTrimMean(FunctionNode n, EvalContext ctx)
         {
             if (Builtins.WrongArgs(n, 2, 2)) return CellValue.FromError(Errors.Value);
