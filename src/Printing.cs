@@ -353,42 +353,9 @@ namespace CalcRapido
         /// <summary>Alto necesario de la fila, ampliando si hay texto ajustado.</summary>
         private float RowHeightFor(Sheet sheet, int row, int startCol, int endCol, float scale, float pageWidth)
         {
-            float needed = RowPoints(sheet, row) * scale;
-            float cursor = 0;
-            double offset = sheet.Workbook != null && sheet.Workbook.Date1904 ? 1462 : 0;
-            for (int c = startCol; c <= endCol; c++)
-            {
-                if (sheet.HiddenCols.Contains(c)) continue;
-                Cell cell = sheet.GetCell(row, c);
-                if (cell == null) continue;
-                string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, offset);
-                if (string.IsNullOrEmpty(text)) continue;
-                float columnWidth = ColPoints(sheet, c) * scale;
-                float width = Math.Max(8f, Math.Min(columnWidth, Math.Max(8f, pageWidth - cursor)) - 2f);
-                cursor += columnWidth;
-                float fontSize = Math.Max(3.5f, Math.Min(72f, cell.EffectiveStyle.FontSize * scale));
-                float height;
-                try
-                {
-                    FontStyle measureStyle = FontStyle.Regular;
-                    if (cell.EffectiveStyle.Bold) measureStyle |= FontStyle.Bold;
-                    if (cell.EffectiveStyle.Italic) measureStyle |= FontStyle.Italic;
-                    using (Font measureFont = new Font(string.IsNullOrEmpty(cell.EffectiveStyle.FontName) ? "Segoe UI" : cell.EffectiveStyle.FontName, fontSize, measureStyle, GraphicsUnit.Point))
-                    {
-                        Size measured = TextRenderer.MeasureText(text, measureFont,
-                            new Size((int)Math.Max(8f, width * 96f / 72f), int.MaxValue),
-                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.TextBoxControl);
-                        height = measured.Height * 72f / 96f + 2f;
-                    }
-                }
-                catch (Exception)
-                {
-                    int perLine = Math.Max(1, (int)(width / Math.Max(1f, fontSize * 0.52f)));
-                    height = ((text.Length + perLine - 1) / perLine) * fontSize * 1.25f + 2f;
-                }
-                if (height > needed) needed = height;
-            }
-            return needed;
+            // Se respeta el alto de la fila de la hoja: ampliarla por el texto
+            // rompía la paginación y dejaba huecos enormes.
+            return RowPoints(sheet, row) * scale;
         }
 
         private static float ColPoints(Sheet sheet, int col)
@@ -751,10 +718,20 @@ namespace CalcRapido
                                 float textW = Math.Max(0.5f, rect.Width - pad * 2);
                                 int textAlign = NumberFormatter.EffectiveAlign(cell.Value, st);
 
+                                if (!st.WrapText && textAlign == 0 && merge == null)
+                                {
+                                    float limit = Math.Max(1f, area.Right - (rect.X + pad));
+                                    for (int k = ci + 1; k < cols.Count && textW < limit; k++)
+                                    {
+                                        Cell next = page.Sheet.GetCell(row, cols[k]);
+                                        if (next != null && next.Value.Kind != ValueKind.Empty) break;
+                                        textW = Math.Min(limit, textW + colW[k]);
+                                    }
+                                }
                                 textW = Math.Min(textW, Math.Max(1f, area.Right - (rect.X + pad)));
                                 Font font = fonts.Get(st, scale);
                                 Font fitted = null;
-                                bool drawWrapped = st.WrapText || g.MeasureString(text, font).Width > textW;
+                                bool drawWrapped = st.WrapText;
                                 if (!drawWrapped)
                                 {
                                     SizeF natural = g.MeasureString(text, font);
