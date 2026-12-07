@@ -660,6 +660,7 @@ namespace CalcRapido
         }
 
         internal void SetRaw(string value) { Raw = value; }
+        internal bool HasStoredRaw { get { return _raw != null; } }
         internal void SetFormula(string value) { Formula = value; }
         internal void SetValue(CellValue value) { Value = value; }
         internal void SetCachedValue(CellValue value) { CachedValue = value; }
@@ -1693,7 +1694,9 @@ namespace CalcRapido
             if (c.Style == null) c.SetStyleInternal(new CellStyle());
             if (c.Style.Format == NumberFormatKind.General)
             {
-                c.Style.SetFormatValue(kind);
+                CellStyle dateStyle = c.Style.Clone();
+                dateStyle.SetFormatValue(kind);
+                c.SetStyleInternal(dateStyle);
                 c.SetStyleDirty(true);
             }
         }
@@ -1764,7 +1767,7 @@ namespace CalcRapido
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
-            if (c.Raw == null && c.Style == null) Store.Remove(row, col);
+            if (IsBlank(c)) Store.Remove(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }
@@ -1784,6 +1787,11 @@ namespace CalcRapido
             MarkSpillBlockersDirty(row, col);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
+        }
+
+        private static bool IsBlank(Cell c)
+        {
+            return c != null && !c.HasStoredRaw && c.Style == null && c.Value.Kind == ValueKind.Empty;
         }
 
         public void SetError(int row, int col, string error)

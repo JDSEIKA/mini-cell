@@ -3522,6 +3522,7 @@ namespace CalcRapido
         private static XElement BuildSheetView(Sheet sheet)
         {
             XElement view = new XElement(Ns + "sheetView", new XAttribute("workbookViewId", "0"));
+            if (!sheet.ShowGridLines) view.SetAttributeValue("showGridLines", "0");
             if (sheet.FreezeRows > 0 || sheet.FreezeCols > 0)
             {
                 XElement pane = new XElement(Ns + "pane",
@@ -4026,6 +4027,7 @@ namespace CalcRapido
                 writer.WriteStartElement("sheetViews", Ns.NamespaceName);
                 writer.WriteStartElement("sheetView", Ns.NamespaceName);
                 writer.WriteAttributeString("workbookViewId", "0");
+                if (!sheet.ShowGridLines) writer.WriteAttributeString("showGridLines", "0");
                 writer.WriteEndElement();
                 writer.WriteEndElement();
                 writer.WriteStartElement("sheetFormatPr", Ns.NamespaceName);

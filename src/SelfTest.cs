@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2523,6 +2523,39 @@ namespace CalcRapido
                 Check("error REF al abrir", Errors.Ref, ls.GetCell(0, 0).Value.ToDisplayString());
                 Check("error DIV0 al abrir", Errors.Div0, ls.GetCell(1, 0).Value.ToDisplayString());
                 Check("error REF usado", Errors.Ref, ls.GetCell(2, 0).Value.ToDisplayString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Regresiones de la auditoría: estilo compartido, cuadrícula y vacíos.</summary>
+        private static void TestAuditFixes2()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            CellStyle shared = new CellStyle();
+            shared.SetFontName("Arial");
+            s.SetStyle(0, 0, shared);
+            s.SetStyle(1, 0, shared);
+            s.SetInput(0, 0, "1/1/2026");
+            Check("estilo compartido intacto", "General", s.GetCell(1, 0).EffectiveStyle.Format.ToString());
+            s.SetNumber(2, 0, 5);
+            s.SetStyle(2, 0, null);
+            Check("numero no se borra al quitar estilo", "5", s.GetCell(2, 0).Value.ToDisplayString());
+
+            Workbook grid = Book();
+            grid.Sheets[0].SetNumber(0, 0, 1);
+            grid.Sheets[0].ShowGridLines = false;
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "grid-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(grid, path);
+                Workbook loaded = XlsxIO.Load(path);
+                Check("cuadricula oculta al guardar", "no", loaded.Sheets[0].ShowGridLines ? "si" : "no");
+                string again = path + ".2.xlsx";
+                XlsxIO.Save(loaded, again);
+                Workbook reloaded = XlsxIO.Load(again);
+                Check("cuadricula oculta al conservar", "no", reloaded.Sheets[0].ShowGridLines ? "si" : "no");
+                try { File.Delete(again); } catch { }
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }

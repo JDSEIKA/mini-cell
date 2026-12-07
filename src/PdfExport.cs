@@ -40,11 +40,14 @@ namespace CalcRapido
         }
 
         public static int LastUnsupportedCharacters;
+        public static int LastSkippedGraphics;
+        private static int _skippedGraphics;
 
         public static int Export(Workbook wb, IEnumerable<Sheet> sheets, string path, Options options)
         {
             PdfDoc doc = new PdfDoc();
             doc.Title = "Mini Excel";
+            _skippedGraphics = 0;
             int pages = 0;
             foreach (Sheet sheet in sheets) pages += Render(doc, sheet, options, ref pages);
             if (pages == 0)
@@ -54,6 +57,8 @@ namespace CalcRapido
             }
             doc.Save(path);
             LastUnsupportedCharacters = doc.UnsupportedCharacters;
+            LastSkippedGraphics = _skippedGraphics;
+            LastSkippedGraphics = _skippedGraphics;
             return pages;
         }
 
@@ -142,6 +147,7 @@ namespace CalcRapido
             double available = pageWidth - margin - marginRight;
             List<Chunk> chunks = BuildChunks(c1, c2, widths, titleColumns, available);
 
+            _skippedGraphics = 0;
             int pages = 0;
             bool firstChunk = true;
             foreach (Chunk chunk in chunks)

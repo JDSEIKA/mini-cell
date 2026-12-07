@@ -1,9 +1,15 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.130**
+> **Mini Excel Beta 0.0.131**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.131
+
+- **Estilos compartidos seguros:** escribir una fecha en una celda ya no cambia el formato de las demás celdas que comparten ese estilo (la auditoría lo detectó y se clona antes de mutar).
+- **Cuadrícula:** la opción de ocultar las líneas de cuadrícula se guarda y se conserva al abrir (antes se perdía en silencio).
+- **Vaciar estilo:** quitar el formato a una celda numérica ya no borra su valor.
+- **PDF:** si una imagen o un gráfico no se puede incrustar, el mensaje final lo indica en vez de dar el PDF por bueno.
 ## Novedades de la Beta 0.0.130
 
 - **PDF multilingüe:** el exportador incrusta fuentes Unicode por subconjunto (Type0/CIDFontType2) para chino, japonés, coreano, árabe y hebreo. El árabe se escribe con formas contextuales y orden RTL; el hebreo en orden visual. Solo se embeben los glifos usados.
