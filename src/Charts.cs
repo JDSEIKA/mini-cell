@@ -649,6 +649,20 @@ namespace CalcRapido
         public static readonly XNamespace R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         public static readonly XNamespace Xdr = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing";
 
+        internal static XElement AxisTitle(string text, bool vertical)
+        {
+            XElement bodyPr = new XElement(A + "bodyPr");
+            if (vertical) bodyPr.Add(new XAttribute("rot", "-5400000"), new XAttribute("vert", "horz"));
+            return new XElement(C + "title",
+                new XElement(C + "tx",
+                    new XElement(C + "rich",
+                        bodyPr,
+                        new XElement(A + "lstStyle"),
+                        new XElement(A + "p",
+                            new XElement(A + "r", new XElement(A + "t", text ?? ""))))),
+                new XElement(C + "overlay", new XAttribute("val", "0")));
+        }
+
         public static XDocument ChartXml(SheetChart chart)
         {
             XElement chartEl = new XElement(C + "chart");
@@ -662,6 +676,7 @@ namespace CalcRapido
                                 new XElement(A + "r",
                                     new XElement(A + "t", chart.Title)))))));
             }
+            XElement catTitle = null, valTitle = null;
             XElement plot = new XElement(C + "plotArea", new XElement(C + "layout"));
             ChartKind kind = chart.Kind == ChartKind.Unknown ? ChartKind.Column : chart.Kind;
             XElement typeEl = new XElement(C + KindName(kind));
@@ -697,11 +712,14 @@ namespace CalcRapido
                 {
                     ser.Add(new XElement(C + "tx", new XElement(C + "v", s.Name)));
                 }
-                if (!s.Color.IsEmpty)
+                Color seriesColor = s.Color;
+                if (chart.ThemePalette != null && chart.ThemePalette.Length > 0)
+                    seriesColor = chart.ThemePalette[i % chart.ThemePalette.Length];
+                if (!seriesColor.IsEmpty)
                 {
                     ser.Add(new XElement(C + "spPr",
                         new XElement(A + "solidFill",
-                            new XElement(A + "srgbClr", new XAttribute("val", Hex(s.Color))))));
+                            new XElement(A + "srgbClr", new XAttribute("val", Hex(seriesColor))))));
                 }
                 if (kind == ChartKind.Scatter)
                 {
@@ -722,12 +740,22 @@ namespace CalcRapido
             }
             if (kind == ChartKind.Bar || kind == ChartKind.Column)
                 typeEl.Add(new XElement(C + "gapWidth", new XAttribute("val", "150")));
+            if (chart.ShowDataLabels)
+                typeEl.Add(new XElement(C + "dLbls",
+                    new XElement(C + "showVal", new XAttribute("val", "1")),
+                    new XElement(C + "showCatName", new XAttribute("val", "0")),
+                    new XElement(C + "showSerName", new XAttribute("val", "0"))));
             typeEl.Add(new XElement(C + "axId", new XAttribute("val", "10")));
             typeEl.Add(new XElement(C + "axId", new XAttribute("val", "100")));
             plot.Add(typeEl);
             if (kind != ChartKind.Pie && kind != ChartKind.Doughnut)
             {
+                if (!string.IsNullOrEmpty(chart.AxisTitleX))
+                    catTitle = AxisTitle(chart.AxisTitleX, false);
+                if (!string.IsNullOrEmpty(chart.AxisTitleY))
+                    valTitle = AxisTitle(chart.AxisTitleY, true);
                 plot.Add(new XElement(C + "catAx",
+                    catTitle,
                     new XElement(C + "axId", new XAttribute("val", "10")),
                     new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
                     new XElement(C + "delete", new XAttribute("val", chart.ShowAxes ? "0" : "1")),
@@ -742,6 +770,7 @@ namespace CalcRapido
                     new XElement(C + "lblOffset", new XAttribute("val", "100")),
                     new XElement(C + "noMultiLvlLbl", new XAttribute("val", "0"))));
                 plot.Add(new XElement(C + "valAx",
+                    valTitle,
                     new XElement(C + "axId", new XAttribute("val", "100")),
                     new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
                     new XElement(C + "delete", new XAttribute("val", chart.ShowAxes ? "0" : "1")),
@@ -759,7 +788,7 @@ namespace CalcRapido
             chartEl.Add(plot);
             if (chart.ShowLegend)
                 chartEl.Add(new XElement(C + "legend",
-                    new XElement(C + "legendPos", new XAttribute("val", kind == ChartKind.Pie ? "r" : "b")),
+                    new XElement(C + "legendPos", new XAttribute("val", chart.LegendTop ? "t" : (kind == ChartKind.Pie ? "r" : "b"))),
                     new XElement(C + "overlay", new XAttribute("val", "0"))));
             chartEl.Add(new XElement(C + "plotVisOnly",
                 new XAttribute("val", chart.PlotVisibleOnly ? "1" : "0")));

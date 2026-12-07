@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2263,6 +2263,30 @@ namespace CalcRapido
             CheckClose("sech", 1, s.GetCell(6, 0).Value, 1e-9);
             CheckClose("coth", 1.3130352855, s.GetCell(7, 0).Value, 1e-6);
             CheckClose("acsch", 0.8813735870, s.GetCell(8, 0).Value, 1e-6);
+        }
+
+        /// <summary>El XML del grafico refleja los cambios del editor.</summary>
+        private static void TestChartXml()
+        {
+            SheetChart chart = new SheetChart();
+            chart.Kind = ChartKind.Column;
+            chart.Title = "Ventas";
+            chart.LegendTop = true;
+            chart.ShowDataLabels = true;
+            chart.AxisTitleX = "Meses";
+            chart.AxisTitleY = "Total";
+            chart.ThemePalette = new Color[] { Color.FromArgb(1, 2, 3) };
+            ChartSeries serie = new ChartSeries();
+            serie.Name = "Serie 1";
+            serie.ValuesFormula = "Hoja!$B$1:$B$3";
+            chart.Series.Add(serie);
+            string xml = ChartWriter.ChartXml(chart).ToString();
+            Check("xml grafico: titulo", "si", xml.Contains("Ventas") ? "si" : "no");
+            Check("xml grafico: leyenda arriba", "si", xml.Contains("legendPos") && xml.Contains("\"t\"") ? "si" : "no");
+            Check("xml grafico: etiquetas", "si", xml.Contains("dLbls") ? "si" : "no");
+            Check("xml grafico: eje X", "si", xml.Contains("Meses") ? "si" : "no");
+            Check("xml grafico: eje Y", "si", xml.Contains("Total") ? "si" : "no");
+            Check("xml grafico: paleta", "si", xml.Contains("010203") ? "si" : "no");
         }
 
         private static void TestDiagnostics()
