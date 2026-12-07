@@ -1225,7 +1225,7 @@ namespace CalcRapido
             if (_visiting.Contains(cell))
                 return CellValue.FromError(Errors.Circular);
             if (_depth >= MaxEvalDepth || !HasStackRoom())
-                return CellValue.FromError(Errors.Value);
+                return CellValue.FromError(Errors.Circular);
 
             _visiting.Add(cell);
             _depth++;

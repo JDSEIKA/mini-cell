@@ -988,6 +988,8 @@ namespace CalcRapido
         private static Sheet TryLoadSheetStreaming(ZipArchive zip, string part, Workbook wb, string name,
             List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels)
         {
+            bool warnedInvalidNumber = false;
+            bool warnedUnknownType = false;
             ZipArchiveEntry entry = GetEntry(zip, part);
             if (entry == null || entry.Length < 8L * 1024 * 1024) return null;
             if (sheetRels != null && sheetRels.Count > 0) return null;
@@ -1312,6 +1314,14 @@ namespace CalcRapido
             sheet.StructureDirty = false;
         }
 
+        private static bool HasWarning(Workbook wb, string fragment)
+        {
+            if (wb == null) return true;
+            for (int i = 0; i < wb.LoadWarnings.Count; i++)
+                if (wb.LoadWarnings[i].IndexOf(fragment, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
+
         private static void ApplyCellRecord(Sheet sheet, XlsxCell rec, List<string> shared,
                                             List<CellStyle> styles)
         {
@@ -1352,7 +1362,14 @@ namespace CalcRapido
                     if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
                         sheet.SetNumber(rec.Row, rec.Col, number);
                     else if (!string.IsNullOrEmpty(text))
+                    {
                         sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                        if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "valor numérico no válido"))
+                        {
+                            sheet.Workbook.AddLoadWarning("La celda " + AddressUtil.CellName(rec.Row, rec.Col) +
+                                " tiene un valor numérico no válido; se conservó como texto.");
+                        }
+                    }
                     else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
                 }
                 else if (string.Equals(type, "b", StringComparison.OrdinalIgnoreCase))
@@ -1377,6 +1394,9 @@ namespace CalcRapido
                 }
                 else if (!string.IsNullOrEmpty(text))
                 {
+                    if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "tipo de celda desconocido"))
+                        sheet.Workbook.AddLoadWarning("La celda " + AddressUtil.CellName(rec.Row, rec.Col) +
+                            " tiene un tipo de celda desconocido; se leyó como texto.");
                     // s, inlineStr, str y tipos desconocidos son texto literal:
                     // nunca se reinterpretan como fórmula, número o booleano.
                     sheet.SetTextLiteral(rec.Row, rec.Col, text);
