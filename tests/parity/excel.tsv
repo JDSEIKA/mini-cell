@@ -371,3 +371,16 @@ IMCOSH	text	1
 IMSINH	text	0
 IMSEC	text	1
 IMSECH	text	1
+AVERAGEA	number	3
+BINOM.INV	number	5
+DOLLARDE	number	1.125
+DOLLARFR	number	1.02
+FORECAST	number	12
+GROWTH	number	10.902723556992838
+LINEST	number	2
+TREND	number	8
+FREQUENCY	number	2
+NORM.DIST	number	0.5
+DATEVALUE	number	45306
+TEXT	text	2024-01-15
+LET	number	2
