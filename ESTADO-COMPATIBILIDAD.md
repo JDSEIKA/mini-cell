@@ -1,16 +1,16 @@
 # Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-12-07  
-Versión: Mini Excel Beta 0.0.136  
+Versión: Mini Excel Beta 0.0.137  
 Artefacto: `dist/MiniExcel.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | Beta 0.0.136 |
+| Fase | Beta 0.0.137 |
 | Compilación | Correcta, sin errores ni warnings |
-| Pruebas automatizadas | 628 correctas, 0 fallidas |
+| Pruebas automatizadas | 629 correctas, 0 fallidas |
 | Tamaño del proyecto | 79 archivos, ~4,5 MB |
 | Código fuente | 55 archivos `.cs`, 43.535 líneas |
 | Dependencias de ejecución | .NET Framework 4.8, WinForms, GDI+ |

@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2599,6 +2599,58 @@ namespace CalcRapido
                 Workbook loaded = XlsxIO.Load(path);
                 Check("estilo compartido al cargar", "si",
                     ReferenceEquals(loaded.Sheets[0].GetCell(2, 0).Style, loaded.Sheets[0].GetCell(3, 0).Style) ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Fuzz determinista: ida y vuelta de libros generados al azar.</summary>
+        private static void TestFuzzRoundTrip()
+        {
+            Random random = new Random(20261207);
+            int mismatches = 0;
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fuzz-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                for (int round = 0; round < 15; round++)
+                {
+                    Workbook wb = Book();
+                    Sheet s = wb.Sheets[0];
+                    int rows = random.Next(1, 40);
+                    int cols = random.Next(1, 15);
+                    for (int r = 0; r < rows; r++)
+                        for (int c = 0; c < cols; c++)
+                        {
+                            int dice = random.Next(0, 10);
+                            if (dice < 4) s.SetNumber(r, c, Math.Round(random.NextDouble() * 2000 - 1000, 3));
+                            else if (dice < 7) s.SetTextLiteral(r, c, "texto " + random.Next(0, 50));
+                            else if (dice < 8) s.SetError(r, c, random.Next(0, 2) == 0 ? Errors.Ref : Errors.Div0);
+                            else if (dice < 9) s.SetNumber(r, c, random.Next(1, 100));
+                            if (random.Next(0, 6) == 0)
+                            {
+                                CellStyle style = new CellStyle();
+                                style.SetBold(true);
+                                s.SetStyle(r, c, style);
+                            }
+                        }
+                    s.SetInput(0, Math.Min(cols, 20), "=SUM(A1:A" + Math.Max(1, rows) + ")");
+                    wb.Recalculate();
+                    XlsxIO.Save(wb, path);
+                    Workbook loaded = XlsxIO.Load(path);
+                    Sheet ls = loaded.Sheets[0];
+                    for (int r = 0; r < rows; r++)
+                        for (int c = 0; c < cols; c++)
+                        {
+                            Cell a = s.GetCell(r, c);
+                            Cell b = ls.GetCell(r, c);
+                            if (a == null || a.Value.Kind == ValueKind.Empty) continue;
+                            if (b == null) { mismatches++; continue; }
+                            if (a.Value.Kind != b.Value.Kind) { mismatches++; continue; }
+                            if (a.Value.Kind == ValueKind.Number && Math.Abs(a.Value.Number - b.Value.Number) > 1e-9) mismatches++;
+                            if (a.Value.Kind == ValueKind.Text && a.Value.Text != b.Value.Text) mismatches++;
+                            if (a.Value.Kind == ValueKind.Error && a.Value.Error != b.Value.Error) mismatches++;
+                        }
+                }
+                Check("fuzz ida y vuelta: sin diferencias", "0", mismatches.ToString());
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }

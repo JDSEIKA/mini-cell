@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.136**
+> **Mini Excel Beta 0.0.137**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.137
+
+- **Prueba de ida y vuelta generativa:** 15 libros aleatorios con números, textos, errores, estilos y fórmulas se guardan, se abren y se comparan celda a celda. Detecta regresiones silenciosas como las que encontró la auditoría (estilos compartidos, cuadrícula, errores literales).
 ## Novedades de la Beta 0.0.136
 
 - **Guardado más rápido:** las celdas se escriben directamente con `XmlWriter` en la hoja por flujo, sin crear un `XElement` por celda. En el libro de 1.000.000 de celdas, guardar pasa de 2,69 s a **2,11 s** (−21 %) y el archivo queda igual (4.709 KB).
