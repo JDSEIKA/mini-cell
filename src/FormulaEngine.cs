@@ -917,7 +917,7 @@ namespace CalcRapido
         private readonly FormulaNode _a;
         private readonly FormulaNode _b;
 
-        private const int MaxDepth = 512;
+        private const int MaxDepth = 4096;
 
         public BinaryNode(string op, FormulaNode a, FormulaNode b)
         {
@@ -938,6 +938,28 @@ namespace CalcRapido
 
         internal override CellValue Eval(EvalContext ctx)
         {
+            // Cadena larga de sumas sin recursion: con miles de terminos la pila
+            // se agotaba antes de terminar.
+            if (_op == "+" && Depth > 64)
+            {
+                List<CellValue> terms = new List<CellValue>();
+                FormulaNode node = this;
+                while (node is BinaryNode && ((BinaryNode)node).Operator == "+")
+                {
+                    BinaryNode binary = (BinaryNode)node;
+                    terms.Add(binary.Right.Eval(ctx));
+                    node = binary.Left;
+                }
+                CellValue acc = node.Eval(ctx);
+                for (int i = terms.Count - 1; i >= 0; i--)
+                {
+                    CellValue term = terms[i];
+                    if (IsMatrix(acc) || IsMatrix(term)) acc = EvalMatrix("+", acc, term, ctx);
+                    else acc = Apply("+", EvalUtil.Deref(acc, ctx), EvalUtil.Deref(term, ctx), ctx);
+                    if (acc.IsError) return acc;
+                }
+                return acc;
+            }
             CellValue rawA = _a.Eval(ctx);
             CellValue rawB = _b.Eval(ctx);
             if (IsMatrix(rawA) || IsMatrix(rawB)) return EvalMatrix(_op, rawA, rawB, ctx);

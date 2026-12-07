@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1412,8 +1412,8 @@ namespace CalcRapido
             Workbook wb = Book();
             wb.Sheets[0].SetInput(0, 0, large.ToString());
             wb.Recalculate();
-            Check("formula muy larga: no rompe", "True",
-                (wb.Sheets[0].GetCell(0, 0).Value.Kind == ValueKind.Error).ToString());
+            Check("formula de 4000 sumandos", "4001", wb.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+
             StringBuilder normal = new StringBuilder("=1");
             for (int i = 0; i < 300; i++) normal.Append("+1");
             wb.Sheets[0].SetInput(1, 0, normal.ToString());
@@ -2438,6 +2438,23 @@ namespace CalcRapido
                 ((int)arabic[4]).ToString("X4"));
             string hebrew = TextShaper.Prepare("שלום");
             Check("hebreo: invertido", "05DD", ((int)hebrew[0]).ToString("X4"));
+        }
+
+        /// <summary>Rangos completos y cadenas largas de sumandos.</summary>
+        private static void TestLimits()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 100; r++) s.SetNumber(r, 0, 1);
+            s.SetInput(0, 2, "=SUM(A:A)");
+            s.SetInput(1, 2, "=SUMPRODUCT(A1:A100;A1:A100)");
+            System.Text.StringBuilder chain = new System.Text.StringBuilder("=1");
+            for (int i = 0; i < 3999; i++) chain.Append("+1");
+            s.SetInput(2, 2, chain.ToString());
+            wb.Recalculate();
+            Check("sum columna completa", "100", s.GetCell(0, 2).Value.ToDisplayString());
+            Check("sumproduct filas", "100", s.GetCell(1, 2).Value.ToDisplayString());
+            Check("cadena de 4000 sumandos", "4000", s.GetCell(2, 2).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()
