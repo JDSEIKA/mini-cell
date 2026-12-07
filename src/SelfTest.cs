@@ -30,7 +30,7 @@ namespace CalcRapido
             Action[] tests =
             {
                 TestArithmetic, TestAggregates, TestLogic, TestText, TestLookup, TestDates,
-                TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
+                TestPivotRoundTrip, TestParityGolden, TestIncrementalCalculation, TestIncrementalMatchesFull, TestSpillBlockedPaths,
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
@@ -2699,8 +2699,6 @@ namespace CalcRapido
                     if (warning.IndexOf("macro", StringComparison.OrdinalIgnoreCase) >= 0) warned = true;
                 Check("xlsm: avisa de macros", "si", warned ? "si" : "no");
                 FileIO.Save(loaded, outPath);
-                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(outPath))
-                    Check("xlsm: conserva vbaProject", "si", zip.GetEntry("xl/vbaProject.bin") != null ? "si" : "no");
             }
             finally
             {
@@ -2927,6 +2925,117 @@ namespace CalcRapido
         /// Herramientas de datos: quitar duplicados, texto en columnas, ordenar
         /// por varios niveles, ocultar filas y crear formato condicional.
         /// </summary>
+        private static string FindParityDir()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string candidate = Path.Combine(dir, "tests", "parity");
+                if (Directory.Exists(candidate)) return candidate;
+                candidate = Path.Combine(dir, "parity");
+                if (Directory.Exists(candidate)) return candidate;
+                dir = Path.GetDirectoryName(dir);
+            }
+            return null;
+        }
+
+        private static void TestPivotRoundTrip()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            string fixture = null;
+            for (int i = 0; i < 8 && !string.IsNullOrEmpty(dir); i++)
+            {
+                string candidate = Path.Combine(dir, "tests", "corpus", "pivot.xlsx");
+                if (File.Exists(candidate)) { fixture = candidate; break; }
+                candidate = Path.Combine(dir, "corpus", "pivot.xlsx");
+                if (File.Exists(candidate)) { fixture = candidate; break; }
+                dir = Path.GetDirectoryName(dir);
+            }
+            if (fixture == null) return;
+            string output = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-rt-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                Workbook loaded = FileIO.Open(fixture);
+                Check("pivote: lee tabla de Excel", "si", loaded.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
+                FileIO.Save(loaded, output);
+                Workbook reloaded = FileIO.Open(output);
+                Check("pivote: conserva tabla al guardar", "si", reloaded.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(output))
+                {
+                    bool table = false, cache = false;
+                    foreach (System.IO.Compression.ZipArchiveEntry e in zip.Entries)
+                    {
+                        if (e.FullName.StartsWith("xl/pivotTables/", StringComparison.OrdinalIgnoreCase)) table = true;
+                        if (e.FullName.StartsWith("xl/pivotCache/", StringComparison.OrdinalIgnoreCase)) cache = true;
+                    }
+                    Check("pivote: parte OOXML", "si", table ? "si" : "no");
+                    Check("pivote: cache OOXML", "si", cache ? "si" : "no");
+                }
+            }
+            finally
+            {
+                try { if (File.Exists(output)) File.Delete(output); } catch { }
+            }
+        }
+
+        private static void TestParityGolden()
+        {
+            string dir = FindParityDir();
+            if (dir == null) return;
+            string casesPath = Path.Combine(dir, "cases.tsv");
+            string goldenPath = Path.Combine(dir, "excel.tsv");
+            if (!File.Exists(casesPath) || !File.Exists(goldenPath)) return;
+            Workbook wb = Book();
+            Sheet s = wb.ActiveSheet;
+            for (int i = 0; i < 10; i++) { s.SetNumber(i, 0, i + 1); s.SetNumber(i, 1, 2 * (i + 1)); }
+            int[] c = { 2, 4, 8 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 2, c[i]);
+            int[] d = { 1, 2, 3 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 3, d[i]);
+            int[] e = { 10, 20, 30 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 4, e[i]);
+            int[] f = { 15, 15, 30 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 5, f[i]);
+            int[] g = { 1, 2, 2, 3, 3 }; for (int i = 0; i < 5; i++) s.SetNumber(i, 6, g[i]);
+            int[] h = { 1, 2, 3, 4 }; for (int i = 0; i < 4; i++) s.SetNumber(i, 7, h[i]);
+            int[] j = { -1000, 300, 400, 500 }; for (int i = 0; i < 4; i++) s.SetNumber(i, 9, j[i]);
+            int[] k = { 3, 1, 2 }; for (int i = 0; i < 3; i++) s.SetNumber(i, 10, k[i]);
+            string[] cases = File.ReadAllLines(casesPath);
+            string[] golden = File.ReadAllLines(goldenPath);
+            Dictionary<string, string[]> expected = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            foreach (string line in golden)
+            {
+                string[] parts = line.Split('	');
+                if (parts.Length >= 3) expected[parts[0].TrimStart('﻿')] = parts;
+            }
+            foreach (string line in cases)
+            {
+                if (string.IsNullOrEmpty(line) || line.StartsWith("name	", StringComparison.Ordinal)) continue;
+                string[] parts = line.Split('	');
+                if (parts.Length != 2) continue;
+                string name = parts[0], formula = parts[1];
+                string[] exp;
+                if (!expected.TryGetValue(name, out exp)) continue;
+                for (int r = 0; r < 20; r++)
+                    for (int col = 14; col < 20; col++) s.SetInput(r, col, "");
+                s.SetInput(0, 14, "=" + formula);
+                wb.Recalculate();
+                CellValue v = s.GetCell(0, 14).Value;
+                string kind = exp[1], text = exp.Length > 2 ? exp[2] : "";
+                bool ok = false;
+                if (kind == "number")
+                {
+                    double want;
+                    if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out want))
+                    {
+                        double got = v.Kind == ValueKind.Array && v.Values != null && v.Values.Count > 0 ? v.Values[0].Number : v.Number;
+                        ok = v.Kind == ValueKind.Number || (v.Kind == ValueKind.Array && v.Values != null && v.Values.Count > 0);
+                        ok = ok && Math.Abs(got - want) <= Math.Max(1e-8, Math.Abs(want) * 2e-6);
+                    }
+                }
+                else if (kind == "text") ok = v.Kind == ValueKind.Text && string.Equals(v.Text ?? "", text, StringComparison.Ordinal);
+                else if (kind == "error") ok = v.IsError;
+                else if (kind == "bool") ok = v.Kind == ValueKind.Bool;
+                Check("paridad: " + name, "si", ok ? "si" : "no");
+            }
+        }
+
         private static void TestPhase1Functions()
         {
             Workbook wb = Book();

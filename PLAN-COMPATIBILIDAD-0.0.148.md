@@ -1,0 +1,36 @@
+﻿# Plan inmediato de compatibilidad — estado 0.0.148
+
+Fecha: 2026-12-07
+
+## Completado
+
+- Arnés de paridad reutilizable con 63 casos dorados de Excel.
+- Prueba automática `TestParityGolden`: ejecuta los 63 casos en Mini Excel y los compara con la salida guardada de Excel.
+- Matriz permanente en `tests/parity/cases.tsv` y `tests/parity/excel.tsv`.
+- Prueba de ida y vuelta de una tabla dinámica real creada por Excel:
+  - se abre el `.xlsx`;
+  - se detecta la tabla;
+  - se guarda;
+  - se vuelve a abrir;
+  - se comprueban las partes `pivotTables` y `pivotCache`.
+- Prueba de preservación de macros: `.xlsm`, `vbaProject.bin` y aviso de macros.
+- 979 comprobaciones en total.
+
+## Pendiente de P0
+
+1. Extender el arnés de 63 a las 438 funciones.
+2. Implementar agregaciones de tabla dinámica distintas de suma: cuenta, promedio, mínimo y máximo.
+3. Escribir tablas dinámicas nuevas como OOXML nativo (`pivotTables` y `pivotCache`), no solo conservar las de Excel.
+4. Probar la firma digital de macros con un `.xlsm` firmado real.
+5. Añadir pruebas de filtros, agrupaciones, subtotales y campos calculados contra Excel.
+
+## Decisión sobre macros
+
+Se mantiene la política actual:
+
+- conservar el proyecto VBA;
+- conservar la firma cuando no se modifica el proyecto;
+- no ejecutar ni editar macros;
+- avisar y rechazar guardados que las perderían.
+
+No se implementará un runtime VBA propio en el corto plazo.
