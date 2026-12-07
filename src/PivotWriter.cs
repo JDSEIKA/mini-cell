@@ -210,7 +210,10 @@ namespace CalcRapido
                     items.Add(new XElement(Ns + "item", new XAttribute("t", "default")));
                     f.Add(items);
                 }
-                else if (i == dataField) f.SetAttributeValue("dataField", "1");
+                else
+                {
+                    if (p.DataFields.IndexOf(i) >= 0) f.SetAttributeValue("dataField", "1");
+                }
                 pivotFields.Add(f);
             }
             XElement table = new XElement(Ns + "pivotTableDefinition",
@@ -242,14 +245,31 @@ namespace CalcRapido
                 cols.Add(new XElement(Ns + "i", new XAttribute("t", "grand"), new XElement(Ns + "x")));
                 table.Add(cols);
             }
-            if (dataField >= 0)
+            else if (p.DataFields.Count > 1)
             {
-                string name = p.DataNames.Count > 0 ? p.DataNames[0] : cache.FieldNames[dataField];
-                string subtotal = Subtotal(p.DataAggregates.Count > 0 ? p.DataAggregates[0] : 0);
-                table.Add(new XElement(Ns + "dataFields", new XAttribute("count", "1"),
-                    new XElement(Ns + "dataField", new XAttribute("name", "Suma de " + name),
-                        new XAttribute("fld", dataField), new XAttribute("baseField", "0"),
-                        new XAttribute("baseItem", "0"), new XAttribute("subtotal", subtotal))));
+                table.Add(new XElement(Ns + "colFields", new XAttribute("count", "1"), new XElement(Ns + "field", new XAttribute("x", "-2"))));
+                XElement cols = new XElement(Ns + "colItems", new XAttribute("count", p.DataFields.Count));
+                cols.Add(new XElement(Ns + "i", new XElement(Ns + "x")));
+                for (int di = 1; di < p.DataFields.Count; di++)
+                    cols.Add(new XElement(Ns + "i", new XAttribute("i", di),
+                        new XElement(Ns + "x", new XAttribute("v", di))));
+                table.Add(cols);
+            }
+            if (p.DataFields.Count > 0)
+            {
+                XElement dataFields = new XElement(Ns + "dataFields",
+                    new XAttribute("count", p.DataFields.Count.ToString(CultureInfo.InvariantCulture)));
+                for (int di = 0; di < p.DataFields.Count; di++)
+                {
+                    int fld = p.DataFields[di];
+                    string name = di < p.DataNames.Count ? p.DataNames[di] : cache.FieldNames[fld];
+                    string subtotal = Subtotal(PivotCalc.AggregateAt(p, di));
+                    dataFields.Add(new XElement(Ns + "dataField",
+                        new XAttribute("name", "Suma de " + name),
+                        new XAttribute("fld", fld), new XAttribute("baseField", "0"),
+                        new XAttribute("baseItem", "0"), new XAttribute("subtotal", subtotal)));
+                }
+                table.Add(dataFields);
             }
             table.Add(new XElement(Ns + "pivotTableStyleInfo", new XAttribute("name", "PivotStyleLight16"),
                 new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
