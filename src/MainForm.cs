@@ -933,10 +933,14 @@ namespace CalcRapido
                 chart.ThemePalette = _workbook.ThemePalette == null
                     ? null : (Color[])_workbook.ThemePalette.Clone();
                 chart.Kind = dlg.Kind;
+            chart.LegendTop = dlg.LegendTop;
+            chart.ThemePalette = ChartPalettes.Get(dlg.PaletteIndex);
                 chart.Title = dlg.ChartTitle;
                 chart.ShowLegend = dlg.ShowLegend;
                 chart.ShowAxes = dlg.ShowAxes;
                 chart.Stacked = dlg.Stacked;
+                chart.LegendTop = dlg.LegendTop;
+                chart.ThemePalette = ChartPalettes.Get(dlg.PaletteIndex);
                 chart.FromRow = r1;
                 chart.FromCol = Math.Min(Limits.MaxCols - 1, c2 + 1);
                 if (chart.FromCol <= c2) chart.FromCol = c1;
@@ -1244,10 +1248,14 @@ namespace CalcRapido
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 PushUndo();
                 chart.Kind = dlg.Kind;
+            chart.LegendTop = dlg.LegendTop;
+            chart.ThemePalette = ChartPalettes.Get(dlg.PaletteIndex);
                 chart.Title = dlg.ChartTitle;
                 chart.ShowLegend = dlg.ShowLegend;
                 chart.ShowAxes = dlg.ShowAxes;
                 chart.Stacked = dlg.Stacked;
+                chart.LegendTop = dlg.LegendTop;
+                chart.ThemePalette = ChartPalettes.Get(dlg.PaletteIndex);
                 chart.Dirty = true;
                 _workbook.ActiveSheet.ChartsDirty = true;
                 _dirty = true;

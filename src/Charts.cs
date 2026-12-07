@@ -855,11 +855,15 @@ namespace CalcRapido
         public bool ShowLegend = true;
         public bool ShowAxes = true;
         public bool Stacked;
+        public bool LegendTop;
+        public int PaletteIndex;
         private readonly ComboBox _type;
         private readonly TextBox _title;
         private readonly CheckBox _legend;
         private readonly CheckBox _axes;
         private readonly CheckBox _stacked;
+        private readonly CheckBox _legendTop;
+        private readonly ComboBox _palette;
 
         public ChartInsertDialog(string defaultTitle)
             : this(defaultTitle, ChartKind.Column, true, true, false) { }
@@ -873,7 +877,7 @@ namespace CalcRapido
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ClientSize = new Size(390, 205);
+            ClientSize = new Size(390, 262);
             Font = new Font("Segoe UI", 9f);
 
             Label lt = new Label(); lt.Text = "Tipo:"; lt.SetBounds(14, 18, 70, 20); Controls.Add(lt);
@@ -906,7 +910,15 @@ namespace CalcRapido
             };
             _stacked.Enabled = _type.SelectedIndex == 0 || _type.SelectedIndex == 1;
 
-            Button ok = new Button(); ok.Text = "Insertar"; ok.SetBounds(180, 145, 90, 30);
+            _legendTop = new CheckBox(); _legendTop.Text = "Leyenda arriba";
+            _legendTop.SetBounds(90, 134, 140, 22); Controls.Add(_legendTop);
+            Label lp = new Label(); lp.Text = "Colores:"; lp.SetBounds(14, 166, 70, 20); Controls.Add(lp);
+            _palette = new ComboBox(); _palette.DropDownStyle = ComboBoxStyle.DropDownList;
+            _palette.Items.Add("Predeterminados"); _palette.Items.Add("Azul");
+            _palette.Items.Add("Verde"); _palette.Items.Add("Cálido"); _palette.Items.Add("Monocromo");
+            _palette.SelectedIndex = 0; _palette.SetBounds(90, 163, 270, 24); Controls.Add(_palette);
+
+            Button ok = new Button(); ok.Text = "Insertar"; ok.SetBounds(180, 205, 90, 30);
             ok.Click += delegate
             {
                 Kind = _type.SelectedIndex == 1 ? ChartKind.Bar :
@@ -1754,6 +1766,22 @@ namespace CalcRapido
                 ? chart.ThemePalette : ChartData.ThemePalette;
             if (theme != null && theme.Length > 0) return theme[index % theme.Length];
             return Palette[index % Palette.Length];
+        }
+    }
+
+    /// <summary>Paletas de color para los graficos.</summary>
+    public static class ChartPalettes
+    {
+        public static Color[] Get(int index)
+        {
+            switch (index)
+            {
+                case 1: return new Color[] { Color.FromArgb(31, 78, 121), Color.FromArgb(68, 114, 196), Color.FromArgb(91, 155, 213), Color.FromArgb(157, 195, 230) };
+                case 2: return new Color[] { Color.FromArgb(55, 86, 35), Color.FromArgb(112, 173, 71), Color.FromArgb(169, 208, 142), Color.FromArgb(226, 239, 218) };
+                case 3: return new Color[] { Color.FromArgb(192, 80, 77), Color.FromArgb(237, 125, 49), Color.FromArgb(255, 192, 0), Color.FromArgb(255, 99, 99) };
+                case 4: return new Color[] { Color.FromArgb(64, 64, 64), Color.FromArgb(128, 128, 128), Color.FromArgb(191, 191, 191), Color.FromArgb(217, 217, 217) };
+            }
+            return null;
         }
     }
 }
