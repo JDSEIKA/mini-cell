@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2312,6 +2312,31 @@ namespace CalcRapido
             Check("catalogo: incluye PRECIO", "si", names.Contains("PRECIO") ? "si" : "no");
             Check("catalogo: incluye IM.SENO", "si", names.Contains("IM.SENO") ? "si" : "no");
             string signature, description, category;             Check("fichas: DSUM descrita", "si", FunctionHelp.TryGet("DSUM", out signature, out description, out category) && description.Length > 20 ? "si" : "no");             Check("fichas: PRICE descrita", "si", FunctionHelp.TryGet("PRICE", out signature, out description, out category) ? "si" : "no");             int described = 0;             foreach (FunctionInfo info in FunctionCatalog.All)                 if (info.Description != null && info.Description.Length > 25) described++;             Check("catalogo: fichas redactadas", "si", described > 320 ? "si" : "no");
+        }
+
+        /// <summary>Opciones de PDF: margenes, escala, cuadricula y rango.</summary>
+        private static void TestPdfOptions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 30; r++) for (int c = 0; c < 3; c++) s.SetNumber(r, c, r + c);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfo-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                PdfExport.Options options = new PdfExport.Options();
+                options.MarginLeft = 72; options.MarginTop = 56; options.MarginBottom = 40; options.MarginRight = 48;
+                options.ScaleMode = 2;
+                options.Gridlines = false;
+                options.CenterHorizontal = true;
+                options.RangeRow1 = 0; options.RangeRow2 = 5; options.RangeCol1 = 0; options.RangeCol2 = 2;
+                int pages = PdfExport.Export(wb, new Sheet[] { s }, path, options);
+                byte[] bytes = File.ReadAllBytes(path);
+                string all = Encoding.GetEncoding(1252).GetString(bytes);
+                Check("pdf opciones: se genera", "si", bytes.Length > 500 ? "si" : "no");
+                Check("pdf opciones: paginas", "si", pages >= 1 ? "si" : "no");
+                Check("pdf opciones: cabecera", "si", all.StartsWith("%PDF-1.4") ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()

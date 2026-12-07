@@ -13,6 +13,16 @@ namespace CalcRapido
         {
             public bool Landscape;
             public string PageSize = "A4";
+            public double MarginLeft = 36, MarginRight = 36, MarginTop = 36, MarginBottom = 36;
+            /// <summary>0 = tamaño real, 1 = ajustar a una página, 2 = ajustar al ancho.</summary>
+            public int ScaleMode;
+            public bool Gridlines = true;
+            public bool RepeatHeaderRow = true;
+            public bool RepeatHeaderColumn;
+            public bool CenterHorizontal;
+            public bool CenterVertical;
+            /// <summary>Rango de una hoja (selección actual); -1 = sin límite.</summary>
+            public int RangeRow1 = -1, RangeCol1 = -1, RangeRow2 = -1, RangeCol2 = -1;
 
             public double Width { get { return PageSize == "Carta" ? (Landscape ? 792 : 612) : (Landscape ? 841.89 : 595.28); } }
             public double Height { get { return PageSize == "Carta" ? (Landscape ? 612 : 792) : (Landscape ? 595.28 : 841.89); } }
@@ -47,13 +57,20 @@ namespace CalcRapido
         private static int Render(PdfDoc doc, Sheet sheet, Options options, ref int pageNumber)
         {
             double pageWidth = options.Width, pageHeight = options.Height;
-            double margin = 36, footerSpace = 22;
+            double margin = options.MarginLeft, marginRight = options.MarginRight, marginTop = options.MarginTop, bottomMargin = options.MarginBottom, footerSpace = 22;
             int r1 = 0, c1 = 0, r2 = sheet.UsedMaxRow, c2 = sheet.UsedMaxCol;
             if (!string.IsNullOrEmpty(sheet.PrintArea))
             {
                 int ar1, ac1, ar2, ac2;
                 if (AddressUtil.TryParseRange(sheet.PrintArea, out ar1, out ac1, out ar2, out ac2))
                 { r1 = ar1; c1 = ac1; r2 = ar2; c2 = ac2; }
+            }
+            if (options.RangeRow1 >= 0 && options.RangeRow2 >= options.RangeRow1)
+            {
+                r1 = Math.Max(0, options.RangeRow1);
+                c1 = Math.Max(0, options.RangeCol1);
+                r2 = Math.Max(r1, options.RangeRow2);
+                c2 = Math.Max(c1, options.RangeCol2);
             }
             if (sheet.Images != null)
                 foreach (SheetImage image in sheet.Images)
@@ -65,7 +82,7 @@ namespace CalcRapido
             doc.AddPage(pageWidth, pageHeight);
             if (r2 < r1 || c2 < c1)
             {
-                doc.Text(margin, margin, sheet.Name, 12, true, false, 60, 60, 60);
+                doc.Text(margin, marginTop, sheet.Name, 12, true, false, 60, 60, 60);
                 DrawDecorations(doc, sheet, pageNumber + 1, pageWidth, pageHeight, margin, 0, 0);
                 pageNumber++;
                 return 1;
@@ -102,8 +119,24 @@ namespace CalcRapido
                 rowHeights.Add(height);
             }
 
+            if (options.ScaleMode != 0)
+            {
+                double totalW = 0, totalH = 0;
+                for (int c = c1; c <= c2; c++) totalW += widths[c];
+                for (int r = r1; r <= r2; r++) totalH += rowHeights[r];
+                double availW = pageWidth - margin - marginRight;
+                double availH = pageHeight - marginTop - bottomMargin - footerSpace;
+                double factor = options.ScaleMode == 2 ? availW / Math.Max(1, totalW)
+                    : Math.Min(availW / Math.Max(1, totalW), availH / Math.Max(1, totalH));
+                if (factor > 0 && factor < 1)
+                {
+                    for (int c = 0; c < widths.Count; c++) widths[c] *= factor;
+                    for (int r = 0; r < rowHeights.Count; r++) rowHeights[r] *= factor;
+                }
+            }
             List<int> titleColumns = ParseTitleColumns(sheet.PrintTitleCols, c1, c2);
-            double available = pageWidth - margin * 2;
+            if (options.RepeatHeaderColumn && titleColumns.Count == 0) titleColumns.Add(c1);
+            double available = pageWidth - margin - marginRight;
             List<Chunk> chunks = BuildChunks(c1, c2, widths, titleColumns, available);
 
             int pages = 0;
@@ -111,27 +144,28 @@ namespace CalcRapido
             foreach (Chunk chunk in chunks)
             {
                 double headerHeight = string.IsNullOrEmpty(sheet.PrintHeader) ? 0 : 14;
-                double y = margin + headerHeight;
+                double offsetX = options.CenterHorizontal ? Math.Max(0, (available - chunk.Width) / 2) : 0;
+            double y = marginTop + headerHeight;
                 bool headerPending = false;
                 int headerRow = r1;
                 bool newPage = true;
                 for (int r = r1; r <= r2; r++)
                 {
                     bool forced = sheet.PrintRowBreaks != null && r > r1 && sheet.PrintRowBreaks.Contains(r);
-                    double limit = pageHeight - margin - footerSpace;
+                    double limit = pageHeight - bottomMargin - footerSpace;
                     if ((y + rowHeights[r] > limit && r > r1) || forced)
                     {
                         DrawDecorations(doc, sheet, pageNumber + 1, pageWidth, pageHeight, margin, headerHeight, pages + 1);
                         doc.AddPage(pageWidth, pageHeight);
                         pageNumber++;
                         pages++;
-                        y = margin + headerHeight;
-                        headerPending = true;
+                        y = marginTop + headerHeight;
+                        headerPending = options.RepeatHeaderRow;
                         newPage = true;
                     }
                     if (headerPending)
                     {
-                        y = DrawRow(doc, sheet, headerRow, chunk, widths, rowHeights, titleColumns, margin, y, true);
+                        y = DrawRow(doc, sheet, headerRow, chunk, widths, rowHeights, titleColumns, margin + offsetX, y, true, options.Gridlines);
                         headerPending = false;
                     }
                     if (newPage)
@@ -139,7 +173,7 @@ namespace CalcRapido
                         if (!firstChunk || pages > 0) { }
                         newPage = false;
                     }
-                    y = DrawRow(doc, sheet, r, chunk, widths, rowHeights, titleColumns, margin, y, r == headerRow);
+                    y = DrawRow(doc, sheet, r, chunk, widths, rowHeights, titleColumns, margin + offsetX, y, r == headerRow, options.Gridlines);
                     DrawFloating(doc, sheet, r, chunk, widths, margin, y - rowHeights[r]);
                 }
                 DrawDecorations(doc, sheet, pageNumber + 1, pageWidth, pageHeight, margin, headerHeight, pages + 1);
@@ -188,7 +222,7 @@ namespace CalcRapido
 
         private static double DrawRow(PdfDoc doc, Sheet sheet, int row, Chunk chunk,
                                       List<double> widths, List<double> rowHeights, List<int> titleColumns,
-                                      double margin, double y, bool header)
+                                      double margin, double y, bool header, bool gridlines)
         {
             double height = rowHeights[row];
             double x = margin;
@@ -243,11 +277,14 @@ namespace CalcRapido
                     }
                     doc.EndClip();
                 }
-                doc.Line(x, y, x, y + height, 0.4, 190);
+                if (gridlines) doc.Line(x, y, x, y + height, 0.4, 190);
                 x += width;
             }
-            doc.Line(margin, y + height, x, y + height, 0.4, 190);
-            doc.Line(x, y, x, y + height, 0.4, 190);
+            if (gridlines) 
+            {
+                doc.Line(margin, y + height, x, y + height, 0.4, 190);
+                doc.Line(x, y, x, y + height, 0.4, 190);
+            }
             return y + height;
         }
 
@@ -258,7 +295,6 @@ namespace CalcRapido
             for (int i = 0; i < chunk.Columns.Count; i++)
             {
                 int col = chunk.Columns[i];
-                if (sheet.Images != null)
                 {
                     foreach (SheetImage image in sheet.Images)
                     {

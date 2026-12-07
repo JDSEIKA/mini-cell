@@ -2046,29 +2046,35 @@ namespace CalcRapido
 
         private void ExportPdf()
         {
-            using (ExportPdfDialog options = new ExportPdfDialog(_workbook.Sheets.Count))
+            Sheet[] sheets = new Sheet[_workbook.Sheets.Count];
+            for (int i = 0; i < sheets.Length; i++) sheets[i] = _workbook.Sheets[i];
+            int active = _workbook.Sheets.IndexOf(_grid.Sheet);
+            using (ExportPdfDialog dlg = new ExportPdfDialog(sheets, active,
+                _grid.SelectionTop, _grid.SelectionLeft, _grid.SelectionBottom, _grid.SelectionRight))
             {
-                if (options.ShowDialog(this) != DialogResult.OK) return;
-                using (SaveFileDialog dlg = new SaveFileDialog())
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                List<Sheet> chosen = new List<Sheet>();
+                if (dlg.Scope == ExportPdfDialog.ScopeAll)
                 {
-                    dlg.Filter = "PDF (*.pdf)|*.pdf";
-                    dlg.FileName = "Libro.pdf";
-                    if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                    for (int i = 0; i < sheets.Length; i++) chosen.Add(sheets[i]);
+                }
+                else if (dlg.Scope == ExportPdfDialog.ScopeSheets)
+                {
+                    for (int i = 0; i < dlg.SheetIndices.Count; i++)
+                    {
+                        int index = dlg.SheetIndices[i];
+                        if (index >= 0 && index < sheets.Length) chosen.Add(sheets[index]);
+                    }
+                }
+                if (chosen.Count == 0 && _grid.Sheet != null) chosen.Add(_grid.Sheet);
+                using (SaveFileDialog save = new SaveFileDialog())
+                {
+                    save.Filter = "PDF (*.pdf)|*.pdf";
+                    save.FileName = "Libro.pdf";
+                    if (save.ShowDialog(this) != DialogResult.OK) return;
                     try
                     {
-                        List<Sheet> sheets = new List<Sheet>();
-                        if (options.AllSheets)
-                        {
-                            for (int i = 0; i < _workbook.Sheets.Count; i++) sheets.Add(_workbook.Sheets[i]);
-                        }
-                        else if (_grid.Sheet != null)
-                        {
-                            sheets.Add(_grid.Sheet);
-                        }
-                        PdfExport.Options export = new PdfExport.Options();
-                        export.Landscape = options.Landscape;
-                        export.PageSize = options.PageSize;
-                        int pages = PdfExport.Export(_workbook, sheets, dlg.FileName, export);
+                        int pages = PdfExport.Export(_workbook, chosen, save.FileName, dlg.Options);
                         MessageBox.Show(this, "PDF creado con " + pages + " página(s).", "Exportar a PDF",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
