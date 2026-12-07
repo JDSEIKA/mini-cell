@@ -111,6 +111,7 @@ namespace CalcRapido
                     _pendingCompatibilityWarning = null;
                     ShowCompatibilityWarning(pending);
                 }
+                CheckUpdatesOnStartup();
             };
         }
 
@@ -2170,6 +2171,43 @@ namespace CalcRapido
             }
         }
 
+        private bool _updateCheckStarted;
+
+        private void CheckUpdatesOnStartup()
+        {
+            if (_updateCheckStarted) return;
+            UpdateSettings settings = UpdateService.LoadSettings();
+            if (!UpdateService.ShouldCheck(settings)) return;
+            _updateCheckStarted = true;
+            System.Threading.Tasks.Task.Factory.StartNew(delegate
+            {
+                UpdateCheckResult result = UpdateService.Check();
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        if (!result.Succeeded) return;
+                        settings.LastCheckUtc = DateTime.UtcNow;
+                        UpdateService.SaveSettings(settings);
+                        if (result.IsNewer && !string.Equals(result.LatestVersion, settings.SkippedVersion,
+                            StringComparison.OrdinalIgnoreCase))
+                            ShowUpdates(result);
+                    }));
+                }
+                catch { }
+            });
+        }
+
+        private void ShowUpdates()
+        {
+            using (UpdateDialog dlg = new UpdateDialog()) dlg.ShowDialog(this);
+        }
+
+        private void ShowUpdates(UpdateCheckResult result)
+        {
+            using (UpdateDialog dlg = new UpdateDialog(result)) dlg.ShowDialog(this);
+        }
+
         private void Execute(string cmd)
         {
             if (cmd == null) return;
@@ -2190,6 +2228,7 @@ namespace CalcRapido
                     break;
                 case "exportpdf": ExportPdf(); break;
             case "help": using (HelpDialog hd = new HelpDialog()) hd.ShowDialog(this); break;
+                case "update": ShowUpdates(); break;
             case "save": SaveBook(); break;
                 case "saveas": SaveBookAs(); break;
                 case "savestrict": SaveStrictAs(); break;

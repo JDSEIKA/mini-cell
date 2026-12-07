@@ -854,6 +854,7 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Alt | Keys.P
             m.Items.Add(UiFactory.Item("Imprimir...", Keys.Control | Keys.P, delegate { Raise("print"); }));
             m.Items.Add(UiFactory.Separator());
             m.Items.Add(UiFactory.Item("Atajos y funciones...", Keys.F1, delegate { Raise("help"); }));
+m.Items.Add(UiFactory.Item("Buscar actualizaciones...", delegate { Raise("update"); }));
 m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); }));
             m.Items.Add(UiFactory.Item("Salir", delegate { Raise("exit"); }));
             Rectangle r = _tabs.RectangleToScreen(_tabs.ClientRectangle);
@@ -863,7 +864,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
         private void ShowAbout()
         {
             string text =
-                "Mini Excel · Beta 0.0.170\r\n" +
+                "Mini Excel · Beta 0.0.171\r\n" +
                 "Hoja de cálculo nativa para Windows\r\n\r\n" +
                 "Arranque típico: 0,3 s · 610 KB · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx (Excel), .ods (lectura) y .csv; .xls (lectura)\r\n\r\n" +

@@ -50,7 +50,10 @@ namespace CalcRapido
             string logPath = null;
             try
             {
-                logPath = Path.Combine(Application.StartupPath, "error.log");
+                string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "MiniExcel", "Logs");
+                Directory.CreateDirectory(logDir);
+                logPath = Path.Combine(logDir, "error.log");
                 FileInfo logInfo = new FileInfo(logPath);
                 if (logInfo.Exists && logInfo.Length > 1024 * 1024)
                 {
