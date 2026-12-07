@@ -465,7 +465,10 @@ namespace CalcRapido
             if (pivots > 0)
                 wb.AddLoadWarning("El libro contiene tablas dinámicas. Se muestran y se actualizan, con agrupaciones, campos calculados y segmentadores; otras opciones avanzadas de Excel pueden no conservarse.");
             if (macros)
-                wb.AddLoadWarning("El libro contiene macros. Mini Excel no las ejecuta ni las edita.");
+            {
+                wb.HasMacros = true;
+                wb.AddLoadWarning("El libro contiene macros (VBA). Mini Excel no las ejecuta ni las edita; se conservan en el .xlsm al guardar.");
+            }
             if (externalLinks > 0)
                 wb.AddLoadWarning("El libro contiene vínculos externos. Se conservan, pero no se actualizan.");
         }
@@ -4046,6 +4049,15 @@ namespace CalcRapido
         public static void SaveNew(Workbook wb, string path)
         {
             _readBudgetRemaining = -1;
+            if (wb != null && wb.HasMacros)
+            {
+                if (wb.XlsxSource != null && TrySavePreserving(wb, path))
+                {
+                    LastSavePreserved = true;
+                    return;
+                }
+                throw new FileFormatException("Este libro contiene macros VBA. Guardarlo como archivo nuevo las perdería; use Guardar sobre el original o Guárdelo como .xlsm.");
+            }
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");

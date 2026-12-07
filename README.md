@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.138**
+> **Mini Excel Beta 0.0.139**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.139
+
+- **Libros con macros (`.xlsm`):** se abren y se guardan conservando el proyecto VBA y su firma. Mini Excel **no ejecuta ni edita** las macros; avisa al abrir y, al guardar como, obliga a usar `.xlsm` para no perderlas. Un guardado que las perdería se rechaza con un mensaje en vez de hacerlo en silencio.
 ## Novedades de la Beta 0.0.138
 
 - **Estilos compartidos también entre hojas:** al cargar un libro, el mismo índice de estilo usa una sola instancia en todas las hojas, no una por hoja. Ahorra memoria en libros con muchas pestañas.

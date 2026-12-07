@@ -2255,6 +2255,8 @@ namespace CalcRapido
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public int ActiveSheetIndex;
         public XlsxSourceInfo XlsxSource;
+        /// <summary>El libro trae un proyecto VBA; se conserva, nunca se ejecuta.</summary>
+        public bool HasMacros;
         public string LegacyXlsPath;
         public bool Date1904;
         /// <summary>

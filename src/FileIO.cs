@@ -24,7 +24,7 @@ namespace CalcRapido
             string ext = Path.GetExtension(path).ToLowerInvariant();
             Workbook wb;
             if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path);
-            else if (ext == ".xlsx") wb = XlsxIO.Load(path);
+            else if (ext == ".xlsx" || ext == ".xlsm") wb = XlsxIO.Load(path);
             else if (ext == ".ods") wb = OdsIO.Load(path);
             else if (ext == ".xls") wb = XlsIO.Load(path);
             else if (ext == ".crb") wb = LoadNative(path);
@@ -37,7 +37,7 @@ namespace CalcRapido
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
             if (ext == ".csv") { SaveCsv(wb, path); return; }
-            if (ext == ".xlsx") { XlsxIO.Save(wb, path); return; }
+            if (ext == ".xlsx" || ext == ".xlsm") { XlsxIO.Save(wb, path); return; }
             if (ext == ".ods") { OdsIO.Save(wb, path); return; }
             if (ext == ".xls")
                 throw new FileFormatException("El formato .xls es de solo lectura en esta versión. Use Guardar como .xlsx.");

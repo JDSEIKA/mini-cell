@@ -732,12 +732,21 @@ namespace CalcRapido
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Guardar como";
-                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv";
-                dlg.DefaultExt = "xlsx";
+                bool macros = _workbook != null && _workbook.HasMacros;
+                dlg.Filter = macros
+                    ? "Libro con macros (*.xlsm)|*.xlsm|Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv"
+                    : "Libro de Excel (*.xlsx)|*.xlsx|Libro con macros (*.xlsm)|*.xlsm|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv";
+                dlg.DefaultExt = macros ? "xlsm" : "xlsx";
                 dlg.AddExtension = true;
-                dlg.FileName = _displayName;
+                dlg.FileName = macros ? Path.GetFileNameWithoutExtension(_displayName) + ".xlsm" : _displayName;
                 dlg.RestoreDirectory = true;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return false;
+                if (macros && !string.Equals(Path.GetExtension(dlg.FileName), ".xlsm", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(this, "Este libro contiene macros: solo se conservan si lo guarda como .xlsm.",
+                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return false;
+                }
                 if (string.Equals(Path.GetExtension(dlg.FileName), ".xls", StringComparison.OrdinalIgnoreCase))
                 {
                     MessageBox.Show(this,
@@ -2174,7 +2183,7 @@ namespace CalcRapido
                     using (OpenFileDialog dlg = new OpenFileDialog())
                     {
                         dlg.Title = "Abrir libro";
-                        dlg.Filter = "Libros de Excel (*.xlsx;*.xls)|*.xlsx;*.xls|Libros de Excel modernos (*.xlsx)|*.xlsx|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Excel (*.crb)|*.crb|Libros OpenDocument (*.ods)|*.ods|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
+                        dlg.Filter = "Libros de Excel (*.xlsx;*.xlsm;*.xls)|*.xlsx;*.xlsm;*.xls|Libros de Excel modernos (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|Libros con macros (*.xlsm)|*.xlsm|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Excel (*.crb)|*.crb|Libros OpenDocument (*.ods)|*.ods|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
                         dlg.RestoreDirectory = true;
                         if (dlg.ShowDialog(this) == DialogResult.OK) OpenPath(dlg.FileName);
                     }

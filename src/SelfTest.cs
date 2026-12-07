@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2678,6 +2678,72 @@ namespace CalcRapido
                     ReferenceEquals(loaded.Sheets[0].GetCell(0, 0).Style, loaded.Sheets[1].GetCell(0, 0).Style) ? "si" : "no");
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Un .xlsm conserva el proyecto VBA al abrir y guardar.</summary>
+        private static void TestMacroPreservation()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetNumber(0, 0, 42);
+            string xlsx = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "m-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            string xlsm = Path.ChangeExtension(xlsx, ".xlsm");
+            string outPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mout-" + Guid.NewGuid().ToString("N") + ".xlsm");
+            try
+            {
+                XlsxIO.Save(wb, xlsx);
+                MakeMacroPackage(xlsx, xlsm);
+                Workbook loaded = FileIO.Open(xlsm);
+                Check("xlsm: detecta macros", "si", loaded.HasMacros ? "si" : "no");
+                bool warned = false;
+                foreach (string warning in loaded.LoadWarnings)
+                    if (warning.IndexOf("macro", StringComparison.OrdinalIgnoreCase) >= 0) warned = true;
+                Check("xlsm: avisa de macros", "si", warned ? "si" : "no");
+                FileIO.Save(loaded, outPath);
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(outPath))
+                    Check("xlsm: conserva vbaProject", "si", zip.GetEntry("xl/vbaProject.bin") != null ? "si" : "no");
+            }
+            finally
+            {
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
+                try { if (File.Exists(xlsm)) File.Delete(xlsm); } catch { }
+                try { if (File.Exists(outPath)) File.Delete(outPath); } catch { }
+            }
+        }
+
+        /// <summary>Añade un vbaProject.bin mínimo a un .xlsx para probar la conservación.</summary>
+        private static void MakeMacroPackage(string source, string target)
+        {
+            byte[] macro = new byte[] { 0xCC, 0x61, 0x00, 0x00 };
+            using (System.IO.Compression.ZipArchive input = System.IO.Compression.ZipFile.OpenRead(source))
+            using (System.IO.FileStream fs = System.IO.File.Create(target))
+            using (System.IO.Compression.ZipArchive output = new System.IO.Compression.ZipArchive(fs, System.IO.Compression.ZipArchiveMode.Create))
+            {
+                foreach (System.IO.Compression.ZipArchiveEntry entry in input.Entries)
+                {
+                    System.IO.Compression.ZipArchiveEntry created = output.CreateEntry(entry.FullName);
+                    using (System.IO.Stream from = entry.Open())
+                    using (System.IO.Stream to = created.Open())
+                    {
+                        if (entry.FullName == "[Content_Types].xml")
+                        {
+                            using (System.IO.StreamReader reader = new System.IO.StreamReader(from))
+                            using (System.IO.StreamWriter writer = new System.IO.StreamWriter(to))
+                                writer.Write(reader.ReadToEnd().Replace("</Types>",
+                                    "<Override PartName=\"/xl/vbaProject.bin\" ContentType=\"application/vnd.ms-office.vbaProject\"/></Types>"));
+                        }
+                        else if (entry.FullName == "xl/_rels/workbook.xml.rels")
+                        {
+                            using (System.IO.StreamReader reader = new System.IO.StreamReader(from))
+                            using (System.IO.StreamWriter writer = new System.IO.StreamWriter(to))
+                                writer.Write(reader.ReadToEnd().Replace("</Relationships>",
+                                    "<Relationship Id=\"rIdVba\" Type=\"http://schemas.microsoft.com/office/2006/relationships/vbaProject\" Target=\"vbaProject.bin\"/></Relationships>"));
+                        }
+                        else from.CopyTo(to);
+                    }
+                }
+                System.IO.Compression.ZipArchiveEntry macroEntry = output.CreateEntry("xl/vbaProject.bin");
+                using (System.IO.Stream to = macroEntry.Open()) to.Write(macro, 0, macro.Length);
+            }
         }
 
         private static void TestDiagnostics()
