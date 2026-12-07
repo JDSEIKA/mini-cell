@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1488,7 +1488,7 @@ namespace CalcRapido
             wb.Recalculate();
             Check("LEN con saltos de linea", "1003", s.GetCell(0, 0).Value.ToDisplayString());
             Check("LEN con emoji", "17", s.GetCell(1, 0).Value.ToDisplayString());
-            Check("LEN de un error", "#REF!", s.GetCell(3, 0).Value.ToDisplayString());
+            Check("LEN de un error", Errors.Ref, s.GetCell(3, 0).Value.ToDisplayString());
         }
 
         /// <summary>
@@ -2502,6 +2502,27 @@ namespace CalcRapido
                 Check("carga flujo: pie", "&F", ls.PrintFooter ?? "");
                 Check("carga flujo: margen", "20", Math.Round(ls.PrintMarginMm).ToString());
                 Check("carga flujo: suma", "17997000", ls.GetCell(0, 2).Value.ToDisplayString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Un error literal #REF! se conserva al guardar y abrir.</summary>
+        private static void TestErrorLiteral()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetError(0, 0, "#REF!");
+            s.SetError(1, 0, "#DIV/0!");
+            s.SetInput(2, 0, "=LEN(A1)");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "err-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                Workbook loaded = XlsxIO.Load(path);
+                Sheet ls = loaded.Sheets[0];
+                Check("error REF al abrir", Errors.Ref, ls.GetCell(0, 0).Value.ToDisplayString());
+                Check("error DIV0 al abrir", Errors.Div0, ls.GetCell(1, 0).Value.ToDisplayString());
+                Check("error REF usado", Errors.Ref, ls.GetCell(2, 0).Value.ToDisplayString());
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }

@@ -113,6 +113,22 @@ namespace CalcRapido
         public const string Syntax = "#\u00A1SINTAXIS!";
         public const string Error = "#\u00A1ERROR!";
         public const string Spill = "#\u00A1DESBORDAMIENTO!";
+
+        /// <summary>Traduce los textos de error de Excel a los códigos internos.</summary>
+        public static string FromEnglish(string text)
+        {
+            switch ((text ?? "").Trim().ToUpperInvariant())
+            {
+                case "#DIV/0!": return Div0;
+                case "#VALUE!": return Value;
+                case "#NAME?": return Name;
+                case "#REF!": return Ref;
+                case "#N/A": return NA;
+                case "#NUM!": return Num;
+                case "#CIRC!": return Circular;
+                default: return text;
+            }
+        }
     }
 
     public sealed class RangeRef
@@ -1702,7 +1718,7 @@ namespace CalcRapido
             Workbook.RecordBeforeChange(this, row, col, c);
             bool wasFormula = c.IsFormula;
             long spillOwner = c.SpillOwner;
-            c.SetError(error);
+            c.SetError(Errors.FromEnglish(error));
             MarkChanged(c, row, col, wasFormula);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
