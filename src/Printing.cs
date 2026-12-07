@@ -1234,7 +1234,7 @@ namespace CalcRapido
         private readonly CheckBox _headings;
         public PrintOptions Options;
 
-        public PrintOptionsDialog(Workbook workbook, int activeIndex, bool hasSelection = false)
+        public PrintOptionsDialog(Workbook workbook, int activeIndex, bool hasSelection = false, string selectionRange = null)
         {
             _workbook = workbook;
             _activeIndex = activeIndex;
@@ -1261,6 +1261,12 @@ namespace CalcRapido
             _active.CheckedChanged += delegate { UpdateSheetList(); };
             _selected.CheckedChanged += delegate { UpdateSheetList(); };
             _all.CheckedChanged += delegate { UpdateSheetList(); };
+
+            Label selectionLabel = new Label();
+            selectionLabel.Text = "Rango seleccionado: " + (string.IsNullOrEmpty(selectionRange) ? "(ninguno)" : selectionRange);
+            selectionLabel.SetBounds(12, 120, 300, 18);
+            selectionLabel.ForeColor = Color.FromArgb(110, 110, 110);
+            what.Controls.Add(selectionLabel);
 
             _sheets = new CheckedListBox();
             _sheets.SetBounds(190, 20, 240, 112);
