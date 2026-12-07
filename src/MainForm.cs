@@ -401,7 +401,6 @@ namespace CalcRapido
             {
                 return new string[]
                 {
-                    Path.Combine(Application.StartupPath, "recent.txt"),
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         "MiniExcel", "recent.txt")
                 };

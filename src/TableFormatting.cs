@@ -109,29 +109,7 @@ namespace CalcRapido
 
         /// <summary>Refresca sin dejar la tabla en ceros: si el calculo sale vacio, restaura.</summary>
         /// <summary>Diagnostico temporal: deja rastro de cada actualizacion en pivot-log.txt.</summary>
-        private static void WritePivotLog(Sheet sheet, PivotRange pivot, string extra)
-        {
-            try
-            {
-                StringBuilder sb = new StringBuilder();
-                sb.AppendLine("hoja=" + sheet.Name + " origen=[" + pivot.Cache.SourceSheet + "][" + pivot.Cache.SourceRef + "] filas=" + pivot.Cache.Rows.Count);
-                sb.AppendLine("config: rowFields=" + pivot.RowFields.Count + " colField=" + pivot.ColField + " dataFields=" + pivot.DataFields.Count + " dataNames=" + pivot.DataNames.Count + " firstDataCol=" + pivot.FirstDataCol);
-                for (int i = 0; i < Math.Min(3, pivot.Cache.Rows.Count); i++)
-                {
-                    sb.Append("  registro " + i + ": ");
-                    foreach (CellValue v in pivot.Cache.Rows[i]) sb.Append("[" + v.Kind + ":" + v.ToDisplayString() + "]");
-                    sb.AppendLine();
-                }
-                sb.AppendLine("area R" + (pivot.Row1 + 1) + "C" + (pivot.Col1 + 1) + "..R" + (pivot.Row2 + 1) + "C" + (pivot.Col2 + 1));
-                sb.AppendLine("estado: " + extra);
-                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-log.txt");
-                if (extra != null && extra.StartsWith("antes:", StringComparison.Ordinal))
-                    System.IO.File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
-                else
-                    System.IO.File.AppendAllText(path, sb.ToString(), new UTF8Encoding(false));
-            }
-            catch { }
-        }
+
 
         private static bool RefreshGuarded(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {

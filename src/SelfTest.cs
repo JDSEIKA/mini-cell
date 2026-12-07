@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2337,6 +2337,31 @@ namespace CalcRapido
                 Check("pdf opciones: cabecera", "si", all.StartsWith("%PDF-1.4") ? "si" : "no");
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Matrices, romanos, bits y OFFSET suelto.</summary>
+        private static void TestMore7()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1); s.SetNumber(0, 1, 2);
+            s.SetNumber(1, 0, 3); s.SetNumber(1, 1, 4);
+            s.SetNumber(0, 3, 7);
+            s.SetInput(3, 0, "=MDETERM(A1:B2)");
+            s.SetInput(4, 0, "=ROMAN(2024)");
+            s.SetInput(5, 0, "=ARABIC(\"MMXXIV\")");
+            s.SetInput(6, 0, "=BITAND(12;10)");
+            s.SetInput(7, 0, "=OFFSET(D1;0;0)");
+            s.SetInput(9, 0, "=MMULT(A1:B1;A1:A2)");
+            s.SetInput(10, 0, "=MINVERSE(A1:B2)");
+            wb.Recalculate();
+            Check("mdeterm", "-2", s.GetCell(3, 0).Value.ToDisplayString());
+            Check("romano", "MMXXIV", s.GetCell(4, 0).Value.ToDisplayString());
+            Check("arabe", "2024", s.GetCell(5, 0).Value.ToDisplayString());
+            Check("bitand", "8", s.GetCell(6, 0).Value.ToDisplayString());
+            Check("offset suelto", "7", s.GetCell(7, 0).Value.ToDisplayString());
+            Check("mmult", "7", s.GetCell(9, 0).Value.ToDisplayString());
+            Check("minverse", "-2", s.GetCell(10, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

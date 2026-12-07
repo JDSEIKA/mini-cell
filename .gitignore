@@ -21,3 +21,7 @@ tests/bin/*.pdb
 tests/bin/*.xlsx
 tests/bin/*.xls
 tests/bin/*.crb
+dist/pivot-log.txt
+dist/edit-log.txt
+dist/recent.txt
+dist/*.tmp-*

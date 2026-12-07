@@ -68,6 +68,7 @@ namespace CalcRapido
             private readonly PivotRange _pivot;
             private readonly List<CellValue> _record;
             private int _pos;
+            private int _depth;
 
             public Parser(string text, PivotRange pivot, List<CellValue> record)
             {

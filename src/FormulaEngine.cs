@@ -1280,8 +1280,13 @@ namespace CalcRapido
             // Si Excel guardó un resultado válido y el motor no entiende una
             // función o un nombre de este libro, conservamos el valor cacheado
             // en vez de mostrar #NAME?/#VALUE! y perder el dato visible.
-            if (value.IsError && cell.HasCachedValue && !cell.CachedValue.IsError)
+            // El valor guardado solo sustituye a un error de nombre desconocido
+            // (funcion no soportada). Cualquier otro error debe verse, y en
+            // cuanto la formula se calcula bien el valor guardado se descarta.
+            if (value.IsError && value.Error == Errors.Name && cell.HasCachedValue && !cell.CachedValue.IsError)
                 value = cell.CachedValue;
+            else if (!value.IsError && cell.HasCachedValue)
+                cell.SetHasCachedValue(false);
             cell.SetValue(value);
             if (value.Kind == ValueKind.Array)
                 QueueSpill(sheet, row, col, cell);

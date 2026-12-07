@@ -365,6 +365,19 @@ namespace CalcRapido
         AddAlias(d, "GROWTH", "CRECIMIENTO");
         AddAlias(d, "TRIMRANGE", "RECORTAR.RANGO");
         AddAlias(d, "PERCENTOF", "PORCENTAJE.DE");
+        AddAlias(d, "MMULT", "MMULT");
+        AddAlias(d, "MDETERM", "MDETERM");
+        AddAlias(d, "MINVERSE", "MINVERSA");
+        AddAlias(d, "T", "T");
+        AddAlias(d, "AVERAGEA", "PROMEDIOA");
+        AddAlias(d, "BITAND", "BIT.Y");
+        AddAlias(d, "BITOR", "BIT.O");
+        AddAlias(d, "BITXOR", "BIT.XO");
+        AddAlias(d, "BITLSHIFT", "BIT.DESPLIZQDA");
+        AddAlias(d, "BITRSHIFT", "BIT.DESPLDER");
+        AddAlias(d, "ROMAN", "NUMERO.ROMANO");
+        AddAlias(d, "ARABIC", "NUMERO.ARABE");
+        AddAlias(d, "DOLLAR", "MONEDA");
         AddAlias(d, "SIN", "SENO");
         AddAlias(d, "COS", "COS");
         AddAlias(d, "TAN", "TAN");
@@ -940,6 +953,19 @@ namespace CalcRapido
             case "GROWTH": return MoreFunctions5.FnGrowth(n, ctx);
             case "TRIMRANGE": return MoreFunctions6.FnTrimRange(n, ctx);
             case "PERCENTOF": return MoreFunctions6.FnPercentOf(n, ctx);
+            case "MMULT": return MoreFunctions7.FnMmult(n, ctx);
+            case "MDETERM": return MoreFunctions7.FnMdeterm(n, ctx);
+            case "MINVERSE": return MoreFunctions7.FnMinverse(n, ctx);
+            case "T": return MoreFunctions7.FnT(n, ctx);
+            case "AVERAGEA": return MoreFunctions7.FnAverageA(n, ctx);
+            case "BITAND": return MoreFunctions7.FnBitAnd(n, ctx);
+            case "BITOR": return MoreFunctions7.FnBitOr(n, ctx);
+            case "BITXOR": return MoreFunctions7.FnBitXor(n, ctx);
+            case "BITLSHIFT": return MoreFunctions7.FnBitLShift(n, ctx);
+            case "BITRSHIFT": return MoreFunctions7.FnBitRShift(n, ctx);
+            case "ROMAN": return MoreFunctions7.FnRoman(n, ctx);
+            case "ARABIC": return MoreFunctions7.FnArabic(n, ctx);
+            case "DOLLAR": return MoreFunctions7.FnDollar(n, ctx);
             case "SIN": return TrigFunctions.FnSin(n, ctx);
             case "COS": return TrigFunctions.FnCos(n, ctx);
             case "TAN": return TrigFunctions.FnTan(n, ctx);
@@ -3272,6 +3298,7 @@ namespace CalcRapido
             if (h <= 0 || w <= 0 || r1 < 0 || c1 < 0 ||
                 r1 + h > Limits.MaxRows || c1 + w > Limits.MaxCols)
                 return CellValue.FromError(Errors.Ref);
+            if (h == 1 && w == 1) return ctx.GetCell(baseRange.Sheet, r1, c1);
             return CellValue.FromRange(new RangeRef(baseRange.Sheet, r1, c1, r1 + h - 1, c1 + w - 1));
         }
 

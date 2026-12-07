@@ -131,7 +131,12 @@ namespace CalcRapido
         public void Save(string path)
         {
             if (_pages.Count == 0) throw new InvalidOperationException("El PDF no tiene páginas.");
-            File.WriteAllBytes(path, Build());
+            byte[] bytes = Build();
+            string full = Path.GetFullPath(path);
+            string temp = full + ".tmp-" + Guid.NewGuid().ToString("N");
+            File.WriteAllBytes(temp, bytes);
+            if (File.Exists(full)) File.Replace(temp, full, null);
+            else File.Move(temp, full);
         }
 
         public byte[] Build()
