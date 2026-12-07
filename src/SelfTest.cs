@@ -2699,6 +2699,29 @@ namespace CalcRapido
                     if (warning.IndexOf("macro", StringComparison.OrdinalIgnoreCase) >= 0) warned = true;
                 Check("xlsm: avisa de macros", "si", warned ? "si" : "no");
                 FileIO.Save(loaded, outPath);
+                byte[] beforeMacro, afterMacro;
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(xlsm))
+                using (System.IO.Stream stream = zip.GetEntry("xl/vbaProject.bin").Open())
+                using (System.IO.MemoryStream memory = new System.IO.MemoryStream())
+                {
+                    stream.CopyTo(memory);
+                    beforeMacro = memory.ToArray();
+                }
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(outPath))
+                using (System.IO.Stream stream = zip.GetEntry("xl/vbaProject.bin").Open())
+                using (System.IO.MemoryStream memory = new System.IO.MemoryStream())
+                {
+                    stream.CopyTo(memory);
+                    afterMacro = memory.ToArray();
+                }
+                bool sameMacro = beforeMacro.Length == afterMacro.Length;
+                for (int i = 0; sameMacro && i < beforeMacro.Length; i++)
+                    if (beforeMacro[i] != afterMacro[i]) sameMacro = false;
+                Check("xlsm: conserva bytes VBA", "si", sameMacro ? "si" : "no");
+                bool refused = false;
+                try { FileIO.Save(loaded, Path.ChangeExtension(outPath, ".xlsx")); }
+                catch (Exception) { refused = true; }
+                Check("xlsm: rechaza guardar como xlsx", "si", refused ? "si" : "no");
             }
             finally
             {

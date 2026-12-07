@@ -2553,6 +2553,9 @@ namespace CalcRapido
             _readBudgetRemaining = -1;
             LastSavePreserved = false;
             LastSaveError = null;
+            if (wb != null && wb.HasMacros &&
+                !string.Equals(Path.GetExtension(path), ".xlsm", StringComparison.OrdinalIgnoreCase))
+                throw new FileFormatException("Este libro contiene macros VBA. Use la extensión .xlsm para conservarlas.");
             if (wb != null && wb.XlsxSource != null)
             {
                 if (!CanPreserve(wb))
@@ -4053,6 +4056,8 @@ namespace CalcRapido
             _readBudgetRemaining = -1;
             if (wb != null && wb.HasMacros)
             {
+                if (!string.Equals(Path.GetExtension(path), ".xlsm", StringComparison.OrdinalIgnoreCase))
+                    throw new FileFormatException("Este libro contiene macros VBA. Use la extensión .xlsm para conservarlas.");
                 if (wb.XlsxSource != null && TrySavePreserving(wb, path))
                 {
                     LastSavePreserved = true;
