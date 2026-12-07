@@ -28,6 +28,8 @@ namespace CalcRapido
         private Page _page;
         private readonly List<int> _clipStack = new List<int>();
         public string Title = "Mini Excel";
+        /// <summary>Caracteres que no caben en WinAnsi y se sustituyeron por ?.</summary>
+        public int UnsupportedCharacters;
 
         public void AddPage(double width, double height)
         {
@@ -46,6 +48,8 @@ namespace CalcRapido
 
         private void WriteText(string text)
         {
+            if (!string.IsNullOrEmpty(text))
+                for (int c = 0; c < text.Length; c++) if (text[c] > 255) UnsupportedCharacters++;
             byte[] data = Encoding.GetEncoding(1252).GetBytes(text ?? "");
             for (int i = 0; i < data.Length; i++)
             {

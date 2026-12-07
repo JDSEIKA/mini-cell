@@ -39,6 +39,8 @@ namespace CalcRapido
             return Export(wb, sheets, path, new Options { Landscape = landscape });
         }
 
+        public static int LastUnsupportedCharacters;
+
         public static int Export(Workbook wb, IEnumerable<Sheet> sheets, string path, Options options)
         {
             PdfDoc doc = new PdfDoc();
@@ -51,6 +53,7 @@ namespace CalcRapido
                 pages = 1;
             }
             doc.Save(path);
+            LastUnsupportedCharacters = doc.UnsupportedCharacters;
             return pages;
         }
 

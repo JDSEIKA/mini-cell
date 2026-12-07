@@ -2076,7 +2076,9 @@ namespace CalcRapido
                     try
                     {
                         int pages = PdfExport.Export(_workbook, chosen, save.FileName, dlg.Options);
-                        MessageBox.Show(this, "PDF creado con " + pages + " página(s).", "Exportar a PDF",
+                        string note = PdfExport.LastUnsupportedCharacters > 0
+                            ? " Se sustituyeron " + PdfExport.LastUnsupportedCharacters + " caracteres no latinos por ?." : "";
+                        MessageBox.Show(this, "PDF creado con " + pages + " página(s)." + note, "Exportar a PDF",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
