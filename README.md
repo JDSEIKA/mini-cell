@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.132**
+> **Mini Excel Beta 0.0.133**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.133
+
+- **Propiedad de estilos:** `SetStyle` guarda una copia si el estilo no es una instancia recién creada, así que un llamador no puede alterar por accidente el formato de varias celdas. Los estilos que vienen de un `.xlsx` se comparten a propósito (una instancia por índice) y se marcan como tales.
+- **Pruebas:** estilo ajeno copiado, estilo compartido con la misma instancia y compartición conservada tras abrir un archivo.
 ## Novedades de la Beta 0.0.132
 
 - **Seguridad de apertura:** el presupuesto del ZIP baja a 128 MB por parte y 384 MB en total, y cualquier parte de más de 16 MB debe comprimir como máximo 200:1. Eso sigue admitiendo libros de un millón de filas y corta los archivos preparados para agotar memoria.

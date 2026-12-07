@@ -1455,6 +1455,7 @@ namespace CalcRapido
                     else
                     {
                         st = st.Clone();
+                        st.Shared = true;
                         if (styleCache != null) styleCache[validStyle] = st;
                     }
                     sheet.SetStyle(rec.Row, rec.Col, st);

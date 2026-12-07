@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2571,6 +2571,36 @@ namespace CalcRapido
             Check("cache de fuentes: contabiliza", "si", UnicodeFonts.CachedBytes > 0 ? "si" : "no");
             UnicodeFonts.Trim(0);
             Check("cache de fuentes: libera", "0", UnicodeFonts.CachedBytes.ToString());
+        }
+
+        /// <summary>Propiedad de estilos: copia al asignar y compartición al cargar.</summary>
+        private static void TestStyleOwnership()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            CellStyle plain = new CellStyle();
+            plain.SetFontName("Arial");
+            s.SetStyle(0, 0, plain);
+            s.SetStyle(1, 0, plain);
+            plain.SetFontName("Times New Roman");
+            Check("estilo ajeno: copia A", "Arial", s.GetCell(0, 0).EffectiveStyle.FontName);
+            Check("estilo ajeno: copia B", "Arial", s.GetCell(1, 0).EffectiveStyle.FontName);
+            CellStyle shared = new CellStyle();
+            shared.SetFontName("Courier New");
+            shared.Shared = true;
+            s.SetStyle(2, 0, shared);
+            s.SetStyle(3, 0, shared);
+            Check("estilo compartido: misma instancia", "si",
+                ReferenceEquals(s.GetCell(2, 0).Style, s.GetCell(3, 0).Style) ? "si" : "no");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "own-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                Workbook loaded = XlsxIO.Load(path);
+                Check("estilo compartido al cargar", "si",
+                    ReferenceEquals(loaded.Sheets[0].GetCell(2, 0).Style, loaded.Sheets[0].GetCell(3, 0).Style) ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()

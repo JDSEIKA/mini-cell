@@ -244,6 +244,10 @@ namespace CalcRapido
 
     public sealed class CellStyle
     {
+        /// <summary>Estilo compartido por varias celdas (solo lectura).</summary>
+        internal bool Shared;
+        /// <summary>Copia recién creada: quien la asigna puede quedársela.</summary>
+        internal bool Adoptable;
         public CellStyle()
         {
             Align = -1;
@@ -317,6 +321,7 @@ namespace CalcRapido
             s.SetAlign(Align); s.SetFormatValue(Format); s.SetDecimalsValue(Decimals);
             s.SetFontColor(FontColor); s.SetFillColor(FillColor); s.SetBorders(Borders);
             s.SetFontSize(FontSize); s.SetFontName(FontName); s.SetCustomFormat(CustomFormat);
+            s.Adoptable = true;
             return s;
         }
 
@@ -1746,7 +1751,7 @@ namespace CalcRapido
             TrackFormulaCount(wasFormula, c);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
-            if ((c.Raw == null) && c.Style == null)
+            if (IsBlank(c))
             {
                 Store.Remove(row, col);
             }
@@ -1816,13 +1821,22 @@ namespace CalcRapido
             Workbook.RecordBeforeChange(this, row, col, c);
             long spillOwner = c.SpillOwner;
             if (style == null || style.IsDefault()) c.SetStyleInternal(null);
-            else c.SetStyleInternal(style);
+            else if (style.Shared || style.Adoptable)
+            {
+                style.Adoptable = false;
+                c.SetStyleInternal(style);
+            }
+            else
+            {
+                // El llamador podría seguir usando su instancia: se guarda una copia.
+                c.SetStyleInternal(style.Clone());
+            }
             c.SetStyleDirty(true);
             c.SetDirty(true);
             MarkChanged(c, row, col, false);
             MarkSpillOwnerDirty(spillOwner);
             MarkSpillBlockersDirty(row, col);
-            if ((c.Raw == null) && c.Style == null)
+            if (IsBlank(c))
                 Store.Remove(row, col);
         }
 
