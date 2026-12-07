@@ -15,11 +15,67 @@ namespace CalcRapido
     }
 
     /// <summary>Evalua expresiones aritmeticas sobre los campos de un registro.</summary>
+    /// <summary>Agregacion de un campo de datos.</summary>
+    public enum PivotAggregate { Sum = 0, Count = 1, Average = 2, Min = 3, Max = 4 }
+
+    /// <summary>Acumula los valores de un grupo para calcular su agregacion.</summary>
+    public sealed class PivotAccumulator
+    {
+        public int Count;
+        public double Sum;
+        public double Min = double.PositiveInfinity;
+        public double Max = double.NegativeInfinity;
+
+        public void Add(double value)
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value)) return;
+            Count++; Sum += value;
+            if (value < Min) Min = value;
+            if (value > Max) Max = value;
+        }
+
+        public void Merge(PivotAccumulator other)
+        {
+            if (other == null) return;
+            Count += other.Count; Sum += other.Sum;
+            if (other.Min < Min) Min = other.Min;
+            if (other.Max > Max) Max = other.Max;
+        }
+
+        public double Value(int aggregate)
+        {
+            if (aggregate == 1) return Count;
+            if (Count == 0) return 0;
+            if (aggregate == 2) return Sum / Count;
+            if (aggregate == 3) return Min;
+            if (aggregate == 4) return Max;
+            return Sum;
+        }
+    }
+
     internal static class PivotCalc
     {
         public static int Count(PivotRange pivot)
         {
             return pivot.DataFields.Count + pivot.CalculatedFields.Count;
+        }
+
+        public static int AggregateAt(PivotRange pivot, int index)
+        {
+            if (pivot == null || pivot.DataAggregates == null || index < 0 || index >= pivot.DataAggregates.Count) return 0;
+            return pivot.DataAggregates[index];
+        }
+
+        public static PivotAccumulator[] NewAccumulators(PivotRange pivot)
+        {
+            PivotAccumulator[] result = new PivotAccumulator[Math.Max(1, Count(pivot))];
+            for (int i = 0; i < result.Length; i++) result[i] = new PivotAccumulator();
+            return result;
+        }
+
+        public static void MergeInto(PivotAccumulator[] target, PivotAccumulator[] source)
+        {
+            for (int i = 0; i < target.Length && i < source.Length; i++) target[i].Merge(source[i]);
         }
 
         public static string NameAt(PivotRange pivot, int index)
@@ -41,6 +97,20 @@ namespace CalcRapido
                 if (field == null || string.IsNullOrEmpty(field.Formula)) continue;
                 double value;
                 if (TryEvaluate(field.Formula, pivot, record, out value)) sums[index] += value;
+            }
+        }
+
+        public static void AccumulateCalculated(PivotRange pivot, List<CellValue> record, PivotAccumulator[] sums)
+        {
+            if (pivot.CalculatedFields.Count == 0) return;
+            for (int j = 0; j < pivot.CalculatedFields.Count; j++)
+            {
+                int index = pivot.DataFields.Count + j;
+                if (index >= sums.Length) break;
+                PivotCalculated field = pivot.CalculatedFields[j];
+                if (field == null || string.IsNullOrEmpty(field.Formula)) continue;
+                double value;
+                if (TryEvaluate(field.Formula, pivot, record, out value)) sums[index].Add(value);
             }
         }
 

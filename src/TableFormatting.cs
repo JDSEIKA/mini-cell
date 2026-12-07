@@ -251,8 +251,8 @@ namespace CalcRapido
                 if (f < 0 || f >= pivot.Cache.FieldNames.Count) return false;
             List<string> order = new List<string>();
             Dictionary<string, string[]> keys = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, double[]> groups =
-                new Dictionary<string, double[]>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, PivotAccumulator[]> groups =
+                new Dictionary<string, PivotAccumulator[]>(StringComparer.OrdinalIgnoreCase);
             foreach (List<CellValue> record in pivot.Cache.Rows)
             {
                 bool valid = true;
@@ -269,10 +269,10 @@ namespace CalcRapido
                     keyBuilder.Append(values[i]).Append('\u001f');
                 }
                 string key = keyBuilder.ToString();
-                double[] sums;
+                PivotAccumulator[] sums;
                 if (!groups.TryGetValue(key, out sums))
                 {
-                    sums = new double[Math.Max(1, PivotCalc.Count(pivot))];
+                    sums = PivotCalc.NewAccumulators(pivot);
                     groups[key] = sums;
                     keys[key] = values;
                     order.Add(key);
@@ -282,7 +282,7 @@ namespace CalcRapido
                     int field = pivot.DataFields[i];
                     if (field < 0 || field >= record.Count || record[field].Kind != ValueKind.Number)
                         continue;
-                    sums[i] += record[field].Number;
+                    sums[i].Add(record[field].Number);
                 }
                 PivotCalc.AccumulateCalculated(pivot, record, sums);
             }
@@ -308,9 +308,9 @@ namespace CalcRapido
                 string[] values = keys[key];
                 for (int i = 0; i < values.Length && pivot.Col1 + i <= pivot.Col2; i++)
                     sheet.SetTextLiteral(row, pivot.Col1 + i, values[i]);
-                double[] sums = groups[key];
+                PivotAccumulator[] sums = groups[key];
                 for (int i = 0; i < sums.Length && dataStart + i <= pivot.Col2; i++)
-                    sheet.SetNumber(row, dataStart + i, sums[i]);
+                    sheet.SetNumber(row, dataStart + i, sums[i].Value(PivotCalc.AggregateAt(pivot, i)));
                 row++;
             }
             if (row <= pivot.Row2)
@@ -318,9 +318,9 @@ namespace CalcRapido
                 sheet.SetTextLiteral(row, pivot.Col1, "Total general");
                 for (int i = 0; i < PivotCalc.Count(pivot) && dataStart + i <= pivot.Col2; i++)
                 {
-                    double total = 0;
-                    foreach (double[] sums in groups.Values) total += sums[i];
-                    sheet.SetNumber(row, dataStart + i, total);
+                    PivotAccumulator total = new PivotAccumulator();
+                    foreach (PivotAccumulator[] sums in groups.Values) total.Merge(sums[i]);
+                    sheet.SetNumber(row, dataStart + i, total.Value(PivotCalc.AggregateAt(pivot, i)));
                 }
             }
             sheet.RecalculateUsedRange();

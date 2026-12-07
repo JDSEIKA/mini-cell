@@ -143,6 +143,8 @@ namespace CalcRapido
         public readonly List<int> RowFields = new List<int>();
         public readonly List<int> DataFields = new List<int>();
         public readonly List<string> DataNames = new List<string>();
+        /// <summary>Agregacion de cada campo de datos: 0 suma, 1 cuenta, 2 promedio, 3 minimo, 4 maximo.</summary>
+        public readonly List<int> DataAggregates = new List<int>();
         /// <summary>Agrupacion de un campo: 0 ninguna, 1 mes, 2 trimestre, 3 anio, 4 intervalo.</summary>
         public string GroupFieldName;
         public int GroupKind;
@@ -161,6 +163,7 @@ namespace CalcRapido
             p.RowFields.Clear(); p.RowFields.AddRange(RowFields);
             p.DataFields.Clear(); p.DataFields.AddRange(DataFields);
             p.DataNames.Clear(); p.DataNames.AddRange(DataNames);
+            p.DataAggregates.Clear(); p.DataAggregates.AddRange(DataAggregates);
             p.Cache = Cache == null ? null : Cache.Clone();
             return p;
         }

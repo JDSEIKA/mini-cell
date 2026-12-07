@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1724,6 +1724,37 @@ namespace CalcRapido
             Check("pivote: suma Norte", "30", s.GetCell(7, 1).Value.ToDisplayString());
             Check("pivote: suma Sur", "5", s.GetCell(8, 1).Value.ToDisplayString());
             Check("pivote: total", "35", s.GetCell(9, 1).Value.ToDisplayString());
+        }
+
+        private static void TestPivotAggregates()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetTextLiteral(0, 0, "Zona"); s.SetTextLiteral(0, 1, "Ventas");
+            s.SetTextLiteral(1, 0, "Norte"); s.SetNumber(1, 1, 10);
+            s.SetTextLiteral(2, 0, "Norte"); s.SetNumber(2, 1, 20);
+            s.SetTextLiteral(3, 0, "Sur"); s.SetNumber(3, 1, 5);
+            PivotCache cache = new PivotCache();
+            cache.FieldNames.Add("Zona"); cache.FieldNames.Add("Ventas");
+            for (int r = 1; r <= 3; r++)
+            {
+                List<CellValue> rec = new List<CellValue>();
+                rec.Add(s.GetCell(r, 0).Value); rec.Add(s.GetCell(r, 1).Value); cache.Rows.Add(rec);
+            }
+            PivotRange pivot = new PivotRange();
+            pivot.Row1 = 6; pivot.Col1 = 0; pivot.Row2 = 12; pivot.Col2 = 3;
+            pivot.Cache = cache; pivot.RowFields.Add(0); pivot.ColField = -1;
+            pivot.DataFields.Add(1); pivot.DataNames.Add("Ventas"); pivot.FirstDataCol = 1;
+            s.PivotRanges.Add(pivot);
+            int[] kinds = { 1, 2, 3, 4 };
+            string[] names = { "cuenta", "promedio", "minimo", "maximo" };
+            string[] wants = { "2", "15", "10", "20" };
+            for (int i = 0; i < kinds.Length; i++)
+            {
+                pivot.DataAggregates.Clear(); pivot.DataAggregates.Add(kinds[i]);
+                Check("pivote agregado " + names[i] + ": refresca", "si", PivotEngine.Refresh(s, pivot) ? "si" : "no");
+                Check("pivote agregado " + names[i], wants[i], CellText(s, 7, 1));
+            }
         }
 
         /// <summary>Lista de validacion resuelta desde un rango de origen.</summary>
