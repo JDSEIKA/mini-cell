@@ -264,7 +264,7 @@ namespace CalcRapido
                     xobjects.Append("/Im").Append(i + 1).Append(' ').Append(firstImage + i).Append(" 0 R ");
                 StringBuilder embedded = new StringBuilder();
                 for (int i = 0; i < _fonts.Count; i++)
-                    embedded.Append("/FU").Append(i + 1).Append(' ').Append(firstFont + i * 5).Append(" 0 R ");
+                    embedded.Append("/FU").Append(i + 1).Append(' ').Append(firstFont + i * 6).Append(" 0 R ");
 
                 for (int i = 0; i < _pages.Count; i++)
                 {

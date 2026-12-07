@@ -2394,6 +2394,15 @@ namespace CalcRapido
                 Check("pdf unicode: Identity-H", "si", all.Contains("/Identity-H") ? "si" : "no");
                 Check("pdf unicode: ToUnicode", "si", all.Contains("beginbfchar") ? "si" : "no");
                 Check("pdf unicode: mapa CID a glifo", "si", all.Contains("/CIDToGIDMap") && !all.Contains("/CIDToGIDMap /Identity") ? "si" : "no");
+                int refs = 0, type0 = 0;
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(all, "/FU\\\\d+ (\\\\d+) 0 R"))
+                {
+                    refs++;
+                    int obj = int.Parse(m.Groups[1].Value);
+                    int p = all.IndexOf("\\n" + obj + " 0 obj");
+                    if (p >= 0 && all.Substring(p, 120).Contains("/Type0")) type0++;
+                }
+                Check("pdf unicode: cada FU apunta a Type0", refs.ToString(), type0.ToString());
                 Check("pdf unicode: tamaño razonable", "si", bytes.Length < 3 * 1024 * 1024 ? "si" : "no");
                 Workbook rtl = Book();
                 rtl.Sheets[0].SetTextLiteral(0, 0, "مرحبا");
