@@ -2406,11 +2406,12 @@ namespace CalcRapido
                 Check("pdf unicode: tamaño razonable", "si", bytes.Length < 3 * 1024 * 1024 ? "si" : "no");
                 Workbook rtl = Book();
                 rtl.Sheets[0].SetTextLiteral(0, 0, "مرحبا");
+                rtl.Sheets[0].SetTextLiteral(1, 0, "שלום");
                 string rtlPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfr-" + Guid.NewGuid().ToString("N") + ".pdf");
                 try
                 {
                     PdfExport.Export(rtl, new Sheet[] { rtl.Sheets[0] }, rtlPath, new PdfExport.Options());
-                    Check("pdf árabe: se avisa", "si", PdfExport.LastUnsupportedCharacters > 0 ? "si" : "no");
+                    Check("pdf árabe: se dibuja", "0", PdfExport.LastUnsupportedCharacters.ToString());
                 }
                 finally { try { if (File.Exists(rtlPath)) File.Delete(rtlPath); } catch { } }
             }

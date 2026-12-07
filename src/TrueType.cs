@@ -392,11 +392,6 @@ namespace CalcRapido
 
         public static TrueTypeFace Pick(int code, bool bold)
         {
-            // Árabe y hebreo necesitan formas contextuales (GSUB) y orden RTL:
-            // sin eso el texto sale desordenado, así que de momento se avisa.
-            if ((code >= 0x0590 && code <= 0x05FF) || (code >= 0x0600 && code <= 0x06FF) ||
-                (code >= 0x0750 && code <= 0x077F) || (code >= 0xFB50 && code <= 0xFDFF) ||
-                (code >= 0xFE70 && code <= 0xFEFF)) return null;
             string file = FileFor(code, bold);
             if (file == null) return null;
             return Load(file, bold);
@@ -406,6 +401,10 @@ namespace CalcRapido
         {
             string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
             if (string.IsNullOrEmpty(fonts)) fonts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Fonts");
+            if ((code >= 0x0590 && code <= 0x05FF) || (code >= 0x0600 && code <= 0x06FF) ||
+                (code >= 0x0750 && code <= 0x077F) || (code >= 0xFB50 && code <= 0xFDFF) ||
+                (code >= 0xFE70 && code <= 0xFEFF))
+                return Existing(Path.Combine(fonts, bold ? "segoeuib.ttf" : "segoeui.ttf"));
             if (code >= 0x3040 && code <= 0x30FF)
                 return Existing(Path.Combine(fonts, bold ? "YuGothB.ttc" : "YuGothR.ttc"));
             if ((code >= 0xAC00 && code <= 0xD7AF) || (code >= 0x1100 && code <= 0x11FF) || (code >= 0x3130 && code <= 0x318F))

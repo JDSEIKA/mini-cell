@@ -113,6 +113,7 @@ namespace CalcRapido
         private void WriteUnicode(double x, double y, string text, double size, bool bold,
                                   int red, int green, int blue)
         {
+            text = TextShaper.Prepare(text);
             int i = 0;
             while (i < text.Length)
             {
