@@ -130,6 +130,7 @@ namespace CalcRapido
                     int sheetIndex = 0;
                     int totalCells = 0;
                     List<TableInfo> tables = new List<TableInfo>();
+                        Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
                     foreach (XElement sheetEl in Descendants(wbDoc.Root, "sheet"))
                     {
                         if (sheetIndex >= MaxSheets)
@@ -146,13 +147,14 @@ namespace CalcRapido
                         string part = ResolvePart(wbDir, target);
                         string srelPath = PartDirectory(part) + "_rels/" + Path.GetFileName(part) + ".rels";
                         Dictionary<string, string> sheetRels = ParseRelationships(ReadXmlIfExists(zip, srelPath), true);
+                        // Caché compartida entre hojas: el mismo índice de estilo usa una sola instancia.
                         XDocument sheetDoc = null;
-                        Sheet sheet = TryLoadSheetStreaming(zip, part, wb, name, shared, styles, sheetRels);
+                        Sheet sheet = TryLoadSheetStreaming(zip, part, wb, name, shared, styles, sheetRels, styleCache);
                         if (sheet == null)
                         {
                             sheetDoc = ReadXmlIfExists(zip, part);
                             sheet = new Sheet(wb, MakeUniqueName(wb, name));
-                            if (sheetDoc != null) ParseSheet(sheetDoc, sheet, shared, styles, dxfs, theme, sheetRels);
+                            if (sheetDoc != null) ParseSheet(sheetDoc, sheet, shared, styles, dxfs, theme, sheetRels, styleCache);
                             if (sheetDoc != null) ParseSheetTables(zip, sheet, sheetDoc, sheetRels, tables, tableStyles);
                             if (sheetDoc != null) ParseSheetCharts(zip, sheet, sheetDoc, sheetRels);
                         }
@@ -1008,10 +1010,10 @@ namespace CalcRapido
         }
 
         private static Sheet TryLoadSheetStreaming(ZipArchive zip, string part, Workbook wb, string name,
-            List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels)
+            List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels,
+            Dictionary<int, CellStyle> styleCache)
         {
             bool warnedInvalidNumber = false;
-            Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
             bool warnedUnknownType = false;
             ZipArchiveEntry entry = GetEntry(zip, part);
             if (entry == null || entry.Length < 64L * 1024) return null;
@@ -1223,7 +1225,7 @@ namespace CalcRapido
 
         private static void ParseSheet(XDocument doc, Sheet sheet, List<string> shared, List<CellStyle> styles,
                                        List<CellStyle> dxfs, ThemeColors theme,
-                                       Dictionary<string, string> sheetRels)
+                                       Dictionary<string, string> sheetRels, Dictionary<int, CellStyle> styleCache)
         {
             if (doc == null || doc.Root == null) return;
 
@@ -1386,7 +1388,6 @@ namespace CalcRapido
                 if (rec.HasFormula && rec.Shared && !string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)
                     masters[rec.SharedIndex] = new SharedFormula(rec.Formula, rec.Row, rec.Col);
             }
-            Dictionary<int, CellStyle> styleCache = new Dictionary<int, CellStyle>();
             foreach (XlsxCell rec in records)
             {
                 if (rec.HasFormula && rec.Shared && string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)

@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotColumns, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -2651,6 +2651,31 @@ namespace CalcRapido
                         }
                 }
                 Check("fuzz ida y vuelta: sin diferencias", "0", mismatches.ToString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>El mismo índice de estilo se comparte entre hojas al cargar.</summary>
+        private static void TestCrossSheetStyles()
+        {
+            Workbook wb = Book();
+            Sheet a = wb.Sheets[0];
+            a.SetNumber(0, 0, 1);
+            CellStyle style = new CellStyle();
+            style.SetBold(true);
+            a.SetStyle(0, 0, style);
+            Sheet b = wb.AddSheet("Otra");
+            b.SetNumber(0, 0, 2);
+            CellStyle same = new CellStyle();
+            same.SetBold(true);
+            b.SetStyle(0, 0, same);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "multi-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                Workbook loaded = XlsxIO.Load(path);
+                Check("estilos entre hojas: misma instancia", "si",
+                    ReferenceEquals(loaded.Sheets[0].GetCell(0, 0).Style, loaded.Sheets[1].GetCell(0, 0).Style) ? "si" : "no");
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
