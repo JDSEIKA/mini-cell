@@ -1,18 +1,18 @@
 # Estado de desarrollo y compatibilidad con Excel
 
-Fecha: 2026-12-04  
-Versión: Mini Excel Beta 0.0.52  
+Fecha: 2026-12-07  
+Versión: Mini Excel Beta 0.0.130  
 Artefacto: `dist/MiniExcel.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | Beta 0.0.52 |
+| Fase | Beta 0.0.130 |
 | Compilación | Correcta, sin errores ni warnings |
-| Pruebas automatizadas | 525 correctas, 0 fallidas |
+| Pruebas automatizadas | 612 correctas, 0 fallidas |
 | Tamaño del proyecto | 79 archivos, ~4,5 MB |
-| Código fuente | 34 archivos `.cs`, ~31.690 líneas |
+| Código fuente | 55 archivos `.cs`, 43.535 líneas |
 | Dependencias de ejecución | .NET Framework 4.8, WinForms, GDI+ |
 | Escritura `.xlsx` | Sí |
 | Lectura `.xls` | Sí |
@@ -20,6 +20,21 @@ Artefacto: `dist/MiniExcel.exe`
 | Macros/VBA | Detectadas, nunca ejecutadas |
 | Firma Authenticode | Pendiente |
 
+## Rendimiento medido (1.000.000 de celdas, .NET Framework 4.8)
+
+| Operación | 0.0.124 | 0.0.130 |
+|---|---:|---:|
+| Crear en memoria | 2.321 ms | 1.641 ms |
+| Abrir | 7.597 ms | 6.390 ms |
+| Guardar tras abrir | 7.182 ms | 3.062 ms |
+| Memoria retenida | 320 MB | 213 MB |
+| Pico de trabajo | 1.283 MB | 377 MB |
+
+Notas: abrir sigue dominado por la creación de un objeto por celda; guardar usa XmlWriter por flujo desde 0.0.126 y la carga por flujo desde 0.0.127.
+
+## PDF
+
+El PDF usa fuentes Unicode incrustadas por subconjunto. Cubre latín, griego, cirílico, chino, japonés, coreano, árabe y hebreo. El árabe se convierte a formas contextuales (U+FE70–U+FEFF) con orden RTL; el hebreo se invierte. No se aplican tablas GSUB, así que las ligaduras complejas no se reproducen. Los emoji en color quedan fuera (COLR/CBDT). Si una fuente no está instalada o prohíbe el embebido, el carácter se sustituye por `?` y el mensaje final indica cuántos.
 ## Porcentaje estimado de compatibilidad
 
 No existe un porcentaje oficial único: Excel tiene miles de funciones, objetos y reglas de presentación. La siguiente estimación es **ponderada por uso típico de oficina**, no una certificación.

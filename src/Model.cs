@@ -558,8 +558,44 @@ namespace CalcRapido
         }
         public string Formula { get; private set; }
         public CellValue Value { get; private set; }
-        public CellValue CachedValue { get; private set; }
-        public bool HasCachedValue { get; private set; }
+        /// <summary>Datos poco frecuentes, en un objeto aparte para no engordar cada celda.</summary>
+        private sealed class Extra
+        {
+            public CellValue CachedValue;
+            public bool HasCachedValue;
+            public string SourceFormulaText;
+            public string SourceFormulaType;
+            public string SourceFormulaRef;
+            public bool SourceFormulaAca;
+            public bool SourceFormulaBx;
+            public string Hyperlink;
+            public string HyperlinkTooltip;
+            public bool HyperlinkInternal;
+            public string Comment;
+            public long SpillOwner;
+        }
+
+        private Extra _extra;
+
+        private Extra E
+        {
+            get
+            {
+                if (_extra == null) _extra = new Extra();
+                return _extra;
+            }
+        }
+
+        public CellValue CachedValue
+        {
+            get { return _extra == null ? CellValue.Empty : _extra.CachedValue; }
+            private set { if (value.Kind == ValueKind.Empty && _extra == null) return; E.CachedValue = value; }
+        }
+        public bool HasCachedValue
+        {
+            get { return _extra != null && _extra.HasCachedValue; }
+            private set { if (value) E.HasCachedValue = true; else if (_extra != null) _extra.HasCachedValue = false; }
+        }
         public CellStyle Style { get; private set; }
         private FormulaNode _ast;
         private bool _astReady;
@@ -572,16 +608,56 @@ namespace CalcRapido
         public bool StyleDirty { get; private set; }
         public bool FormulaDirty { get; private set; }
         public bool Dirty { get; private set; }
-        public string SourceFormulaText { get; private set; }
-        public string SourceFormulaType { get; private set; }
-        public string SourceFormulaRef { get; private set; }
-        public bool SourceFormulaAca { get; private set; }
-        public bool SourceFormulaBx { get; private set; }
-        public string Hyperlink { get; private set; }
-        public string HyperlinkTooltip { get; private set; }
-        public bool HyperlinkInternal { get; private set; }
-        public string Comment { get; private set; }
-        public long SpillOwner { get; private set; }
+        public string SourceFormulaText
+        {
+            get { return _extra == null ? null : _extra.SourceFormulaText; }
+            private set { if (value == null && _extra == null) return; E.SourceFormulaText = value; }
+        }
+        public string SourceFormulaType
+        {
+            get { return _extra == null ? null : _extra.SourceFormulaType; }
+            private set { if (value == null && _extra == null) return; E.SourceFormulaType = value; }
+        }
+        public string SourceFormulaRef
+        {
+            get { return _extra == null ? null : _extra.SourceFormulaRef; }
+            private set { if (value == null && _extra == null) return; E.SourceFormulaRef = value; }
+        }
+        public bool SourceFormulaAca
+        {
+            get { return _extra != null && _extra.SourceFormulaAca; }
+            private set { if (value) E.SourceFormulaAca = true; else if (_extra != null) _extra.SourceFormulaAca = false; }
+        }
+        public bool SourceFormulaBx
+        {
+            get { return _extra != null && _extra.SourceFormulaBx; }
+            private set { if (value) E.SourceFormulaBx = true; else if (_extra != null) _extra.SourceFormulaBx = false; }
+        }
+        public string Hyperlink
+        {
+            get { return _extra == null ? null : _extra.Hyperlink; }
+            private set { if (value == null && _extra == null) return; E.Hyperlink = value; }
+        }
+        public string HyperlinkTooltip
+        {
+            get { return _extra == null ? null : _extra.HyperlinkTooltip; }
+            private set { if (value == null && _extra == null) return; E.HyperlinkTooltip = value; }
+        }
+        public bool HyperlinkInternal
+        {
+            get { return _extra != null && _extra.HyperlinkInternal; }
+            private set { if (value) E.HyperlinkInternal = true; else if (_extra != null) _extra.HyperlinkInternal = false; }
+        }
+        public string Comment
+        {
+            get { return _extra == null ? null : _extra.Comment; }
+            private set { if (value == null && _extra == null) return; E.Comment = value; }
+        }
+        public long SpillOwner
+        {
+            get { return _extra == null ? 0 : _extra.SpillOwner; }
+            private set { if (value != 0) E.SpillOwner = value; else if (_extra != null) _extra.SpillOwner = 0; }
+        }
 
         internal void SetRaw(string value) { Raw = value; }
         internal void SetFormula(string value) { Formula = value; }

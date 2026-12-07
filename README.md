@@ -1,15 +1,23 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.52**
+> **Mini Excel Beta 0.0.130**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.130
+
+- **PDF multilingüe:** el exportador incrusta fuentes Unicode por subconjunto (Type0/CIDFontType2) para chino, japonés, coreano, árabe y hebreo. El árabe se escribe con formas contextuales y orden RTL; el hebreo en orden visual. Solo se embeben los glifos usados.
+- **Límites de fórmulas:** cadenas de hasta 4.000 sumandos (evaluación iterativa), `SUM(A:A)` y `SUMPRODUCT` sobre filas o columnas completas recortando al área usada, y `#¡CIRC!` correcto en anillos largos.
+- **Rendimiento con 1.000.000 de celdas:** guardar un libro abierto pasó de 7,2 s a 2,7 s; el pico de memoria de 1.283 MB a 377 MB; abrir por flujo desde 64 KB. Los libros de un millón de filas en una columna ya se abren.
+- **Impresión:** la configuración de página (orientación, papel, escala, encabezado, pie y márgenes en mm) se guarda en el `.xlsx` y la vista previa respeta el margen del diálogo.
+- **Errores literales:** `#REF!`, `#DIV/0!`, `#NAME?` y `#NUM!` conservan su código al guardar y abrir.
+- **Auditoría:** corregido el valor guardado que ocultaba errores, el `OFFSET` suelto, los registros de depuración en el paquete, los avisos al abrir valores inválidos y 13 funciones nuevas (MMULT, MDETERM, MINVERSE, T, AVERAGEA, BITAND, BITOR, BITXOR, BITLSHIFT, BITRSHIFT, NUMERO.ROMANO, NUMERO.ARABE, MONEDA).
 Hoja de cálculo nativa para Windows, pensada para **arrancar rápido y ocupar poco**, con una
 interfaz y unos comandos deliberadamente parecidos a Excel. Forma parte de la idea **Mini Office**:
 un programa de pocos cientos de KB que puede abrir, editar y guardar los `.xlsx` que envían otras
 suites, sin arrastrar una instalación de varios cientos de MB.
 
-- **Un solo ejecutable de 582 KB** (595.456 bytes), sin instalador, sin Electron y sin
+- **Un solo ejecutable de 881 KB** (881.152 bytes), sin instalador, sin Electron y sin
   dependencias de terceros.
 - **Arranque medido: 228–365 ms** según la caché del sistema; en caliente ronda los 230–240 ms
   (Windows 10 x64, .NET Framework 4.8).
