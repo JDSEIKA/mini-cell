@@ -1316,7 +1316,8 @@ namespace CalcRapido
             AbortCalculation();
             _workbook.Recalculate();
             if (_grid.IsEditing && !_grid.CommitEdit()) return;
-            using (PrintOptionsDialog dlg = new PrintOptionsDialog(_workbook, _workbook.ActiveSheetIndex))
+            using (PrintOptionsDialog dlg = new PrintOptionsDialog(_workbook, _workbook.ActiveSheetIndex,
+                _grid.SelectionTop != _grid.SelectionBottom || _grid.SelectionLeft != _grid.SelectionRight))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Options == null) return;
                 PrintOptions options = dlg.Options;

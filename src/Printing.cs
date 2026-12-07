@@ -377,6 +377,7 @@ namespace CalcRapido
         private void DrawPage(Graphics g, PrintPageEventArgs e, PrintPageInfo page)
         {
             GraphicsUnit oldUnit = g.PageUnit;
+            GraphicsState pageState = g.Save();
             g.PageUnit = GraphicsUnit.Point;
             try
             {
@@ -391,6 +392,7 @@ namespace CalcRapido
                 float titleBand = 16f;
                 float y0 = area.Top + titleBand + headerH;
                 float scale = page.Scale;
+                g.SetClip(area);
 
                 using (Font titleFont = new Font("Segoe UI", 8f, FontStyle.Bold))
                 using (Font normalFont = new Font("Segoe UI", 7f))
@@ -469,13 +471,14 @@ namespace CalcRapido
                 // separaba los encabezados de las celdas.
                 if (_options.PrintHeadings)
                     DrawHeaders(g, page, area, x0, y0, scale);
-                DrawCells(g, page, cols, colW, rows, rowH, x0, y0, scale);
+                DrawCells(g, page, cols, colW, rows, rowH, x0, y0, scale, area);
                 DrawImages(g, page, x0, y0, scale, area);
                 DrawCharts(g, page, cols, colW, rows, rowH, x0, y0, scale, area);
             }
             finally
             {
                 g.PageUnit = oldUnit;
+                g.Restore(pageState);
             }
         }
 
@@ -634,7 +637,8 @@ namespace CalcRapido
         }
 
         private void DrawCells(Graphics g, PrintPageInfo page, List<int> cols, List<float> colW,
-                               List<int> rows, List<float> rowH, float x0, float y0, float scale)
+                               List<int> rows, List<float> rowH, float x0, float y0, float scale,
+                               RectangleF area)
         {
             FontCache fonts = new FontCache();
             try
@@ -713,6 +717,7 @@ namespace CalcRapido
                                         textW += colW[k];
                                     }
                                 }
+                                textW = Math.Min(textW, Math.Max(1f, area.Right - (rect.X + pad)));
                                 Font font = fonts.Get(st, scale);
                                 Font fitted = null;
                                 if (!st.WrapText)
@@ -1214,7 +1219,7 @@ namespace CalcRapido
         private readonly CheckBox _headings;
         public PrintOptions Options;
 
-        public PrintOptionsDialog(Workbook workbook, int activeIndex)
+        public PrintOptionsDialog(Workbook workbook, int activeIndex, bool hasSelection = false)
         {
             _workbook = workbook;
             _activeIndex = activeIndex;
@@ -1236,7 +1241,7 @@ namespace CalcRapido
             _active = Radio("Hoja activa", 12, 46, what);
             _selected = Radio("Hojas seleccionadas", 12, 70, what);
             _all = Radio("Todas las hojas", 12, 94, what);
-            _active.Checked = true;
+            if (hasSelection) _selection.Checked = true; else _active.Checked = true;
             _selection.CheckedChanged += delegate { UpdateSheetList(); };
             _active.CheckedChanged += delegate { UpdateSheetList(); };
             _selected.CheckedChanged += delegate { UpdateSheetList(); };
