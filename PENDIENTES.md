@@ -1,6 +1,6 @@
 # Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.14**
+Actualizado: 2026-12-08 · Versión base: **1.2.15**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -32,7 +32,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ### P2 — calidad y mantenimiento
 
-- [ ] Trocear `XlsxIO`, `Functions`, `SheetGrid` y `MainForm`; ya separados cifrado, imágenes y metadatos de `XlsxIO`.
+- [ ] Trocear `XlsxIO`, `Functions`, `SheetGrid` y `MainForm`; ya separados cifrado, imágenes, metadatos y exportación de fórmulas de `XlsxIO`.
 - [x] Eliminar los avisos del compilador.
 - [x] Registrar los fallos de los `catch` críticos; quedan los de limpieza intencional.
 - [ ] Accesibilidad e internacionalización completas.

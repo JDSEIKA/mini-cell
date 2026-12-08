@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.15
+
+- **Refactor:** `FormulaExport` sale de `XlsxIO` a `XlsxIO.FormulaExport.cs`. Sin cambios de comportamiento.
+- 1245 comprobaciones.
+
 ## 1.2.14
 
 - **Refactor de `XlsxIO`:** los metadatos de matrices dinámicas se movieron a `XlsxIO.Metadata.cs` mediante clase parcial. Sin cambios de comportamiento.
