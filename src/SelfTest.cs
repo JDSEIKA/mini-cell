@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestOdsPasswordWarning, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3710,6 +3710,31 @@ namespace MiniCell
             Check("VSTACK 4", "2", modern.GetCell(3, 8).Value.ToDisplayString());
         }
 
+        private static void TestOdsPasswordWarning()
+        {
+            string encrypted = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "minicell-ods-" + Guid.NewGuid().ToString("N") + ".ods");
+            string plain = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "minicell-ods-" + Guid.NewGuid().ToString("N") + ".ods");
+            try
+            {
+                using (FileStream fs = File.Create(encrypted))
+                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
+                {
+                    using (StreamWriter w = new StreamWriter(zip.CreateEntry("mimetype").Open())) w.Write("application/vnd.oasis.opendocument.spreadsheet");
+                    using (StreamWriter w = new StreamWriter(zip.CreateEntry("META-INF/manifest.xml").Open()))
+                        w.Write("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:file-entry><manifest:encryption-data/></manifest:file-entry></manifest:manifest>");
+                }
+                using (FileStream fs = File.Create(plain))
+                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
+                using (StreamWriter w = new StreamWriter(zip.CreateEntry("META-INF/manifest.xml").Open()))
+                    w.Write("<manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"/>");
+                Check("ods con contraseña se detecta", "si", OdsEncryption.IsEncrypted(encrypted) ? "si" : "no");
+                Check("ods normal no se marca", "no", OdsEncryption.IsEncrypted(plain) ? "si" : "no");
+            }
+            finally
+            {
+                try { File.Delete(encrypted); File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza ODS de prueba", caught); }
+            }
+        }
         private static void TestEncryption()
         {
             string dir = AppDomain.CurrentDomain.BaseDirectory;

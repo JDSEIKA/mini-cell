@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.25
+
+- Decisión de alcance: **`.ods` no admite contraseña**.
+- Un `.ods` protegido muestra un aviso de **formato no soportado** y no intenta abrirlo.
+- Prueba de detección de `.ods` cifrado; 1352 comprobaciones.
+
 ## 1.2.24
 
 - `AUDITORIA-FUNCIONES.md` incluido en el repositorio y en el instalador.
