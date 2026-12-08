@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.2.2
+
+- **MCP:** la escritura de `control.json` reintenta, limpia temporales y ya no muestra el diálogo de excepción no controlada si `%APPDATA%\MiniCell` está bloqueado; el error se informa y el control queda desactivado.
+- **Instalador:** migra `Programs\MiniExcel` a `Programs\Mini Cell` y elimina la clave antigua de desinstalación.
+- **Desinstalador:** valida el límite de carpeta y no permite borrar `Programs` ni `ProgramsBackup`.
+- **MSIX:** contraseña del PFX por ejecución y limpieza garantizada en `finally`.
+- **Documentación:** README actualizado a 1.2.2, límites de SEGURIDAD.md alineados con el código, nuevo PENDIENTES.md.
+
 ## 1.2.1
 
 - **Control MCP desde la interfaz:** Archivo → Control MCP… activa o desactiva el servidor, guarda la preferencia y copia la configuración del cliente al portapapeles.

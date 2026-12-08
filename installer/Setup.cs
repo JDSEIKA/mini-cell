@@ -85,9 +85,10 @@ namespace MiniCellSetup
                 try { if (File.Exists(desktop)) File.Delete(desktop); } catch (Exception) { }
                 try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniCell", false); } catch (Exception) { }
 
-                string programsRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
-                string fullTarget = Path.GetFullPath(target);
-                if (!fullTarget.StartsWith(Path.GetFullPath(programsRoot), StringComparison.OrdinalIgnoreCase))
+                string programsRoot = Path.GetFullPath(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")).TrimEnd(Path.DirectorySeparatorChar);
+                string fullTarget = Path.GetFullPath(target).TrimEnd(Path.DirectorySeparatorChar);
+                bool insidePrograms = fullTarget.StartsWith(programsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+                if (string.Equals(fullTarget, programsRoot, StringComparison.OrdinalIgnoreCase) || !insidePrograms)
                 {
                     if (!silent) MessageBox.Show("La carpeta de instalación no está en Programs; no se borrará.", AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;

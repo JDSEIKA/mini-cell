@@ -73,9 +73,42 @@ namespace MiniCell
                 { "pid", System.Diagnostics.Process.GetCurrentProcess().Id },
                 { "startedUtc", DateTime.UtcNow.ToString("o") }
             });
-            AtomicIO.Save(ConfigPath, delegate(string temp) { File.WriteAllText(temp, text, new UTF8Encoding(false)); });
+            WriteConfig(text);
             server._thread.Start();
             return server;
+        }
+
+        private static void WriteConfig(string text)
+        {
+            Directory.CreateDirectory(ConfigDirectory);
+            CleanupStaleTemps();
+            Exception last = null;
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                try
+                {
+                    AtomicIO.Save(ConfigPath, delegate(string temp) { File.WriteAllText(temp, text, new UTF8Encoding(false)); });
+                    return;
+                }
+                catch (Exception ex) { last = ex; Thread.Sleep(150); }
+            }
+            try
+            {
+                File.WriteAllText(ConfigPath, text, new UTF8Encoding(false));
+                return;
+            }
+            catch (Exception ex) { last = ex; }
+            throw new IOException("No se pudo escribir la configuración del control MCP.", last);
+        }
+
+        private static void CleanupStaleTemps()
+        {
+            try
+            {
+                foreach (string file in Directory.GetFiles(ConfigDirectory, "control.*.json"))
+                    try { File.Delete(file); } catch (Exception) { }
+            }
+            catch (Exception) { }
         }
 
         private void AcceptLoop()

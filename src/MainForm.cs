@@ -1540,8 +1540,18 @@ namespace MiniCell
         internal void EnableControl()
         {
             if (_controlServer != null) return;
-            _controlServer = ControlServer.Start(this);
-            _statusLabel.Text = "Control MCP activo en 127.0.0.1";
+            try
+            {
+                _controlServer = ControlServer.Start(this);
+                _statusLabel.Text = "Control MCP activo en 127.0.0.1";
+            }
+            catch (Exception ex)
+            {
+                _controlServer = null;
+                ControlServer.SetEnabledByUser(false);
+                MessageBox.Show(this, "No se pudo activar el control MCP:\n\n" + ex.Message,
+                    "Control MCP", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         /// <summary>Ejecuta una orden del servidor de control. Corre en el hilo de la interfaz.</summary>

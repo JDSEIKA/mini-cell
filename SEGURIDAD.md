@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
-Fecha: 2026-12-07
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell Beta 0.0.140.
+Fecha: 2026-12-08
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.1.
 
 ## Modelo de amenaza
 
@@ -28,8 +28,8 @@ Mini Cell trata cada archivo como **no confiable**. Los riesgos considerados son
 | Parte individual descomprimida | 128 MB |
 | Total descomprimido declarado | 384 MB |
 | Presupuesto real leído por carga | 384 MB |
-| Ratio de compresión máximo | 500:1 en partes de más de 1 MB |
-| Archivo ODS comprimido máximo | 512 MB |
+| Ratio de compresión máximo | 500:1 en partes grandes |
+| Archivo ODS comprimido máximo | 120 MB |
 | Entradas ODS máximas | 10.000 |
 
 - Se rechazan rutas absolutas y segmentos `../`.
@@ -48,9 +48,10 @@ Mini Cell trata cada archivo como **no confiable**. Los riesgos considerados son
 
 - Tamaño máximo: **20 MB** por imagen.
 - Dimensiones máximas: **12.000 × 12.000**.
-- Píxeles máximos: **25 millones**.
+- Píxeles máximos: **8 millones por imagen** y **40 millones por libro**.
 - Antes de `Image.FromStream` se valida la cabecera PNG, JPEG, GIF o BMP.
 - Formatos vectoriales o desconocidos se omiten.
+- Máximo **100 imágenes por hoja**.
 - La misma validación se aplica a imágenes de `.crb` y `.xlsx`.
 
 ### Macros y código
@@ -73,6 +74,14 @@ Mini Cell trata cada archivo como **no confiable**. Los riesgos considerados son
 - Profundidad de evaluación limitada.
 - Lector OLE2 con límites de archivo, flujo, sectores, cadenas y detección de cadenas circulares.
 - Libros `.xls` se abren en modo compatible de solo lectura.
+
+### Cifrado con contraseña
+
+- Los `.xlsx` se pueden guardar con contraseña mediante **ECMA-376 Agile**, AES-256-CBC, SHA-512 y 100.000 iteraciones.
+- El contenedor es OLE2 con `EncryptionInfo` y `EncryptedPackage`; Excel y LibreOffice piden la contraseña.
+- No hay recuperación si se olvida la contraseña.
+- Al abrir un libro cifrado se descifra a una copia temporal en `%LOCALAPPDATA%\MiniCell\Encrypted`, que se borra al cerrar.
+- `.crb`, `.ods` y `.csv` no admiten contraseña todavía.
 
 ### Protección de hoja
 

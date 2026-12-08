@@ -77,7 +77,7 @@ if ($DryRun) {
 if (-not $Notes) { $Notes = "Mini Cell $Version" }
 
 # 6. Git
-git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md FUNCIONES-AUDITORIA.md FUNCIONES-AUDITORIA.tsv MCP.md tests/FunctionMatrix.cs tests/MakeFilterFile.cs tests/CheckFilterLoad.cs release.ps1 build.ps1 .gitignore installer
+git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md FUNCIONES-AUDITORIA.md FUNCIONES-AUDITORIA.tsv MCP.md PENDIENTES.md SEGURIDAD.md packaging tests/FunctionMatrix.cs tests/MakeFilterFile.cs tests/CheckFilterLoad.cs release.ps1 build.ps1 .gitignore installer
 git add dist/MiniCell.exe
 git add -u dist
 git add $zip $setup $hashFile

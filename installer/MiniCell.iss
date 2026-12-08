@@ -62,3 +62,25 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Abrir Mini Cell"; Flags: nowait
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+procedure MigrateOldFolder();
+var
+  OldDir, NewDir: String;
+begin
+  OldDir := ExpandConstant('{localappdata}\Programs\MiniExcel');
+  NewDir := ExpandConstant('{app}');
+  if (not DirExists(OldDir)) or (CompareText(OldDir, NewDir) = 0) then exit;
+  if not FileExists(OldDir + '\MiniCell.exe') then exit;
+  CopyFile(OldDir + '\MiniCell.exe', NewDir + '\MiniCell.exe', False);
+  CopyFile(OldDir + '\MiniCell.exe.config', NewDir + '\MiniCell.exe.config', False);
+  CopyFile(OldDir + '\LICENSE', NewDir + '\LICENSE', False);
+  CopyFile(OldDir + '\README.md', NewDir + '\README.md', False);
+  DelTree(OldDir, True, True, True);
+  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniCell');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then MigrateOldFolder();
+end;
