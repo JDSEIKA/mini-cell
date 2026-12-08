@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.24
+
+- `AUDITORIA-FUNCIONES.md` incluido en el repositorio y en el instalador.
+- Sin cambios de código.
+
 ## 1.2.23
 
 - Auditoría de la matriz cerrada y documentada en `AUDITORIA-FUNCIONES.md` (457 funciones, 312 coincidencias, 4 diferencias explicadas).
