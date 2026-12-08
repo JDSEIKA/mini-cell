@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.7
+
+- Avisos de carga con nombre de hoja: referencia de celda inválida, estilo inexistente, dimensión declarada gigante y celdas duplicadas.
+- Los mensajes de número o tipo inválido ahora indican la hoja y la celda.
+
 ## 1.2.6
 
 - **TBILLEQ** corregido para vencimientos de más de 182 días: usa la fórmula cuadrática y año base 366 cuando el intervalo incluye el 29 de febrero. Coincide con Excel (`0,11013984535999` para 2020-01-01 → 2021-01-01).

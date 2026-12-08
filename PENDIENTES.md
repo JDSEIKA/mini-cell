@@ -1,6 +1,6 @@
 # Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.6**
+Actualizado: 2026-12-08 · Versión base: **1.2.7**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -27,7 +27,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Probar `SORT`, `UNIQUE` y `XLOOKUP`; faltan `SEQUENCE`, `TEXTSPLIT`, `VSTACK`.
 - [x] Confirmar `TBILLEQ`/`TBILLPRICE` con Excel y corregir (largo plazo y año bisiesto).
 - [ ] Completar la auditoría de las 87 funciones que hoy fallan con argumentos genéricos.
-- [ ] Avisos de archivos inválidos: referencias, estilos, dimensión gigante y filas duplicadas.
+- [x] Avisos de archivos inválidos: referencias, estilos, dimensión gigante y celdas duplicadas; falta fórmula sin cerrar.
 - [x] Añadir al MCP: abrir libro y exportar PDF; falta crear libro y consultar formato.
 
 ### P2 — calidad y mantenimiento

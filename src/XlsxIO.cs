@@ -1260,7 +1260,20 @@ namespace MiniCell
                 }
             }
 
+            XElement dimension = FirstDescendant(doc.Root, "dimension");
+            if (dimension != null)
+            {
+                int dr1, dc1, dr2, dc2;
+                if (AddressUtil.TryParseRange(Attr(dimension, "ref"), out dr1, out dc1, out dr2, out dc2))
+                {
+                    long area = (long)(dr2 - dr1 + 1) * (dc2 - dc1 + 1);
+                    if (area > MaxCellsPerSheet)
+                        sheet.Workbook.AddLoadWarning("La hoja «" + sheet.Name + "» declara " + area.ToString("N0") +
+                            " celdas; se cargarán solo las presentes.");
+                }
+            }
             List<XlsxCell> records = new List<XlsxCell>();
+            HashSet<long> seenCells = new HashSet<long>();
             int rowIndex = 0;
             foreach (XElement rowEl in Descendants(doc.Root, "row"))
             {
@@ -1282,6 +1295,13 @@ namespace MiniCell
                     if (!string.IsNullOrEmpty(r) && AddressUtil.TryParseCell(r, out rr, out cc, out ar, out ac))
                     {
                         rec.Row = rr; rec.Col = cc;
+                    }
+                    else if (!string.IsNullOrEmpty(r))
+                        sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "»: referencia de celda no válida «" + r + "».");
+                    if (!seenCells.Add(CellStore.Key(rec.Row, rec.Col)))
+                    {
+                        sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "»: celda duplicada " + AddressUtil.CellName(rec.Row, rec.Col) + ".");
+                        continue;
                     }
                     colIndex = rec.Col + 1;
                     string t = Attr(cEl, "t");
@@ -1478,7 +1498,7 @@ namespace MiniCell
                         sheet.SetTextLiteral(rec.Row, rec.Col, text);
                         if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "valor numérico no válido"))
                         {
-                            sheet.Workbook.AddLoadWarning("La celda " + AddressUtil.CellName(rec.Row, rec.Col) +
+                            sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "» celda " + AddressUtil.CellName(rec.Row, rec.Col) +
                                 " tiene un valor numérico no válido; se conservó como texto.");
                         }
                     }
@@ -1513,7 +1533,7 @@ namespace MiniCell
                 else if (!string.IsNullOrEmpty(text))
                 {
                     if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "tipo de celda desconocido"))
-                        sheet.Workbook.AddLoadWarning("La celda " + AddressUtil.CellName(rec.Row, rec.Col) +
+                        sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "» celda " + AddressUtil.CellName(rec.Row, rec.Col) +
                             " tiene un tipo de celda desconocido; se leyó como texto.");
                     // s, inlineStr, str y tipos desconocidos son texto literal:
                     // nunca se reinterpretan como fórmula, número o booleano.
@@ -1522,6 +1542,9 @@ namespace MiniCell
                 else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
             }
             int validStyle = (rec.StyleIndex > 0 && rec.StyleIndex < styles.Count) ? rec.StyleIndex : 0;
+            if (rec.StyleIndex > 0 && rec.StyleIndex >= styles.Count && sheet.Workbook != null)
+                sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "» celda " + AddressUtil.CellName(rec.Row, rec.Col) +
+                    " usa un estilo inexistente (" + rec.StyleIndex + ").");
             if (validStyle > 0)
             {
                 CellStyle st = styles[validStyle];
