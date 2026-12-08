@@ -15,10 +15,12 @@ namespace CalcRapido
         private readonly Label _state;
         private readonly CheckBox _relative;
         private readonly Func<int[]> _activeCell;
+        private readonly Action _beforeReplay;
 
-        public ActionDialog(ActionRecorder recorder, Workbook workbook, Func<string> path, Action changed, Func<int[]> activeCell)
+        public ActionDialog(ActionRecorder recorder, Workbook workbook, Func<string> path, Action changed, Func<int[]> activeCell, Action beforeReplay)
         {
             _activeCell = activeCell;
+            _beforeReplay = beforeReplay;
             _recorder = recorder;
             _workbook = workbook;
             _path = path;
@@ -113,6 +115,8 @@ namespace CalcRapido
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
+            Button guide = MakeButton("Guía", 204, 336, 90);
+            guide.Click += delegate { using (HelpDialog help = new HelpDialog(2)) help.ShowDialog(this); };
             Button close = MakeButton("Cerrar", 406, 336, 102);
             close.DialogResult = DialogResult.OK;
             Controls.Add(close);
@@ -165,6 +169,7 @@ namespace CalcRapido
                     _recorder.ReplayAnchorCol = anchor[1];
                 }
             }
+            if (_beforeReplay != null) _beforeReplay();
             string error;
             int applied = _recorder.Run(_workbook, out error);
             if (_changed != null) _changed();

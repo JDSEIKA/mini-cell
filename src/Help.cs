@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -13,7 +13,7 @@ namespace CalcRapido
         private readonly Label _count;
         private readonly List<string> _catalog;
 
-        public HelpDialog()
+        public HelpDialog(int startTab = 0)
         {
             Text = "Ayuda de Mini Excel";
             StartPosition = FormStartPosition.CenterParent;
@@ -67,6 +67,19 @@ namespace CalcRapido
             functions.Controls.Add(_functions);
             tabs.TabPages.Add(functions);
 
+            TabPage recorder = new TabPage("Grabador de acciones");
+            recorder.BackColor = Color.White;
+            TextBox guide = new TextBox();
+            guide.Multiline = true;
+            guide.ReadOnly = true;
+            guide.ScrollBars = ScrollBars.Vertical;
+            guide.Dock = DockStyle.Fill;
+            guide.BorderStyle = BorderStyle.None;
+            guide.Font = new Font("Consolas", 9.5f);
+            guide.Text = RecorderGuide();
+            recorder.Controls.Add(guide);
+            tabs.TabPages.Add(recorder);
+            if (startTab >= 0 && startTab < tabs.TabPages.Count) tabs.SelectedIndex = startTab;
             _catalog = Builtins.CatalogLines();
             Fill();
         }
@@ -99,6 +112,54 @@ namespace CalcRapido
             _count.Text = shown + " de " + _catalog.Count + " funciones - " + categories.Count + " categorias";
         }
 
+
+        private static string RecorderGuide()
+        {
+            string[] lines =
+            {
+                "GRABADOR DE ACCIONES",
+                "",
+                "Para qué sirve",
+                "  Automatiza tareas repetitivas sin escribir código: graba lo que haces",
+                "  una vez y lo reproduce en la misma zona o desplazado a otra celda.",
+                "",
+                "Dónde está",
+                "  Vista > Automatizar > Acciones...",
+                "",
+                "Cómo se usa",
+                "  1. Pulsa Grabar.",
+                "  2. Haz lo que quieras repetir: escribe valores, aplica formato,",
+                "     ordena, rellena, cambia anchos, filtra o combina celdas.",
+                "  3. Pulsa Detener.",
+                "  4. Elige la celda o zona donde quieras el resultado.",
+                "  5. Pulsa Ejecutar.",
+                "",
+                "Rangos relativos",
+                "  Marca \"Rangos relativos a la celda activa\" para que los pasos se",
+                "  apliquen desde la celda donde estés, no en la posición original.",
+                "  Ejemplo: graba un formato en B2 y ejecútalo en H20: se aplica a H20.",
+                "",
+                "Qué se graba",
+                "  - Valores y fórmulas.",
+                "  - Formato uniforme del rango (fuente, colores, bordes, número).",
+                "  - Ordenar y rellenar abajo/derecha.",
+                "  - Ancho de columna y alto de fila.",
+                "  - Filtros: referencia y filas ocultas.",
+                "  - Combinar y separar celdas.",
+                "",
+                "Límites y seguridad",
+                "  - Máximo 200 pasos y 50.000 celdas por paso.",
+                "  - No ejecuta código, macros, archivos, red ni procesos.",
+                "  - Al reproducir no se graba nada.",
+                "  - Se guarda junto al libro en <libro>.mxactions.xml.",
+                "",
+                "Consejos",
+                "  - Graba primero en una hoja de prueba.",
+                "  - Para repetir en varias zonas, usa rangos relativos.",
+                "  - Si algo sale mal, Deshacer (Ctrl+Z) revierte la reproducción completa."
+            };
+            return string.Join(Environment.NewLine, lines);
+        }
         private static string NormalizeCategory(string category)
         {
             if (string.IsNullOrEmpty(category)) return "Otras";

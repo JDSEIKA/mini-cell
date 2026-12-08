@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.187**
+> **Mini Excel Beta 0.0.188**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.188
+
+- **Grabador v3:** la reproducción se agrupa en **un solo paso de deshacer** (Ctrl+Z revierte toda la ejecución, no paso a paso).
+- **Guía del grabador en la Ayuda:** nueva pestaña *Grabador de acciones* con qué hace, cómo se usa, rangos relativos, qué se graba, límites y consejos. También hay un botón **Guía** dentro del diálogo de Acciones.
 ## Novedades de la Beta 0.0.187
 
 - **Grabador v2:** graba y reproduce también **filtros** (referencia y filas ocultas), **combinar/separar celdas** y permite **rangos relativos a la celda activa** (casilla en el diálogo). Un filtro grabado se reaplica con su `AutoFilterRef` y sus filas ocultas; una combinación se reproduce en el mismo rango o desplazada si se usan rangos relativos.
