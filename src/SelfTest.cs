@@ -3429,6 +3429,8 @@ namespace MiniCell
             s.SetInput(5, 3, "=ERROR.TYPE(1/0)");
             s.SetInput(6, 3, "=FORMULATEXT(D1)");
             s.SetInput(7, 3, "=HLOOKUP(\"a\";A1:C2;2;FALSO)");
+            s.SetInput(9, 3, "=ROW()");
+            s.SetInput(10, 3, "=COLUMN()");
             wb.Recalculate();
             Check("CHOOSE", "b", s.GetCell(0, 3).Value.ToDisplayString());
             Check("MODE.SNGL", "2", s.GetCell(1, 3).Value.ToDisplayString());
@@ -3438,6 +3440,8 @@ namespace MiniCell
             Check("ERROR.TYPE", "2", s.GetCell(5, 3).Value.ToDisplayString());
             Check("FORMULATEXT", "si", s.GetCell(6, 3).Value.ToDisplayString().Contains("CHOOSE") ? "si" : "no");
             Check("HLOOKUP", "b", s.GetCell(7, 3).Value.ToDisplayString());
+            Check("ROW()", "10", s.GetCell(9, 3).Value.ToDisplayString());
+            Check("COLUMN()", "4", s.GetCell(10, 3).Value.ToDisplayString());
         }
 
         private static void TestMoreFinancialDateText()

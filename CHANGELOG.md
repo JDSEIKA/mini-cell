@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.2.22
+
+- **Refactor:** `MainForm` pasa a clase parcial y el bloque MCP se mueve a `MainForm.Mcp.cs`.
+- **Refactor:** el dibujo de `SheetGrid` se mueve a `SheetGrid.Paint.cs`.
+- **Refactor:** `Builtins` pasa a clase parcial y `FnVLookup` se mueve a `Functions.Lookup.cs`.
+- Sin cambios de comportamiento; 1350 comprobaciones.
+
 ## 1.2.21
 
 - **MODE.SNGL** acepta varios argumentos, como Excel (antes solo un rango).
