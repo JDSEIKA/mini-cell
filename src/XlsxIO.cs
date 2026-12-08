@@ -3444,7 +3444,7 @@ namespace MiniCell
         private static XElement BuildCell(int col, int row, Cell cell, IStyleIndexer styles, bool date1904,
                                           SharedStringsWriter strings = null)
         {
-            if (cell == null) return null;
+            if (cell == null || cell.SpillOwner != 0) return null;
             int styleIndex = styles.IndexFor(cell);
             bool hasValue = cell.IsFormula || cell.Value.Kind != ValueKind.Empty;
             if (!hasValue && styleIndex == 0 && string.IsNullOrEmpty(cell.Hyperlink)) return null;
@@ -4595,7 +4595,7 @@ namespace MiniCell
         private static void WriteCell(XmlWriter writer, int col, int row, Cell cell, IStyleIndexer styles,
                                        SharedStringsWriter strings)
         {
-            if (cell == null) return;
+            if (cell == null || cell.SpillOwner != 0) return;
             int styleIndex = styles.IndexFor(cell);
             bool hasValue = cell.IsFormula || cell.Value.Kind != ValueKind.Empty;
             if (!hasValue && styleIndex == 0 && string.IsNullOrEmpty(cell.Hyperlink)) return;
@@ -5375,6 +5375,16 @@ namespace MiniCell
 
     internal static class FormulaExport
     {
+        private static readonly HashSet<string> Modern = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "FILTER","SORT","SORTBY","UNIQUE","SEQUENCE","RANDARRAY","XLOOKUP","XMATCH","LET","LAMBDA",
+            "IFS","SWITCH","TEXTJOIN","CONCAT","MAXIFS","MINIFS","IFNA","DAYS","NUMBERVALUE",
+            "UNICHAR","UNICODE","TEXTBEFORE","TEXTAFTER","TEXTSPLIT","VSTACK","HSTACK","TOCOL","TOROW",
+            "WRAPROWS","WRAPCOLS","TAKE","DROP","CHOOSEROWS","CHOOSECOLS","EXPAND","BYROW","BYCOL",
+            "MAP","REDUCE","SCAN","MAKEARRAY","ISOMITTED","ARRAYTOTEXT","VALUETOTEXT","PERCENTOF",
+            "TRIMRANGE","REGEXTEST","REGEXEXTRACT","REGEXREPLACE"
+        };
+
         public static string ToExcel(string formula)
         {
             if (string.IsNullOrEmpty(formula)) return "";
@@ -5395,7 +5405,9 @@ namespace MiniCell
                         if (isFunction)
                         {
                             string canonical = Builtins.Canonical(t.Text);
-                            sb.Append(canonical ?? t.Text);
+                            string name = canonical ?? t.Text;
+                            if (Modern.Contains(name)) sb.Append("_xlfn.");
+                            sb.Append(name);
                         }
                         else
                         {

@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3406,6 +3406,50 @@ namespace MiniCell
             wb.Recalculate();
             Check("suma columna completa", "8", s.GetCell(4, 2).Value.ToDisplayString());
             Check("suma fila completa", "11", s.GetCell(10, 2).Value.ToDisplayString());
+        }
+
+        /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
+        private static void TestFunctionFixes()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=AVEDEV(1;2)");
+            s.SetInput(1, 0, "=DEVSQ(1;2)");
+            s.SetInput(2, 0, "=GEOMEAN(1;4)");
+            s.SetInput(3, 0, "=HARMEAN(1;2)");
+            s.SetInput(4, 0, "=HEX2OCT(\"2\";2)");
+            s.SetInput(5, 0, "=OCT2HEX(\"2\";2)");
+            s.SetInput(6, 0, "=IMLOG10(\"2\")");
+            wb.Recalculate();
+            Check("AVEDEV escalares", "0,5", s.GetCell(0, 0).Value.ToDisplayString());
+            Check("DEVSQ escalares", "0,5", s.GetCell(1, 0).Value.ToDisplayString());
+            Check("GEOMEAN escalares", "2", s.GetCell(2, 0).Value.ToDisplayString());
+            Check("HARMEAN escalares", "1,3333333333", s.GetCell(3, 0).Value.ToDisplayString());
+            Check("HEX2OCT ancho", "02", s.GetCell(4, 0).Value.ToDisplayString());
+            Check("OCT2HEX ancho", "02", s.GetCell(5, 0).Value.ToDisplayString());
+            double log10;
+            Check("IMLOG10 precision", "si", double.TryParse(s.GetCell(6, 0).Value.ToDisplayString(), NumberStyles.Float, CultureInfo.InvariantCulture, out log10) && Math.Abs(log10 - Math.Log10(2)) < 1e-15 ? "si" : "no");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "filter-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                Workbook filter = Book();
+                Sheet fs = filter.Sheets[0];
+                fs.SetNumber(0, 0, 1); fs.SetNumber(1, 0, 2); fs.SetNumber(2, 0, 3);
+                fs.SetInput(0, 1, "=FILTER(A1:A3;A1:A3>1)");
+                filter.Recalculate();
+                XlsxIO.Save(filter, path);
+                bool prefixed = false;
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(path))
+                {
+                    System.IO.Compression.ZipArchiveEntry entry = zip.GetEntry("xl/worksheets/sheet1.xml");
+                    using (StreamReader reader = new StreamReader(entry.Open()))
+                        prefixed = reader.ReadToEnd().IndexOf("_xlfn.FILTER", StringComparison.Ordinal) >= 0;
+                }
+                Check("FILTER se guarda con _xlfn", "si", prefixed ? "si" : "no");
+                Workbook back = XlsxIO.Load(path);
+                Check("FILTER se vuelve a leer", "2", back.Sheets[0].GetCell(0, 1).Value.ToDisplayString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()

@@ -137,7 +137,7 @@ namespace MiniCell
         public static CellValue FnImConjugate(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Conjugate); }
         public static CellValue FnImExp(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Exp); }
         public static CellValue FnImLn(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Log); }
-        public static CellValue FnImLog10(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Log10); }
+        public static CellValue FnImLog10(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, delegate(Complex z) { return z.Imaginary == 0 && z.Real > 0 ? new Complex(Math.Log10(z.Real), 0) : Complex.Log10(z); }); }
         public static CellValue FnImLog2(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, delegate(Complex z) { return Complex.Log(z) / Math.Log(2); }); }
         public static CellValue FnImSqrt(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Sqrt); }
         public static CellValue FnImSin(FunctionNode n, EvalContext ctx) { return Unary(n, ctx, Complex.Sin); }

@@ -640,12 +640,15 @@ namespace MiniCell
         private FormulaNode ParseFunction()
         {
             Token name = Advance();
+            string functionName = name.Text;
+            if (functionName.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase)) functionName = functionName.Substring(6);
+            else if (functionName.StartsWith("_xlws.", StringComparison.OrdinalIgnoreCase)) functionName = functionName.Substring(6);
             Expect(TokenKind.LParen, "Falta el paréntesis de la función.");
             List<FormulaNode> args = new List<FormulaNode>();
             if (Cur.Kind == TokenKind.RParen)
             {
                 Advance();
-                return new FunctionNode(name.Text, args);
+                return new FunctionNode(functionName, args);
             }
             while (true)
             {
@@ -675,7 +678,7 @@ namespace MiniCell
                 }
                 throw new FormulaParseException("Falta una coma o un paréntesis en la función.", Cur.Pos);
             }
-            return new FunctionNode(name.Text, args);
+            return new FunctionNode(functionName, args);
         }
     }
 

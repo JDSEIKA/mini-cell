@@ -263,7 +263,17 @@ namespace MiniCell
             }
             if (text.Length == 10 && HexDigit(text[0]) >= 8) value -= 1099511627776L;
             if (value < -536870912L || value > 536870911L) return CellValue.FromError(Errors.Num);
-            return CellValue.FromText(Convert.ToString(value < 0 ? value & 0x3FFFFFFFL : value, 8));
+            string digits = Convert.ToString(value < 0 ? value & 0x3FFFFFFFL : value, 8);
+            double places;
+            if (n.Args.Count >= 2)
+            {
+                CellValue perr = CellValue.Empty;
+                if (!Builtins.GetNumber(n, 1, ctx, out places, out perr)) return perr;
+                int width = (int)Math.Truncate(places);
+                if (width < digits.Length || width > 10) return CellValue.FromError(Errors.Num);
+                digits = digits.PadLeft(width, '0');
+            }
+            return CellValue.FromText(digits);
         }
 
         public static CellValue FnOct2Hex(FunctionNode n, EvalContext ctx)
@@ -281,7 +291,17 @@ namespace MiniCell
             }
             if (text.Length == 10 && text[0] >= '4') value -= 1073741824L;
             if (value < -549755813888L || value > 549755813887L) return CellValue.FromError(Errors.Num);
-            return CellValue.FromText(Convert.ToString(value < 0 ? value & 0xFFFFFFFFFFL : value, 16).ToUpperInvariant());
+            string digits = Convert.ToString(value < 0 ? value & 0xFFFFFFFFFFL : value, 16).ToUpperInvariant();
+            double places;
+            if (n.Args.Count >= 2)
+            {
+                CellValue perr = CellValue.Empty;
+                if (!Builtins.GetNumber(n, 1, ctx, out places, out perr)) return perr;
+                int width = (int)Math.Truncate(places);
+                if (width < digits.Length || width > 10) return CellValue.FromError(Errors.Num);
+                digits = digits.PadLeft(width, '0');
+            }
+            return CellValue.FromText(digits);
         }
 
         private static int HexDigit(char ch)

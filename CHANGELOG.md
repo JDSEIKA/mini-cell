@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 1.0.5
+
+- `AVEDEV`, `DEVSQ`, `GEOMEAN` y `HARMEAN` aceptan números repetidos (`=GEOMEAN(1;4)`).
+- `HEX2OCT` y `OCT2HEX` aplican el ancho mínimo del segundo argumento (`=HEX2OCT("2";2)` → `02`).
+- Las funciones modernas se guardan con prefijo `_xlfn.` (FILTER, SORT, UNIQUE, XLOOKUP…), se leen de vuelta y no se escriben las celdas hijas del derrame: evita la advertencia de recuperación de Excel.
+- `IMLOG10` usa `Math.Log10` para reales positivos, con precisión completa.
+- Pruebas nuevas: 1218 comprobaciones.
+
 ## 1.0.4
 
 - **`.xls` dañado:** los desbordamientos internos se convierten en "archivo dañado" en español.

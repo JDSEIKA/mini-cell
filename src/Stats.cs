@@ -857,9 +857,9 @@ namespace MiniCell
 
         public static CellValue FnGeoMean(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty;
-            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            List<double> v = new List<double>(); for (int ai = 0; ai < n.Args.Count; ai++) { List<double> part = Collect(n, ai, ctx, ref err); if (part == null) return err; v.AddRange(part); }
             if (v.Count == 0) return CellValue.FromError(Errors.Num);
             double s = 0;
             for (int i = 0; i < v.Count; i++) { if (v[i] <= 0) return CellValue.FromError(Errors.Num); s += Math.Log(v[i]); }
@@ -868,9 +868,9 @@ namespace MiniCell
 
         public static CellValue FnHarMean(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty;
-            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            List<double> v = new List<double>(); for (int ai = 0; ai < n.Args.Count; ai++) { List<double> part = Collect(n, ai, ctx, ref err); if (part == null) return err; v.AddRange(part); }
             if (v.Count == 0) return CellValue.FromError(Errors.Num);
             double s = 0;
             for (int i = 0; i < v.Count; i++) { if (v[i] <= 0) return CellValue.FromError(Errors.Num); s += 1 / v[i]; }
@@ -879,9 +879,9 @@ namespace MiniCell
 
         public static CellValue FnAveDev(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty;
-            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            List<double> v = new List<double>(); for (int ai = 0; ai < n.Args.Count; ai++) { List<double> part = Collect(n, ai, ctx, ref err); if (part == null) return err; v.AddRange(part); }
             if (v.Count == 0) return CellValue.FromError(Errors.Num);
             double m = Mean(v), s = 0;
             for (int i = 0; i < v.Count; i++) s += Math.Abs(v[i] - m);
@@ -890,9 +890,9 @@ namespace MiniCell
 
         public static CellValue FnDevSq(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty;
-            List<double> v = Collect(n, 0, ctx, ref err); if (v == null) return err;
+            List<double> v = new List<double>(); for (int ai = 0; ai < n.Args.Count; ai++) { List<double> part = Collect(n, ai, ctx, ref err); if (part == null) return err; v.AddRange(part); }
             if (v.Count == 0) return CellValue.FromError(Errors.Num);
             double m = Mean(v), s = 0;
             for (int i = 0; i < v.Count; i++) { double d = v[i] - m; s += d * d; }
