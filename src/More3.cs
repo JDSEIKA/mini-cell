@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Matrix = CalcRapido.Builtins.Matrix;
+using Matrix = MiniCell.Builtins.Matrix;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Información de celda, regresión simple, bonos y funciones por filas/columnas.</summary>
     internal static class MoreFunctions

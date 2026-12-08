@@ -9,7 +9,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public static class XlsxIO
     {
@@ -468,7 +468,7 @@ namespace CalcRapido
             if (macros)
             {
                 wb.HasMacros = true;
-                wb.AddLoadWarning("El libro contiene macros (VBA). Mini Excel no las ejecuta ni las edita; se conservan en el .xlsm al guardar.");
+                wb.AddLoadWarning("El libro contiene macros (VBA). Mini Cell no las ejecuta ni las edita; se conservan en el .xlsm al guardar.");
             }
             if (externalLinks > 0)
                 wb.AddLoadWarning("El libro contiene vínculos externos. Se conservan, pero no se actualizan.");
@@ -4503,7 +4503,7 @@ namespace CalcRapido
                     new XAttribute("type", "list"),
                     new XAttribute("allowBlank", rule.AllowBlank ? "1" : "0"),
                     new XAttribute("showErrorMessage", "1"),
-                    new XAttribute("errorTitle", "Mini Excel"),
+                    new XAttribute("errorTitle", "Mini Cell"),
                     new XAttribute("error", rule.Message ?? "Valor no válido."),
                     new XAttribute("sqref", sqref),
                     new XElement(Ns + "formula1", formula));

@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Resultado de una comprobacion de la ultima version publicada.</summary>
     public sealed class UpdateCheckResult
@@ -34,7 +34,7 @@ namespace CalcRapido
             get
             {
                 return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "MiniExcel", "update.json");
+                    "MiniCell", "update.json");
             }
         }
     }
@@ -42,8 +42,8 @@ namespace CalcRapido
     /// <summary>Comprueba GitHub Releases sin descargar ni ejecutar nada.</summary>
     public static class UpdateService
     {
-        private const string ApiUrl = "https://api.github.com/repos/JDSEIKA/mini-excel/releases/latest";
-        private const string ApiFallback = "https://api.github.com/repos/JDSEIKA/mini-excel/releases?per_page=1";
+        private const string ApiUrl = "https://api.github.com/repos/JDSEIKA/mini-cell/releases/latest";
+        private const string ApiFallback = "https://api.github.com/repos/JDSEIKA/mini-cell/releases?per_page=1";
 
         public static string CurrentVersion
         {
@@ -84,7 +84,7 @@ namespace CalcRapido
                 Match published = Regex.Match(json, "\"published_at\"\\s*:\\s*\"([^\"]+)\"");
                 if (!tag.Success) { result.Error = "La respuesta de GitHub no contiene una versión."; return result; }
                 result.LatestVersion = Normalize(tag.Groups[1].Value);
-                result.ReleaseUrl = url.Success ? url.Groups[1].Value.Replace("\\/", "/") : "https://github.com/JDSEIKA/mini-excel/releases";
+                result.ReleaseUrl = url.Success ? url.Groups[1].Value.Replace("\\/", "/") : "https://github.com/JDSEIKA/mini-cell/releases";
                 if (published.Success) result.PublishedAt = published.Groups[1].Value;
                 result.IsNewer = IsNewer(result.LatestVersion, result.CurrentVersion);
                 return result;
@@ -159,7 +159,7 @@ namespace CalcRapido
         {
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
-            request.UserAgent = "MiniExcel/" + CurrentDisplayVersion;
+            request.UserAgent = "MiniCell/" + CurrentDisplayVersion;
             request.Accept = "application/vnd.github+json";
             request.Timeout = 10000;
             request.ReadWriteTimeout = 10000;
@@ -171,7 +171,7 @@ namespace CalcRapido
         private static string ReleaseUrlFrom(string json)
         {
             Match url = Regex.Match(json, "\"html_url\"\\s*:\\s*\"([^\"]+)\"");
-            return url.Success ? url.Groups[1].Value.Replace("\\/", "/") : "https://github.com/JDSEIKA/mini-excel/releases";
+            return url.Success ? url.Groups[1].Value.Replace("\\/", "/") : "https://github.com/JDSEIKA/mini-cell/releases";
         }
 
         private static string Escape(string text)
@@ -207,7 +207,7 @@ namespace CalcRapido
 
         public UpdateDialog(UpdateCheckResult initial)
         {
-            Text = "Actualizaciones de Mini Excel";
+            Text = "Actualizaciones de Mini Cell";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
@@ -217,7 +217,7 @@ namespace CalcRapido
             Font = new System.Drawing.Font("Segoe UI", 9f);
 
             Label title = new Label();
-            title.Text = "Mini Excel";
+            title.Text = "Mini Cell";
             title.Font = new System.Drawing.Font("Segoe UI", 14f, System.Drawing.FontStyle.Bold);
             title.SetBounds(16, 12, 440, 28);
             Controls.Add(title);

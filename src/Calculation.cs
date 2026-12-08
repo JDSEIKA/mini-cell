@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Índice de precedentes de las fórmulas. Las aristas se guardan por

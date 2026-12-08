@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Funciones matemáticas y de texto de la fase 1 del plan.</summary>
     internal static class MoreFunctions8

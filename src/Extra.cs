@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Matrix = CalcRapido.Builtins.Matrix;
+using Matrix = MiniCell.Builtins.Matrix;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Funciones que cerraban los huecos de oficina: matematicas, informacion, texto y direccion.</summary>
     internal static class ExtraFunctions

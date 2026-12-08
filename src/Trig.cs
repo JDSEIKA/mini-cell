@@ -1,6 +1,6 @@
-using System;
+﻿using System;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Trigonometria completa y funciones de hoja.</summary>
     internal static class TrigFunctions

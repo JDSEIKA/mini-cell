@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Diálogos de las herramientas de datos (duplicados, texto en
     /// columnas, ordenar por niveles y formato condicional).</summary>

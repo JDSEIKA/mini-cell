@@ -1,14 +1,14 @@
 # Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-12-07  
-Versión: Mini Excel 1.0.1  
-Artefacto: `dist/MiniExcel.exe`
+Versión: Mini Cell 1.0.2  
+Artefacto: `dist/MiniCell.exe`
 
 ## Estado de desarrollo
 
 | Indicador | Estado |
 |---|---|
-| Fase | 1.0.1 |
+| Fase | 1.0.2 |
 | Compilación | Correcta, sin errores ni warnings |
 | Pruebas automatizadas | 633 correctas, 0 fallidas |
 | Tamaño del proyecto | 79 archivos, ~4,5 MB |

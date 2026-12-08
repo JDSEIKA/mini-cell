@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace CalcRapido
+namespace MiniCell
 {
     internal static class Builtins
     {
@@ -4452,7 +4452,7 @@ namespace CalcRapido
                 seen.Add(Normalize(name));
                 string signature = name + "(...)";
                 string category = CategoryFor(canonical);
-                string description = "Función de Mini Excel. Al escribir = y el nombre aparecen los argumentos.";
+                string description = "Función de Mini Cell. Al escribir = y el nombre aparecen los argumentos.";
                 string helpSignature, helpDescription, helpCategory;
                 if (FunctionHelp.TryGet(canonical, out helpSignature, out helpDescription, out helpCategory) ||
                     FunctionHelp.TryGet(display, out helpSignature, out helpDescription, out helpCategory))
@@ -4608,7 +4608,7 @@ namespace CalcRapido
     }
 }
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Funciones financieras: valor del dinero, depreciacion y descuentos.</summary>
     internal static class FinancialFunctions

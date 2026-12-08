@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Exporta hojas a PDF vectorial con area de impresion, saltos, titulos y encabezados.</summary>
     internal static class PdfExport
@@ -46,7 +46,7 @@ namespace CalcRapido
         public static int Export(Workbook wb, IEnumerable<Sheet> sheets, string path, Options options)
         {
             PdfDoc doc = new PdfDoc();
-            doc.Title = "Mini Excel";
+            doc.Title = "Mini Cell";
             _skippedGraphics = 0;
             int pages = 0;
             foreach (Sheet sheet in sheets) pages += Render(doc, sheet, options, ref pages);

@@ -10,15 +10,15 @@ if (-not $Version) {
 }
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
-$out = Join-Path $root "dist\MiniExcel-Setup-$Version.exe"
+$out = Join-Path $root "dist\MiniCell-Setup-$Version.exe"
 $info = Join-Path $PSScriptRoot 'SetupVersion.cs'
 $infoText = @"
 using System.Reflection;
 [assembly: AssemblyVersion("$Version.0")]
 [assembly: AssemblyFileVersion("$Version.0")]
-[assembly: AssemblyProduct("Mini Excel")]
+[assembly: AssemblyProduct("Mini Cell")]
 [assembly: AssemblyCompany("JDSEIKA")]
-[assembly: AssemblyDescription("Instalador de Mini Excel")]
+[assembly: AssemblyDescription("Instalador de Mini Cell")]
 [assembly: AssemblyCopyright("Copyright 2026 JDSEIKA")]
 "@
 Set-Content -Path $info -Value $infoText -Encoding UTF8
@@ -26,9 +26,9 @@ try {
     $args = @('/nologo','/target:winexe','/platform:anycpu','/optimize+','/codepage:65001',
         ('/out:' + $out),
         '/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',
-        '/resource:dist\MiniExcel.exe,MiniExcelPayload.exe',
+        '/resource:dist\MiniCell.exe,MiniCellPayload.exe',
         '/resource:LICENSE,LICENSE.txt',
-        '/resource:src\app.config,MiniExcel.exe.config')
+        '/resource:src\app.config,MiniCell.exe.config')
     $icon = Join-Path $root 'assets\app.ico'
     if (Test-Path $icon) { $args += ('/win32icon:' + $icon) }
     $args += (Join-Path $PSScriptRoot 'Setup.cs')

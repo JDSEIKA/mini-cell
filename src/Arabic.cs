@@ -1,8 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Convierte texto árabe y hebreo a la forma que se dibuja: formas contextuales

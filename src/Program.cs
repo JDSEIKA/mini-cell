@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     internal static class Program
     {
@@ -51,7 +51,7 @@ namespace CalcRapido
             try
             {
                 string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "MiniExcel", "Logs");
+                    "MiniCell", "Logs");
                 Directory.CreateDirectory(logDir);
                 logPath = Path.Combine(logDir, "error.log");
                 FileInfo logInfo = new FileInfo(logPath);
@@ -69,7 +69,7 @@ namespace CalcRapido
             {
                 try
                 {
-                    logPath = Path.Combine(Path.GetTempPath(), "CalcRapido-error.log");
+                    logPath = Path.Combine(Path.GetTempPath(), "MiniCell-error.log");
                     File.AppendAllText(logPath,
                         DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + Environment.NewLine);
                 }
@@ -78,7 +78,7 @@ namespace CalcRapido
             string detail = ex.Message;
             if (logPath != null) detail += "\n\nDetalle en:\n" + logPath;
             MessageBox.Show("Ocurrió un error inesperado:\n\n" + detail,
-                "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

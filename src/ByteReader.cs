@@ -1,4 +1,4 @@
-namespace CalcRapido
+﻿namespace MiniCell
 {
     /// <summary>
     /// Lectura de enteros little-endian compartida por los lectores binarios

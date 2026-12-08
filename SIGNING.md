@@ -25,7 +25,7 @@ Certificados válidos para distribución pública:
 Cada release publica `SHA256SUMS.txt` con el hash del ejecutable, el instalador y el zip:
 
 ```powershell
-Get-FileHash .\MiniExcel-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\MiniCell-Setup-1.0.0.exe -Algorithm SHA256
 ```
 
 Compara el resultado con el archivo publicado antes de ejecutar el instalador.

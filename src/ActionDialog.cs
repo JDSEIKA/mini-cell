@@ -2,7 +2,7 @@
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Grabador de acciones: lista de pasos, sin lenguaje ni código.</summary>
     public sealed class ActionDialog : Form

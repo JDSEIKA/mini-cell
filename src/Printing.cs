@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public enum PrintScope
     {
@@ -77,7 +77,7 @@ namespace CalcRapido
             _options = options;
             _activeSheet = activeSheet;
             _selTop = selTop; _selLeft = selLeft; _selBottom = selBottom; _selRight = selRight;
-            DocumentName = "Mini Excel";
+            DocumentName = "Mini Cell";
             DefaultPageSettings.Landscape = options.Landscape;
             DefaultPageSettings.PaperSize = PaperSizeFor(options.Paper);
             int mm = MmToHundredths(options.MarginMm);
@@ -1038,7 +1038,7 @@ namespace CalcRapido
         public PrintPreviewForm(WorkbookPrintDocument document)
         {
             _document = document;
-            Text = "Vista previa de impresión - Mini Excel";
+            Text = "Vista previa de impresión - Mini Cell";
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1000, 760);
             MinimumSize = new Size(720, 520);
@@ -1128,7 +1128,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 MessageBox.Show(this, "No se pudo preparar la vista previa:\n\n" + ex.Message,
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Close();
             }
             finally { Cursor = Cursors.Default; }
@@ -1170,7 +1170,7 @@ namespace CalcRapido
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message, "Mini Excel",
+                MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _document.PrintController = previous; }

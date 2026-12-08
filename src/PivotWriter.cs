@@ -7,7 +7,7 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Escribe tablas dinamicas nuevas como partes OOXML.</summary>
     internal static class PivotWriter

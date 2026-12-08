@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public static class Limits
     {

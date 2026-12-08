@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Importación y exportación ODS básica. Conserva hojas, valores, fórmulas

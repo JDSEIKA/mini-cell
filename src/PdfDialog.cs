@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Opciones y vista previa de la exportación a PDF.</summary>
     public sealed class ExportPdfDialog : Form

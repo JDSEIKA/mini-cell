@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public sealed class BeforeChangeEventArgs : EventArgs
     {
@@ -1415,7 +1415,7 @@ namespace CalcRapido
             if (ReadOnly)
             {
                 MessageBox.Show(this, "La hoja está protegida. Quita la protección en Excel para editarla.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             EnsureVisible(_activeRow, _activeCol);
@@ -1579,7 +1579,7 @@ namespace CalcRapido
             string text = _editor.Text;
             if (text.Length > 32767)
             {
-                MessageBox.Show(this, "El contenido de una celda no puede superar los 32.767 caracteres.", "Mini Excel",
+                MessageBox.Show(this, "El contenido de una celda no puede superar los 32.767 caracteres.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 if (_editor != null) _editor.Focus();
                 return false;
@@ -1589,7 +1589,7 @@ namespace CalcRapido
                 string error = FormulaValidator(text);
                 if (!string.IsNullOrEmpty(error))
                 {
-                    MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Excel",
+                    MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     if (_editor != null) _editor.Focus();
                     return false;
@@ -1604,7 +1604,7 @@ namespace CalcRapido
                     if (string.Equals(item, text, StringComparison.CurrentCultureIgnoreCase)) { found = true; break; }
                 if ((!blank || !rule.AllowBlank) && !found)
                 {
-                    MessageBox.Show(this, rule.Message, "Mini Excel",
+                    MessageBox.Show(this, rule.Message, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     if (_editor != null) _editor.Focus();
                     return false;
@@ -1624,7 +1624,7 @@ namespace CalcRapido
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo guardar la celda:\n" + ex.Message, "Mini Excel",
+                MessageBox.Show(this, "No se pudo guardar la celda:\n" + ex.Message, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -1739,7 +1739,7 @@ namespace CalcRapido
         {
             if (!ReadOnly) return true;
             MessageBox.Show(this, "La hoja está protegida. Quita la protección para editarla.",
-                "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
         }
 
@@ -1795,7 +1795,7 @@ namespace CalcRapido
             long area = (long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1);
             if (area > 200000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para aplicar formato.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para aplicar formato.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1821,7 +1821,7 @@ namespace CalcRapido
             if (Sheet == null) return;
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para quitar formato.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para quitar formato.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1839,7 +1839,7 @@ namespace CalcRapido
             if (_selBottom <= _selTop && _selRight <= _selLeft) return;
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para combinar.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para combinar.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1919,8 +1919,8 @@ namespace CalcRapido
                     (uri.Scheme != "http" && uri.Scheme != "https" && uri.Scheme != "mailto"))
                 {
                     MessageBox.Show(this,
-                        "Por seguridad, Mini Excel solo abre vínculos http, https y mailto.",
-                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "Por seguridad, Mini Cell solo abre vínculos http, https y mailto.",
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri.AbsoluteUri)
@@ -1930,7 +1930,7 @@ namespace CalcRapido
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir el vínculo:\n" + ex.Message, "Mini Excel",
+                MessageBox.Show(this, "No se pudo abrir el vínculo:\n" + ex.Message, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
@@ -1944,7 +1944,7 @@ namespace CalcRapido
             int cols = _selRight - _selLeft + 1;
             if ((long)rows * cols > 2000000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para copiarla.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para copiarla.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2011,7 +2011,7 @@ namespace CalcRapido
             foreach (List<string> row in rows) if (row.Count > maxCols) maxCols = row.Count;
             if (rows.Count * maxCols > 500000)
             {
-                MessageBox.Show(this, "El portapapeles contiene demasiadas celdas.", "Mini Excel",
+                MessageBox.Show(this, "El portapapeles contiene demasiadas celdas.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2104,7 +2104,7 @@ namespace CalcRapido
             ClipboardBlock block = _clipboard;
             if (block == null)
             {
-                MessageBox.Show(this, "Primero copia un rango.", "Mini Excel",
+                MessageBox.Show(this, "Primero copia un rango.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2115,7 +2115,7 @@ namespace CalcRapido
             if (!string.IsNullOrEmpty(external) && block.Text != null && external != block.Text)
             {
                 MessageBox.Show(this, "El portapapeles cambió desde la última copia. Vuelve a copiar el rango.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             OnBeforeChange();
@@ -2172,7 +2172,7 @@ namespace CalcRapido
             }
             if (_activeRow + block.Rows > Limits.MaxRows || _activeCol + block.Cols > Limits.MaxCols)
             {
-                MessageBox.Show(this, "El bloque pegado no cabe en la hoja desde esta celda.", "Mini Excel",
+                MessageBox.Show(this, "El bloque pegado no cabe en la hoja desde esta celda.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2286,7 +2286,7 @@ namespace CalcRapido
             }
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para rellenar.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para rellenar.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2309,7 +2309,7 @@ namespace CalcRapido
             }
             if ((long)(_selBottom - _selTop + 1) * (_selRight - _selLeft + 1) > 200000)
             {
-                MessageBox.Show(this, "La selección es demasiado grande para rellenar.", "Mini Excel",
+                MessageBox.Show(this, "La selección es demasiado grande para rellenar.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2483,7 +2483,7 @@ namespace CalcRapido
             if (bottom - top < 1) return;
             if (bottom - top > 10000)
             {
-                MessageBox.Show(this, "El rango es demasiado grande para ordenar.", "Mini Excel",
+                MessageBox.Show(this, "El rango es demasiado grande para ordenar.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -2596,7 +2596,7 @@ namespace CalcRapido
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxRow + count >= Limits.MaxRows - 1)
             {
-                MessageBox.Show(this, "No hay espacio para insertar más filas.", "Mini Excel");
+                MessageBox.Show(this, "No hay espacio para insertar más filas.", "Mini Cell");
                 return;
             }
             OnBeforeChangeStructure();
@@ -2628,7 +2628,7 @@ namespace CalcRapido
             if (Sheet == null || count < 1) return;
             if (Sheet.UsedMaxCol + count >= Limits.MaxCols - 1)
             {
-                MessageBox.Show(this, "No hay espacio para insertar más columnas.", "Mini Excel");
+                MessageBox.Show(this, "No hay espacio para insertar más columnas.", "Mini Cell");
                 return;
             }
             OnBeforeChangeStructure();
@@ -3326,7 +3326,7 @@ namespace CalcRapido
             long targetCols = Math.Max(_selRight, _fillTargetCol) - _selLeft + 1;
             if (targetRows * targetCols > 200000)
             {
-                MessageBox.Show(this, "El área de relleno es demasiado grande.", "Mini Excel",
+                MessageBox.Show(this, "El área de relleno es demasiado grande.", "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }

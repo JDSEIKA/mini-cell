@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Estima las celdas de un libro en segundo plano, sin bloquear la interfaz.</summary>
     internal sealed class SizeCheckDialog : Form
@@ -20,7 +20,7 @@ namespace CalcRapido
         public SizeCheckDialog(string path)
         {
             _path = path;
-            Text = "Mini Excel";
+            Text = "Mini Cell";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;

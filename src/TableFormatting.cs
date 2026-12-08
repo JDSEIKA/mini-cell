@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Drawing;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Estilo visual de tabla leído de styles.xml. Es una capa de

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.0.2
+
+- **Renombrado a Mini Cell** en la aplicación, el ejecutable, el instalador, la documentación y el repositorio (`mini-cell`).
+- **Auditoría de las 457 funciones** con comparación automática contra LibreOffice: 312 coinciden, 106 con error en ambos, 28 no existen en LibreOffice y 1 diferencia de formato. Informe en `FUNCIONES-AUDITORIA.md`.
+- Arnés independiente `tests/FunctionMatrix.cs` para repetir la comparación.
+
+
 ## 1.0.1
 
 - Instalador completo para todos los usuarios (Program Files, administrador), con licencia, privacidad, README y DPI.

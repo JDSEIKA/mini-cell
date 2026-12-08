@@ -1,6 +1,6 @@
-# Mini Excel
+# Mini Cell
 
-> **Mini Excel 1.0.1**
+> **Mini Cell 1.0.2**
 
 > Ruta a la 1.0, auditoría y pendientes: [PENDIENTES-1.0.md](PENDIENTES-1.0.md).
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
@@ -16,7 +16,7 @@
 - Pruebas nuevas de filtro, combinación y desplazamiento relativo.
 ## Novedades de la Beta 0.0.186
 
-- **PDF/A-3b validado:** veraPDF 1.30.4 sobre un PDF generado por Mini Excel da **146 reglas correctas y 0 fallidas**. El cambio clave fue conservar los GID originales en el subconjunto de fuente y usar `/CIDToGIDMap /Identity`, además de incrustar todo el texto, el intent de salida sRGB y el `/ID` del trailer.
+- **PDF/A-3b validado:** veraPDF 1.30.4 sobre un PDF generado por Mini Cell da **146 reglas correctas y 0 fallidas**. El cambio clave fue conservar los GID originales en el subconjunto de fuente y usar `/CIDToGIDMap /Identity`, además de incrustar todo el texto, el intent de salida sRGB y el `/ID` del trailer.
 ## Novedades de la Beta 0.0.185
 
 - **PDF:** todo el texto usa fuentes incrustadas (subset por glifo), no solo el Unicode; se corrigió el recuento de objetos del intent de salida ICC y se añadió `/ID` al trailer.
@@ -32,7 +32,7 @@
 - **Recuperación:** el temporal de restauración se crea ya cifrado con EFS; si el cifrado no está disponible, la recuperación falla de forma segura en vez de dejar un `.xlsx` en claro. El snapshot tampoco se guarda si su temporal quedó sin cifrar.
 ## Novedades de la Beta 0.0.182
 
-- **Instalador por usuario sin administrador:** ya no usa la carpeta temporal ni SetupLdr. Escribe directamente en `%LOCALAPPDATA%\Programs\MiniExcel`, crea accesos directos y registro de desinstalación HKCU. Se puede ejecutar desde cualquier carpeta normal.
+- **Instalador por usuario sin administrador:** ya no usa la carpeta temporal ni SetupLdr. Escribe directamente en `%LOCALAPPDATA%\Programs\MiniCell`, crea accesos directos y registro de desinstalación HKCU. Se puede ejecutar desde cualquier carpeta normal.
 - **Textos corregidos:** la interfaz mostraba `FÃ³rmulas`, `cÃ¡lculo` y similares por doble codificación en los fuentes; se repararon todos los literales y el título de Acerca de.
 - **Compilación robusta:** `build.ps1` fija el directorio raíz, así las pruebas de validación encuentran su corpus aunque se invoque desde otra carpeta.
 ## Novedades de la Beta 0.0.181
@@ -53,9 +53,9 @@
 
 ### Comparativa de funciones frente a Excel
 
-Conteos por nombre, aproximados en Excel y medidos en Mini Excel. La cobertura de nombres no equivale a comportamiento idéntico.
+Conteos por nombre, aproximados en Excel y medidos en Mini Cell. La cobertura de nombres no equivale a comportamiento idéntico.
 
-| Categoría | Excel (aprox.) | Mini Excel | Cobertura |
+| Categoría | Excel (aprox.) | Mini Cell | Cobertura |
 |---|---:|---:|---:|
 | Matemáticas y trigonometría | 80 | 80 | 100 % |
 | Estadística | 110 | 108 | 98 % |
@@ -294,7 +294,7 @@ Conteos por nombre, aproximados en Excel y medidos en Mini Excel. La cobertura d
 
 ## Novedades de la Beta 0.0.139
 
-- **Libros con macros (`.xlsm`):** se abren y se guardan conservando el proyecto VBA y su firma. Mini Excel **no ejecuta ni edita** las macros; avisa al abrir y, al guardar como, obliga a usar `.xlsm` para no perderlas. Un guardado que las perdería se rechaza con un mensaje en vez de hacerlo en silencio.
+- **Libros con macros (`.xlsm`):** se abren y se guardan conservando el proyecto VBA y su firma. Mini Cell **no ejecuta ni edita** las macros; avisa al abrir y, al guardar como, obliga a usar `.xlsm` para no perderlas. Un guardado que las perdería se rechaza con un mensaje en vez de hacerlo en silencio.
 ## Novedades de la Beta 0.0.138
 
 - **Estilos compartidos también entre hojas:** al cargar un libro, el mismo índice de estilo usa una sola instancia en todas las hojas, no una por hoja. Ahorra memoria en libros con muchas pestañas.
@@ -395,7 +395,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
   `PERCENTILE.INC`, `QUARTILE.INC`, `CEILING.MATH`/`FLOOR.MATH`, `AGGREGATE`,
   `TEXTBEFORE` y `TEXTAFTER`.
 
-![Mini Excel con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
+![Mini Cell con la hoja de cuentas de ejemplo](capturas/cuentas-sample4.png)
 
 ## Novedades de la Beta 0.0.52
 
@@ -668,7 +668,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 
 ## Inicio rápido
 
-1. Ejecuta `MiniExcel.exe` (en este repositorio, `dist\MiniExcel.exe`). No requiere instalación.
+1. Ejecuta `MiniCell.exe` (en este repositorio, `dist\MiniCell.exe`). No requiere instalación.
 2. Escribe en la celda activa y pulsa `Enter`, o utiliza la barra de fórmulas.
 3. Prueba `=SUMA(A1:A10)`, `=PROMEDIO(B2:B8)`, `=SI(A1>0;"Sí";"No")`.
 4. Abre `Ejemplo.xlsx`, que acompaña al ejecutable, para ver formato, moneda, fechas, una tabla,
@@ -677,7 +677,7 @@ suites, sin arrastrar una instalación de varios cientos de MB.
 También puedes abrir un archivo desde la línea de comandos:
 
 ```bat
-MiniExcel.exe "C:\ruta\libro.xlsx"
+MiniCell.exe "C:\ruta\libro.xlsx"
 ```
 
 ## Rendimiento con libros grandes
@@ -711,7 +711,7 @@ tamaño y el hash anunciado en el release.
 
 ## Compatibilidad XLSX (Nivel 2)
 
-Mini Excel no vuelve a generar el libro desde cero cuando guarda un `.xlsx` abierto: **copia el
+Mini Cell no vuelve a generar el libro desde cero cuando guarda un `.xlsx` abierto: **copia el
 paquete original y parchea solo las partes que han cambiado** (hoja, libro, estilos, relaciones y
 tipos de contenido). Así conserva lo que la aplicación no edita.
 
@@ -746,7 +746,7 @@ añade una hoja, guarda, vuelve a abrir y comprueba que todo sigue ahí.
 
 ## Compatibilidad con Excel 97-2003 (`.xls`)
 
-Mini Excel incluye un lector propio de **BIFF8**, el formato binario de Excel 97-2003. No usa
+Mini Cell incluye un lector propio de **BIFF8**, el formato binario de Excel 97-2003. No usa
 Excel, LibreOffice ni bibliotecas externas.
 
 - Lee libros OLE2 con flujo `Workbook`, varias hojas y cadenas compartidas.
@@ -754,7 +754,7 @@ Excel, LibreOffice ni bibliotecas externas.
   formatos de número, combinaciones, anchos, altos, filas/columnas ocultas y paneles.
 - Traduce fórmulas comunes (`SUMA`, `SI`, referencias, operadores, rangos y referencias 3D),
   nombres definidos y fórmulas compartidas simples al motor interno.
-- Los `.xls` se abren en modo compatible; al guardar, Mini Excel pide **Guardar como `.xlsx`**,
+- Los `.xls` se abren en modo compatible; al guardar, Mini Cell pide **Guardar como `.xlsx`**,
   porque la escritura BIFF8 todavía no está implementada.
 - Se leen hipervínculos URL, archivos locales, rutas UNC y enlaces internos del libro.
 - No se leen macros/VBA, imágenes, gráficos, comentarios ni formatos condicionales de `.xls`;
@@ -904,14 +904,14 @@ de filas vacías: internamente se limita el cálculo a la zona usada.
 
 - Al guardar un `.xlsx` abierto se usa el archivo original como base y se parchean las partes
   necesarias.
-- Si el archivo original cambió fuera de Mini Excel entre abrir y guardar (tamaño o fecha de
+- Si el archivo original cambió fuera de Mini Cell entre abrir y guardar (tamaño o fecha de
   modificación distintos), se regenera el paquete y las partes avanzadas pueden perderse.
 - En `.xlsx` se convierten los nombres de función y los separadores al formato inglés de Excel.
 - Al abrir `.xlsx` se convierten las fórmulas a la sintaxis interna y se recalculan.
 
 ## Límites y diferencias con Excel
 
-Mini Excel es deliberadamente pequeño. Lo que **no** hace todavía:
+Mini Cell es deliberadamente pequeño. Lo que **no** hace todavía:
 
 - Editar tablas, formato condicional o comentarios desde la interfaz; se conservan al guardar.
 - Macros/VBA, complementos, colaboración, nubes o actualización de vínculos externos.
@@ -925,7 +925,7 @@ columnas ocultas, hipervínculos, tablas y fórmulas. El formato condicional, la
 los comentarios y los nombres definidos pueden quedar desplazados respecto a los datos.
 
 Las fórmulas que el motor no entiende se conservan en el archivo y Excel las recalcula; en
-Mini Excel pueden mostrarse como error de sintaxis o de nombre. Las fórmulas de tabla estructurada
+Mini Cell pueden mostrarse como error de sintaxis o de nombre. Las fórmulas de tabla estructurada
 se traducen para el cálculo interno y se guardan con su texto original.
 
 El evaluador limita las cadenas de dependencia a **512 niveles** y comprueba el espacio de pila
@@ -984,7 +984,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 El script:
 
-1. Compila `dist\MiniExcel.exe` con icono y manifiesto DPI.
+1. Compila `dist\MiniCell.exe` con icono y manifiesto DPI.
 2. Compila y ejecuta las pruebas del motor (fórmulas, formatos, `.crb`, `.xlsx`, `.csv`).
 3. Compila y ejecuta las pruebas de regresión de seguridad, fórmulas, `.xls`, `.crb` y
    guardado no destructivo.

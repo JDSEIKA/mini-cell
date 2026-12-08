@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     // Detección de límites de compatibilidad al abrir un libro. No bloquea la
     // carga: solo recoge funciones desconocidas para que la interfaz avise.

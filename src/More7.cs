@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using Matrix = CalcRapido.Builtins.Matrix;
+using Matrix = MiniCell.Builtins.Matrix;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Matrices, bit a bit, números romanos y utilidades varias.</summary>
     internal static class MoreFunctions7

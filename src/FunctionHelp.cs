@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Descripciones redactadas de las funciones, para el cuadro Insertar función.</summary>
     internal static class FunctionHelp

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace CalcRapido
+namespace MiniCell
 {
     internal enum DbOp { Sum, Average, Count, CountA, Get, Max, Min, Product, StDev, Var }
 

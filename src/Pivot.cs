@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Elige los campos de una tabla dinamica a partir de la fila de encabezados.</summary>
     public sealed class PivotDialog : Form

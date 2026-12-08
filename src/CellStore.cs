@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Entrada de una celda con sus coordenadas, sin empaquetar la clave.</summary>
     public struct CellEntry

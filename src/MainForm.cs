@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public sealed class MainForm : Form
     {
@@ -64,7 +64,7 @@ namespace CalcRapido
 
         public MainForm(string initialPath)
         {
-            Text = "Libro1 - Mini Excel";
+            Text = "Libro1 - Mini Cell";
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1280, 800);
             MinimumSize = new Size(940, 560);
@@ -85,7 +85,7 @@ namespace CalcRapido
             if (!string.IsNullOrEmpty(initialPath))
             {
                 if (File.Exists(initialPath)) OpenPath(initialPath);
-                else MessageBox.Show(this, "No se encontró el archivo:\n" + initialPath, "Mini Excel",
+                else MessageBox.Show(this, "No se encontró el archivo:\n" + initialPath, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             StartRecoveryTimer();
@@ -404,7 +404,7 @@ namespace CalcRapido
                 return new string[]
                 {
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                        "MiniExcel", "recent.txt")
+                        "MiniCell", "recent.txt")
                 };
             }
         }
@@ -464,7 +464,7 @@ namespace CalcRapido
             if (string.IsNullOrEmpty(path)) return;
             if (!File.Exists(path))
             {
-                MessageBox.Show(this, "El archivo ya no existe:\n\n" + path, "Mini Excel",
+                MessageBox.Show(this, "El archivo ya no existe:\n\n" + path, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 for (int i = _recentFiles.Count - 1; i >= 0; i--)
                     if (string.Equals(_recentFiles[i], path, StringComparison.OrdinalIgnoreCase))
@@ -570,7 +570,7 @@ namespace CalcRapido
             string where = string.IsNullOrEmpty(info.OriginalPath)
                 ? info.DisplayName : info.OriginalPath;
             DialogResult answer = MessageBox.Show(this,
-                "Mini Excel encontró cambios sin guardar de una sesión anterior.\n\n" +
+                "Mini Cell encontró cambios sin guardar de una sesión anterior.\n\n" +
                 where + "\nGuardado: " + info.SavedAt.ToString("g", CultureInfo.CurrentCulture) +
                 "\n\n¿Deseas recuperar el documento?",
                 "Recuperar documento", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -594,7 +594,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 MessageBox.Show(this, "No se pudo recuperar el documento:\n\n" + ex.Message,
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 ClearRecovery(info);
             }
         }
@@ -664,7 +664,7 @@ namespace CalcRapido
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir el archivo:\n\n" + ex.Message, "Mini Excel",
+                MessageBox.Show(this, "No se pudo abrir el archivo:\n\n" + ex.Message, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -673,7 +673,7 @@ namespace CalcRapido
         {
             if (wb == null || IsDisposed) return;
             StringBuilder message = new StringBuilder();
-            message.AppendLine("Mini Excel abrió este documento en modo de compatibilidad limitada.");
+            message.AppendLine("Mini Cell abrió este documento en modo de compatibilidad limitada.");
             message.AppendLine();
             message.AppendLine("Esta versión es una hoja de cálculo básica y ultraligera. " +
                 "Puede abrir, editar y guardar datos, fórmulas básicas y parte del formato, " +
@@ -735,7 +735,7 @@ namespace CalcRapido
             catch (Exception ex)
             {
                 _dirty = true;
-                MessageBox.Show(this, "No se pudo guardar el archivo:\n\n" + ex.Message, "Mini Excel",
+                MessageBox.Show(this, "No se pudo guardar el archivo:\n\n" + ex.Message, "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -760,8 +760,8 @@ namespace CalcRapido
                 dlg.Title = "Guardar como";
                 bool macros = _workbook != null && _workbook.HasMacros;
                 dlg.Filter = macros
-                    ? "Libro con macros (*.xlsm)|*.xlsm|Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv"
-                    : "Libro de Excel (*.xlsx)|*.xlsx|Libro con macros (*.xlsm)|*.xlsm|Libro de Mini Excel (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv";
+                    ? "Libro con macros (*.xlsm)|*.xlsm|Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Cell (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv"
+                    : "Libro de Excel (*.xlsx)|*.xlsx|Libro con macros (*.xlsm)|*.xlsm|Libro de Mini Cell (*.crb)|*.crb|Libro OpenDocument (*.ods)|*.ods|Archivo CSV (*.csv)|*.csv";
                 dlg.DefaultExt = macros ? "xlsm" : "xlsx";
                 dlg.AddExtension = true;
                 dlg.FileName = macros ? Path.GetFileNameWithoutExtension(_displayName) + ".xlsm" : _displayName;
@@ -770,14 +770,14 @@ namespace CalcRapido
                 if (macros && !string.Equals(Path.GetExtension(dlg.FileName), ".xlsm", StringComparison.OrdinalIgnoreCase))
                 {
                     MessageBox.Show(this, "Este libro contiene macros: solo se conservan si lo guarda como .xlsm.",
-                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return false;
                 }
                 if (string.Equals(Path.GetExtension(dlg.FileName), ".xls", StringComparison.OrdinalIgnoreCase))
                 {
                     MessageBox.Show(this,
-                        "Mini Excel no escribe .xls. Elija un nombre .xlsx.",
-                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "Mini Cell no escribe .xls. Elija un nombre .xlsx.",
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return false;
                 }
                 if (string.Equals(Path.GetExtension(dlg.FileName), ".ods", StringComparison.OrdinalIgnoreCase) &&
@@ -786,7 +786,7 @@ namespace CalcRapido
                     DialogResult answer = MessageBox.Show(this,
                         "El formato ODS no conserva estilos completos, imágenes, gráficos, formas, " +
                         "tablas dinámicas ni validaciones. ¿Guardar de todos modos?",
-                        "Mini Excel", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        "Mini Cell", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if (answer != DialogResult.Yes) return false;
                 }
                 string oldPath = _filePath;
@@ -826,7 +826,7 @@ namespace CalcRapido
                 catch (Exception ex)
                 {
                     MessageBox.Show(this, "No se pudo guardar la copia strict:\n\n" + ex.Message,
-                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
             }
@@ -856,7 +856,7 @@ namespace CalcRapido
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudo exportar:\n\n" + ex.Message, "Mini Excel",
+                    MessageBox.Show(this, "No se pudo exportar:\n\n" + ex.Message, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return false;
                 }
@@ -1057,7 +1057,7 @@ namespace CalcRapido
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (dlg.Items.Length == 0 && string.IsNullOrEmpty(dlg.SourceRange))
                 {
-                    MessageBox.Show(this, "Escriba valores o un rango de origen.", "Mini Excel",
+                    MessageBox.Show(this, "Escriba valores o un rango de origen.", "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -1076,7 +1076,7 @@ namespace CalcRapido
             Sheet sheet = _workbook == null ? null : _workbook.ActiveSheet;
             if (sheet == null || !sheet.IsProtected) return true;
             MessageBox.Show(this, "La hoja está protegida. Quita la protección para cambiarla.",
-                "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
         }
 
@@ -1110,7 +1110,7 @@ namespace CalcRapido
             if (bottom <= top)
             {
                 MessageBox.Show(this, "Selecciona al menos dos filas para ordenarlas.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             string[] names = new string[right - left + 1];
@@ -1120,7 +1120,7 @@ namespace CalcRapido
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (dlg.Columns == null || dlg.Columns.Length == 0)
                 {
-                    MessageBox.Show(this, "Elige al menos un nivel.", "Mini Excel",
+                    MessageBox.Show(this, "Elige al menos un nivel.", "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -1143,7 +1143,7 @@ namespace CalcRapido
             if (bottom <= top)
             {
                 MessageBox.Show(this, "Selecciona el rango con encabezado para quitar duplicados.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             string[] names = new string[right - left + 1];
@@ -1171,7 +1171,7 @@ namespace CalcRapido
             if (left != right)
             {
                 MessageBox.Show(this, "Selecciona una sola columna para dividir el texto.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             using (TextToColumnsDialog dlg = new TextToColumnsDialog())
@@ -1183,7 +1183,7 @@ namespace CalcRapido
                 {
                     DialogResult sure = MessageBox.Show(this,
                         "Se van a sobrescribir " + overwritten + " celdas con contenido. ¿Continuar?",
-                        "Mini Excel", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                        "Mini Cell", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                     if (sure != DialogResult.Yes) return;
                 }
                 int changed = DataTools.TextToColumns(sheet, top, left, bottom, right, dlg.Separator, _undo);
@@ -1205,7 +1205,7 @@ namespace CalcRapido
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (string.IsNullOrEmpty(dlg.Value))
                 {
-                    MessageBox.Show(this, "Escribe el valor de la regla.", "Mini Excel",
+                    MessageBox.Show(this, "Escribe el valor de la regla.", "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -1235,7 +1235,7 @@ namespace CalcRapido
                     if (image == null)
                     {
                         MessageBox.Show(this, "El archivo no es una imagen válida o es demasiado grande " +
-                            "(máximo 40 megapíxeles y 12.000 px por lado).", "Mini Excel",
+                            "(máximo 40 megapíxeles y 12.000 px por lado).", "Mini Cell",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                         return;
                     }
@@ -1247,7 +1247,7 @@ namespace CalcRapido
                 catch (Exception ex)
                 {
                     MessageBox.Show(this, "No se pudo insertar la imagen:\n" + ex.Message,
-                        "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -1268,7 +1268,7 @@ namespace CalcRapido
             else
             {
                 MessageBox.Show(this, "Seleccione primero el rango de datos, incluida la fila de encabezados.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -1381,7 +1381,7 @@ namespace CalcRapido
                     catch (Exception ex)
                     {
                         MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message,
-                            "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
@@ -1391,7 +1391,7 @@ namespace CalcRapido
         {
             if (!_dirty) return true;
             DialogResult r = MessageBox.Show(this, "¿Deseas guardar los cambios en «" + _displayName + "»?",
-                "Mini Excel", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                "Mini Cell", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return false;
             if (r == DialogResult.Yes) return SaveBook();
             return true;
@@ -1414,7 +1414,7 @@ namespace CalcRapido
 
         private void UpdateTitle()
         {
-            Text = _displayName + (_dirty ? " *" : "") + " - Mini Excel";
+            Text = _displayName + (_dirty ? " *" : "") + " - Mini Cell";
         }
 
         private void GridChanged()
@@ -1433,7 +1433,7 @@ namespace CalcRapido
                     try { done = FormulaEngine.TryRecalculateSmall(_workbook, SmallRecalculationCellLimit); }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
+                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Cell",
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     if (!done) ScheduleCalculationDebounced();
@@ -1443,7 +1443,7 @@ namespace CalcRapido
                     try { _workbook.Recalculate(); }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Excel",
+                        MessageBox.Show(this, "Error al recalcular:\n" + ex.Message, "Mini Cell",
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
@@ -1799,7 +1799,7 @@ namespace CalcRapido
                 string error;
                 if (!_grid.ApplyCellText(text, out error))
                 {
-                    MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Excel",
+                    MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     BeginInvoke(new MethodInvoker(delegate
                     {
@@ -1890,14 +1890,14 @@ namespace CalcRapido
             if (name.Length == 0) return;
             if (name.Length > 31)
             {
-                MessageBox.Show(this, "El nombre de la hoja no puede superar los 31 caracteres.", "Mini Excel");
+                MessageBox.Show(this, "El nombre de la hoja no puede superar los 31 caracteres.", "Mini Cell");
                 return;
             }
             foreach (Sheet other in _workbook.Sheets)
             {
                 if (other != s && string.Equals(other.Name, name, StringComparison.OrdinalIgnoreCase))
                 {
-                    MessageBox.Show(this, "Ya existe una hoja con ese nombre.", "Mini Excel");
+                    MessageBox.Show(this, "Ya existe una hoja con ese nombre.", "Mini Cell");
                     return;
                 }
             }
@@ -1927,11 +1927,11 @@ namespace CalcRapido
         {
             if (_workbook.Sheets.Count <= 1)
             {
-                MessageBox.Show(this, "Un libro debe contener al menos una hoja.", "Mini Excel");
+                MessageBox.Show(this, "Un libro debe contener al menos una hoja.", "Mini Cell");
                 return;
             }
             Sheet s = _workbook.Sheets[index];
-            if (MessageBox.Show(this, "¿Eliminar la hoja «" + s.Name + "»?", "Mini Excel",
+            if (MessageBox.Show(this, "¿Eliminar la hoja «" + s.Name + "»?", "Mini Cell",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             AbortCalculation();
             PushUndo();
@@ -2141,7 +2141,7 @@ namespace CalcRapido
                 if (password == null) return;
                 if (!sheet.VerifyProtectionPassword(password))
                 {
-                    MessageBox.Show(this, "Contraseña incorrecta.", "Mini Excel",
+                    MessageBox.Show(this, "Contraseña incorrecta.", "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -2157,14 +2157,14 @@ namespace CalcRapido
             if (_grid.Sheet.IsProtected)
             {
                 MessageBox.Show(this, "La hoja está protegida. Quita la protección para actualizar la tabla.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             _grid.BeginExternalEdit();
             if (!PivotEngine.Refresh(_grid.Sheet, pivot))
             {
                 MessageBox.Show(this, "No hay datos de caché suficientes para actualizar esta tabla dinámica.",
-                    "Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             _grid.Invalidate();
@@ -2251,7 +2251,7 @@ namespace CalcRapido
                     using (OpenFileDialog dlg = new OpenFileDialog())
                     {
                         dlg.Title = "Abrir libro";
-                        dlg.Filter = "Libros de Excel (*.xlsx;*.xlsm;*.xls)|*.xlsx;*.xlsm;*.xls|Libros de Excel modernos (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|Libros con macros (*.xlsm)|*.xlsm|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Excel (*.crb)|*.crb|Libros OpenDocument (*.ods)|*.ods|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
+                        dlg.Filter = "Libros de Excel (*.xlsx;*.xlsm;*.xls)|*.xlsx;*.xlsm;*.xls|Libros de Excel modernos (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|Libros con macros (*.xlsm)|*.xlsm|Libros de Excel 97-2003 (*.xls)|*.xls|Libros de Mini Cell (*.crb)|*.crb|Libros OpenDocument (*.ods)|*.ods|Archivos CSV (*.csv)|*.csv|Todos los archivos (*.*)|*.*";
                         dlg.RestoreDirectory = true;
                         if (dlg.ShowDialog(this) == DialogResult.OK) OpenPath(dlg.FileName);
                     }

@@ -1,9 +1,9 @@
-﻿# Instalador de Mini Excel
+﻿# Instalador de Mini Cell
 
 Genera:
 
 ```text
-dist/MiniExcel-Setup-<versión>.exe
+dist/MiniCell-Setup-<versión>.exe
 ```
 
 ## Características
@@ -13,7 +13,7 @@ dist/MiniExcel-Setup-<versión>.exe
 - Página de licencia (MIT) y aviso de privacidad.
 - Acceso directo en el menú Inicio y, opcionalmente, en el escritorio.
 - Desinstalador en Aplicaciones instaladas.
-- Incluye `LICENSE`, `README.md`, `CHANGELOG.md` y `MiniExcel.exe.config` (DPI).
+- Incluye `LICENSE`, `README.md`, `CHANGELOG.md` y `MiniCell.exe.config` (DPI).
 - Firma opcional con `MCEX_SIGN_CERT`.
 - Cada release publica `SHA256SUMS.txt`.
 

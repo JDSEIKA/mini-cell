@@ -1,8 +1,8 @@
-using System.IO;
+﻿using System.IO;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Lectura XML endurecida para los paquetes de Office: sin DTD, sin

@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.IO;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Escribe primero en un archivo temporal de la misma carpeta y solo

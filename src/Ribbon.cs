@@ -6,7 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public static class UiFactory
     {
@@ -858,7 +858,7 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Alt | Keys.P
             m.Items.Add(UiFactory.Separator());
             m.Items.Add(UiFactory.Item("Atajos y funciones...", Keys.F1, delegate { Raise("help"); }));
 m.Items.Add(UiFactory.Item("Buscar actualizaciones...", delegate { Raise("update"); }));
-m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); }));
+m.Items.Add(UiFactory.Item("Acerca de Mini Cell...", delegate { ShowAbout(); }));
             m.Items.Add(UiFactory.Item("Salir", delegate { Raise("exit"); }));
             Rectangle r = _tabs.RectangleToScreen(_tabs.ClientRectangle);
             m.Show(new Point(r.Left + 2, r.Bottom));
@@ -875,7 +875,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
                 ? Math.Round(executableBytes / 1024.0).ToString("0", CultureInfo.CurrentCulture) + " KB"
                 : "tamaño desconocido";
             string text =
-                "Mini Excel · " + versionText + "\r\n" +
+                "Mini Cell · " + versionText + "\r\n" +
                 "Hoja de cálculo para Windows\r\n\r\n" +
                 "Ejecutable: " + sizeText + " · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)\r\n\r\n" +
@@ -889,7 +889,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
                 "Ctrl+F  Buscar           Ctrl+G  Ir a una celda\r\n" +
                 "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF\r\n" +
                 "F2  Editar celda         Supr  Borrar contenido";
-            MessageBox.Show(FindForm(), text, "Acerca de Mini Excel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(FindForm(), text, "Acerca de Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 

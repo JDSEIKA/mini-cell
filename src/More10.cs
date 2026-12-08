@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using Matrix = CalcRapido.Builtins.Matrix;
+using Matrix = MiniCell.Builtins.Matrix;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Funciones de la lista de auditoría que faltaban.</summary>
     internal static class MoreFunctions10

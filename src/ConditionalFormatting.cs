@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Regla de formato condicional leída de un .xlsx. Se aplica solo a la

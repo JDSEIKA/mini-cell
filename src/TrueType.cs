@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Lector mÃ­nimo de TrueType/OpenType (TTF y colecciones TTC) con subsetting.</summary>
     internal sealed class TrueTypeFace

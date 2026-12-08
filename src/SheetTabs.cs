@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public sealed class SheetTabs : Control
     {

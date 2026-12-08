@@ -64,8 +64,8 @@ Sin hallazgos de ejecución remota demostrada. Los problemas graves son de **pé
 
 ### Alto — empaquetado y 1.0
 
-18. **Instalador sin versión**: `MiniExcel-Setup-0.0.188.exe` declara `FileVersion 0.0.0.0` y sin Company/Description; el ARP mostrará 0.0.0.0.
-19. **La instalación no incluye LICENSE** (MIT) ni avisos de terceros: solo `MiniExcel.exe` y `Uninstall.exe`.
+18. **Instalador sin versión**: `MiniCell-Setup-0.0.188.exe` declara `FileVersion 0.0.0.0` y sin Company/Description; el ARP mostrará 0.0.0.0.
+19. **La instalación no incluye LICENSE** (MIT) ni avisos de terceros: solo `MiniCell.exe` y `Uninstall.exe`.
 20. **Dos scripts de instalador** (`release.ps1` usa `build-setup.ps1`; `installer/build-installer.ps1` sigue con Inno y el `.iss` va por 0.0.173): riesgo de generar artefactos distintos con el mismo nombre.
 21. **Binarios sin firma Authenticode** (app y setup `NotSigned`): SmartScreen "Editor desconocido"; sin SHA-256 publicado.
 22. **Snapshots de recuperación sin poda** (`Recovery.cs:66-78`): crecen indefinidamente en `%APPDATA%`; el desinstalador no ofrece borrarlos.

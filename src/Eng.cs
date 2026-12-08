@@ -1,8 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Conversiones de unidades y de base numérica.</summary>
     internal static class EngineeringFunctions

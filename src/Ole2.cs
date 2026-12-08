@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     // Lector mínimo de contenedores OLE2/Compound File Binary (los .xls
     // antiguos guardan el flujo "Workbook" dentro de este contenedor).

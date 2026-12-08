@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Globalization;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Reconoce fechas y horas escritas a mano (es-CO).</summary>
     internal static class DateInput

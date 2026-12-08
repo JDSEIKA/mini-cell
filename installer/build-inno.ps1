@@ -1,4 +1,4 @@
-param([string]$Version = '')
+﻿param([string]$Version = '')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -22,6 +22,6 @@ if (-not $iscc) {
 if (-not $iscc -or -not (Test-Path $iscc)) {
     throw 'No se encontro ISCC.exe. Instala Inno Setup 6 (winget install JRSoftware.InnoSetup).'
 }
-& $iscc "/DMyAppVersion=$Version" (Join-Path $PSScriptRoot 'MiniExcel.iss')
+& $iscc "/DMyAppVersion=$Version" (Join-Path $PSScriptRoot 'MiniCell.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC fallo con codigo $LASTEXITCODE" }
-Write-Host "Instalador: $(Join-Path $root "dist\MiniExcel-Setup-$Version.exe")"
+Write-Host "Instalador: $(Join-Path $root "dist\MiniCell-Setup-$Version.exe")"

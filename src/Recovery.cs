@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     internal sealed class RecoveryInfo
     {
@@ -32,8 +32,8 @@ namespace CalcRapido
                 string[] candidates = new string[]
                 {
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                        "MiniExcel", "Recovery"),
-                    Path.Combine(Application.StartupPath, ".mini-excel-recovery")
+                        "MiniCell", "Recovery"),
+                    Path.Combine(Application.StartupPath, ".mini-cell-recovery")
                 };
                 foreach (string candidate in candidates)
                 {

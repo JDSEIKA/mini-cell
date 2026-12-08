@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace CalcRapido
+namespace MiniCell
 {
     // Lector de libros Excel 97-2003 (.xls, BIFF8). No ejecuta macros ni
     // interpreta el contenedor como un ZIP: extrae el flujo Workbook del

@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Campo calculado de una tabla dinamica: nombre y expresion.</summary>
     public sealed class PivotCalculated

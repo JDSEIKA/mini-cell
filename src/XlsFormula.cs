@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     // Traductor de la pila RPN de BIFF8 a una fórmula A1 comprensible por
     // el motor interno. No intenta cubrir todas las funciones arcanas de

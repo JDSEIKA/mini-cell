@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Distribuciones, pruebas de hipotesis y estadistica descriptiva.</summary>
     internal static class StatisticalFunctions

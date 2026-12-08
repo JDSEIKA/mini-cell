@@ -1,7 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>
     /// Registro minimo de fallos que no deben interrumpir al usuario (limpieza

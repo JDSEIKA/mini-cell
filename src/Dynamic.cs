@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using Matrix = CalcRapido.Builtins.Matrix;
+using Matrix = MiniCell.Builtins.Matrix;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Matrices dinamicas: LAMBDA y las funciones que la consumen.</summary>
     internal static class DynamicFunctions

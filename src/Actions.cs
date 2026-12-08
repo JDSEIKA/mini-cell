@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Xml.Linq;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Tipos de paso que el grabador entiende. Lista cerrada: no hay código arbitrario.</summary>
     public enum RecordedActionKind

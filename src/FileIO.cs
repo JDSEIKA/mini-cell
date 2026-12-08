@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public sealed class FileFormatException : Exception
     {
@@ -277,7 +277,7 @@ namespace CalcRapido
                 {
                     byte[] magic = r.ReadBytes(4);
                     if (magic.Length != 4 || Encoding.ASCII.GetString(magic) != Magic)
-                        throw new FileFormatException("El archivo no es un libro de Mini Excel.");
+                        throw new FileFormatException("El archivo no es un libro de Mini Cell.");
                     int version = r.ReadInt32();
                     if (version < 1 || version > Version)
                         throw new FileFormatException("Versión de archivo no compatible.");

@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Funciones de numeros complejos (familia IM.*).</summary>
     internal static class ComplexFunctions

@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Escritor PDF minimo: texto, lineas, rectangulos, recortes e imagenes JPEG.</summary>
     internal sealed class PdfDoc
@@ -50,7 +50,7 @@ namespace CalcRapido
         private readonly List<ImageRef> _images = new List<ImageRef>();
         private Page _page;
         private readonly List<int> _clipStack = new List<int>();
-        public string Title = "Mini Excel";
+        public string Title = "Mini Cell";
         /// <summary>Caracteres que no caben en WinAnsi y se sustituyeron por ?.</summary>
         public int UnsupportedCharacters;
 
@@ -277,7 +277,7 @@ namespace CalcRapido
                 offsets.Add(output.Position);
                 put("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>\nendobj\n");
                 offsets.Add(output.Position);
-                put("7 0 obj\n<< /Title (" + EscapeInfo(Title) + ") /Producer (Mini Excel) /Creator (Mini Excel) >>\nendobj\n");
+                put("7 0 obj\n<< /Title (" + EscapeInfo(Title) + ") /Producer (Mini Cell) /Creator (Mini Cell) >>\nendobj\n");
 
                 StringBuilder xobjects = new StringBuilder();
                 for (int i = 0; i < _images.Count; i++)
@@ -373,7 +373,7 @@ namespace CalcRapido
                     "<rdf:Description rdf:about=\"\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\" pdfaid:part=\"3\" pdfaid:conformance=\"B\"/>" +
                     "<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">" +
                     XmlEscape(Title) + "</rdf:li></rdf:Alt></dc:title></rdf:Description>" +
-                    "<rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:CreatorTool=\"Mini Excel\"/>" +
+                    "<rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:CreatorTool=\"Mini Cell\"/>" +
                     "</rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>";
                 byte[] xmpBytes = Encoding.UTF8.GetBytes(xmp);
                 offsets.Add(output.Position);
@@ -399,7 +399,7 @@ namespace CalcRapido
                 string id;
                 using (System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create())
                 {
-                    byte[] hash = md5.ComputeHash(Encoding.ASCII.GetBytes("MiniExcel|" + (Title ?? "") + "|" + _pages.Count));
+                    byte[] hash = md5.ComputeHash(Encoding.ASCII.GetBytes("MiniCell|" + (Title ?? "") + "|" + _pages.Count));
                     StringBuilder hex = new StringBuilder(hash.Length * 2);
                     for (int i = 0; i < hash.Length; i++) hex.Append(hash[i].ToString("X2"));
                     id = hex.ToString();

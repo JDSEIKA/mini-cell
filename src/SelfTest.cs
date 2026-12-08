@@ -6,7 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     public static class SelfTest
     {
@@ -526,7 +526,7 @@ namespace CalcRapido
 
         private static void TestIo()
         {
-            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CalcRapidoTest_" + Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MiniCellTest_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             try
             {
@@ -3239,7 +3239,7 @@ namespace CalcRapido
             Check("limite pixeles totales", "40000000", XlsxIO.TotalImagePixelLimit.ToString());
             Check("formato nativo v7", "7", FileIO.NativeFormatVersion.ToString());
             Uri uri;
-            Check("update: https github", "si", UpdateService.IsAllowedReleaseUrl("https://github.com/JDSEIKA/mini-excel/releases/tag/v1.0.0", out uri) ? "si" : "no");
+            Check("update: https github", "si", UpdateService.IsAllowedReleaseUrl("https://github.com/JDSEIKA/mini-cell/releases/tag/v1.0.0", out uri) ? "si" : "no");
             Check("update: rechaza file", "no", UpdateService.IsAllowedReleaseUrl("file:///C:/Windows/System32/calc.exe", out uri) ? "si" : "no");
             Check("update: rechaza otro host", "no", UpdateService.IsAllowedReleaseUrl("https://evil.example/x", out uri) ? "si" : "no");
             Workbook wb = Book();

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Ayuda: atajos de teclado y catalogo de funciones.</summary>
     public sealed class HelpDialog : Form
@@ -15,7 +15,7 @@ namespace CalcRapido
 
         public HelpDialog(int startTab = 0)
         {
-            Text = "Ayuda de Mini Excel";
+            Text = "Ayuda de Mini Cell";
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(760, 560);
             MinimumSize = new Size(560, 400);

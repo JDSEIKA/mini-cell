@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace CalcRapido
+namespace MiniCell
 {
     internal enum TokenKind
     {
