@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.17
+
+- Auditoría de 14 funciones de texto, fecha y búsqueda contra Excel: TEXTJOIN, CONCAT, DATEVALUE, EDATE, EOMONTH, NETWORKDAYS, WORKDAY, INDEX, MATCH, VLOOKUP, SUBSTITUTE, MID, PROPER y TRIM.
+- 1272 comprobaciones, todas correctas.
+
 ## 1.2.16
 
 - Auditoría de 13 funciones financieras contra Excel: PMT, FV, PV, NPV, IRR, SLN, SYD, DDB, RATE, EFFECT, NOMINAL, CUMIPMT y CUMPRINC.

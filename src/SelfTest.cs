@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3416,6 +3416,42 @@ namespace MiniCell
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
         /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
+        private static void TestTextDateFunctions()
+        {
+            Workbook wb = Book(); Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1); s.SetNumber(1, 0, 2); s.SetNumber(2, 0, 3);
+            s.SetTextLiteral(0, 1, "uno"); s.SetTextLiteral(1, 1, "dos"); s.SetTextLiteral(2, 1, "tres");
+            s.SetInput(0, 3, "=TEXTJOIN(\",\";VERDADERO;\"a\";\"b\")");
+            s.SetInput(1, 3, "=CONCAT(\"a\";\"b\")");
+            s.SetInput(2, 3, "=DATEVALUE(\"2020-01-01\")");
+            s.SetInput(3, 3, "=EDATE(DATE(2020;1;31);1)");
+            s.SetInput(4, 3, "=EOMONTH(DATE(2020;2;10);0)");
+            s.SetInput(5, 3, "=NETWORKDAYS(DATE(2020;1;1);DATE(2020;1;31))");
+            s.SetInput(6, 3, "=WORKDAY(DATE(2020;1;1);10)");
+            s.SetInput(7, 3, "=INDEX(A1:B3;2;2)");
+            s.SetInput(8, 3, "=MATCH(2;A1:A3;0)");
+            s.SetInput(9, 3, "=VLOOKUP(2;A1:B3;2;FALSO)");
+            s.SetInput(10, 3, "=SUBSTITUTE(\"a-b-c\";\"-\";\"+\";2)");
+            s.SetInput(11, 3, "=MID(\"abcdef\";2;3)");
+            s.SetInput(12, 3, "=PROPER(\"hola mundo\")");
+            s.SetInput(13, 3, "=TRIM(\"  a   b  \")");
+            wb.Recalculate();
+            Check("TEXTJOIN", "a,b", s.GetCell(0, 3).Value.ToDisplayString());
+            Check("CONCAT", "ab", s.GetCell(1, 3).Value.ToDisplayString());
+            Check("DATEVALUE", "43831", s.GetCell(2, 3).Value.ToDisplayString());
+            Check("EDATE", "43890", s.GetCell(3, 3).Value.ToDisplayString());
+            Check("EOMONTH", "43890", s.GetCell(4, 3).Value.ToDisplayString());
+            Check("NETWORKDAYS", "23", s.GetCell(5, 3).Value.ToDisplayString());
+            Check("WORKDAY", "43845", s.GetCell(6, 3).Value.ToDisplayString());
+            Check("INDEX", "dos", s.GetCell(7, 3).Value.ToDisplayString());
+            Check("MATCH", "2", s.GetCell(8, 3).Value.ToDisplayString());
+            Check("VLOOKUP", "dos", s.GetCell(9, 3).Value.ToDisplayString());
+            Check("SUBSTITUTE pos", "a-b+c", s.GetCell(10, 3).Value.ToDisplayString());
+            Check("MID", "bcd", s.GetCell(11, 3).Value.ToDisplayString());
+            Check("PROPER", "Hola Mundo", s.GetCell(12, 3).Value.ToDisplayString());
+            Check("TRIM", "a b", s.GetCell(13, 3).Value.ToDisplayString());
+        }
+
         private static void TestFinancialFunctions()
         {
             Workbook wb = Book(); Sheet s = wb.Sheets[0];
