@@ -1,6 +1,6 @@
 # Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.10**
+Actualizado: 2026-12-08 · Versión base: **1.2.11**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -22,7 +22,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 - [x] Guardar imágenes al crear un paquete nuevo (`SaveNew`).
 - [x] Contraseña para `.crb` (contenedor Agile propio de Mini Cell).
-- [ ] Contraseña estándar para `.ods` o protección de estructura.
+- [ ] Contraseña estándar para `.ods`.
 - [ ] Limpiar copias temporales descifradas tras un cierre forzado.
 - [x] Probar `SORT`, `UNIQUE`, `XLOOKUP`, `SEQUENCE`, `TEXTSPLIT` y `VSTACK`.
 - [x] Confirmar `TBILLEQ`/`TBILLPRICE` con Excel y corregir (largo plazo y año bisiesto).

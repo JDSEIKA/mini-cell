@@ -3473,6 +3473,17 @@ namespace MiniCell
                 Workbook back = XlsxIO.Load(decoded);
                 Check("cifrado: contenido", "secreto", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
                 Check("cifrado: rechaza clave", "no", XlsxEncryption.TryDecrypt(encrypted, "mala", out package, out error) ? "si" : "no");
+                string protHash, protSalt; PasswordProtection.Create("clave", out protHash, out protSalt);
+                Workbook protBook = Book(); protBook.StructureProtectionHash = protHash; protBook.StructureProtectionSalt = protSalt; protBook.StructureProtectionSpin = PasswordProtection.SpinCount;
+                string protFile = Path.Combine(dir, "prot-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    XlsxIO.SaveNew(protBook, protFile);
+                    Workbook protBack = XlsxIO.Load(protFile);
+                    Check("estructura: vuelve", "si", protBack.StructureProtectionHash == protHash ? "si" : "no");
+                    Check("estructura: verifica", "si", PasswordProtection.Verify("clave", protBack.StructureProtectionHash, protBack.StructureProtectionSalt, protBack.StructureProtectionSpin) ? "si" : "no");
+                }
+                finally { try { if (File.Exists(protFile)) File.Delete(protFile); } catch (Exception) { } }
                 string crbPlain = Path.Combine(dir, "enc-" + Guid.NewGuid().ToString("N") + ".crb");
                 string crbEnc = crbPlain + ".enc";
                 try

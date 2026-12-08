@@ -743,6 +743,43 @@ namespace MiniCell
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        private void ProtectStructure()
+        {
+            string password = InputDialog.ShowPassword(this, "Proteger estructura", "Contraseña para modificar la estructura:");
+            if (password == null) return;
+            if (password.Length == 0) { MessageBox.Show(this, "La contraseña no puede estar vacía.", "Mini Cell"); return; }
+            string hash, salt;
+            PasswordProtection.Create(password, out hash, out salt);
+            _workbook.StructureProtectionHash = hash;
+            _workbook.StructureProtectionSalt = salt;
+            _workbook.StructureProtectionSpin = PasswordProtection.SpinCount;
+            _dirty = true;
+            UpdateTitle();
+            _statusLabel.Text = "Estructura protegida";
+        }
+
+        private void UnprotectStructure()
+        {
+            if (string.IsNullOrEmpty(_workbook.StructureProtectionHash))
+            {
+                MessageBox.Show(this, "La estructura no está protegida.", "Mini Cell");
+                return;
+            }
+            string password = InputDialog.ShowPassword(this, "Quitar protección", "Contraseña actual:");
+            if (password == null) return;
+            if (!PasswordProtection.Verify(password, _workbook.StructureProtectionHash, _workbook.StructureProtectionSalt, _workbook.StructureProtectionSpin))
+            {
+                MessageBox.Show(this, "La contraseña no coincide.", "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            _workbook.StructureProtectionHash = null;
+            _workbook.StructureProtectionSalt = null;
+            _workbook.StructureProtectionSpin = 0;
+            _dirty = true;
+            UpdateTitle();
+            _statusLabel.Text = "Protección de estructura quitada";
+        }
+
         private bool SaveEncryptedBook()
         {
             try
@@ -2601,6 +2638,8 @@ namespace MiniCell
                 case "savestrict": SaveStrictAs(); break;
                 case "saveencrypted": SaveEncryptedAs(); break;
                 case "mcpcontrol": ToggleMcpControl(); break;
+                case "protectstructure": ProtectStructure(); break;
+                case "unprotectstructure": UnprotectStructure(); break;
                 case "exportcsv": ExportCsv(); break;
                 case "exit": Close(); break;
                 case "undo": Undo(); break;

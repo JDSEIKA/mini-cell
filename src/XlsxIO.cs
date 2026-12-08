@@ -128,6 +128,13 @@ namespace MiniCell
                     wb.ThemePalette = themePalette;
                     AddPackageWarnings(zip, wb);
                     wb.Date1904 = IsTrue(Attr(FirstDescendant(wbDoc.Root, "workbookPr"), "date1904"));
+            XElement protection = FirstDescendant(wbDoc.Root, "workbookProtection");
+            if (protection != null)
+            {
+                wb.StructureProtectionHash = Attr(protection, "workbookHashValue");
+                wb.StructureProtectionSalt = Attr(protection, "workbookSaltValue");
+                int spin; if (int.TryParse(Attr(protection, "workbookSpinCount"), out spin)) wb.StructureProtectionSpin = spin;
+            }
                     ParseDefinedNames(wbDoc, wb);
                     int activeTab = 0;
                     XElement bookView = FirstDescendant(wbDoc.Root, "workbookView");
@@ -3303,6 +3310,20 @@ namespace MiniCell
             bool strict = ns != Ns;
             string relNs = strict ? "http://purl.oclc.org/ooxml/officeDocument/relationships"
                 : Rns.NamespaceName;
+            XElement existingProtection = ChildByLocalName(root, "workbookProtection");
+            if (existingProtection != null) existingProtection.Remove();
+            if (!string.IsNullOrEmpty(wb.StructureProtectionHash) && !string.IsNullOrEmpty(wb.StructureProtectionSalt))
+            {
+                XElement workbookPr = ChildByLocalName(root, "workbookPr");
+                XElement protectionElement = new XElement(ns + "workbookProtection",
+                    new XAttribute("workbookAlgorithmName", "SHA-512"),
+                    new XAttribute("workbookHashValue", wb.StructureProtectionHash),
+                    new XAttribute("workbookSaltValue", wb.StructureProtectionSalt),
+                    new XAttribute("workbookSpinCount", wb.StructureProtectionSpin > 0 ? wb.StructureProtectionSpin : PasswordProtection.SpinCount),
+                    new XAttribute("lockStructure", "1"));
+                if (workbookPr != null) workbookPr.AddAfterSelf(protectionElement);
+                else root.AddFirst(protectionElement);
+            }
             XElement sheetsEl = ChildByLocalName(root, "sheets");
             if (sheetsEl == null)
             {
@@ -4529,6 +4550,16 @@ namespace MiniCell
                     new XElement(Ns + "workbookView", new XAttribute("activeTab", Math.Max(0, Math.Min(sheets.Count - 1, wb.ActiveSheetIndex))))),
                 sheetElements);
             if (definedNames != null) workbook.Add(definedNames);
+            if (!string.IsNullOrEmpty(wb.StructureProtectionHash) && !string.IsNullOrEmpty(wb.StructureProtectionSalt))
+            {
+                XElement protectionElement = new XElement(Ns + "workbookProtection",
+                    new XAttribute("workbookAlgorithmName", "SHA-512"),
+                    new XAttribute("workbookHashValue", wb.StructureProtectionHash),
+                    new XAttribute("workbookSaltValue", wb.StructureProtectionSalt),
+                    new XAttribute("workbookSpinCount", wb.StructureProtectionSpin > 0 ? wb.StructureProtectionSpin : PasswordProtection.SpinCount),
+                    new XAttribute("lockStructure", "1"));
+                workbookPr.AddAfterSelf(protectionElement);
+            }
             workbook.Add(new XElement(Ns + "calcPr", new XAttribute("calcId", "191029"), new XAttribute("fullCalcOnLoad", "1")));
             XElement pivotCaches = PivotWriter.BuildPivotCaches(pivotJobs);
             if (pivotCaches != null) workbook.Add(pivotCaches);

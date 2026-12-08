@@ -2267,6 +2267,9 @@ namespace MiniCell
         /// <summary>El libro trae un proyecto VBA; se conserva, nunca se ejecuta.</summary>
         public bool HasMacros;
         public bool HasDynamicArrays;
+        public string StructureProtectionHash;
+        public string StructureProtectionSalt;
+        public int StructureProtectionSpin;
         public string LegacyXlsPath;
         public bool Date1904;
         /// <summary>

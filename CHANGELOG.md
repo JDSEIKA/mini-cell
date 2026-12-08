@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.11
+
+- **Protección de estructura para `.xlsx`:** hash moderno SHA-512 con sal y 100.000 iteraciones, formato que Excel acepta. Verificado abriendo y desprotegiendo el archivo en Excel.
+- Menú **Archivo → Proteger estructura…** y **Quitar protección de estructura…**.
+- 1245 comprobaciones.
+
 ## 1.2.10
 
 - Los fallos al limpiar temporales, preferencias de actualización, recuperación y sidecar se registran en el log en vez de perderse.
