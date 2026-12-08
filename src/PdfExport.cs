@@ -319,7 +319,7 @@ namespace MiniCell
                             byte[] jpeg = ToJpeg(image.Image, out w, out h);
                             doc.Image(doc.AddImage(jpeg, w, h), ColumnX(chunk, widths, col, margin), rowTop, width, height);
                         }
-                        catch (Exception) { }
+                        catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
                     }
                 }
                 if (sheet.Charts != null)
@@ -340,7 +340,7 @@ namespace MiniCell
                                 doc.Image(doc.AddImage(jpeg, w, h), ColumnX(chunk, widths, col, margin), rowTop, width, height);
                             }
                         }
-                        catch (Exception) { }
+                        catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
                     }
                 }
                 left += widths[col];

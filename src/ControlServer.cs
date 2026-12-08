@@ -42,7 +42,7 @@ namespace MiniCell
                 if (enabled) File.WriteAllText(EnabledPath, "1");
                 else if (File.Exists(EnabledPath)) File.Delete(EnabledPath);
             }
-            catch (Exception) { }
+            catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
         }
 
         private ControlServer(MainForm form, TcpListener listener, string token)
@@ -106,9 +106,9 @@ namespace MiniCell
             try
             {
                 foreach (string file in Directory.GetFiles(ConfigDirectory, "control.*.json"))
-                    try { File.Delete(file); } catch (Exception) { }
+                    try { File.Delete(file); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
-            catch (Exception) { }
+            catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
         }
 
         private void AcceptLoop()
@@ -184,8 +184,8 @@ namespace MiniCell
         public void Dispose()
         {
             _stopping = true;
-            try { _listener.Stop(); } catch (Exception) { }
-            try { if (File.Exists(ConfigPath)) File.Delete(ConfigPath); } catch (Exception) { }
+            try { _listener.Stop(); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+            try { if (File.Exists(ConfigPath)) File.Delete(ConfigPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
         }
     }
 }

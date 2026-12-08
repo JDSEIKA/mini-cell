@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.12
+
+- **Cero `catch` vacíos:** los 66 bloques que descartaban la excepción ahora registran el fallo en el log con `Diagnostics.NoteOnce`.
+- Sin cambios funcionales visibles.
+
 ## 1.2.11
 
 - **Protección de estructura para `.xlsx`:** hash moderno SHA-512 con sal y 100.000 iteraciones, formato que Excel acepta. Verificado abriendo y desprotegiendo el archivo en Excel.

@@ -2458,7 +2458,7 @@ namespace MiniCell
                 foreach (SheetImage image in sheet.Images)
                 {
                     if (image.Image == null || !seen.Add(image.Image)) continue;
-                    try { image.Image.Dispose(); } catch (Exception) { }
+                    try { image.Image.Dispose(); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
                 }
         }
 

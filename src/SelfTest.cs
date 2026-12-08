@@ -441,7 +441,7 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(imagePath)) File.Delete(imagePath); } catch { }
+                try { if (File.Exists(imagePath)) File.Delete(imagePath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
 
             Workbook noop = Book();
@@ -1857,7 +1857,7 @@ namespace MiniCell
                 Workbook reopened = FileIO.Open(path);
                 Check("pivote nativo: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         private static void TestPivotNativeMultipleData()
@@ -1899,7 +1899,7 @@ namespace MiniCell
                 Workbook reopened = FileIO.Open(path);
                 Check("pivote nativo multi: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         private static void TestPivotNativeWriteColumn()
@@ -1940,7 +1940,7 @@ namespace MiniCell
                 Workbook reopened = FileIO.Open(path);
                 Check("pivote nativo col: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         private static void TestPivotColumnAggregates()
@@ -2061,11 +2061,11 @@ namespace MiniCell
                     Workbook back2 = XlsxIO.Load(path2);
                     Check("memoria: conserva el valor", "42", back2.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
                 }
-                finally { try { if (File.Exists(path2)) File.Delete(path2); } catch { } }
+                finally { try { if (File.Exists(path2)) File.Delete(path2); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 
@@ -2277,7 +2277,7 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(path)) File.Delete(path); } catch { }
+                try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 
@@ -2379,7 +2379,7 @@ namespace MiniCell
                     Check("pdf: imagen DCTDecode", "si", all.Contains("/DCTDecode") ? "si" : "no");
                     Check("pdf: xobject", "si", all.Contains("/XObject") ? "si" : "no");
                 }
-                finally { s.Images.Clear(); try { if (File.Exists(path)) File.Delete(path); } catch { } }
+                finally { s.Images.Clear(); try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             }
         }
 
@@ -2422,9 +2422,9 @@ namespace MiniCell
                     Check("pdf titulos: varias paginas", "si", widePages >= 2 ? "si" : "no");
                     Check("pdf titulos: columna repetida", "si", repeats >= 2 ? "si" : "no");
                 }
-                finally { try { if (File.Exists(titlePath)) File.Delete(titlePath); } catch { } }
+                finally { try { if (File.Exists(titlePath)) File.Delete(titlePath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Numeros complejos y reciprocas hiperbolicas.</summary>
@@ -2524,7 +2524,7 @@ namespace MiniCell
                 Check("pdf opciones: paginas", "si", pages >= 1 ? "si" : "no");
                 Check("pdf opciones: cabecera", "si", all.StartsWith("%PDF-1.4") ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Matrices, romanos, bits y OFFSET suelto.</summary>
@@ -2617,9 +2617,9 @@ namespace MiniCell
                     PdfExport.Export(rtl, new Sheet[] { rtl.Sheets[0] }, rtlPath, new PdfExport.Options());
                     Check("pdf árabe: se dibuja", "0", PdfExport.LastUnsupportedCharacters.ToString());
                 }
-                finally { try { if (File.Exists(rtlPath)) File.Delete(rtlPath); } catch { } }
+                finally { try { if (File.Exists(rtlPath)) File.Delete(rtlPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             Workbook ascii = Book();
             ascii.Sheets[0].SetTextLiteral(0, 0, "Solo texto latino 123");
             string plain = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfa-" + Guid.NewGuid().ToString("N") + ".pdf");
@@ -2629,7 +2629,7 @@ namespace MiniCell
                 string text = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(plain));
                 Check("pdf latino: con fuente embebida", "si", text.Contains("/FontFile2") ? "si" : "no");
             }
-            finally { try { if (File.Exists(plain)) File.Delete(plain); } catch { } }
+            finally { try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Formas contextuales árabes y orden visual hebreo.</summary>
@@ -2707,7 +2707,7 @@ namespace MiniCell
                 Check("carga flujo: margen", "20", Math.Round(ls.PrintMarginMm).ToString());
                 Check("carga flujo: suma", "17997000", ls.GetCell(0, 2).Value.ToDisplayString());
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Un error literal #REF! se conserva al guardar y abrir.</summary>
@@ -2728,7 +2728,7 @@ namespace MiniCell
                 Check("error DIV0 al abrir", Errors.Div0, ls.GetCell(1, 0).Value.ToDisplayString());
                 Check("error REF usado", Errors.Ref, ls.GetCell(2, 0).Value.ToDisplayString());
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Regresiones de la auditoría: estilo compartido, cuadrícula y vacíos.</summary>
@@ -2759,9 +2759,9 @@ namespace MiniCell
                 XlsxIO.Save(loaded, again);
                 Workbook reloaded = XlsxIO.Load(again);
                 Check("cuadricula oculta al conservar", "no", reloaded.Sheets[0].ShowGridLines ? "si" : "no");
-                try { File.Delete(again); } catch { }
+                try { File.Delete(again); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>La caché de fuentes se puede liberar por presupuesto.</summary>
@@ -2804,7 +2804,7 @@ namespace MiniCell
                 Check("estilo compartido al cargar", "si",
                     ReferenceEquals(loaded.Sheets[0].GetCell(2, 0).Style, loaded.Sheets[0].GetCell(3, 0).Style) ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Fuzz determinista: ida y vuelta de libros generados al azar.</summary>
@@ -2856,7 +2856,7 @@ namespace MiniCell
                 }
                 Check("fuzz ida y vuelta: sin diferencias", "0", mismatches.ToString());
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>El mismo índice de estilo se comparte entre hojas al cargar.</summary>
@@ -2881,7 +2881,7 @@ namespace MiniCell
                 Check("estilos entre hojas: misma instancia", "si",
                     ReferenceEquals(loaded.Sheets[0].GetCell(0, 0).Style, loaded.Sheets[1].GetCell(0, 0).Style) ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Un .xlsm conserva el proyecto VBA al abrir y guardar.</summary>
@@ -2996,9 +2996,9 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
-                try { if (File.Exists(xlsm)) File.Delete(xlsm); } catch { }
-                try { if (File.Exists(outPath)) File.Delete(outPath); } catch { }
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                try { if (File.Exists(xlsm)) File.Delete(xlsm); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                try { if (File.Exists(outPath)) File.Delete(outPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 
@@ -3077,7 +3077,7 @@ namespace MiniCell
             }
             finally
             {
-                try { File.Delete(basePath + ".mxactions.xml"); } catch { }
+                try { File.Delete(basePath + ".mxactions.xml"); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
             recorder.Start();
             recorder.Run(target, out error);
@@ -3228,7 +3228,7 @@ namespace MiniCell
                 Check("pdf: metadatos PDF/A", "si", text.IndexOf("pdfaid:part", StringComparison.Ordinal) >= 0 ? "si" : "no");
                 Check("pdf: intent de salida", "si", text.IndexOf("OutputIntent", StringComparison.Ordinal) >= 0 ? "si" : "no");
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Límites de imagen y estimación sin confiar en la dimensión.</summary>
@@ -3280,9 +3280,9 @@ namespace MiniCell
                     long estimated = XlsxIO.EstimateCells(fake);
                     Check("estimacion ignora dimension falsa", "1000", estimated.ToString());
                 }
-                finally { try { if (File.Exists(fake)) File.Delete(fake); } catch { } }
+                finally { try { if (File.Exists(fake)) File.Delete(fake); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         /// <summary>Grabador v2: filtros, combinaciones y rangos relativos.</summary>
@@ -3341,8 +3341,8 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
-                try { if (File.Exists(final)) File.Delete(final); } catch { }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                try { if (File.Exists(final)) File.Delete(final); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
             Workbook macro = Book();
             macro.HasMacros = true;
@@ -3363,7 +3363,7 @@ namespace MiniCell
                     kept = back.Sheets[0].Images.Count == 1 && back.Sheets[0].Images[0].Image != null;
                 }
                 catch (Exception) { kept = false; }
-                finally { try { if (File.Exists(imgPath)) File.Delete(imgPath); } catch { } }
+                finally { try { if (File.Exists(imgPath)) File.Delete(imgPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
                 Check("guardar nuevo: conserva imágenes", "si", kept ? "si" : "no");
             }
         }
@@ -3388,8 +3388,8 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
-                try { if (File.Exists(ods)) File.Delete(ods); } catch { }
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                try { if (File.Exists(ods)) File.Delete(ods); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 
@@ -3483,7 +3483,7 @@ namespace MiniCell
                     Check("estructura: vuelve", "si", protBack.StructureProtectionHash == protHash ? "si" : "no");
                     Check("estructura: verifica", "si", PasswordProtection.Verify("clave", protBack.StructureProtectionHash, protBack.StructureProtectionSalt, protBack.StructureProtectionSpin) ? "si" : "no");
                 }
-                finally { try { if (File.Exists(protFile)) File.Delete(protFile); } catch (Exception) { } }
+                finally { try { if (File.Exists(protFile)) File.Delete(protFile); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
                 string crbPlain = Path.Combine(dir, "enc-" + Guid.NewGuid().ToString("N") + ".crb");
                 string crbEnc = crbPlain + ".enc";
                 try
@@ -3496,15 +3496,15 @@ namespace MiniCell
                     File.WriteAllBytes(crbBack, crbBytes);
                     Workbook crbWorkbook = FileIO.Open(crbBack);
                     Check("cifrado: crb contenido", "secreto", crbWorkbook.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
-                    try { File.Delete(crbBack); } catch (Exception) { }
+                    try { File.Delete(crbBack); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
                 }
-                finally { try { if (File.Exists(crbPlain)) File.Delete(crbPlain); } catch (Exception) { } try { if (File.Exists(crbEnc)) File.Delete(crbEnc); } catch (Exception) { } }
-                try { File.Delete(decoded); } catch (Exception) { }
+                finally { try { if (File.Exists(crbPlain)) File.Delete(crbPlain); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } try { if (File.Exists(crbEnc)) File.Delete(crbEnc); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
+                try { File.Delete(decoded); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
             finally
             {
-                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception) { }
-                try { if (File.Exists(encrypted)) File.Delete(encrypted); } catch (Exception) { }
+                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                try { if (File.Exists(encrypted)) File.Delete(encrypted); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 
@@ -3566,7 +3566,7 @@ namespace MiniCell
             Check("FILTER prefijo doble", "1", pref.GetCell(20, 2).Value.ToDisplayString());
             Check("FILTER prefijo doble 2", "2", pref.GetCell(21, 2).Value.ToDisplayString());
             }
-            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         private static void TestDiagnostics()
@@ -3799,7 +3799,7 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(output)) File.Delete(output); } catch { }
+                try { if (File.Exists(output)) File.Delete(output); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 

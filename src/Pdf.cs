@@ -222,7 +222,7 @@ namespace MiniCell
             }
             finally
             {
-                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
         }
 

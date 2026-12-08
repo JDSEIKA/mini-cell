@@ -81,7 +81,7 @@ namespace MiniCell
                     Close();
                 }));
             }
-            catch (Exception) { }
+            catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
         }
     }
 }
