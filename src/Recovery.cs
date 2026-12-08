@@ -155,6 +155,13 @@ namespace CalcRapido
                     XlsxIO.EncryptTemporaryFiles = true;
                     try { XlsxIO.Save(workbook, plain); }
                     finally { XlsxIO.EncryptTemporaryFiles = oldEncrypt; }
+                    if ((File.GetAttributes(plain) & FileAttributes.Encrypted) == 0)
+                    {
+                        try { File.Delete(plain); } catch { }
+                        Diagnostics.NoteOnce("recuperación sin cifrar",
+                            new IOException("No se pudo cifrar el temporal de recuperación; no se guarda el snapshot."));
+                        return;
+                    }
                     byte[] snapshot = File.ReadAllBytes(plain);
                     byte[] sealedSnapshot = ProtectedData.Protect(snapshot, null,
                         DataProtectionScope.CurrentUser);
@@ -193,7 +200,17 @@ namespace CalcRapido
                 "~restore_" + Guid.NewGuid().ToString("N") + ".xlsx");
             try
             {
-                File.WriteAllBytes(temp, plain);
+                try
+                {
+                    using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write,
+                        FileShare.None, 4096, FileOptions.Encrypted))
+                        stream.Write(plain, 0, plain.Length);
+                }
+                catch (Exception ex)
+                {
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    throw new IOException("No se pudo cifrar el temporal de recuperación.", ex);
+                }
                 Workbook wb = XlsxIO.Load(temp);
                 wb.Recalculate();
                 return wb;

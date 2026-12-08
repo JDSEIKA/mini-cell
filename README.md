@@ -1,9 +1,14 @@
-﻿# Mini Excel
+# Mini Excel
 
-> **Mini Excel Beta 0.0.182**
+> **Mini Excel Beta 0.0.183**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.183
+
+- **Imágenes:** máximo **12 millones de píxeles** por imagen, **200 imágenes por hoja** y un presupuesto agregado de **80 millones de píxeles** por libro (~320 MB descomprimidos). Las imágenes repetidas se decodifican una sola vez y se comparten.
+- **Estimación de celdas:** ya no confía en la dimensión declarada en el XLSX; cuenta celdas reales con un tope, así que un archivo que declare `A1` y traiga millones de celdas no evita el aviso.
+- **Recuperación:** el temporal de restauración se crea ya cifrado con EFS; si el cifrado no está disponible, la recuperación falla de forma segura en vez de dejar un `.xlsx` en claro. El snapshot tampoco se guarda si su temporal quedó sin cifrar.
 ## Novedades de la Beta 0.0.182
 
 - **Instalador por usuario sin administrador:** ya no usa la carpeta temporal ni SetupLdr. Escribe directamente en `%LOCALAPPDATA%\Programs\MiniExcel`, crea accesos directos y registro de desinstalación HKCU. Se puede ejecutar desde cualquier carpeta normal.

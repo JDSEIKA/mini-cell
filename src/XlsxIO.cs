@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -14,6 +14,8 @@ namespace CalcRapido
     public static class XlsxIO
     {
         private static readonly XNamespace Ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        private static long _imagePixelsUsed;
+        private static Dictionary<string, Image> _imageCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly XNamespace Rns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
         private static readonly XNamespace PkgRel = "http://schemas.openxmlformats.org/package/2006/relationships";
         private const long MaxFileBytes = 120L * 1024 * 1024;
@@ -21,11 +23,15 @@ namespace CalcRapido
         private const long MaxTotalUncompressedBytes = 384L * 1024 * 1024;
         private const long MaxCompressionRatio = 500;
         private const long MaxImageBytes = 20L * 1024 * 1024;
-        private const long MaxImagePixels = 25000000;
+        private const long MaxImagePixels = 12000000;
         private const int MaxImageDimension = 12000;
         private const int MaxXmlCharacters = 64 * 1024 * 1024;
         private const int MaxZipEntries = 10000;
-        private const int MaxImages = 2000;
+        private const int MaxImages = 200;
+        private const long MaxTotalImagePixels = 80000000;
+        internal const long ImagePixelLimit = MaxImagePixels;
+        internal const int ImagesPerSheetLimit = MaxImages;
+        internal const long TotalImagePixelLimit = MaxTotalImagePixels;
         private const int MaxCharts = 500;
         private const int MaxShapes = 2000;
         private const int MaxSlicers = 500;
@@ -86,6 +92,8 @@ namespace CalcRapido
 
         private static Workbook LoadCore(string path)
         {
+            _imagePixelsUsed = 0;
+            _imageCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
             FileInfo fi = new FileInfo(path);
             if (fi.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
             _readBudgetRemaining = MaxTotalUncompressedBytes;
@@ -262,15 +270,9 @@ namespace CalcRapido
                         if (string.IsNullOrEmpty(target))
                             target = "worksheets/sheet" + sheets + ".xml";
                         string part = ResolvePart(wbDir, target);
-                        long area;
-                        bool known;
-                        if (!ReadDimensionArea(zip, part, out area, out known)) return -1;
-                        if (known && total + area <= WarningCellCount)
-                        {
-                            total += area;          // cota superior pequeña
-                            continue;
-                        }
-                        long counted = CountCells(zip, part, WarningCellCount - total);
+                        // No se confía en la dimensión declarada: un archivo puede
+                        // declarar A1 y traer millones de celdas.
+                        long counted = CountCells(zip, part, WarningCellCount - total + 1);
                         if (counted < 0) return -1;
                         total += counted;
                         if (total > WarningCellCount) return WarningCellCount + 1;
@@ -2133,16 +2135,23 @@ namespace CalcRapido
             if (entry == null) return;
             try
             {
-                byte[] bytes = ReadEntryBytes(entry, MaxImageBytes);
-                if (!IsSafeRasterImage(bytes)) return;
                 Image image;
-                using (MemoryStream ms = new MemoryStream(bytes))
-                using (Image source = Image.FromStream(ms))
+                if (!_imageCache.TryGetValue(imagePart, out image))
                 {
-                    if (source.Width <= 0 || source.Height <= 0 ||
-                        source.Width > MaxImageDimension || source.Height > MaxImageDimension ||
-                        (long)source.Width * source.Height > MaxImagePixels) return;
-                    image = new Bitmap(source);
+                    byte[] bytes = ReadEntryBytes(entry, MaxImageBytes);
+                    if (!IsSafeRasterImage(bytes)) return;
+                    using (MemoryStream ms = new MemoryStream(bytes))
+                    using (Image source = Image.FromStream(ms))
+                    {
+                        if (source.Width <= 0 || source.Height <= 0 ||
+                            source.Width > MaxImageDimension || source.Height > MaxImageDimension ||
+                            (long)source.Width * source.Height > MaxImagePixels) return;
+                        long pixels = (long)source.Width * source.Height;
+                        if (_imagePixelsUsed + pixels > MaxTotalImagePixels) return;
+                        _imagePixelsUsed += pixels;
+                        image = new Bitmap(source);
+                    }
+                    _imageCache[imagePart] = image;
                 }
                 SheetImage si = new SheetImage();
                 si.Image = image;

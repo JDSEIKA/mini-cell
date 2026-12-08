@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3227,6 +3227,55 @@ namespace CalcRapido
                 string text = System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(path));
                 Check("pdf: metadatos PDF/A", "si", text.IndexOf("pdfaid:part", StringComparison.Ordinal) >= 0 ? "si" : "no");
                 Check("pdf: intent de salida", "si", text.IndexOf("OutputIntent", StringComparison.Ordinal) >= 0 ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Límites de imagen y estimación sin confiar en la dimensión.</summary>
+        private static void TestFileSafety()
+        {
+            Check("limite pixeles por imagen", "12000000", XlsxIO.ImagePixelLimit.ToString());
+            Check("limite imagenes por hoja", "200", XlsxIO.ImagesPerSheetLimit.ToString());
+            Check("limite pixeles totales", "80000000", XlsxIO.TotalImagePixelLimit.ToString());
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 100; r++)
+                for (int c = 0; c < 10; c++)
+                    s.SetNumber(r, c, r + c);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fake-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                string fake = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fake2-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    using (System.IO.Compression.ZipArchive input = System.IO.Compression.ZipFile.OpenRead(path))
+                    using (System.IO.Compression.ZipArchive output = System.IO.Compression.ZipFile.Open(fake, System.IO.Compression.ZipArchiveMode.Create))
+                    {
+                        foreach (System.IO.Compression.ZipArchiveEntry entry in input.Entries)
+                        {
+                            System.IO.Compression.ZipArchiveEntry created = output.CreateEntry(entry.FullName);
+                            using (System.IO.Stream from = entry.Open())
+                            using (System.IO.Stream to = created.Open())
+                            {
+                                if (entry.FullName == "xl/worksheets/sheet1.xml")
+                                {
+                                    using (System.IO.StreamReader reader = new System.IO.StreamReader(from))
+                                    {
+                                        string xml = System.Text.RegularExpressions.Regex.Replace(reader.ReadToEnd(),
+                                            "<dimension ref=\"[^\"]*\"", "<dimension ref=\"A1\"");
+                                        byte[] data = System.Text.Encoding.UTF8.GetBytes(xml);
+                                        to.Write(data, 0, data.Length);
+                                    }
+                                }
+                                else from.CopyTo(to);
+                            }
+                        }
+                    }
+                    long estimated = XlsxIO.EstimateCells(fake);
+                    Check("estimacion ignora dimension falsa", "1000", estimated.ToString());
+                }
+                finally { try { if (File.Exists(fake)) File.Delete(fake); } catch { } }
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
