@@ -578,6 +578,8 @@ namespace MiniCell
             public bool HyperlinkInternal;
             public string Comment;
             public long SpillOwner;
+            public int SpillRows;
+            public int SpillCols;
         }
 
         private Extra _extra;
@@ -662,6 +664,13 @@ namespace MiniCell
         {
             get { return _extra == null ? 0 : _extra.SpillOwner; }
             private set { if (value != 0) E.SpillOwner = value; else if (_extra != null) _extra.SpillOwner = 0; }
+        }
+        public int SpillRows { get { return _extra == null ? 0 : _extra.SpillRows; } }
+        public int SpillCols { get { return _extra == null ? 0 : _extra.SpillCols; } }
+        internal void SetSpillRange(int rows, int cols)
+        {
+            if (rows > 1 || cols > 1) { E.SpillRows = rows; E.SpillCols = cols; }
+            else if (_extra != null) { _extra.SpillRows = 0; _extra.SpillCols = 0; }
         }
 
         internal void SetRaw(string value) { Raw = value; }
@@ -2257,6 +2266,7 @@ namespace MiniCell
         public XlsxSourceInfo XlsxSource;
         /// <summary>El libro trae un proyecto VBA; se conserva, nunca se ejecuta.</summary>
         public bool HasMacros;
+        public bool HasDynamicArrays;
         public string LegacyXlsPath;
         public bool Date1904;
         /// <summary>

@@ -3438,14 +3438,26 @@ namespace MiniCell
                 fs.SetInput(0, 1, "=FILTER(A1:A3;A1:A3>1)");
                 filter.Recalculate();
                 XlsxIO.Save(filter, path);
-                bool prefixed = false;
+                bool prefixed = false, hasMetadata = false, hasArray = false, hasCm = false;
                 using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(path))
                 {
                     System.IO.Compression.ZipArchiveEntry entry = zip.GetEntry("xl/worksheets/sheet1.xml");
                     using (StreamReader reader = new StreamReader(entry.Open()))
-                        prefixed = reader.ReadToEnd().IndexOf("_xlfn.FILTER", StringComparison.Ordinal) >= 0;
+                    {
+                        string sheetXml = reader.ReadToEnd();
+                        prefixed = sheetXml.IndexOf("_xlfn.FILTER", StringComparison.Ordinal) >= 0;
+                        hasArray = sheetXml.IndexOf("t=\"array\"", StringComparison.Ordinal) >= 0;
+                        hasCm = sheetXml.IndexOf("cm=\"1\"", StringComparison.Ordinal) >= 0;
+                    }
+                    System.IO.Compression.ZipArchiveEntry meta = zip.GetEntry("xl/metadata.xml");
+                    if (meta != null)
+                        using (StreamReader reader = new StreamReader(meta.Open()))
+                            hasMetadata = reader.ReadToEnd().IndexOf("XLDAPR", StringComparison.Ordinal) >= 0;
                 }
                 Check("FILTER se guarda con _xlfn", "si", prefixed ? "si" : "no");
+                Check("FILTER con metadatos dinamicos", "si", hasMetadata ? "si" : "no");
+                Check("FILTER con t=array", "si", hasArray ? "si" : "no");
+                Check("FILTER con cm=1", "si", hasCm ? "si" : "no");
                 Workbook back = XlsxIO.Load(path);
                 Check("FILTER se vuelve a leer", "2", back.Sheets[0].GetCell(0, 1).Value.ToDisplayString());
             }

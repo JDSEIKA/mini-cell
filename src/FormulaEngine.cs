@@ -1931,6 +1931,7 @@ namespace MiniCell
                 if (owner != null)
                 {
                     owner.SetValue(CellValue.FromError(Errors.Spill));
+                    owner.SetSpillRange(0, 0);
                     ctx.UnqueueSpill(owner);
                 }
                 // El dueño pasó de matriz a error: sus dependientes deben verlo.
@@ -1959,6 +1960,8 @@ namespace MiniCell
                     // fórmula: se anotan para recalcular a sus dependientes.
                     TouchCell(ctx, sheet, row + r, col + c);
                 }
+            Cell spillOwner = sheet.GetCell(row, col);
+            if (spillOwner != null) { spillOwner.SetSpillRange(rows, cols); sheet.Workbook.HasDynamicArrays = true; }
             // Las celdas cambiaron: cualquier índice de búsqueda de esta pasada
             // puede haber quedado viejo.
             ctx.InvalidateLookups();

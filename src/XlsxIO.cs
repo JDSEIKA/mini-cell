@@ -3058,6 +3058,12 @@ namespace MiniCell
                     }
 
                     PatchWorkbook(wbDoc, wbRelDoc, ctDoc, wb, infos, wbDir);
+                    string metadataPart = null;
+                    if (wb.HasDynamicArrays)
+                    {
+                        metadataPart = wbDir + "metadata.xml";
+                        AddMetadataRelationship(wbRelDoc, ctDoc, metadataPart);
+                    }
                     string calcChainPart = RemoveCalcChain(wbRelDoc, ctDoc, wbDir);
 
                     using (Stream dfs = destination)
@@ -3067,6 +3073,7 @@ namespace MiniCell
                         skip.Add(wbPart);
                         skip.Add(wbRelPath);
                         skip.Add("[Content_Types].xml");
+                        if (metadataPart != null) skip.Add(metadataPart);
                         if (stylesPart != null && appender != null) skip.Add(stylesPart);
                         if (!string.IsNullOrEmpty(calcChainPart)) skip.Add(calcChainPart);
                         foreach (SheetSaveInfo info in infos)
@@ -3169,6 +3176,7 @@ namespace MiniCell
                             else if (stylesDoc != null) WriteXml(dz, stylesPart, stylesDoc);
                         }
 
+                        if (metadataPart != null) WriteXml(dz, metadataPart, BuildMetadataDocument());
                         WriteXml(dz, wbPart, wbDoc);
                         WriteXml(dz, wbRelPath, wbRelDoc);
                         if (ctDoc != null) WriteXml(dz, "[Content_Types].xml", ctDoc);
@@ -3184,6 +3192,43 @@ namespace MiniCell
                 Diagnostics.Note("guardado conservador a memoria", ex);
                 return false;
             }
+        }
+
+        private static void AddMetadataRelationship(XDocument wbRelDoc, XDocument ctDoc, string metadataPart)
+        {
+            if (wbRelDoc == null || wbRelDoc.Root == null) return;
+            XNamespace rns = wbRelDoc.Root.Name.Namespace;
+            bool exists = false;
+            foreach (XElement rel in wbRelDoc.Root.Elements(rns + "Relationship"))
+                if (string.Equals(Attr(rel, "Type"), "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata", StringComparison.OrdinalIgnoreCase)) exists = true;
+            if (!exists)
+            {
+                int id = 1;
+                HashSet<string> used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (XElement rel in wbRelDoc.Root.Elements(rns + "Relationship")) used.Add(Attr(rel, "Id") ?? "");
+                while (used.Contains("rId" + id)) id++;
+                wbRelDoc.Root.Add(new XElement(rns + "Relationship",
+                    new XAttribute("Id", "rId" + id),
+                    new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata"),
+                    new XAttribute("Target", "metadata.xml")));
+            }
+            if (ctDoc != null && ctDoc.Root != null)
+            {
+                XNamespace ct = ctDoc.Root.Name.Namespace;
+                string partName = "/" + metadataPart;
+                bool found = false;
+                foreach (XElement ov in ctDoc.Root.Elements(ct + "Override"))
+                    if (string.Equals(Attr(ov, "PartName"), partName, StringComparison.OrdinalIgnoreCase)) found = true;
+                if (!found)
+                    ctDoc.Root.Add(new XElement(ct + "Override", new XAttribute("PartName", partName),
+                        new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml")));
+            }
+        }
+
+        private static XDocument BuildMetadataDocument()
+        {
+            string xml = @"<metadata xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"" xmlns:xda=""http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray""><metadataTypes count=""1""><metadataType name=""XLDAPR"" minSupportedVersion=""120000"" copy=""1"" pasteAll=""1"" pasteValues=""1"" merge=""1"" splitFirst=""1"" rowColShift=""1"" clearFormats=""1"" clearComments=""1"" assign=""1"" coerce=""1"" cellMeta=""1""/></metadataTypes><futureMetadata name=""XLDAPR"" count=""1""><bk><extLst><ext uri=""{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}""><xda:dynamicArrayProperties fDynamic=""1"" fCollapsed=""0""/></ext></extLst></bk></futureMetadata><cellMetadata count=""1""><bk><rc t=""1"" v=""0""/></bk></cellMetadata></metadata>";
+            return XDocument.Parse(xml);
         }
 
         private static void PatchWorkbook(XDocument wbDoc, XDocument wbRelDoc, XDocument ctDoc,
@@ -3450,6 +3495,8 @@ namespace MiniCell
             if (!hasValue && styleIndex == 0 && string.IsNullOrEmpty(cell.Hyperlink)) return null;
             XElement c = new XElement(Ns + "c", new XAttribute("r", AddressUtil.CellName(row, col)));
             if (styleIndex > 0) c.SetAttributeValue("s", styleIndex);
+            bool dynamicCell = cell.SpillRows > 1 || cell.SpillCols > 1;
+            if (dynamicCell) c.SetAttributeValue("cm", 1);
             if (cell.IsFormula)
             {
                 string f = null;
@@ -3465,6 +3512,12 @@ namespace MiniCell
                         fe.SetAttributeValue("ref", cell.SourceFormulaRef);
                     if (cell.SourceFormulaAca) fe.SetAttributeValue("aca", "1");
                     if (cell.SourceFormulaBx) fe.SetAttributeValue("bx", "1");
+                    if (dynamicCell)
+                    {
+                        fe.SetAttributeValue("t", "array");
+                        fe.SetAttributeValue("ref", AddressUtil.CellName(row, col) + ":" +
+                            AddressUtil.CellName(row + cell.SpillRows - 1, col + cell.SpillCols - 1));
+                    }
                 }
                 c.Add(fe);
                 AddCachedValue(c, cell.Value);
@@ -4342,6 +4395,9 @@ namespace MiniCell
                 contentTypes.Add(new XElement(ct + "Override",
                     new XAttribute("PartName", "/xl/sharedStrings.xml"),
                     new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml")));
+            if (wb.HasDynamicArrays)
+                contentTypes.Add(new XElement(ct + "Override", new XAttribute("PartName", "/xl/metadata.xml"),
+                    new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml")));
             PivotWriter.AddContentTypes(contentTypes, pivotJobs);
             WriteXml(zip, "[Content_Types].xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), contentTypes));
 
@@ -4369,6 +4425,10 @@ namespace MiniCell
             wbRels.Add(new XElement(PkgRel + "Relationship", new XAttribute("Id", "rIdStyles"),
                 new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"),
                 new XAttribute("Target", "styles.xml")));
+            if (wb.HasDynamicArrays)
+                wbRels.Add(new XElement(PkgRel + "Relationship", new XAttribute("Id", "rIdMetadata"),
+                    new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata"),
+                    new XAttribute("Target", "metadata.xml")));
             PivotWriter.AddWorkbookRels(wbRels, pivotJobs);
             WriteXml(zip, "xl/_rels/workbook.xml.rels", new XDocument(wbRels));
 
@@ -4447,6 +4507,7 @@ namespace MiniCell
                 if (srels != null && srels.Root != null && srels.Root.HasElements)
                     WriteXml(zip, SheetRelsPath(sheetPart), srels);
             }
+            if (wb.HasDynamicArrays) WriteXml(zip, "xl/metadata.xml", BuildMetadataDocument());
             PivotWriter.WriteParts(zip, pivotJobs);
             if (sharedStrings != null) WriteXml(zip, "xl/sharedStrings.xml", sharedStrings.ToXml());
         }
@@ -4602,6 +4663,8 @@ namespace MiniCell
             writer.WriteStartElement("c", Ns.NamespaceName);
             writer.WriteAttributeString("r", AddressUtil.CellName(row, col));
             if (styleIndex > 0) writer.WriteAttributeString("s", styleIndex.ToString(CultureInfo.InvariantCulture));
+            bool dynamicCell = cell.SpillRows > 1 || cell.SpillCols > 1;
+            if (dynamicCell) writer.WriteAttributeString("cm", "1");
             if (cell.IsFormula)
             {
                 if (cell.Value.Kind == ValueKind.Text) writer.WriteAttributeString("t", "str");
@@ -4618,6 +4681,12 @@ namespace MiniCell
                     if (!string.IsNullOrEmpty(cell.SourceFormulaRef)) writer.WriteAttributeString("ref", cell.SourceFormulaRef);
                     if (cell.SourceFormulaAca) writer.WriteAttributeString("aca", "1");
                     if (cell.SourceFormulaBx) writer.WriteAttributeString("bx", "1");
+                }
+                if (dynamicCell)
+                {
+                    writer.WriteAttributeString("t", "array");
+                    writer.WriteAttributeString("ref", AddressUtil.CellName(row, col) + ":" +
+                        AddressUtil.CellName(row + cell.SpillRows - 1, col + cell.SpillCols - 1));
                 }
                 writer.WriteString(formula);
                 writer.WriteEndElement();
