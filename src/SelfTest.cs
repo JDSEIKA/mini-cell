@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3201,6 +3201,34 @@ namespace CalcRapido
             if (category.StartsWith("Texto", StringComparison.OrdinalIgnoreCase)) return "Texto";
             if (category.StartsWith("Complej", StringComparison.OrdinalIgnoreCase)) return "Complejos";
             return category;
+        }
+
+        /// <summary>Pendientes de auditoría: dígitos árabes, unidades y PDF/A.</summary>
+        private static void TestPendingAudit()
+        {
+            string visual = TextShaper.Prepare("\u0639" + "123" + "\u0631");
+            Check("arabe: digitos en orden", "si", visual.IndexOf("123", StringComparison.Ordinal) >= 0 ? "si" : "no");
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=CONVERT(1;\"N\";\"lbf\")");
+            s.SetInput(1, 0, "=CONVERT(1;\"byte\";\"bit\")");
+            s.SetInput(2, 0, "=CONVERT(1;\"bar\";\"Pa\")");
+            s.SetInput(3, 0, "=CONVERT(1;\"yd3\";\"m3\")");
+            wb.Recalculate();
+            CheckClose("convert fuerza", 0.2248089431, s.GetCell(0, 0).Value, 1e-6);
+            CheckClose("convert informacion", 8, s.GetCell(1, 0).Value, 1e-9);
+            CheckClose("convert presion", 100000, s.GetCell(2, 0).Value, 1e-6);
+            CheckClose("convert volumen", 0.764554858, s.GetCell(3, 0).Value, 1e-6);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdfa-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                s.SetTextLiteral(5, 0, "Informe");
+                PdfExport.Export(wb, new Sheet[] { s }, path, false);
+                string text = System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(path));
+                Check("pdf: metadatos PDF/A", "si", text.IndexOf("pdfaid:part", StringComparison.Ordinal) >= 0 ? "si" : "no");
+                Check("pdf: intent de salida", "si", text.IndexOf("OutputIntent", StringComparison.Ordinal) >= 0 ? "si" : "no");
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }
 
         private static void TestDiagnostics()

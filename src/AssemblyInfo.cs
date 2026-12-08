@@ -6,9 +6,10 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("Mini Excel")]
 [assembly: AssemblyCompany("Mini Excel")]
 [assembly: AssemblyCopyright("Copyright Â© 2026 Mini Excel")]
-[assembly: AssemblyVersion("0.0.180.0")]
-[assembly: AssemblyFileVersion("0.0.180.0")]
+[assembly: AssemblyVersion("0.0.181.0")]
+[assembly: AssemblyFileVersion("0.0.181.0")]
 [assembly: ComVisible(false)]
+
 
 
 

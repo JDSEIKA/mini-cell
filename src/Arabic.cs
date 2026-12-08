@@ -82,11 +82,8 @@ namespace CalcRapido
                 if (IsArabic(code))
                 {
                     int start = i;
-                    while (i < text.Length && (IsArabic(text[i]) || IsMark(text[i]))) i++;
-                    string arabic = ShapeArabic(text.Substring(start, i - start));
-                    char[] chars = arabic.ToCharArray();
-                    Array.Reverse(chars);
-                    result.Append(chars);
+                    while (i < text.Length && (IsArabic(text[i]) || IsMark(text[i]) || IsDigitChar(text[i]))) i++;
+                    result.Append(VisualizeRtl(text.Substring(start, i - start)));
                     continue;
                 }
                 if (IsHebrew(code))
@@ -104,6 +101,37 @@ namespace CalcRapido
             return result.ToString();
         }
 
+
+        /// <summary>Invierte el tramo árabe conservando los números en orden de lectura.</summary>
+        private static string VisualizeRtl(string run)
+        {
+            List<string> segments = new List<string>();
+            int i = 0;
+            while (i < run.Length)
+            {
+                int start = i;
+                if (IsDigitChar(run[i]))
+                {
+                    while (i < run.Length && IsDigitChar(run[i])) i++;
+                    segments.Add(run.Substring(start, i - start));
+                }
+                else
+                {
+                    while (i < run.Length && !IsDigitChar(run[i])) i++;
+                    char[] chars = ShapeArabic(run.Substring(start, i - start)).ToCharArray();
+                    Array.Reverse(chars);
+                    segments.Add(new string(chars));
+                }
+            }
+            StringBuilder visual = new StringBuilder(run.Length);
+            for (int k = segments.Count - 1; k >= 0; k--) visual.Append(segments[k]);
+            return visual.ToString();
+        }
+
+        private static bool IsDigitChar(char ch)
+        {
+            return (ch >= '0' && ch <= '9') || (ch >= '\u0660' && ch <= '\u0669') || (ch >= '\u06F0' && ch <= '\u06F9');
+        }
         private static string ShapeArabic(string run)
         {
             List<int> codes = new List<int>();

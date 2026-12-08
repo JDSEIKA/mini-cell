@@ -55,6 +55,7 @@ namespace CalcRapido
         public int UnsupportedCharacters;
 
         public int MaxPages = 5000;
+        public const int MaxPageContentBytes = 64 * 1024 * 1024;
 
         public void AddPage(double width, double height)
         {
@@ -256,8 +257,16 @@ namespace CalcRapido
                 int objectCount = firstImage + _images.Count - 1;
                 if (_fonts.Count > 0) objectCount = firstFont + _fonts.Count * 6 - 1;
 
+                string iccPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "spool\\drivers\\color\\sRGB Color Space Profile.icm");
+                bool hasIcc = File.Exists(iccPath);
+                int metaObj = objectCount + 1;
+                int outObj = hasIcc ? metaObj + 1 : 0;
+                objectCount = hasIcc ? outObj : metaObj;
+
                 offsets.Add(output.Position);
-                put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+                put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R /Metadata " + metaObj + " 0 R" +
+                    (hasIcc ? " /OutputIntents [" + outObj + " 0 R]" : "") + " >>\nendobj\n");
                 offsets.Add(output.Position);
                 string[] kids = new string[_pages.Count];
                 for (int i = 0; i < _pages.Count; i++) kids[i] = (firstPage + i * 2) + " 0 R";
@@ -291,6 +300,8 @@ namespace CalcRapido
                         "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R " + embedded +
                         ">> /XObject << " + xobjects + ">> >> /Contents " + contentObj + " 0 R >>\nendobj\n");
                     offsets.Add(output.Position);
+                    if (content.Length > MaxPageContentBytes)
+                        throw new InvalidOperationException("Una página del PDF supera los " + (MaxPageContentBytes / (1024 * 1024)) + " MB.");
                     put(contentObj + " 0 obj\n<< /Length " + content.Length + " >>\nstream\n");
                     output.Write(content, 0, content.Length);
                     put("\nendstream\nendobj\n");
@@ -359,12 +370,42 @@ namespace CalcRapido
                         " >>\nstream\n" + cmap + "\nendstream\nendobj\n");
                 }
 
+
+                string xmp = "<?xpacket begin=\"\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>" +
+                    "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
+                    "<rdf:Description rdf:about=\"\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\" pdfaid:part=\"3\" pdfaid:conformance=\"B\"/>" +
+                    "<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:title><rdf:Alt><rdf:li xml:lang=\"x-default\">" +
+                    XmlEscape(Title) + "</rdf:li></rdf:Alt></dc:title></rdf:Description>" +
+                    "<rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:CreatorTool=\"Mini Excel\"/>" +
+                    "</rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>";
+                byte[] xmpBytes = Encoding.UTF8.GetBytes(xmp);
+                offsets.Add(output.Position);
+                put(metaObj + " 0 obj\n<< /Type /Metadata /Subtype /XML /Length " + xmpBytes.Length + " >>\nstream\n");
+                output.Write(xmpBytes, 0, xmpBytes.Length);
+                put("\nendstream\nendobj\n");
+                if (hasIcc)
+                {
+                    byte[] icc = File.ReadAllBytes(iccPath);
+                    offsets.Add(output.Position);
+                    put(outObj + " 0 obj\n<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB) /Info (sRGB IEC61966-2.1) /DestOutputProfile " + (outObj + 1) + " 0 R >>\nendobj\n");
+                    offsets.Add(output.Position);
+                    put((outObj + 1) + " 0 obj\n<< /N 3 /Length " + icc.Length + " >>\nstream\n");
+                    output.Write(icc, 0, icc.Length);
+                    put("\nendstream\nendobj\n");
+                }
+
                 long xref = output.Position;
                 put("xref\n0 " + (objectCount + 1) + "\n");
                 put("0000000000 65535 f \n");
                 for (int i = 0; i < offsets.Count; i++)
                     put(offsets[i].ToString("0000000000") + " 00000 n \n");
                 put("trailer\n<< /Size " + (objectCount + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+        }
+
+        private static string XmlEscape(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            return text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
         }
 
         private static string CleanName(string name)

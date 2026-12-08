@@ -1,9 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.180**
+> **Mini Excel Beta 0.0.181**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.181
+
+- **PDF/A-3b:** el PDF incluye metadatos XMP (`pdfaid:part=3`, `conformance=B`) e intent de salida sRGB con perfil ICC cuando Windows lo tiene. También se limita una página a 64 MB de contenido.
+- **Árabe con números:** los dígitos dentro de un tramo árabe conservan el orden de lectura (123 no se convierte en 321).
+- **CONVERT ampliado:** fuerza (N, dyn, lbf, pond), información (bit, byte, kbit, KB, MB, GB, TB), volumen (yd3, barrel, bushel, tbs), área (yd2, ar), velocidad (admkn), presión (bar, at), energía (HPh, flb) y longitud (fathom, chain, furlong, rod, ell).
 ## Novedades de la Beta 0.0.180
 
 - **Ingeniería:** añadidas HEX2OCT y OCT2HEX (complemento a dos de 40/30 bits). El catálogo sube a **457 funciones**.

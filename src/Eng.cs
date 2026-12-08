@@ -66,6 +66,29 @@ namespace CalcRapido
             u["Pa"] = new Unit("pressure", 1); u["atm"] = new Unit("pressure", 101325);
             u["mmHg"] = new Unit("pressure", 133.322); u["psi"] = new Unit("pressure", 6894.757293168);
             u["Torr"] = new Unit("pressure", 133.322368);
+            // Fuerza (base: newton)
+            u["N"] = new Unit("force", 1); u["dyn"] = new Unit("force", 1e-5);
+            u["lbf"] = new Unit("force", 4.4482216152605); u["pond"] = new Unit("force", 0.00980665);
+            // Informacion (base: bit)
+            u["bit"] = new Unit("information", 1); u["byte"] = new Unit("information", 8);
+            u["kbit"] = new Unit("information", 1000); u["KB"] = new Unit("information", 8000);
+            u["MB"] = new Unit("information", 8e6); u["GB"] = new Unit("information", 8e9);
+            u["TB"] = new Unit("information", 8e12);
+            // Volumen adicional
+            u["yd3"] = new Unit("volume", 764.554857984); u["barrel"] = new Unit("volume", 158.987294928);
+            u["bushel"] = new Unit("volume", 35.23907016688); u["tbs"] = new Unit("volume", 0.01478676478125);
+            // Area adicional
+            u["yd2"] = new Unit("area", 0.83612736); u["ar"] = new Unit("area", 100);
+            // Velocidad adicional
+            u["admkn"] = new Unit("speed", 0.514773333);
+            // Presion adicional
+            u["bar"] = new Unit("pressure", 100000); u["at"] = new Unit("pressure", 98066.5);
+            // Energia adicional
+            u["HPh"] = new Unit("energy", 2684519.537696); u["flb"] = new Unit("energy", 1.3558179483314);
+            // Longitud adicional
+            u["fathom"] = new Unit("length", 1.8288); u["chain"] = new Unit("length", 20.1168);
+            u["furlong"] = new Unit("length", 201.168); u["rod"] = new Unit("length", 5.0292);
+            u["ell"] = new Unit("length", 1.143);
             return u;
         }
 
