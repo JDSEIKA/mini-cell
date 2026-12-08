@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.20
+
+- Auditoría de 22 funciones financieras, de fecha y texto contra Excel: IPMT, PPMT, ISPMT, DB, VDB, XIRR, XNPV, MIRR, DAYS360, YEARFRAC, WEEKNUM, FIND, SEARCH, REPLACE, EXACT, CHAR, CODE, UNICHAR, UNICODE, ADDRESS, OFFSET e INDIRECT.
+- 1340 comprobaciones, todas correctas.
+
 ## 1.2.19
 
 - **BESSELI corregida:** faltaba dividir por el factorial del orden; ahora coincide con Excel.

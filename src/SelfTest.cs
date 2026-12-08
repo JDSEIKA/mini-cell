@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3416,6 +3416,59 @@ namespace MiniCell
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
         /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
+        private static void TestMoreFinancialDateText()
+        {
+            Workbook wb = Book(); Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=DATE(2020;1;1)"); s.SetInput(1, 0, "=DATE(2020;6;1)"); s.SetInput(2, 0, "=DATE(2021;1;1)");
+            s.SetNumber(0, 1, -1000); s.SetNumber(1, 1, 300); s.SetNumber(2, 1, 800);
+            s.SetTextLiteral(0, 2, "abc"); s.SetTextLiteral(1, 2, "abcdef");
+            s.SetInput(0, 3, "=IPMT(0,05/12;1;360;200000)");
+            s.SetInput(1, 3, "=PPMT(0,05/12;1;360;200000)");
+            s.SetInput(2, 3, "=ISPMT(0,05/12;1;360;200000)");
+            s.SetInput(3, 3, "=DB(10000;1000;5;1)");
+            s.SetInput(4, 3, "=VDB(10000;1000;5;0;1)");
+            s.SetInput(5, 3, "=XIRR(B1:B3;A1:A3)");
+            s.SetInput(6, 3, "=XNPV(0,1;B1:B3;A1:A3)");
+            s.SetInput(7, 3, "=MIRR(B1:B3;0,1;0,12)");
+            s.SetInput(8, 3, "=DAYS360(DATE(2020;1;1);DATE(2021;1;1))");
+            s.SetInput(9, 3, "=YEARFRAC(DATE(2020;1;1);DATE(2021;1;1);0)");
+            s.SetInput(10, 3, "=WEEKNUM(DATE(2020;1;1);2)");
+            s.SetInput(11, 3, "=FIND(\"b\";\"abc\")");
+            s.SetInput(12, 3, "=SEARCH(\"B\";\"abc\")");
+            s.SetInput(13, 3, "=REPLACE(\"abcdef\";2;3;\"XY\")");
+            s.SetInput(14, 3, "=EXACT(\"a\";\"A\")");
+            s.SetInput(15, 3, "=CHAR(65)");
+            s.SetInput(16, 3, "=CODE(\"A\")");
+            s.SetInput(17, 3, "=UNICHAR(8364)");
+            s.SetInput(18, 3, "=UNICODE(\"€\")");
+            s.SetInput(19, 3, "=ADDRESS(2;3)");
+            s.SetInput(20, 3, "=OFFSET(A1;1;1)");
+            s.SetInput(21, 3, "=INDIRECT(\"B2\")");
+            wb.Recalculate();
+            Check("IPMT", "si", Math.Abs(s.GetCell(0, 3).Value.Number + 833.333333333333) < 1e-6 ? "si" : "no");
+            Check("PPMT", "si", Math.Abs(s.GetCell(1, 3).Value.Number + 240.309912690945) < 1e-6 ? "si" : "no");
+            Check("ISPMT", "si", Math.Abs(s.GetCell(2, 3).Value.Number + 831.018518518519) < 1e-6 ? "si" : "no");
+            Check("DB", "3690", s.GetCell(3, 3).Value.ToDisplayString());
+            Check("VDB", "4000", s.GetCell(4, 3).Value.ToDisplayString());
+            Check("XIRR", "si", Math.Abs(s.GetCell(5, 3).Value.Number - 0.12031461596489) < 1e-7 ? "si" : "no");
+            Check("XNPV", "si", Math.Abs(s.GetCell(6, 3).Value.Number - 15.4088080048289) < 1e-6 ? "si" : "no");
+            Check("MIRR", "si", Math.Abs(s.GetCell(7, 3).Value.Number - 0.0658330075579381) < 1e-9 ? "si" : "no");
+            Check("DAYS360", "360", s.GetCell(8, 3).Value.ToDisplayString());
+            Check("YEARFRAC", "1", s.GetCell(9, 3).Value.ToDisplayString());
+            Check("WEEKNUM", "1", s.GetCell(10, 3).Value.ToDisplayString());
+            Check("FIND", "2", s.GetCell(11, 3).Value.ToDisplayString());
+            Check("SEARCH", "2", s.GetCell(12, 3).Value.ToDisplayString());
+            Check("REPLACE", "aXYef", s.GetCell(13, 3).Value.ToDisplayString());
+            Check("EXACT", "si", s.GetCell(14, 3).Value.ToDisplayString().ToUpperInvariant().Contains("FALSO") || s.GetCell(14, 3).Value.ToDisplayString().ToUpperInvariant().Contains("FALSE") ? "si" : "no");
+            Check("CHAR", "A", s.GetCell(15, 3).Value.ToDisplayString());
+            Check("CODE", "65", s.GetCell(16, 3).Value.ToDisplayString());
+            Check("UNICHAR", "€", s.GetCell(17, 3).Value.ToDisplayString());
+            Check("UNICODE", "8364", s.GetCell(18, 3).Value.ToDisplayString());
+            Check("ADDRESS", "$C$2", s.GetCell(19, 3).Value.ToDisplayString());
+            Check("OFFSET", "300", s.GetCell(20, 3).Value.ToDisplayString());
+            Check("INDIRECT", "300", s.GetCell(21, 3).Value.ToDisplayString());
+        }
+
         private static void TestEngineeringFunctions()
         {
             Workbook wb = Book(); Sheet s = wb.Sheets[0];
