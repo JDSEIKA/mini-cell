@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.18
+
+- Auditoría de 27 funciones estadísticas y matemáticas contra Excel: AVERAGE, MEDIAN, STDEV.S, VAR.S, PERCENTILE.INC, QUARTILE.INC, RANK.EQ, CORREL, SLOPE, INTERCEPT, FORECAST.LINEAR, SUMPRODUCT, SUMIFS, COUNTIFS, AVERAGEIFS, MAXIFS, MINIFS, ROUND, MROUND, CEILING, FLOOR, GCD, LCM, FACT, COMBIN, PERMUT y SUMSQ.
+- 1299 comprobaciones, todas correctas.
+
 ## 1.2.17
 
 - Auditoría de 14 funciones de texto, fecha y búsqueda contra Excel: TEXTJOIN, CONCAT, DATEVALUE, EDATE, EOMONTH, NETWORKDAYS, WORKDAY, INDEX, MATCH, VLOOKUP, SUBSTITUTE, MID, PROPER y TRIM.

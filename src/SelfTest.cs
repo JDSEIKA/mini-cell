@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3416,6 +3416,67 @@ namespace MiniCell
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
         /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
+        private static void TestStatsMathFunctions()
+        {
+            Workbook wb = Book(); Sheet s = wb.Sheets[0];
+            for (int i = 0; i < 5; i++) { s.SetNumber(i, 0, i + 1); s.SetNumber(i, 1, (i + 1) * 10); }
+            s.SetInput(0, 3, "=AVERAGE(A1:A5)");
+            s.SetInput(1, 3, "=MEDIAN(A1:A5)");
+            s.SetInput(2, 3, "=STDEV.S(A1:A5)");
+            s.SetInput(3, 3, "=VAR.S(A1:A5)");
+            s.SetInput(4, 3, "=PERCENTILE.INC(A1:A5;0,25)");
+            s.SetInput(5, 3, "=QUARTILE.INC(A1:A5;3)");
+            s.SetInput(6, 3, "=RANK.EQ(4;A1:A5)");
+            s.SetInput(7, 3, "=CORREL(A1:A5;B1:B5)");
+            s.SetInput(8, 3, "=SLOPE(B1:B5;A1:A5)");
+            s.SetInput(9, 3, "=INTERCEPT(B1:B5;A1:A5)");
+            s.SetInput(10, 3, "=FORECAST.LINEAR(6;B1:B5;A1:A5)");
+            s.SetInput(11, 3, "=SUMPRODUCT(A1:A5;B1:B5)");
+            s.SetInput(12, 3, "=SUMIFS(B1:B5;A1:A5;\">=3\")");
+            s.SetInput(13, 3, "=COUNTIFS(A1:A5;\">=3\")");
+            s.SetInput(14, 3, "=AVERAGEIFS(B1:B5;A1:A5;\">=3\")");
+            s.SetInput(15, 3, "=MAXIFS(B1:B5;A1:A5;\">=3\")");
+            s.SetInput(16, 3, "=MINIFS(B1:B5;A1:A5;\">=3\")");
+            s.SetInput(17, 3, "=ROUND(2,675;2)");
+            s.SetInput(18, 3, "=MROUND(7;3)");
+            s.SetInput(19, 3, "=CEILING(7,1;3)");
+            s.SetInput(20, 3, "=FLOOR(7,9;3)");
+            s.SetInput(21, 3, "=GCD(24;36)");
+            s.SetInput(22, 3, "=LCM(4;6)");
+            s.SetInput(23, 3, "=FACT(5)");
+            s.SetInput(24, 3, "=COMBIN(5;2)");
+            s.SetInput(25, 3, "=PERMUT(5;2)");
+            s.SetInput(26, 3, "=SUMSQ(1;2;3)");
+            wb.Recalculate();
+            Check("AVERAGE", "3", s.GetCell(0, 3).Value.ToDisplayString());
+            Check("MEDIAN", "3", s.GetCell(1, 3).Value.ToDisplayString());
+            Check("STDEV.S", "si", Math.Abs(s.GetCell(2, 3).Value.Number - 1.58113883008419) < 1e-12 ? "si" : "no");
+            Check("VAR.S", "2,5", s.GetCell(3, 3).Value.ToDisplayString());
+            Check("PERCENTILE.INC", "2", s.GetCell(4, 3).Value.ToDisplayString());
+            Check("QUARTILE.INC", "4", s.GetCell(5, 3).Value.ToDisplayString());
+            Check("RANK.EQ", "2", s.GetCell(6, 3).Value.ToDisplayString());
+            Check("CORREL", "1", s.GetCell(7, 3).Value.ToDisplayString());
+            Check("SLOPE", "10", s.GetCell(8, 3).Value.ToDisplayString());
+            Check("INTERCEPT", "0", s.GetCell(9, 3).Value.ToDisplayString());
+            Check("FORECAST", "60", s.GetCell(10, 3).Value.ToDisplayString());
+            Check("SUMPRODUCT", "550", s.GetCell(11, 3).Value.ToDisplayString());
+            Check("SUMIFS", "120", s.GetCell(12, 3).Value.ToDisplayString());
+            Check("COUNTIFS", "3", s.GetCell(13, 3).Value.ToDisplayString());
+            Check("AVERAGEIFS", "40", s.GetCell(14, 3).Value.ToDisplayString());
+            Check("MAXIFS", "50", s.GetCell(15, 3).Value.ToDisplayString());
+            Check("MINIFS", "30", s.GetCell(16, 3).Value.ToDisplayString());
+            Check("ROUND", "2,68", s.GetCell(17, 3).Value.ToDisplayString());
+            Check("MROUND", "6", s.GetCell(18, 3).Value.ToDisplayString());
+            Check("CEILING", "9", s.GetCell(19, 3).Value.ToDisplayString());
+            Check("FLOOR", "6", s.GetCell(20, 3).Value.ToDisplayString());
+            Check("GCD", "12", s.GetCell(21, 3).Value.ToDisplayString());
+            Check("LCM", "12", s.GetCell(22, 3).Value.ToDisplayString());
+            Check("FACT", "120", s.GetCell(23, 3).Value.ToDisplayString());
+            Check("COMBIN", "10", s.GetCell(24, 3).Value.ToDisplayString());
+            Check("PERMUT", "20", s.GetCell(25, 3).Value.ToDisplayString());
+            Check("SUMSQ", "14", s.GetCell(26, 3).Value.ToDisplayString());
+        }
+
         private static void TestTextDateFunctions()
         {
             Workbook wb = Book(); Sheet s = wb.Sheets[0];
