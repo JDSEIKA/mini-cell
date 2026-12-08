@@ -76,80 +76,115 @@ namespace CalcRapido
             string filter = (_filter.Text ?? "").Trim();
             _functions.BeginUpdate();
             _functions.Items.Clear();
+            System.Collections.Generic.HashSet<string> categories =
+                new System.Collections.Generic.HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
             int shown = 0;
             for (int i = 0; i < _catalog.Count; i++)
             {
                 string line = _catalog[i];
-                if (filter.Length > 0 && line.IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0) continue;
-                _functions.Items.Add(line);
+                string canonical = line;
+                int cut = line.IndexOf("   (", StringComparison.Ordinal);
+                if (cut > 0) canonical = line.Substring(0, cut);
+                string signature, description, category;
+                string shownLine = line;
+                if (FunctionHelp.TryGet(canonical, out signature, out description, out category))
+                {
+                    shownLine = line + "  -  " + NormalizeCategory(category);
+                    categories.Add(category);
+                }
+                else shownLine = line + "  -  Otras";
                 shown++;
             }
             _functions.EndUpdate();
-            _count.Text = shown + " de " + _catalog.Count + " funciones";
+            _count.Text = shown + " de " + _catalog.Count + " funciones - " + categories.Count + " categorias";
+        }
+
+        private static string NormalizeCategory(string category)
+        {
+            if (string.IsNullOrEmpty(category)) return "Otras";
+            if (category.StartsWith("Estad", StringComparison.OrdinalIgnoreCase)) return "Estadistica";
+            if (category.StartsWith("Ingen", StringComparison.OrdinalIgnoreCase)) return "Ingenieria";
+            if (category.StartsWith("Matem", StringComparison.OrdinalIgnoreCase)) return "Matematicas";
+            if (category.StartsWith("Inform", StringComparison.OrdinalIgnoreCase)) return "Informacion";
+            if (category.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase)) return "Fecha y hora";
+            return category;
         }
 
         private static string Shortcuts()
         {
             string[] lines =
             {
-                "Archivo",
-                "  Ctrl+N          Libro nuevo",
-                "  Ctrl+O          Abrir",
-                "  Ctrl+S          Guardar",
-                "  Ctrl+Shift+S    Guardar como",
-                "  Ctrl+P          Imprimir",
-                "  Ctrl+Alt+P      Exportar a PDF",
-                "  Ctrl+Shift+P    Formato de celdas (pestana Fuente)",
+                "ARCHIVO",
+                "  Ctrl+N            Libro nuevo",
+                "  Ctrl+O            Abrir",
+                "  Ctrl+S            Guardar",
+                "  Ctrl+Shift+S      Guardar como",
+                "  Ctrl+P            Imprimir",
+                "  Ctrl+Alt+P        Exportar a PDF",
+                "  Ctrl+W            Cerrar",
                 "",
-                "Edición",
-                "  Ctrl+Z / Ctrl+Y Deshacer / Rehacer",
-                "  Ctrl+C / X / V  Copiar, cortar, pegar",
-                "  Ctrl+B / I / U  Negrita, cursiva, subrayado",
-                "  Ctrl+1          Formato de celdas",
-                "  Ctrl+Shift+F    Formato de celdas (pestana Fuente)",
-                "  Ctrl+`          Mostrar/ocultar formulas",
-                "  Ctrl+'          Copiar fÃ³rmula de la celda superior",
-                "  Ctrl+Shift+\"   Copiar valor de la celda superior",
-                "  Ctrl+Alt+V      Pegado especial (valores o formatos)",
-                "  Ctrl+Shift+1..6 Formatos numÃ©ricos rÃ¡pidos",
-                "  Ctrl+Shift+$ % # @ ! ^  Moneda, porcentaje, fecha, hora, numero, cientifico",
-                "  Ctrl+Shift+~    Formato general",
-                "  Ctrl+Shift+& / _  Todos los bordes / sin bordes",
-                "  Ctrl+Shift+> / <  Aumentar / reducir fuente",
-                "  Ctrl+BUSCAR     Buscar (Ctrl+F)",
-                "  Ctrl+G          Ir a una celda",
-                "  F2              Editar celda",
-                "  Supr            Borrar contenido (o grafico seleccionado)",
-                "  Alt+Enter       Salto de línea dentro de la celda",
-                "  F4              Referencia absoluta al editar / lista de validación",
-                "  Alt+↓           Abrir la lista de validación",
+                "EDICION",
+                "  Ctrl+Z / Ctrl+Y   Deshacer / Rehacer",
+                "  Ctrl+C / X / V    Copiar, cortar, pegar",
+                "  Ctrl+Alt+V        Pegado especial",
+                "  Ctrl+B / I / U    Negrita, cursiva, subrayado",
+                "  Ctrl+1            Formato de celdas",
+                "  Ctrl+Shift+P      Formato de celdas (Fuente)",
+                "  Ctrl+Shift+F      Formato de celdas (Fuente)",
+                "  Ctrl+K            Insertar hipervinculo",
+                "  Ctrl+F / Ctrl+H   Buscar",
+                "  Ctrl+G o F5       Ir a una celda",
+                "  F2                Editar celda",
+                "  Retroceso         Editar celda en blanco",
+                "  Supr              Borrar contenido",
+                "  Alt+Enter         Salto de linea en la celda",
+                "  F4                Referencia absoluta / lista de validacion",
+                "  Alt+Flecha abajo  Abrir la lista de validacion",
+                "  Ctrl+`            Mostrar u ocultar formulas",
+                "  Ctrl+'           Copiar formula de la celda superior",
+                "  Ctrl+Shift+'     Copiar valor de la celda superior",
+                "  Ctrl+A            Seleccionar toda la hoja usada",
+                "  Ctrl+D / Ctrl+R   Rellenar abajo / derecha",
+                "  Ctrl+;            Insertar fecha",
+                "  Ctrl+Shift+;      Insertar hora",
                 "",
-                "Cálculo",
-                "  Alt+=           Autosuma",
-                "  F9              Recalcular",
-                "  Ctrl+Shift+F9   Recalcular todo el libro",
+                "FORMATOS",
+                "  Ctrl+Shift+1..6   Formatos numericos rapidos",
+                "  Ctrl+Shift+$ % # @ ! ^   Moneda, porcentaje, fecha, hora, numero, cientifico",
+                "  Ctrl+Shift+~      Formato general",
+                "  Ctrl+Shift+&      Bordes",
+                "  Ctrl+Shift+_      Sin bordes",
+                "  Ctrl+Shift+. / ,  Aumentar / reducir fuente",
                 "",
-                "Filas y columnas",
-                "  Ctrl+Inicio     Ir a A1",
-                "  Ctrl+Fin        Ir a la última celda usada",
-                "  Shift   Ampliar la selección",
-                "  Ctrl+espacio    Seleccionar la columna",
-                "  Ctrl+Shiftpacio  Seleccionar toda la hoja usada",
-                "  Ctrl+Shift+8    Seleccionar la region actual",
-                "  Ctrl+Shift++ / Ctrl+Alt+-  Insertar / eliminar fila",
-                "  Shiftpacio   Seleccionar la fila",
+                "CALCULO",
+                "  Alt+=             Autosuma",
+                "  F9                Recalcular",
+                "  Ctrl+Shift+F9     Recalcular todo el libro",
+                "  Ctrl+Alt+F9       Recalcular todo el libro",
                 "",
-                "Tablas dinámicas y graficos",
-                "  F11 / Alt+F1    Insertar grafico",
-                "  Shift+F11       Nueva hoja",
-                "  Ctrl+W          Cerrar libro",
-                "  Ctrl+Alt+F9     Recalcular todo",
+                "FILAS, COLUMNAS Y SELECCION",
+                "  Ctrl+Inicio       Ir a A1",
+                "  Ctrl+Fin          Ir a la ultima celda usada",
+                "  Shift+Flechas     Ampliar la seleccion",
+                "  Ctrl+Flechas      Ir al borde de datos",
+                "  Shift+Espacio     Seleccionar la fila",
+                "  Ctrl+Espacio      Seleccionar la columna",
+                "  Ctrl+Shift+Espacio  Seleccionar toda la hoja",
+                "  Ctrl+Shift+8      Seleccionar la region actual",
+                "  Ctrl+Shift++      Insertar fila",
+                "  Ctrl+Alt+-        Eliminar fila",
+                "  Ctrl+0 / Ctrl+9   Ocultar columnas / filas (con Shift, mostrar)",
                 "",
-                "  Clic derecho     Menú de la celda, la tabla o el grafico",
-                "  Doble clic       Editar el grafico seleccionado",
-                "  Arrastrar        Mover el grafico; esquina para redimensionar"
+                "HOJAS, GRAFICOS Y DATOS",
+                "  Shift+F11         Nueva hoja",
+                "  F11 o Alt+F1      Insertar grafico",
+                "  Ctrl+AvPag / RePag  Hoja siguiente / anterior",
+                "  Ctrl+Shift+L      Filtro automatico",
+                "  Ctrl+Shift+7      Todos los bordes",
+                "",
+                "El grabador de acciones esta en Vista > Automatizar > Acciones... (sin atajo)."
             };
-            return string.Join("\r\n", lines);
+            return string.Join(Environment.NewLine, lines);
         }
     }
 }
