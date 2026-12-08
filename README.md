@@ -1,6 +1,8 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.188**
+> **Mini Excel Beta 0.0.189**
+
+> Ruta a la 1.0, auditoría y pendientes: [PENDIENTES-1.0.md](PENDIENTES-1.0.md).
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
