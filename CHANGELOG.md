@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.14
+
+- **Refactor de `XlsxIO`:** los metadatos de matrices dinámicas se movieron a `XlsxIO.Metadata.cs` mediante clase parcial. Sin cambios de comportamiento.
+- `XlsxIO` queda algo más pequeño; cifrado, imágenes y metadatos ya están en archivos separados.
+
 ## 1.2.13
 
 - **Detección de `.ods` cifrados:** Mini Cell avisa claramente de que ese formato cifrado aún no se puede abrir, en vez de fallar con un error de formato.
