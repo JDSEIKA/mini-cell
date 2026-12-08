@@ -1,6 +1,24 @@
-# Pendientes y ruta a la versión 1.0
+﻿# Pendientes y ruta a la versión 1.0
 
 Estado: **1.0.0** · 63 archivos, 46.287 líneas · 1.196 comprobaciones propias + probes (motor, impresión, gráficos, paridad).
+
+## Estado de los 11 ciclos (1.0.0)
+
+| # | Ciclo | Estado |
+|---|---|---|
+| 1 | Pérdida de datos I: ruta final, `MarkSaved`, `Clone` con macros | ✅ |
+| 2 | Pérdida de datos II: sidecar atómico/tolerante, pegado validado, imágenes rechazadas en paquete nuevo | ✅ |
+| 3 | Pruebas de regresión (guardado doble, clone, imágenes, límites, URL) | ✅ 1.203 comprobaciones |
+| 4 | Empaquetado: un instalador, versión 1.0.0.0, LICENSE, ARP, desinstalación sin `cmd`, poda de recuperación | ✅ |
+| 5 | Firma Authenticode + SHA256SUMS | ⚠️ Pipeline y hashes listos; **falta comprar/usar certificado** (`MCEX_SIGN_CERT`) |
+| 6 | Privacidad, rutas de datos, log con contexto | ✅ PRIVACIDAD.md, log con versión/SO |
+| 7 | DPI PerMonitorV2 y accesibilidad mínima | ✅ app.config incluido en zip e instalador; `AccessibleName` en la hoja |
+| 8 | Actualización: URL validada, arranque asíncrono | ✅ (host github.com, solo http/https) |
+| 9 | Formatos: `.crb` v7 congelado y documentado | ✅ versión expuesta y prueba; asociaciones opt-in pendientes |
+| 10 | Marca y docs 1.0: versión 1.0.0, CHANGELOG, About sin Beta | ✅ |
+| 11 | RC con beta cerrada de 20–30 usuarios | ⏳ Depende de usuarios reales; no ejecutable desde el repositorio |
+
+**Bloqueantes externos restantes:** certificado de firma de código y la beta cerrada con usuarios. El resto del plan está implementado y publicado.
 
 ## Grabador de acciones
 

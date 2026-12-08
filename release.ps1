@@ -1,85 +1,103 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes = '',
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$Stable
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 Set-Location $root
 
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version invalida: $Version (usa x.y.z)" }
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version invalida: $Version" }
 
-# 1. Version enAssemblyInfo y cinta
+# 1. Version en AssemblyInfo
 $assembly = Join-Path $root 'src\AssemblyInfo.cs'
 $text = Get-Content $assembly -Raw
 $text = [regex]::Replace($text, 'AssemblyVersion\("\d+\.\d+\.\d+\.\d+"\)', "AssemblyVersion(`"$Version.0`")")
 $text = [regex]::Replace($text, 'AssemblyFileVersion\("\d+\.\d+\.\d+\.\d+"\)', "AssemblyFileVersion(`"$Version.0`")")
 Set-Content -Path $assembly -Value $text -Encoding UTF8
 
-$ribbon = Join-Path $root 'src\Ribbon.cs'
-if (Test-Path $ribbon) {
-    $ribbonText = Get-Content $ribbon -Raw
-    $ribbonText = [regex]::Replace($ribbonText, 'Beta \d+\.\d+\.\d+', "Beta $Version")
-    Set-Content -Path $ribbon -Value $ribbonText -Encoding UTF8
-}
-
 # 2. Compilar y probar
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'La compilacion o las pruebas fallaron' }
-
 $exe = Join-Path $root 'dist\MiniExcel.exe'
 if (-not (Test-Path $exe)) { throw 'No se genero dist\MiniExcel.exe' }
 
-# 3. Instalador
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-installer.ps1') -Version $Version
+# 3. Instalador por usuario
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-setup.ps1') -Version $Version
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la compilacion del instalador' }
 $setup = Join-Path $root "dist\MiniExcel-Setup-$Version.exe"
 if (-not (Test-Path $setup)) { throw "No se genero $setup" }
 
-# 4. Solo la version actual: retirar zips e instaladores anteriores
+# 4. Solo la version actual
 Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniExcel-Beta-*.zip' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
 Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniExcel-Setup-*.exe' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
 
-# 5. Paquete minimo de descarga
-$zip = Join-Path $root "dist\MiniExcel-Beta-$Version.zip"
+# 5. Paquete minimo
+$zip = if ($Stable) { Join-Path $root "dist\MiniExcel-$Version.zip" } else { Join-Path $root "dist\MiniExcel-Beta-$Version.zip" }
 if (Test-Path $zip) { Remove-Item $zip -Force }
 $stage = Join-Path $env:TEMP "miniexcel-$Version"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item $exe $stage
-foreach ($name in @('LICENSE', 'README.md', 'ESTADO-COMPATIBILIDAD.md', 'INSTALADOR-README.md')) {
+if (Test-Path ($exe + '.config')) { Copy-Item ($exe + '.config') $stage }
+foreach ($name in @('LICENSE', 'README.md', 'ESTADO-COMPATIBILIDAD.md', 'INSTALADOR-README.md', 'PRIVACIDAD.md', 'SIGNING.md', 'CHANGELOG.md', 'PENDIENTES-1.0.md')) {
     $path = Join-Path $root $name
     if (Test-Path $path) { Copy-Item $path $stage }
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $stage -Recurse -Force
 
+# 5b. Firma opcional y hashes
+function Sign-IfConfigured([string]$file) {
+    if (-not $env:MCEX_SIGN_CERT) { Write-Host "Sin certificado: $file no se firma (MCEX_SIGN_CERT)."; return }
+    $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue)
+    if (-not $signtool) { throw 'MCEX_SIGN_CERT definido pero signtool.exe no esta en PATH.' }
+    $certArgs = @('sign','/fd','SHA256','/f',$env:MCEX_SIGN_CERT)
+    if ($env:MCEX_SIGN_PASSWORD) { $certArgs += @('/p',$env:MCEX_SIGN_PASSWORD) }
+    $certArgs += $file
+    & $signtool.Source @certArgs
+    if ($LASTEXITCODE -ne 0) { throw "signtool fallo para $file" }
+}
+Sign-IfConfigured $exe
+Sign-IfConfigured $setup
+$hashFile = Join-Path $root 'dist\SHA256SUMS.txt'
+$hashLines = @()
+foreach ($f in @($exe, $setup, $zip)) {
+    $h = (Get-FileHash -Algorithm SHA256 -Path $f).Hash.ToLowerInvariant()
+    $hashLines += "$h  $([IO.Path]::GetFileName($f))"
+}
+Set-Content -Path $hashFile -Value ($hashLines -join "`r`n") -Encoding ASCII
+
 if ($DryRun) {
-    Write-Host "DryRun: $zip y $setup listos (sin git ni GitHub)"
+    Write-Host "DryRun: $zip, $setup y $hashFile listos (sin git ni GitHub)"
     return
 }
+if (-not $Notes) { $Notes = "Mini Excel $Version" }
 
-if (-not $Notes) { $Notes = "Mini Excel Beta $Version" }
-
-# 6. Git: commit con binarios actuales y etiqueta
-git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md .gitignore installer
+# 6. Git
+git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md .gitignore installer
 git add dist/MiniExcel.exe
-git add $zip
-git add $setup
+git add -u dist
+git add $zip $setup $hashFile
 git commit -m "${Version}: release con instalador"
 if ($LASTEXITCODE -ne 0) { throw 'git commit fallo' }
 
-git tag "v$Version-beta"
+$tag = if ($Stable) { "v$Version" } else { "v$Version-beta" }
+git tag $tag
 git push origin main
 if ($LASTEXITCODE -ne 0) { throw 'git push main fallo' }
-git push origin "v$Version-beta"
+git push origin $tag
 if ($LASTEXITCODE -ne 0) { throw 'git push tag fallo' }
 
-# 7. Release con instalador, zip y ejecutable
+# 7. Release
 $notesFile = Join-Path $env:TEMP "miniexcel-$Version.md"
 Set-Content -Path $notesFile -Value $Notes -Encoding UTF8
-gh release create "v$Version-beta" $zip $setup $exe --title "Mini Excel Beta $Version" --notes-file $notesFile --latest
+$title = if ($Stable) { "Mini Excel $Version" } else { "Mini Excel Beta $Version" }
+gh release create $tag $zip $setup $exe $hashFile --title $title --notes-file $notesFile --latest
 if ($LASTEXITCODE -ne 0) { throw 'gh release create fallo' }
 Remove-Item $notesFile -Force
 
-Write-Host "Publicado v$Version-beta con instalador, zip y ejecutable"
+$description = if ($Stable) { "Mini Excel $Version - hoja de calculo nativa para Windows" } else { "Mini Excel Beta $Version - hoja de calculo nativa para Windows" }
+gh repo edit --description $description
+Write-Host "Publicado $tag con instalador, zip, ejecutable y SHA256SUMS"
