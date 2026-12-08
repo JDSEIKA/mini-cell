@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.0.8
+
+- **Abrir FILTER guardado por Excel:** Excel escribe `_xlfn._xlws.FILTER`; el lector ahora quita los prefijos `_xlfn.` y `_xlws.` repetidos. Antes la función quedaba como desconocida y B1 salía vacío.
+- Verificado con un libro real guardado por Excel: `B1=2`, `B2=9` tras cambiar E3 a 9.
+- Repositorio: `dist` conserva solo la versión actual (sin instaladores ni zips antiguos); se eliminan también los restos del nombre MiniExcel.
+- 1223 comprobaciones automáticas.
+
 ## 1.0.7
 
 - **Abrir matrices dinámicas guardadas por Excel:** al cargar una fórmula `t="array"` se vacían las celdas hijas que Excel dejó como valores; así Mini Cell vuelve a derramar y no muestra `#¡DESBORDAMIENTO!`.

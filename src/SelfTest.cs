@@ -3460,6 +3460,12 @@ namespace MiniCell
                 Check("FILTER con cm=1", "si", hasCm ? "si" : "no");
                 Workbook back = XlsxIO.Load(path);
                 Check("FILTER se vuelve a leer", "2", back.Sheets[0].GetCell(0, 1).Value.ToDisplayString());
+            Sheet pref = Book().Sheets[0];
+            pref.SetNumber(20, 0, 1); pref.SetNumber(21, 0, 2);
+            pref.SetInput(20, 2, "=_xlfn._xlws.FILTER(A21:A22;A21:A22>0)");
+            pref.Workbook.Recalculate();
+            Check("FILTER prefijo doble", "1", pref.GetCell(20, 2).Value.ToDisplayString());
+            Check("FILTER prefijo doble 2", "2", pref.GetCell(21, 2).Value.ToDisplayString());
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
         }

@@ -641,8 +641,9 @@ namespace MiniCell
         {
             Token name = Advance();
             string functionName = name.Text;
-            if (functionName.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase)) functionName = functionName.Substring(6);
-            else if (functionName.StartsWith("_xlws.", StringComparison.OrdinalIgnoreCase)) functionName = functionName.Substring(6);
+            while (functionName.StartsWith("_xlfn.", StringComparison.OrdinalIgnoreCase) ||
+                   functionName.StartsWith("_xlws.", StringComparison.OrdinalIgnoreCase))
+                functionName = functionName.Substring(6);
             Expect(TokenKind.LParen, "Falta el paréntesis de la función.");
             List<FormulaNode> args = new List<FormulaNode>();
             if (Cur.Kind == TokenKind.RParen)
