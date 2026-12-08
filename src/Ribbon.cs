@@ -853,6 +853,7 @@ namespace MiniCell
 m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Alt | Keys.P, delegate { Raise("exportpdf"); }));
             m.Items.Add(UiFactory.Item("Guardar como...", Keys.Control | Keys.Shift | Keys.S, delegate { Raise("saveas"); }));
             m.Items.Add(UiFactory.Item("Guardar copia OOXML strict...", delegate { Raise("savestrict"); }));
+                m.Items.Add(UiFactory.Item("Guardar con contraseña...", delegate { Raise("saveencrypted"); }));
             m.Items.Add(UiFactory.Item("Exportar a CSV...", delegate { Raise("exportcsv"); }));
             m.Items.Add(UiFactory.Item("Imprimir...", Keys.Control | Keys.P, delegate { Raise("print"); }));
             m.Items.Add(UiFactory.Separator());

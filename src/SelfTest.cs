@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3409,6 +3409,36 @@ namespace MiniCell
         }
 
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
+        /// <summary>Cifrado Agile: ida y vuelta y rechazo de contraseña incorrecta.</summary>
+        private static void TestEncryption()
+        {
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            string plain = Path.Combine(dir, "enc-plain-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            string encrypted = Path.ChangeExtension(plain, ".enc.xlsx");
+            try
+            {
+                Workbook wb = Book();
+                wb.Sheets[0].SetTextLiteral(0, 0, "secreto");
+                XlsxIO.SaveNew(wb, plain);
+                XlsxEncryption.EncryptFile(plain, encrypted, "clave123");
+                Check("cifrado: contenedor OLE2", "si", XlsxEncryption.IsEncrypted(encrypted) ? "si" : "no");
+                byte[] package; string error;
+                bool ok = XlsxEncryption.TryDecrypt(encrypted, "clave123", out package, out error);
+                Check("cifrado: descifra", "si", ok ? "si" : "no");
+                string decoded = Path.Combine(dir, "enc-dec-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                File.WriteAllBytes(decoded, package);
+                Workbook back = XlsxIO.Load(decoded);
+                Check("cifrado: contenido", "secreto", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                Check("cifrado: rechaza clave", "no", XlsxEncryption.TryDecrypt(encrypted, "mala", out package, out error) ? "si" : "no");
+                try { File.Delete(decoded); } catch (Exception) { }
+            }
+            finally
+            {
+                try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception) { }
+                try { if (File.Exists(encrypted)) File.Delete(encrypted); } catch (Exception) { }
+            }
+        }
+
         private static void TestFunctionFixes()
         {
             Workbook wb = Book();

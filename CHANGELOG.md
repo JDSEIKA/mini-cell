@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.2.0
+
+- **Guardar con contraseña compatible con Excel:** cifrado ECMA-376 Agile, AES-256-CBC y SHA-512 con 100.000 iteraciones, dentro de un contenedor OLE2 con `EncryptionInfo` y `EncryptedPackage`.
+- **Abrir libros cifrados:** Mini Cell pide la contraseña, descifra a una copia temporal y vuelve a cifrar al guardar. Verificado con Excel: abre el archivo generado pidiendo la contraseña y con un archivo cifrado por Excel.
+- Menú **Archivo → Guardar con contraseña…**.
+- Pruebas: ida y vuelta, rechazo de contraseña incorrecta; 1227 comprobaciones.
+
 ## 1.1.1
 
 - **CI:** los fixtures `text-types.xlsx` y `numbers.xls` estaban en `tests/bin` (ignorado) y no llegaban a GitHub; ahora viven en `tests/corpus` y se versionan. La acción «Compilar y probar» vuelve a pasar.

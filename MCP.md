@@ -1,4 +1,4 @@
-﻿# Servidor MCP de Mini Cell
+# Servidor MCP de Mini Cell
 
 Mini Cell puede exponer su instancia abierta a un cliente MCP (IA) mediante un
 servidor local **opt-in**. No se abre ningún puerto si no se inicia con
@@ -57,4 +57,4 @@ llamadas a la instancia abierta.
 - Una sola instancia por usuario.
 - La edición se hace sobre el libro abierto; para abrir otro archivo, hazlo
   desde la interfaz.
-- El guardado con contraseña todavía no está disponible.
+- Guardar en un libro cifrado usa el mismo diálogo de confirmación; la contraseña no se expone al cliente MCP.

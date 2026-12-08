@@ -13,6 +13,9 @@ namespace MiniCell
     {
         private Workbook _workbook;
         private string _filePath;
+        private string _encryptedPath;
+        private string _encryptedPassword;
+        private string _plainTemp;
         private string _displayName = "Libro1";
         private bool _dirty;
         private bool _syncing;
@@ -603,6 +606,36 @@ namespace MiniCell
         {
             AbortCalculation();
             if (!ConfirmSave()) return;
+            string originalPath = path;
+            bool encrypted = XlsxEncryption.IsEncrypted(path);
+            if (encrypted)
+            {
+                string password = null;
+                byte[] package = null;
+                while (true)
+                {
+                    password = InputDialog.ShowPassword(this, "Libro protegido", "Contraseña de " + Path.GetFileName(path));
+                    if (password == null) return;
+                    string error;
+                    if (XlsxEncryption.TryDecrypt(path, password, out package, out error)) break;
+                    MessageBox.Show(this, "No se pudo abrir: " + error, "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniCell", "Encrypted");
+                Directory.CreateDirectory(dir);
+                string plain = Path.Combine(dir, Guid.NewGuid().ToString("N") + ".xlsx");
+                File.WriteAllBytes(plain, package);
+                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } }
+                _plainTemp = plain;
+                _encryptedPath = originalPath;
+                _encryptedPassword = password;
+                path = plain;
+            }
+            else
+            {
+                _encryptedPath = null;
+                _encryptedPassword = null;
+                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } _plainTemp = null; }
+            }
             // Antes de abrir un .xlsx grande se avisa con una estimación barata:
             // leer la etiqueta dimension de cada hoja cuesta unos pocos KB.
             if (string.Equals(Path.GetExtension(path), ".xlsx", StringComparison.OrdinalIgnoreCase))
@@ -644,15 +677,15 @@ namespace MiniCell
                 wb.Recalculate();
                 if (_workbook != null && !ReferenceEquals(_workbook, wb)) _workbook.DisposeImages();
                 _workbook = wb;
-                _filePath = path;
-                try { _actions.Load(path); }
+                _filePath = originalPath;
+                try { _actions.Load(originalPath); }
                 catch (Exception actionsError) { _actions.Clear(); Diagnostics.Note("cargar acciones", actionsError); }
-                _displayName = Path.GetFileNameWithoutExtension(path);
+                _displayName = Path.GetFileNameWithoutExtension(originalPath);
                 _dirty = false;
                 _undo.Clear();
                 BindWorkbook();
                 if (_startupComplete) ClearRecovery();
-                AddRecentFile(path);
+                AddRecentFile(originalPath);
                 _statusLabel.Text = "Listo";
                 if (wb.LoadWarnings.Count > 0 || wb.UnsupportedFunctions.Count > 0)
                 {
@@ -707,9 +740,82 @@ namespace MiniCell
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        private bool SaveEncryptedBook()
+        {
+            try
+            {
+                _workbook.Recalculate();
+                if (string.IsNullOrEmpty(_plainTemp) || !File.Exists(_plainTemp))
+                    throw new InvalidOperationException("No está disponible la copia temporal del libro cifrado.");
+                FileIO.Save(_workbook, _plainTemp);
+                XlsxEncryption.EncryptFile(_plainTemp, _encryptedPath, _encryptedPassword);
+                XlsxIO.RefreshSourceInfo(_workbook, _plainTemp);
+                _dirty = false;
+                ClearRecovery();
+                AddRecentFile(_encryptedPath);
+                try { _actions.Save(_encryptedPath); } catch (Exception) { }
+                UpdateTitle();
+                _statusLabel.Text = "Guardado cifrado";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _dirty = true;
+                MessageBox.Show(this, "No se pudo guardar el archivo cifrado:\n\n" + ex.Message, "Mini Cell",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        private void SaveEncryptedAs()
+        {
+            if (!_grid.CommitEdit()) return;
+            using (SaveFileDialog dlg = new SaveFileDialog())
+            {
+                dlg.Title = "Guardar con contraseña";
+                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx";
+                dlg.DefaultExt = "xlsx";
+                dlg.AddExtension = true;
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                string first = InputDialog.ShowPassword(this, "Guardar con contraseña", "Contraseña:");
+                if (first == null) return;
+                if (first.Length < 1) { MessageBox.Show(this, "La contraseña no puede estar vacía.", "Mini Cell"); return; }
+                string second = InputDialog.ShowPassword(this, "Guardar con contraseña", "Repite la contraseña:");
+                if (second == null) return;
+                if (first != second) { MessageBox.Show(this, "Las contraseñas no coinciden.", "Mini Cell"); return; }
+                string target = dlg.FileName;
+                string temp = Path.Combine(Path.GetDirectoryName(target), "~minicell-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try
+                {
+                    _workbook.Recalculate();
+                    FileIO.Save(_workbook, temp);
+                    XlsxEncryption.EncryptFile(temp, target, first);
+                    if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } }
+                    _plainTemp = temp;
+                    _encryptedPath = target;
+                    _encryptedPassword = first;
+                    _filePath = target;
+                    _displayName = Path.GetFileNameWithoutExtension(target);
+                    XlsxIO.RefreshSourceInfo(_workbook, temp);
+                    _dirty = false;
+                    ClearRecovery();
+                    AddRecentFile(target);
+                    UpdateTitle();
+                    _statusLabel.Text = "Guardado cifrado";
+                }
+                catch (Exception ex)
+                {
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+                    MessageBox.Show(this, "No se pudo guardar cifrado:\n\n" + ex.Message, "Mini Cell",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
         private bool SaveBook()
         {
             AbortCalculation();
+            if (_encryptedPath != null) return SaveEncryptedBook();
             if (string.IsNullOrEmpty(_filePath)) return SaveBookAs();
             if (string.Equals(Path.GetExtension(_filePath), ".xls", StringComparison.OrdinalIgnoreCase))
             {
@@ -1535,6 +1641,7 @@ namespace MiniCell
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
             if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
+            if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } _plainTemp = null; }
             AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
@@ -2398,6 +2505,7 @@ namespace MiniCell
             case "save": SaveBook(); break;
                 case "saveas": SaveBookAs(); break;
                 case "savestrict": SaveStrictAs(); break;
+                case "saveencrypted": SaveEncryptedAs(); break;
                 case "exportcsv": ExportCsv(); break;
                 case "exit": Close(); break;
                 case "undo": Undo(); break;
