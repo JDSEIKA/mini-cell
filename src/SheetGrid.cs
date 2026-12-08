@@ -161,6 +161,8 @@ namespace CalcRapido
 
         public SheetGrid()
         {
+            AccessibleName = "Hoja de cálculo";
+            AccessibleRole = AccessibleRole.Table;
             _commentTip.InitialDelay = 250;
             _commentTip.ReshowDelay = 100;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
@@ -2166,6 +2168,12 @@ namespace CalcRapido
                 _clipboard = null;
                 _blink.Stop();
                 Invalidate();
+                return;
+            }
+            if (_activeRow + block.Rows > Limits.MaxRows || _activeCol + block.Cols > Limits.MaxCols)
+            {
+                MessageBox.Show(this, "El bloque pegado no cabe en la hoja desde esta celda.", "Mini Excel",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             OnBeforeChange();

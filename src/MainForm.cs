@@ -644,7 +644,8 @@ namespace CalcRapido
                 wb.Recalculate();
                 _workbook = wb;
                 _filePath = path;
-                _actions.Load(path);
+                try { _actions.Load(path); }
+                catch (Exception actionsError) { _actions.Clear(); Diagnostics.Note("cargar acciones", actionsError); }
                 _displayName = Path.GetFileNameWithoutExtension(path);
                 _dirty = false;
                 _undo.Clear();
@@ -721,6 +722,7 @@ namespace CalcRapido
                 {
                     FileIO.Save(_workbook, temp);
                 });
+                XlsxIO.RefreshSourceInfo(_workbook, _filePath);
                 _dirty = false;
                 ClearRecovery();
                 AddRecentFile(_filePath);
@@ -731,6 +733,7 @@ namespace CalcRapido
             }
             catch (Exception ex)
             {
+                _dirty = true;
                 MessageBox.Show(this, "No se pudo guardar el archivo:\n\n" + ex.Message, "Mini Excel",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;

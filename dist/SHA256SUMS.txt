@@ -1,0 +1,3 @@
+602bbe8dd4a2a9573c24ead6fff0f079cb52cf33655a5383e80150ef111d7b58  MiniExcel.exe
+94953a67e040fabbdc2fb9a6a12e6e2921eb06ee8e6b710c067048428f369e0a  MiniExcel-Setup-1.0.0.exe
+d9b8e220a454bd8cfd44f1eb1654f9817e8271bc2f2127c828e7d57c8fd8e5ae  MiniExcel-Beta-1.0.0.zip

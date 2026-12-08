@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3237,6 +3237,11 @@ namespace CalcRapido
             Check("limite pixeles por imagen", "8000000", XlsxIO.ImagePixelLimit.ToString());
             Check("limite imagenes por hoja", "100", XlsxIO.ImagesPerSheetLimit.ToString());
             Check("limite pixeles totales", "40000000", XlsxIO.TotalImagePixelLimit.ToString());
+            Check("formato nativo v7", "7", FileIO.NativeFormatVersion.ToString());
+            Uri uri;
+            Check("update: https github", "si", UpdateService.IsAllowedReleaseUrl("https://github.com/JDSEIKA/mini-excel/releases/tag/v1.0.0", out uri) ? "si" : "no");
+            Check("update: rechaza file", "no", UpdateService.IsAllowedReleaseUrl("file:///C:/Windows/System32/calc.exe", out uri) ? "si" : "no");
+            Check("update: rechaza otro host", "no", UpdateService.IsAllowedReleaseUrl("https://evil.example/x", out uri) ? "si" : "no");
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             for (int r = 0; r < 100; r++)
@@ -3315,6 +3320,47 @@ namespace CalcRapido
             Workbook target3 = Book();
             relative.Run(target3, out error);
             Check("acciones v2: relativo", "7", target3.Sheets[0].GetCell(2, 1).Value.ToDisplayString());
+        }
+
+        /// <summary>Regresiones de guardado: ruta final, macros en Clone e imágenes.</summary>
+        private static void TestSaveRegressions()
+        {
+            Workbook wb = Book();
+            wb.Sheets[0].SetNumber(0, 0, 5);
+            string dir = AppDomain.CurrentDomain.BaseDirectory;
+            string temp = Path.Combine(dir, "atomic-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            string final = Path.Combine(dir, "final-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, temp);
+                File.Move(temp, final);
+                XlsxIO.RefreshSourceInfo(wb, final);
+                wb.Sheets[0].SetNumber(1, 0, 6);
+                XlsxIO.Save(wb, final);
+                Check("guardado: dos veces seguidas", "si", File.Exists(final) ? "si" : "no");
+            }
+            finally
+            {
+                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                try { if (File.Exists(final)) File.Delete(final); } catch { }
+            }
+            Workbook macro = Book();
+            macro.HasMacros = true;
+            Check("clone: conserva macros", "si", macro.Clone().HasMacros ? "si" : "no");
+            Workbook withImage = Book();
+            using (Bitmap bmp = new Bitmap(10, 10))
+            {
+                SheetImage image = new SheetImage();
+                image.Image = new Bitmap(bmp);
+                image.FromRow = 0; image.FromCol = 0; image.ToRow = 0; image.ToCol = 0;
+                withImage.Sheets[0].Images.Add(image);
+                bool rejected = false;
+                string imgPath = Path.Combine(dir, "img-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                try { XlsxIO.SaveNew(withImage, imgPath); }
+                catch (FileFormatException) { rejected = true; }
+                finally { try { if (File.Exists(imgPath)) File.Delete(imgPath); } catch { } }
+                Check("guardar nuevo: rechaza perder imágenes", "si", rejected ? "si" : "no");
+            }
         }
 
         private static void TestDiagnostics()

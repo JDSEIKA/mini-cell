@@ -401,7 +401,18 @@ namespace CalcRapido
                     new XAttribute("r1", action.Row1), new XAttribute("c1", action.Col1),
                     new XAttribute("r2", action.Row2), new XAttribute("c2", action.Col2),
                     new XAttribute("payload", action.Payload ?? "")));
-            new XDocument(root).Save(path);
+            string full = Path.GetFullPath(path);
+            string temp = full + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                new XDocument(root).Save(temp);
+                if (File.Exists(full)) File.Replace(temp, full, null, true);
+                else File.Move(temp, full);
+            }
+            finally
+            {
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+            }
         }
 
         public void Load(string workbookPath)

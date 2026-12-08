@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
@@ -62,7 +62,8 @@ namespace CalcRapido
                     catch (Exception caught) { Diagnostics.NoteOnce("inicio tolerado", caught); }
                 }
                 File.AppendAllText(logPath,
-                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + Environment.NewLine);
+                    DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  v" + typeof(Program).Assembly.GetName().Version + "  " +
+                    Environment.OSVersion.VersionString + "  " + ex + Environment.NewLine);
             }
             catch
             {

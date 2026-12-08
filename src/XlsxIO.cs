@@ -2829,6 +2829,9 @@ namespace CalcRapido
         /// <summary>Guardado conservador a un archivo, con temporal y reemplazo atomico.</summary>
         private static bool TrySavePreserving(Workbook wb, string path)
         {
+            for (int si = 0; si < wb.Sheets.Count; si++)
+                if (wb.Sheets[si].Images.Count > 0)
+                    throw new FileFormatException("Este libro contiene imágenes insertadas y el paquete nuevo aún no las escribe. Ábralo desde un .xlsx y guarde sobre el original, o quite las imágenes antes de Guardar como.");
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -3824,7 +3827,7 @@ namespace CalcRapido
             }
         }
 
-        private static void RefreshSourceInfo(Workbook wb, string path)
+        internal static void RefreshSourceInfo(Workbook wb, string path)
         {
             try
             {
@@ -3862,9 +3865,9 @@ namespace CalcRapido
             }
             catch
             {
-                // Si no se pudo releer el resultado, no dejamos una fuente vieja
-                // que pudiera usarse para una preservación incorrecta.
-                wb.XlsxSource = null;
+                // Se conserva la fuente anterior: si ya no coincide, CanPreserve
+                // impedirá guardar en vez de reconstruir y perder contenido.
+                Diagnostics.Note("refrescar fuente tras guardar", new IOException("No se pudo releer el paquete guardado."));
             }
         }
 
@@ -4080,6 +4083,9 @@ namespace CalcRapido
                 }
                 throw new FileFormatException("Este libro contiene macros VBA. Guardarlo como archivo nuevo las perdería; use Guardar sobre el original o Guárdelo como .xlsm.");
             }
+            for (int si = 0; si < wb.Sheets.Count; si++)
+                if (wb.Sheets[si].Images.Count > 0)
+                    throw new FileFormatException("Este libro contiene imágenes insertadas y el paquete nuevo aún no las escribe. Ábralo desde un .xlsx y guarde sobre el original, o quite las imágenes antes de Guardar como.");
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");

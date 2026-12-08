@@ -63,13 +63,41 @@ namespace CalcRapido
             get { return Path.Combine(DirectoryPath, "session-" + SessionId + ".recovery.txt"); }
         }
 
+
+        private static void Prune()
+        {
+            try
+            {
+                string[] metas = Directory.GetFiles(DirectoryPath, "session-*.recovery.txt");
+                Array.Sort(metas, delegate(string a, string b)
+                {
+                    return File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a));
+                });
+                DateTime cutoff = DateTime.UtcNow.AddDays(-30);
+                for (int i = 0; i < metas.Length; i++)
+                {
+                    bool tooOld = File.GetLastWriteTimeUtc(metas[i]) < cutoff;
+                    if (i < 10 && !tooOld) continue;
+                    string meta = metas[i];
+                    try
+                    {
+                        string text = File.ReadAllBytes(meta).Length.ToString();
+                        File.Delete(meta);
+                        string stem = meta.Substring(0, meta.Length - ".recovery.txt".Length);
+                        string snapshot = stem + ".recovery.xlsx";
+                        if (File.Exists(snapshot)) File.Delete(snapshot);
+                    }
+                    catch (Exception caught) { Diagnostics.NoteOnce("podar recuperación", caught); }
+                }
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("podar recuperación", caught); }
+        }
         public static bool TryRead(out RecoveryInfo info)
         {
             info = null;
             try
             {
-                // No se borran recuperaciones antiguas automáticamente: el usuario
-                // debe decidir si las conserva o las descarta.
+                Prune();
                 string[] metas = Directory.GetFiles(DirectoryPath, "session-*.recovery.txt");
                 Array.Sort(metas, delegate(string a, string b)
                 {

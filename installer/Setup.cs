@@ -8,35 +8,32 @@ using Microsoft.Win32;
 
 namespace MiniExcelSetup
 {
-    /// <summary>Instalador por usuario: no pide administrador ni usa carpetas temporales.</summary>
     internal static class Program
     {
         private const string AppName = "Mini Excel";
-        private const string AppId = "MiniExcel";
 
         [STAThread]
         private static void Main(string[] args)
         {
-            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "miniinstall-start.log"), string.Join("|", args)); } catch { }
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "setup-args.log"), string.Join("|", args)); } catch { }
             bool silent = false, uninstall = false;
             string target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Programs", "MiniExcel");
             for (int i = 0; i < args.Length; i++)
             {
-                string arg = args[i];
-                if (string.Equals(arg, "/S", StringComparison.OrdinalIgnoreCase)) silent = true;
-                else if (string.Equals(arg, "--uninstall", StringComparison.OrdinalIgnoreCase)) uninstall = true;
-                else if (arg.StartsWith("/DIR=", StringComparison.OrdinalIgnoreCase)) target = arg.Substring(5).Trim('"');
+                if (string.Equals(args[i], "/S", StringComparison.OrdinalIgnoreCase)) silent = true;
+                else if (string.Equals(args[i], "--uninstall", StringComparison.OrdinalIgnoreCase)) uninstall = true;
+                else if (args[i].StartsWith("/DIR=", StringComparison.OrdinalIgnoreCase)) target = args[i].Substring(5).Trim('"');
             }
-            if (uninstall)
-            {
-                Uninstall(target, silent);
-                return;
-            }
+            if (uninstall) { Uninstall(target, silent); return; }
             if (silent)
             {
                 try { Install(target, false, false); }
-                catch (Exception ex) { Environment.ExitCode = 1; try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "miniinstall.log"), ex.ToString()); } catch { } }
+                catch (Exception ex)
+                {
+                    Environment.ExitCode = 1;
+                    try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "miniinstall.log"), ex.ToString()); } catch { }
+                }
                 return;
             }
             Application.EnableVisualStyles();
@@ -46,19 +43,17 @@ namespace MiniExcelSetup
 
         internal static void Install(string target, bool desktop, bool launch)
         {
-            byte[] payload = ReadPayload();
             Directory.CreateDirectory(target);
             string exe = Path.Combine(target, "MiniExcel.exe");
-            File.WriteAllBytes(exe, payload);
-
+            File.WriteAllBytes(exe, ReadPayload());
+            try { File.WriteAllBytes(Path.Combine(target, "LICENSE.txt"), ReadResource("LICENSE.txt")); } catch (Exception) { }
+            try { File.WriteAllBytes(Path.Combine(target, "MiniExcel.exe.config"), ReadResource("MiniExcel.exe.config")); } catch (Exception) { }
             string uninstaller = Path.Combine(target, "Uninstall.exe");
             File.Copy(Application.ExecutablePath, uninstaller, true);
 
-            CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Mini Excel.lnk"),
-                exe, target);
+            CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Mini Excel.lnk"), exe, target);
             if (desktop)
-                CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Mini Excel.lnk"),
-                    exe, target);
+                CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Mini Excel.lnk"), exe, target);
 
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(
                 @"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniExcel"))
@@ -69,6 +64,11 @@ namespace MiniExcelSetup
                 key.SetValue("InstallLocation", target);
                 key.SetValue("DisplayIcon", exe);
                 key.SetValue("UninstallString", "\"" + uninstaller + "\" --uninstall");
+                key.SetValue("URLInfoAbout", "https://github.com/JDSEIKA/mini-excel");
+                key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+                long size = 0;
+                try { foreach (string file in Directory.GetFiles(target)) size += new FileInfo(file).Length; } catch (Exception) { }
+                key.SetValue("EstimatedSize", (int)Math.Max(1, size / 1024), RegistryValueKind.DWord);
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
             }
@@ -79,18 +79,22 @@ namespace MiniExcelSetup
         {
             try
             {
-                string programs = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Mini Excel.lnk");
+                string shortcuts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Mini Excel.lnk");
                 string desktop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Mini Excel.lnk");
-                if (File.Exists(programs)) File.Delete(programs);
-                if (File.Exists(desktop)) File.Delete(desktop);
-                Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniExcel", false);
-                string exe = Path.Combine(target, "MiniExcel.exe");
-                if (File.Exists(exe)) File.Delete(exe);
-                string uninstaller = Path.Combine(target, "Uninstall.exe");
-                if (File.Exists(uninstaller) && !PathsEqual(uninstaller, Application.ExecutablePath)) File.Delete(uninstaller);
-                Process.Start(new ProcessStartInfo("cmd.exe",
-                    "/c ping 127.0.0.1 -n 2 >nul & rmdir /s /q \"" + target + "\"")
-                { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden });
+                try { if (File.Exists(shortcuts)) File.Delete(shortcuts); } catch (Exception) { }
+                try { if (File.Exists(desktop)) File.Delete(desktop); } catch (Exception) { }
+                try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniExcel", false); } catch (Exception) { }
+
+                string programsRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
+                string fullTarget = Path.GetFullPath(target);
+                if (!fullTarget.StartsWith(Path.GetFullPath(programsRoot), StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!silent) MessageBox.Show("La carpeta de instalación no está en Programs; no se borrará.", AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                foreach (string file in Directory.GetFiles(fullTarget))
+                    try { File.Delete(file); } catch (Exception) { }
+                try { Directory.Delete(fullTarget, true); } catch (Exception) { }
                 if (!silent) MessageBox.Show("Mini Excel se ha desinstalado.", AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -100,16 +104,11 @@ namespace MiniExcelSetup
             }
         }
 
-        private static bool PathsEqual(string a, string b)
+        private static byte[] ReadResource(string name)
         {
-            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static byte[] ReadPayload()
-        {
-            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MiniExcelPayload.exe"))
+            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
             {
-                if (stream == null) throw new InvalidOperationException("Falta el ejecutable embebido.");
+                if (stream == null) throw new InvalidOperationException("Falta el recurso " + name + ".");
                 using (MemoryStream memory = new MemoryStream())
                 {
                     stream.CopyTo(memory);
@@ -117,6 +116,8 @@ namespace MiniExcelSetup
                 }
             }
         }
+
+        private static byte[] ReadPayload() { return ReadResource("MiniExcelPayload.exe"); }
 
         private static string Version()
         {
@@ -203,7 +204,6 @@ namespace MiniExcelSetup
                 {
                     _status.Text = "Instalando…";
                     Program.Install(_target, _desktop.Checked, _launch.Checked);
-                    _status.Text = "Instalado.";
                     Close();
                 }
                 catch (Exception ex)
@@ -223,13 +223,8 @@ namespace MiniExcelSetup
             AcceptButton = install;
             CancelButton = cancel;
 
-            string exe = Path.Combine(target, "MiniExcel.exe");
-            if (File.Exists(exe)) _status.Text = "Ya hay una instalación en esta carpeta; se actualizará.";
-        }
-
-        private static void Install(string target, bool desktop, bool launch)
-        {
-            Program.Install(target, desktop, launch);
+            if (File.Exists(Path.Combine(target, "MiniExcel.exe")))
+                _status.Text = "Ya hay una instalación en esta carpeta; se actualizará.";
         }
     }
 }

@@ -2448,6 +2448,7 @@ namespace CalcRapido
             wb.ActiveSheetIndex = ActiveSheetIndex;
             foreach (DefinedName d in DefinedNames) wb.DefinedNames.Add(d.Clone());
             wb.XlsxSource = XlsxSource == null ? null : XlsxSource.Clone();
+            wb.HasMacros = HasMacros;
             wb.LegacyXlsPath = LegacyXlsPath;
             wb.Date1904 = Date1904;
             wb.ThemePalette = ThemePalette == null ? null : (System.Drawing.Color[])ThemePalette.Clone();

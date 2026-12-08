@@ -875,7 +875,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
                 ? Math.Round(executableBytes / 1024.0).ToString("0", CultureInfo.CurrentCulture) + " KB"
                 : "tamaño desconocido";
             string text =
-                "Mini Excel · Beta " + versionText + "\r\n" +
+                "Mini Excel · " + versionText + "\r\n" +
                 "Hoja de cálculo para Windows\r\n\r\n" +
                 "Ejecutable: " + sizeText + " · sin dependencias externas\r\n" +
                 "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)\r\n\r\n" +

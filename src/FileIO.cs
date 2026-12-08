@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -16,6 +16,7 @@ namespace CalcRapido
     {
         private const string Magic = "CRB1";
         private const int Version = 7;
+        internal const int NativeFormatVersion = 7;
         private const int MaxCellsPerSheet = 5000000;
         private const int MaxCellsTotal = 4000000;
 

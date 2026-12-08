@@ -179,9 +179,19 @@ namespace CalcRapido
             if (string.IsNullOrEmpty(text)) return "";
             return text.Replace("\\", "\\\\").Replace("\"", "\\\"");
         }
+
+        internal static bool IsAllowedReleaseUrl(string url, out Uri uri)
+        {
+            uri = null;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out uri)) return false;
+            if (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp) return false;
+            return string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(uri.Host, "www.github.com", StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>Dialogo de version y comprobacion manual.</summary>
+
     public sealed class UpdateDialog : Form
     {
         private readonly Label _current;
@@ -303,10 +313,13 @@ namespace CalcRapido
             _link.Enabled = !string.IsNullOrEmpty(result.ReleaseUrl);
         }
 
+
         private void OpenRelease()
         {
             if (_result == null || string.IsNullOrEmpty(_result.ReleaseUrl)) return;
-            try { Process.Start(_result.ReleaseUrl); }
+            Uri uri;
+            if (!UpdateService.IsAllowedReleaseUrl(_result.ReleaseUrl, out uri)) { MessageBox.Show(this, "La direccion de descarga no es válida.", "Actualizaciones", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            try { Process.Start(uri.AbsoluteUri); }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "Actualizaciones", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
     }
