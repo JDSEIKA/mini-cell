@@ -23,12 +23,12 @@ namespace CalcRapido
         private const long MaxTotalUncompressedBytes = 384L * 1024 * 1024;
         private const long MaxCompressionRatio = 500;
         private const long MaxImageBytes = 20L * 1024 * 1024;
-        private const long MaxImagePixels = 12000000;
+        private const long MaxImagePixels = 8000000;
         private const int MaxImageDimension = 12000;
         private const int MaxXmlCharacters = 64 * 1024 * 1024;
         private const int MaxZipEntries = 10000;
-        private const int MaxImages = 200;
-        private const long MaxTotalImagePixels = 80000000;
+        private const int MaxImages = 100;
+        private const long MaxTotalImagePixels = 40000000;
         internal const long ImagePixelLimit = MaxImagePixels;
         internal const int ImagesPerSheetLimit = MaxImages;
         internal const long TotalImagePixelLimit = MaxTotalImagePixels;

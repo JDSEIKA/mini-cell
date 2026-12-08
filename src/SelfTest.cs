@@ -3234,9 +3234,9 @@ namespace CalcRapido
         /// <summary>Límites de imagen y estimación sin confiar en la dimensión.</summary>
         private static void TestFileSafety()
         {
-            Check("limite pixeles por imagen", "12000000", XlsxIO.ImagePixelLimit.ToString());
-            Check("limite imagenes por hoja", "200", XlsxIO.ImagesPerSheetLimit.ToString());
-            Check("limite pixeles totales", "80000000", XlsxIO.TotalImagePixelLimit.ToString());
+            Check("limite pixeles por imagen", "8000000", XlsxIO.ImagePixelLimit.ToString());
+            Check("limite imagenes por hoja", "100", XlsxIO.ImagesPerSheetLimit.ToString());
+            Check("limite pixeles totales", "40000000", XlsxIO.TotalImagePixelLimit.ToString());
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             for (int r = 0; r < 100; r++)

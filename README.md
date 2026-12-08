@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.183**
+> **Mini Excel Beta 0.0.184**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.184
+
+- **Límites de imagen más estrictos:** **8 millones de píxeles** por imagen, **100 por hoja** y **40 millones** por libro (~160 MB descomprimidos).
+- **Estimación en segundo plano:** al abrir un `.xlsx`, el conteo de celdas se hace en un hilo aparte con diálogo de progreso y botón Cancelar; la interfaz ya no se congela antes del aviso.
 ## Novedades de la Beta 0.0.183
 
 - **Imágenes:** máximo **12 millones de píxeles** por imagen, **200 imágenes por hoja** y un presupuesto agregado de **80 millones de píxeles** por libro (~320 MB descomprimidos). Las imágenes repetidas se decodifican una sola vez y se comparten.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -607,7 +607,13 @@ namespace CalcRapido
             // leer la etiqueta dimension de cada hoja cuesta unos pocos KB.
             if (string.Equals(Path.GetExtension(path), ".xlsx", StringComparison.OrdinalIgnoreCase))
             {
-                long estimate = XlsxIO.EstimateCells(path);
+                long estimate;
+                using (SizeCheckDialog sizeCheck = new SizeCheckDialog(path))
+                {
+                    sizeCheck.ShowDialog(this);
+                    if (sizeCheck.Cancelled) return;
+                    estimate = sizeCheck.Result;
+                }
                 string question = null;
                 if (estimate > XlsxIO.WarningCellCount)
                 {
