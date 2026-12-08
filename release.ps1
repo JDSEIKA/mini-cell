@@ -24,7 +24,7 @@ $exe = Join-Path $root 'dist\MiniExcel.exe'
 if (-not (Test-Path $exe)) { throw 'No se genero dist\MiniExcel.exe' }
 
 # 3. Instalador por usuario
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-setup.ps1') -Version $Version
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-inno.ps1') -Version $Version
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la compilacion del instalador' }
 $setup = Join-Path $root "dist\MiniExcel-Setup-$Version.exe"
 if (-not (Test-Path $setup)) { throw "No se genero $setup" }
