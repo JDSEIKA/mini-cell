@@ -1,6 +1,6 @@
 ﻿# Pendientes y ruta a la versión 1.0
 
-Estado: **1.0.0** · 63 archivos, 46.287 líneas · 1.196 comprobaciones propias + probes (motor, impresión, gráficos, paridad).
+Estado: **1.0.1** · 63 archivos, 46.287 líneas · 1.196 comprobaciones propias + probes (motor, impresión, gráficos, paridad).
 
 ## Estado de los 11 ciclos (1.0.0)
 
@@ -18,7 +18,7 @@ Estado: **1.0.0** · 63 archivos, 46.287 líneas · 1.196 comprobaciones propias
 | 10 | Marca y docs 1.0: versión 1.0.0, CHANGELOG, About sin Beta | ✅ |
 | 11 | RC con beta cerrada de 20–30 usuarios | ⏳ Depende de usuarios reales; no ejecutable desde el repositorio |
 
-**Bloqueantes externos restantes:** certificado de firma de código y la beta cerrada con usuarios. El resto del plan está implementado y publicado.
+**1.0.1:** se corrigieron los hallazgos restantes de recursos (imágenes, CRB, ODS, glob, Random, TrueType, PDF, sidecar) y se restauró el instalador completo con administrador. Bloqueantes externos restantes: certificado de firma y beta cerrada con usuarios.
 
 ## Grabador de acciones
 
