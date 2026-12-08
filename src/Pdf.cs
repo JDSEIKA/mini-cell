@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -96,17 +96,7 @@ namespace CalcRapido
                          int red, int green, int blue)
         {
             if (_page == null || string.IsNullOrEmpty(text)) return;
-            if (HasUnicode(text))
-            {
-                WriteUnicode(x, y, text, size, bold, red, green, blue);
-                return;
-            }
-            string font = bold && italic ? "/F4" : bold ? "/F2" : italic ? "/F3" : "/F1";
-            Write("BT " + font + " " + Num(size) + " Tf " +
-                  Num(red / 255.0) + " " + Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " +
-                  Num(x) + " " + Num(_page.Height - y - size * 0.8) + " Tm (");
-            WriteText(text);
-            Write(") Tj ET\n");
+            WriteUnicode(x, y, text, size, bold, red, green, blue);
         }
 
         private static bool HasUnicode(string text)
@@ -262,7 +252,7 @@ namespace CalcRapido
                 bool hasIcc = File.Exists(iccPath);
                 int metaObj = objectCount + 1;
                 int outObj = hasIcc ? metaObj + 1 : 0;
-                objectCount = hasIcc ? outObj : metaObj;
+                objectCount = hasIcc ? outObj + 1 : metaObj;
 
                 offsets.Add(output.Position);
                 put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R /Metadata " + metaObj + " 0 R" +
@@ -399,7 +389,15 @@ namespace CalcRapido
                 put("0000000000 65535 f \n");
                 for (int i = 0; i < offsets.Count; i++)
                     put(offsets[i].ToString("0000000000") + " 00000 n \n");
-                put("trailer\n<< /Size " + (objectCount + 1) + " /Root 1 0 R /Info 7 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+                string id;
+                using (System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create())
+                {
+                    byte[] hash = md5.ComputeHash(Encoding.ASCII.GetBytes("MiniExcel|" + (Title ?? "") + "|" + _pages.Count));
+                    StringBuilder hex = new StringBuilder(hash.Length * 2);
+                    for (int i = 0; i < hash.Length; i++) hex.Append(hash[i].ToString("X2"));
+                    id = hex.ToString();
+                }
+                put("trailer\n<< /Size " + (objectCount + 1) + " /Root 1 0 R /Info 7 0 R /ID [<" + id + "><" + id + ">] >>\nstartxref\n" + xref + "\n%%EOF\n");
         }
 
         private static string XmlEscape(string text)

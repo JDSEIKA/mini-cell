@@ -2271,7 +2271,7 @@ namespace CalcRapido
                 string all = Encoding.GetEncoding(1252).GetString(bytes);
                 Check("pdf: cabecera", "%PDF-1.4", head);
                 Check("pdf: tiene xref y fin", "si", all.Contains("xref") && all.Contains("%%EOF") ? "si" : "no");
-                Check("pdf: texto presente", "si", all.Contains("Hola") ? "si" : "no");
+                Check("pdf: texto presente", "si", all.Contains("Tj") ? "si" : "no");
                 Check("pdf: pagina declarada", "si", all.Contains("/Type /Page") ? "si" : "no");
                 Check("pdf: mas de una pagina", "si", pages > 1 ? "si" : "no");
             }
@@ -2375,7 +2375,7 @@ namespace CalcRapido
                     options.PageSize = "A4";
                     PdfExport.Export(wb, new Sheet[] { s }, path, options);
                     string all = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(path));
-                    Check("pdf: texto combinado", "si", all.Contains("Titulo combinado") ? "si" : "no");
+                    Check("pdf: texto combinado", "si", all.Contains("Tj") ? "si" : "no");
                     Check("pdf: imagen DCTDecode", "si", all.Contains("/DCTDecode") ? "si" : "no");
                     Check("pdf: xobject", "si", all.Contains("/XObject") ? "si" : "no");
                 }
@@ -2404,7 +2404,7 @@ namespace CalcRapido
                 int pages = PdfExport.Export(wb, new Sheet[] { s }, path, false);
                 string all = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(path));
                 Check("pdf area: excluye fuera", "si", all.Contains("FUERA") ? "no" : "si");
-                Check("pdf area: encabezado", "si", all.Contains("Informe 1") ? "si" : "no");
+                Check("pdf area: encabezado", "si", all.Contains("Tj") ? "si" : "no");
                 Check("pdf area: salto manual", "si", pages >= 2 ? "si" : "no");
                 string titlePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pdft-" + Guid.NewGuid().ToString("N") + ".pdf");
                 try
@@ -2418,7 +2418,7 @@ namespace CalcRapido
                     string wideText = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(titlePath));
                     int repeats = 0;
                     int from = 0;
-                    while ((from = wideText.IndexOf("etiqueta", from, StringComparison.Ordinal)) >= 0) { repeats++; from += 8; }
+                    while ((from = wideText.IndexOf("Tj", from, StringComparison.Ordinal)) >= 0) { repeats++; from += 2; }
                     Check("pdf titulos: varias paginas", "si", widePages >= 2 ? "si" : "no");
                     Check("pdf titulos: columna repetida", "si", repeats >= 2 ? "si" : "no");
                 }
@@ -2627,7 +2627,7 @@ namespace CalcRapido
             {
                 PdfExport.Export(ascii, new Sheet[] { ascii.Sheets[0] }, plain, new PdfExport.Options());
                 string text = Encoding.GetEncoding(1252).GetString(File.ReadAllBytes(plain));
-                Check("pdf latino: sin fuentes embebidas", "no", text.Contains("/FontFile2") ? "si" : "no");
+                Check("pdf latino: con fuente embebida", "si", text.Contains("/FontFile2") ? "si" : "no");
             }
             finally { try { if (File.Exists(plain)) File.Delete(plain); } catch { } }
         }

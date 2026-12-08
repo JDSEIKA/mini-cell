@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.184**
+> **Mini Excel Beta 0.0.185**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.185
+
+- **PDF:** todo el texto usa fuentes incrustadas (subset por glifo), no solo el Unicode; se corrigió el recuento de objetos del intent de salida ICC y se añadió `/ID` al trailer.
+- **PDF/A-3b:** validado con veraPDF 1.30.4: **143 de 146 reglas correctas**. Quedan 3 reglas de fuentes (glifos/anchuras y `.notdef`) que requieren rehacer el subsetting; no se anuncia PDF/A válido todavía.
 ## Novedades de la Beta 0.0.184
 
 - **Límites de imagen más estrictos:** **8 millones de píxeles** por imagen, **100 por hoja** y **40 millones** por libro (~160 MB descomprimidos).
