@@ -608,6 +608,12 @@ namespace MiniCell
             AbortCalculation();
             if (!ConfirmSave()) return;
             string originalPath = path;
+            if (string.Equals(Path.GetExtension(path), ".ods", StringComparison.OrdinalIgnoreCase) && OdsEncryption.IsEncrypted(path))
+            {
+                MessageBox.Show(this, "Este .ods está cifrado con contraseña. Mini Cell todavía no puede abrirlo; ábrelo en LibreOffice.",
+                    "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             bool encrypted = XlsxEncryption.IsEncrypted(path);
             if (encrypted)
             {

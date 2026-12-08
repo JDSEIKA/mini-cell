@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.13
+
+- **Detección de `.ods` cifrados:** Mini Cell avisa claramente de que ese formato cifrado aún no se puede abrir, en vez de fallar con un error de formato.
+- No cambia la compatibilidad: `.xlsx` y `.crb` siguen admitiendo contraseña.
+
 ## 1.2.12
 
 - **Cero `catch` vacíos:** los 66 bloques que descartaban la excepción ahora registran el fallo en el log con `Diagnostics.NoteOnce`.
