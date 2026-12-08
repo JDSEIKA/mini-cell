@@ -189,6 +189,13 @@ namespace CalcRapido
             AddAlias(d, "ERFC", "FUNC.ERROR.COMP");
             AddAlias(d, "ERFC.PRECISE", "FUNC.ERROR.COMP.PRECISA");
             AddAlias(d, "DELTA", "DELTA");
+        AddAlias(d, "FACTDOUBLE", "FACT.DOBLE");
+        AddAlias(d, "MUNIT", "M.UNITARIA");
+        AddAlias(d, "GAUSS", "GAUSS");
+        AddAlias(d, "BIN2HEX", "BIN.A.HEX");
+        AddAlias(d, "BIN2OCT", "BIN.A.OCT");
+        AddAlias(d, "ASC", "ASC");
+        AddAlias(d, "ISFORMULA", "ESFORMULA");
             AddAlias(d, "GESTEP", "MAYOR.O.IGUAL");
             AddAlias(d, "LOGEST", "EST.LOG");
             AddAlias(d, "SKEW.P", "COEF.ASIMETRIA.P");
@@ -709,6 +716,13 @@ namespace CalcRapido
             case "ERFC": return MoreFunctions9.FnErfc(n, ctx);
             case "ERFC.PRECISE": return MoreFunctions9.FnErfc(n, ctx);
             case "DELTA": return MoreFunctions9.FnDelta(n, ctx);
+            case "FACTDOUBLE": return MoreFunctions10.FnFactDouble(n, ctx);
+            case "MUNIT": return MoreFunctions10.FnMunit(n, ctx);
+            case "GAUSS": return MoreFunctions10.FnGauss(n, ctx);
+            case "BIN2HEX": return MoreFunctions10.FnBin2Hex(n, ctx);
+            case "BIN2OCT": return MoreFunctions10.FnBin2Oct(n, ctx);
+            case "ASC": return MoreFunctions10.FnAsc(n, ctx);
+            case "ISFORMULA": return MoreFunctions10.FnIsFormula(n, ctx);
             case "GESTEP": return MoreFunctions9.FnGESTEP(n, ctx);
                 case "UNIQUE": return FnUnique(n, ctx);
                 case "SEQUENCE": return FnSequence(n, ctx);
@@ -3461,7 +3475,7 @@ namespace CalcRapido
             return value;
         }
 
-        private static bool TryGetReference(FormulaNode arg, EvalContext ctx, out RangeRef range)
+        internal static bool TryGetReference(FormulaNode arg, EvalContext ctx, out RangeRef range)
         {
             range = null;
             RangeNode rn = arg as RangeNode;

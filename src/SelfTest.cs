@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3083,6 +3083,35 @@ namespace CalcRapido
             recorder.Run(target, out error);
             recorder.Stop();
             Check("acciones: no graba al reproducir", "0", recorder.Steps.Count.ToString());
+        }
+
+        /// <summary>Funciones añadidas de la lista de auditoría.</summary>
+        private static void TestAuditFunctions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetInput(0, 0, "=FACTDOUBLE(7)");
+            s.SetInput(1, 0, "=FACTDOUBLE(6)");
+            s.SetInput(2, 0, "=GAUSS(1)");
+            s.SetInput(3, 0, "=BIN2HEX(1111111111)");
+            s.SetInput(4, 0, "=BIN2HEX(1111;8)");
+            s.SetInput(5, 0, "=BIN2OCT(1111111111)");
+            s.SetInput(6, 0, "=ASC(\"ＡＢＣ１２３\")");
+            s.SetInput(7, 0, "=ISFORMULA(A1)");
+            s.SetInput(8, 0, "=ISFORMULA(B9)");
+            s.SetInput(9, 0, "=MUNIT(2)");
+            wb.Recalculate();
+            Check("factdouble 7", "105", s.GetCell(0, 0).Value.ToDisplayString());
+            Check("factdouble 6", "48", s.GetCell(1, 0).Value.ToDisplayString());
+            Check("gauss", "0,3413447461", s.GetCell(2, 0).Value.ToDisplayString());
+            Check("bin2hex negativo", "FFFFFFFFFF", s.GetCell(3, 0).Value.ToDisplayString());
+            Check("bin2hex lugares", "0000000F", s.GetCell(4, 0).Value.ToDisplayString());
+            Check("bin2oct negativo", "7777777777", s.GetCell(5, 0).Value.ToDisplayString());
+            Check("asc", "ABC123", s.GetCell(6, 0).Value.ToDisplayString());
+            Check("esformula si", "VERDADERO", s.GetCell(7, 0).Value.ToDisplayString());
+            Check("esformula no", "FALSO", s.GetCell(8, 0).Value.ToDisplayString());
+            Check("munit 2x2", "1", s.GetCell(9, 0).Value.ToDisplayString());
+            Check("munit esquina", "0", s.GetCell(9, 1).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

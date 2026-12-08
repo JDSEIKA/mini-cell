@@ -48,7 +48,7 @@ namespace CalcRapido
             return Math.Exp(-x * x) / Math.Sqrt(Math.PI) / f;
         }
 
-        private static double ErfRaw(double x)
+        internal static double ErfRaw(double x)
         {
             if (Math.Abs(x) < 2.0) return ErfSeries(x);
             return x > 0 ? 1 - ErfcCf(x) : ErfcCf(-x) - 1;

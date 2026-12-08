@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.175**
+> **Mini Excel Beta 0.0.176**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.176
+
+- **Funciones de la lista de auditoría:** añadidas FACTDOUBLE, MUNIT, GAUSS, BIN2HEX, BIN2OCT, ASC e ISFORMULA. Las otras 33 de la lista ya existían tras la actualización a 0.0.173.
+- Con esto, los 40 nombres de la lista se reconocen y tienen ayuda integrada.
 ## Novedades de la Beta 0.0.175
 
 - **Grabador de acciones** (Vista → Automatizar → Acciones…): graba lo que haces (valores, formato, ordenar, rellenar, ancho de columna y alto de fila) y lo reproduce. No ejecuta código: la lista de pasos es cerrada y validada.

@@ -469,7 +469,14 @@ namespace CalcRapido
             Add(d, "BESSELI", "BESSELI(x; n)", "Ingenieria", "Funcion de Bessel modificada de primera especie.");
             Add(d, "BESSELK", "BESSELK(x; n)", "Ingenieria", "Funcion de Bessel modificada de segunda especie.");
             Add(d, "BESSELY", "BESSELY(x; n)", "Ingenieria", "Funcion de Bessel de segunda especie.");
-            Add(d, "ERF", "ERF(limite_inferior; [limite_superior])", "Ingenieria", "Funcion de error.");
+            Add(d, "ERF", "ERF(limite_inferior; [limite_superior])", "Ingeniería", "Función de error.");
+        Add(d, "FACTDOUBLE", "FACT.DOBLE(número)", "Matemáticas", "Doble factorial: n×(n-2)×(n-4)…");
+        Add(d, "MUNIT", "M.UNITARIA(dimensión)", "Matemáticas", "Matriz identidad del tamaño indicado.");
+        Add(d, "GAUSS", "GAUSS(z)", "Estadística", "Distribución normal estándar acumulada menos 0,5.");
+        Add(d, "BIN2HEX", "BIN.A.HEX(número; [lugares])", "Ingeniería", "Convierte un número binario a hexadecimal.");
+        Add(d, "BIN2OCT", "BIN.A.OCT(número; [lugares])", "Ingeniería", "Convierte un número binario a octal.");
+        Add(d, "ASC", "ASC(texto)", "Texto", "Convierte caracteres de ancho completo a medio ancho.");
+        Add(d, "ISFORMULA", "ESFORMULA(ref)", "InformaciÃ³n", "Verdadero si la celda contiene una fÃ³rmula.");
             Add(d, "ERF.PRECISE", "ERF.PRECISE(x)", "Ingenieria", "Funcion de error.");
             Add(d, "ERFC", "ERFC(x)", "Ingenieria", "Funcion de error complementaria.");
             Add(d, "ERFC.PRECISE", "ERFC.PRECISE(x)", "Ingenieria", "Funcion de error complementaria.");
