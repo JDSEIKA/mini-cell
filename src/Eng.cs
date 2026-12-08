@@ -223,5 +223,50 @@ namespace CalcRapido
             if (text.Length == 10 && text[0] >= '4') value -= 1073741824L;
             return CellValue.FromNumber(value);
         }
+
+        public static CellValue FnHex2Oct(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 2)) return CellValue.FromError(Errors.Value);
+            CellValue arg = Builtins.Arg(n, 0, ctx);
+            if (arg.IsError) return arg;
+            string text = arg.ToDisplayString().Trim();
+            if (text.Length == 0 || text.Length > 10) return CellValue.FromError(Errors.Num);
+            long value = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                int digit = HexDigit(text[i]);
+                if (digit < 0) return CellValue.FromError(Errors.Num);
+                value = value * 16 + digit;
+            }
+            if (text.Length == 10 && HexDigit(text[0]) >= 8) value -= 1099511627776L;
+            if (value < -536870912L || value > 536870911L) return CellValue.FromError(Errors.Num);
+            return CellValue.FromText(Convert.ToString(value < 0 ? value & 0x3FFFFFFFL : value, 8));
+        }
+
+        public static CellValue FnOct2Hex(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 2)) return CellValue.FromError(Errors.Value);
+            CellValue arg = Builtins.Arg(n, 0, ctx);
+            if (arg.IsError) return arg;
+            string text = arg.ToDisplayString().Trim();
+            if (text.Length == 0 || text.Length > 10) return CellValue.FromError(Errors.Num);
+            long value = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] < '0' || text[i] > '7') return CellValue.FromError(Errors.Num);
+                value = value * 8 + (text[i] - '0');
+            }
+            if (text.Length == 10 && text[0] >= '4') value -= 1073741824L;
+            if (value < -549755813888L || value > 549755813887L) return CellValue.FromError(Errors.Num);
+            return CellValue.FromText(Convert.ToString(value < 0 ? value & 0xFFFFFFFFFFL : value, 16).ToUpperInvariant());
+        }
+
+        private static int HexDigit(char ch)
+        {
+            if (ch >= '0' && ch <= '9') return ch - '0';
+            if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
+            if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
+            return -1;
+        }
     }
 }

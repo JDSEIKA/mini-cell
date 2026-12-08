@@ -560,6 +560,8 @@ namespace CalcRapido
             Add(d, "VARA", "VARA(valor1; ...)", "Estadistica", "Varianza con texto 0 y booleanos 1/0.");
             Add(d, "WEIBULL.DIST", "WEIBULL.DIST(x; alfa; beta; [acum])", "Estadistica", "Distribucion de Weibull.");
             Add(d, "YIELDDISC", "YIELDDISC(liquidacion; vencimiento; precio; reembolso; [base])", "Financieras", "Rendimiento de un titulo descontado.");
+            Add(d, "HEX2OCT", "HEX.A.OCT(numero; [lugares])", "Ingenieria", "Convierte hexadecimal a octal.");
+            Add(d, "OCT2HEX", "OCT.A.HEX(numero; [lugares])", "Ingenieria", "Convierte octal a hexadecimal.");
             return d;
         }
     }

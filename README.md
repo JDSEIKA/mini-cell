@@ -1,9 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.179**
+> **Mini Excel Beta 0.0.180**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.180
+
+- **Ingeniería:** añadidas HEX2OCT y OCT2HEX (complemento a dos de 40/30 bits). El catálogo sube a **457 funciones**.
+- **Comparativa automática:** una prueba mide las funciones por categoría y falla si la cobertura baja (total, matemáticas, estadística, ingeniería, financieras, matrices, texto, información, fechas, búsqueda, lógica, base de datos y complejos).
+- **About del repositorio:** la descripción ya se actualiza sola en cada publicación.
 ## Novedades de la Beta 0.0.179
 
 - **Ficha de ayuda para las 72 funciones que no la tenían:** SUM, MAX, MIN, COUNT, MMULT, ROMAN, las distribuciones estadísticas y las financieras de descuento, entre otras. El catálogo queda con **455 funciones, todas con descripción**.
@@ -24,11 +29,11 @@ Conteos por nombre, aproximados en Excel y medidos en Mini Excel. La cobertura d
 | Información | 20 | 22 | 110 % |
 | Lógica | 10 | 11 | 110 % |
 | Financieras | 55 | 47 | 85 % |
-| Ingeniería | 55 | 24 | 44 % |
+| Ingeniería | 55 | 26 | 47 % |
 | Base de datos | 12 | 12 | 100 % |
 | Matrices y dinámicas | 10 | 30 | 300 % |
 | Números complejos | 25 | 34 | 136 % |
-| **Total de nombres** | **~500** | **455** | **91 %** |
+| **Total de nombres** | **~500** | **457** | **91 %** |
 
 ## Novedades de la Beta 0.0.177
 

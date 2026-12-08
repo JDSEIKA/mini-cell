@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3100,6 +3100,9 @@ namespace CalcRapido
             s.SetInput(7, 0, "=ISFORMULA(A1)");
             s.SetInput(8, 0, "=ISFORMULA(B9)");
             s.SetInput(9, 0, "=MUNIT(2)");
+            s.SetInput(15, 0, "=HEX2OCT(\"FFFFFFFFFF\")");
+            s.SetInput(16, 0, "=OCT2HEX(\"7777777777\")");
+            s.SetInput(17, 0, "=HEX2OCT(\"1F\")");
             s.SetInput(30, 0, "=PERCENTRANK({1;2;3};2)");
             s.SetInput(31, 0, "=VARA(1;2)");
             s.SetInput(32, 0, "=ISNONTEXT(\"x\")");
@@ -3115,6 +3118,9 @@ namespace CalcRapido
             Check("esformula no", "FALSO", s.GetCell(8, 0).Value.ToDisplayString());
             Check("munit 2x2", "1", s.GetCell(9, 0).Value.ToDisplayString());
             Check("munit esquina", "0", s.GetCell(9, 1).Value.ToDisplayString());
+            Check("hex2oct negativo", "7777777777", s.GetCell(15, 0).Value.ToDisplayString());
+            Check("oct2hex negativo", "FFFFFFFFFF", s.GetCell(16, 0).Value.ToDisplayString());
+            Check("hex2oct simple", "37", s.GetCell(17, 0).Value.ToDisplayString());
             Check("percentrank", "0,5", s.GetCell(30, 0).Value.ToDisplayString());
             Check("vara", "0,5", s.GetCell(31, 0).Value.ToDisplayString());
             Check("isnontext", "FALSO", s.GetCell(32, 0).Value.ToDisplayString());
@@ -3133,6 +3139,68 @@ namespace CalcRapido
                 if (!FunctionHelp.TryGet(canonical, out signature, out description, out category)) missing++;
             }
             Check("ayuda: todas las funciones tienen ficha", "0", missing.ToString());
+        }
+
+        /// <summary>Comparativa automática: la cobertura por categoría no puede bajar.</summary>
+        private static void TestFunctionCoverage()
+        {
+            Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int total = 0;
+            foreach (string line in Builtins.CatalogLines())
+            {
+                string canonical = line;
+                int cut = line.IndexOf("   (", StringComparison.Ordinal);
+                if (cut > 0) canonical = line.Substring(0, cut);
+                total++;
+                string signature, description, category;
+                if (!FunctionHelp.TryGet(canonical, out signature, out description, out category)) category = "Otras";
+                string group = Group(category);
+                int count;
+                counts.TryGetValue(group, out count);
+                counts[group] = count + 1;
+            }
+            int engineering; counts.TryGetValue("Ingenieria", out engineering);
+            int statistics; counts.TryGetValue("Estadistica", out statistics);
+            int mathematics; counts.TryGetValue("Matematicas", out mathematics);
+            int financial; counts.TryGetValue("Financieras", out financial);
+            int matrix; counts.TryGetValue("Matriz", out matrix);
+            int text; counts.TryGetValue("Texto", out text);
+            int info; counts.TryGetValue("Informacion", out info);
+            int dates; counts.TryGetValue("Fecha", out dates);
+            int lookup; counts.TryGetValue("Busqueda", out lookup);
+            int logic; counts.TryGetValue("Logica", out logic);
+            int database; counts.TryGetValue("Base de datos", out database);
+            int complex; counts.TryGetValue("Complejos", out complex);
+            Check("cobertura total >= 457", "si", total >= 457 ? "si" : "no (" + total + ")");
+            Check("cobertura ingenieria >= 26", "si", engineering >= 26 ? "si" : "no (" + engineering + ")");
+            Check("cobertura estadistica >= 100", "si", statistics >= 100 ? "si" : "no (" + statistics + ")");
+            Check("cobertura matematicas >= 80", "si", mathematics >= 80 ? "si" : "no (" + mathematics + ")");
+            Check("cobertura financieras >= 40", "si", financial >= 40 ? "si" : "no (" + financial + ")");
+            Check("cobertura matrices >= 25", "si", matrix >= 25 ? "si" : "no (" + matrix + ")");
+            Check("cobertura texto >= 40", "si", text >= 40 ? "si" : "no (" + text + ")");
+            Check("cobertura informacion >= 18", "si", info >= 18 ? "si" : "no (" + info + ")");
+            Check("cobertura fechas >= 20", "si", dates >= 20 ? "si" : "no (" + dates + ")");
+            Check("cobertura busqueda >= 15", "si", lookup >= 15 ? "si" : "no (" + lookup + ")");
+            Check("cobertura logica >= 10", "si", logic >= 10 ? "si" : "no (" + logic + ")");
+            Check("cobertura base de datos >= 10", "si", database >= 10 ? "si" : "no (" + database + ")");
+            Check("cobertura complejos >= 30", "si", complex >= 30 ? "si" : "no (" + complex + ")");
+        }
+
+        private static string Group(string category)
+        {
+            if (category.StartsWith("Matem", StringComparison.OrdinalIgnoreCase)) return "Matematicas";
+            if (category.StartsWith("Matriz", StringComparison.OrdinalIgnoreCase)) return "Matriz";
+            if (category.StartsWith("Estad", StringComparison.OrdinalIgnoreCase)) return "Estadistica";
+            if (category.StartsWith("Ingen", StringComparison.OrdinalIgnoreCase)) return "Ingenieria";
+            if (category.StartsWith("Inform", StringComparison.OrdinalIgnoreCase)) return "Informacion";
+            if (category.StartsWith("Base de datos", StringComparison.OrdinalIgnoreCase)) return "Base de datos";
+            if (category.StartsWith("B", StringComparison.OrdinalIgnoreCase)) return "Busqueda";
+            if (category.StartsWith("L", StringComparison.OrdinalIgnoreCase)) return "Logica";
+            if (category.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase)) return "Fecha";
+            if (category.StartsWith("Financ", StringComparison.OrdinalIgnoreCase)) return "Financieras";
+            if (category.StartsWith("Texto", StringComparison.OrdinalIgnoreCase)) return "Texto";
+            if (category.StartsWith("Complej", StringComparison.OrdinalIgnoreCase)) return "Complejos";
+            return category;
         }
 
         private static void TestDiagnostics()

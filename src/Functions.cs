@@ -419,6 +419,8 @@ namespace CalcRapido
         AddAlias(d, "DEC2HEX", "DEC.A.HEX");
         AddAlias(d, "HEX2DEC", "HEX.A.DEC");
         AddAlias(d, "DEC2OCT", "DEC.A.OCT");
+        AddAlias(d, "HEX2OCT", "HEX.A.OCT");
+        AddAlias(d, "OCT2HEX", "OCT.A.HEX");
         AddAlias(d, "OCT2DEC", "OCT.A.DEC");
         AddAlias(d, "CELL", "CELDA");
         AddAlias(d, "INFO", "INFO");
@@ -1038,6 +1040,8 @@ namespace CalcRapido
             case "DEC2HEX": return EngineeringFunctions.FnDec2Hex(n, ctx);
             case "HEX2DEC": return EngineeringFunctions.FnHex2Dec(n, ctx);
             case "DEC2OCT": return EngineeringFunctions.FnDec2Oct(n, ctx);
+            case "HEX2OCT": return EngineeringFunctions.FnHex2Oct(n, ctx);
+            case "OCT2HEX": return EngineeringFunctions.FnOct2Hex(n, ctx);
             case "OCT2DEC": return EngineeringFunctions.FnOct2Dec(n, ctx);
             case "CELL": return MoreFunctions.FnCell(n, ctx);
             case "INFO": return MoreFunctions.FnInfo(n, ctx);
