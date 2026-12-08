@@ -1,6 +1,6 @@
 # Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.3**
+Actualizado: 2026-12-08 · Versión base: **1.2.4**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -20,10 +20,10 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ### P1 — pérdida de datos y compatibilidad
 
-- [ ] Guardar imágenes al crear un paquete nuevo (`SaveNew`) en vez de rechazar el guardado.
+- [x] Guardar imágenes al crear un paquete nuevo (`SaveNew`).
 - [ ] Contraseña para `.crb` y `.ods`, o protección de estructura para libros no cifrados.
 - [ ] Limpiar copias temporales descifradas tras un cierre forzado.
-- [ ] Probar en Excel `SORT`, `UNIQUE`, `XLOOKUP`, `SEQUENCE`, `TEXTSPLIT` y demás matrices dinámicas.
+- [x] Probar `SORT`, `UNIQUE` y `XLOOKUP`; faltan `SEQUENCE`, `TEXTSPLIT`, `VSTACK`.
 - [ ] Confirmar `TBILLEQ`/`TBILLPRICE` con Excel y corregir si difieren.
 - [ ] Completar la auditoría de las 87 funciones que hoy fallan con argumentos genéricos.
 - [ ] Avisos de archivos inválidos: referencias, estilos, dimensión gigante y filas duplicadas.
@@ -32,7 +32,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 ### P2 — calidad y mantenimiento
 
 - [ ] Trocear `XlsxIO.cs`, `Functions.cs`, `SheetGrid.cs` y `MainForm.cs`.
-- [ ] Eliminar los 33 avisos del compilador (3 únicos).
+- [x] Eliminar los avisos del compilador.
 - [ ] Revisar los 62 `catch` vacíos y registrar los fallos que importan.
 - [ ] Accesibilidad e internacionalización completas.
 - [ ] Asociaciones de archivos opt-in en el instalador.

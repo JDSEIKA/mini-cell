@@ -2835,9 +2835,6 @@ namespace MiniCell
         /// <summary>Guardado conservador a un archivo, con temporal y reemplazo atomico.</summary>
         private static bool TrySavePreserving(Workbook wb, string path)
         {
-            for (int si = 0; si < wb.Sheets.Count; si++)
-                if (wb.Sheets[si].Images.Count > 0)
-                    throw new FileFormatException("Este libro contiene imágenes insertadas y el paquete nuevo aún no las escribe. Ábralo desde un .xlsx y guarde sobre el original, o quite las imágenes antes de Guardar como.");
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -4187,9 +4184,6 @@ namespace MiniCell
                 }
                 throw new FileFormatException("Este libro contiene macros VBA. Guardarlo como archivo nuevo las perdería; use Guardar sobre el original o Guárdelo como .xlsm.");
             }
-            for (int si = 0; si < wb.Sheets.Count; si++)
-                if (wb.Sheets[si].Images.Count > 0)
-                    throw new FileFormatException("Este libro contiene imágenes insertadas y el paquete nuevo aún no las escribe. Ábralo desde un .xlsx y guarde sobre el original, o quite las imágenes antes de Guardar como.");
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -4410,6 +4404,14 @@ namespace MiniCell
                 for (int c = 0; c < sheets[i].Charts.Count; c++) nums.Add(++chartSequence);
                 chartNumbers[sheets[i]] = nums;
             }
+            Dictionary<Sheet, int> imageDrawings = new Dictionary<Sheet, int>();
+            foreach (Sheet imageSheet in sheets)
+            {
+                if (imageSheet.Images.Count == 0) continue;
+                if (imageSheet.Charts.Count > 0)
+                    throw new FileFormatException("Un libro nuevo no puede combinar imágenes y gráficos en la misma hoja.");
+                imageDrawings[imageSheet] = ++drawingSequence;
+            }
 
             XNamespace ct = "http://schemas.openxmlformats.org/package/2006/content-types";
             XElement contentTypes = new XElement(ct + "Types",
@@ -4429,6 +4431,9 @@ namespace MiniCell
                     new XAttribute("PartName", "/xl/drawings/drawing" + i + ".xml"),
                     new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.drawing+xml")));
             }
+            if (imageDrawings.Count > 0)
+                contentTypes.Add(new XElement(ct + "Default", new XAttribute("Extension", "png"),
+                    new XAttribute("ContentType", "image/png")));
             for (int i = 1; i <= chartSequence; i++)
             {
                 contentTypes.Add(new XElement(ct + "Override",
@@ -4507,6 +4512,7 @@ namespace MiniCell
             WriteXml(zip, "xl/workbook.xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), workbook));
 
             WriteXml(zip, "xl/styles.xml", new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), styles.BuildStylesXml()));
+            int imageMediaNumber = 1;
             for (int i = 0; i < sheets.Count; i++)
             {
                 string sheetPart = "xl/worksheets/sheet" + (i + 1) + ".xml";
@@ -4538,6 +4544,24 @@ namespace MiniCell
                             ChartWriter.DrawingXml(sheets[i].Charts));
                         WriteXml(zip, "xl/drawings/_rels/drawing" + drawingNo + ".xml.rels",
                             ChartWriter.DrawingRels(chartRels));
+                    }
+                    int imageNo;
+                    if (imageDrawings.TryGetValue(sheets[i], out imageNo))
+                    {
+                        AddDrawingRelationship(sheetDoc, ref srels,
+                            "../drawings/drawing" + imageNo + ".xml", "rIdDrawing");
+                        List<ImageWriter.Part> media;
+                        List<string> imageRids;
+                        XDocument imageDrawing = ImageWriter.BuildDrawing(sheets[i], imageNo, imageMediaNumber, out media, out imageRids);
+                        WriteXml(zip, "xl/drawings/drawing" + imageNo + ".xml", imageDrawing);
+                        WriteXml(zip, "xl/drawings/_rels/drawing" + imageNo + ".xml.rels",
+                            ImageWriter.BuildDrawingRelationships(imageRids, imageMediaNumber));
+                        foreach (ImageWriter.Part part in media)
+                        {
+                            ZipArchiveEntry imageEntry = zip.CreateEntry(part.PartName, CompressionLevel.Optimal);
+                            using (Stream imageOutput = imageEntry.Open()) imageOutput.Write(part.Data, 0, part.Data.Length);
+                        }
+                        imageMediaNumber += media.Count;
                     }
                     foreach (PivotWriter.Job job in pivotJobs)
                         if (ReferenceEquals(job.Sheet, sheets[i]))

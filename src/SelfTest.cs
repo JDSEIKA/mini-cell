@@ -3354,12 +3354,17 @@ namespace MiniCell
                 image.Image = new Bitmap(bmp);
                 image.FromRow = 0; image.FromCol = 0; image.ToRow = 0; image.ToCol = 0;
                 withImage.Sheets[0].Images.Add(image);
-                bool rejected = false;
+                bool kept = false;
                 string imgPath = Path.Combine(dir, "img-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                try { XlsxIO.SaveNew(withImage, imgPath); }
-                catch (FileFormatException) { rejected = true; }
+                try
+                {
+                    XlsxIO.SaveNew(withImage, imgPath);
+                    Workbook back = XlsxIO.Load(imgPath);
+                    kept = back.Sheets[0].Images.Count == 1 && back.Sheets[0].Images[0].Image != null;
+                }
+                catch (Exception) { kept = false; }
                 finally { try { if (File.Exists(imgPath)) File.Delete(imgPath); } catch { } }
-                Check("guardar nuevo: rechaza perder imágenes", "si", rejected ? "si" : "no");
+                Check("guardar nuevo: conserva imágenes", "si", kept ? "si" : "no");
             }
         }
 

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.4
+
+- **Guardar imágenes en paquetes nuevos:** `SaveNew` escribe `xl/media`, `xl/drawings`, relaciones y tipos de contenido. Verificado abriendo el archivo en Excel: 1 imagen.
+- Pruebas de `SORT`, `UNIQUE` y `XLOOKUP` (1232 comprobaciones).
+- Compilación sin avisos.
+
 ## 1.2.3
 
 - Eliminados los avisos del compilador de variables sin usar.
