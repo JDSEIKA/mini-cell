@@ -1,3 +1,3 @@
-6d2113490da2d62fa7fd30d3b4bd50b5aab2a1cd55fdb8c92ca1923d5ddd4f89  MiniCell.exe
-1eb35cf3a9f74507b719eab6aa0be525dbcde3f98c8925160e42babb7d4721d4  MiniCell-Setup-1.0.2.exe
-1526fea8bfeebac437a13526cb196d1d0e3bd41b54a5f37c9a6693da1df2f6bb  MiniCell-1.0.2.zip
+684291f22ab17c56247f742e3b1f70a06dd6c2d657b5cd9ddb8a5247ebaf85af  MiniCell.exe
+1e6c12a792e92ce7b89288f3ffbe02a4d4684440f96387c55eb0e810e60c1c48  MiniCell-Setup-1.0.3.exe
+c380dd57ef5aa21e27a993307557f619d9cf8b3f5f1df0acd313ef0d9703e097  MiniCell-1.0.3.zip

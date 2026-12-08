@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.3
+
+- Arnés de auditoría corregido: filas espaciadas para matrices dinámicas, datos en columnas libres, argumentos por función (fechas, probabilidades, binarios, finanzas) y comparación de fechas.
+- Informe actualizado: 313 coincidencias, 87 errores en ambos, 47 funciones que LibreOffice no soporta y 2 diferencias pendientes (`ROW` del arnés y `TBILLEQ`).
+
 ## 1.0.2
 
 - **Renombrado a Mini Cell** en la aplicación, el ejecutable, el instalador, la documentación y el repositorio (`mini-cell`).

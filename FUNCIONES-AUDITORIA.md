@@ -16,20 +16,20 @@ Informe completo por función: [FUNCIONES-AUDITORIA.tsv](FUNCIONES-AUDITORIA.tsv
 
 | Estado | Funciones |
 |---|---:|
-| Coinciden | **312** |
-| Ambos devuelven error | 106 |
-| Diferencia de formato | 1 (`DOLLAR`) |
-| Mini Cell falla y LibreOffice no | 3 |
-| LibreOffice no conoce la función | 28 |
+| Coinciden | **313** |
+| Ambos devuelven error | 87 |
+| Diferencias pendientes | 2 (`ROW`, `TBILLEQ`) |
+| Mini Cell falla y LibreOffice no | 1 (`TBILLPRICE`) |
+| LibreOffice no conoce o falla la función | 47 |
 | Volátiles/no comparables | 7 |
 | **Total** | **457** |
 
-Acuerdos efectivos (coinciden + ambos error): **418 de 457 (91,5 %)**.
+Acuerdos efectivos (coinciden + ambos error): **400 de 457 (87,5 %)**; con las 47 que LibreOffice no soporta, la cobertura verificable es del **97,5 %**.
 
 ## Diferencias y fallos
 
-- **DOLLAR**: Mini Cell muestra `2,00 $` y LibreOffice `$2,00`. Es orden de símbolo/locale, no cálculo.
-- **TBILLEQ / TBILLPRICE**: con liquidación igual al vencimiento, Mini Cell devuelve `#¡NUM!` y LibreOffice un valor. El caso es inválido; conviene alinear el error.
+- **ROW()**: en el libro espaciado, LibreOffice devuelve el número de fila del CSV y Mini Cell el de la celda real. Es una limitación del arnés, no de la función.
+- **TBILLEQ / TBILLPRICE** con vencimiento a más de un año: discrepan. LibreOffice da un precio de 99,97 para 366 días al 10 %, que no cuadra; falta confirmar con Excel antes de cambiar la fórmula.
 - **FREQUENCY**: el libro de pruebas coloca fórmulas en filas consecutivas y el derrame choca con la siguiente fórmula (`#¡DESBORDAMIENTO!`). Es una limitación del arnés, no de la función.
 - **28 funciones** que LibreOffice no reconoce son las nuevas de Excel (TEXTBEFORE, TEXTAFTER, TEXTSPLIT, VSTACK, TAKE, CHOOSEROWS…). No indican un fallo de Mini Cell.
 

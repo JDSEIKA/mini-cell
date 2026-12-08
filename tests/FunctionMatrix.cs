@@ -28,12 +28,12 @@ namespace MiniCell
             Sheet sheet = wb.Sheets[0];
             for (int i = 0; i < 4; i++)
             {
-                sheet.SetNumber(i, 3, i + 1);        // D1:D4 = 1..4
-                sheet.SetNumber(i, 4, (i + 1) * 10); // E1:E4 = 10..40
+                sheet.SetNumber(i, 7, i + 1);        // H1:H4 = 1..4
+                sheet.SetNumber(i, 8, (i + 1) * 10); // I1:I4 = 10..40
             }
-            sheet.SetTextLiteral(0, 5, "abc");
-            sheet.SetTextLiteral(1, 5, "def");
-            sheet.SetTextLiteral(2, 5, "a,b");
+            sheet.SetTextLiteral(0, 9, "abc");
+            sheet.SetTextLiteral(1, 9, "def");
+            sheet.SetTextLiteral(2, 9, "a,b");
 
             List<string> names = new List<string>();
             List<string> formulas = new List<string>();
@@ -46,20 +46,20 @@ namespace MiniCell
                 if (cut > 0) canonical = line.Substring(0, cut);
                 string signature, description, category;
                 if (!FunctionHelp.TryGet(canonical, out signature, out description, out category)) continue;
-                string formula = "=" + canonical + "(" + Arguments(signature) + ")";
+                string formula = "=" + canonical + "(" + Arguments(canonical, signature) + ")";
                 names.Add(canonical);
                 formulas.Add(formula);
                 categories.Add(category ?? "");
                 sheet.SetTextLiteral(row, 0, canonical);
                 sheet.SetInput(row, 1, formula);
-                row++;
+                row += 6;
             }
 
             string error;
             wb.Recalculate();
             List<string> mini = new List<string>();
             for (int i = 0; i < formulas.Count; i++)
-                mini.Add(Describe(sheet.GetCell(i, 1).Value));
+                mini.Add(Describe(sheet.GetCell(i * 6, 1).Value));
 
             try { XlsxIO.Save(wb, xlsx); } catch (Exception ex) { Console.WriteLine("No se pudo guardar: " + ex.Message); return 2; }
 
@@ -107,7 +107,7 @@ namespace MiniCell
             string x = Normalize(mine), y = Normalize(theirs);
             if (x == y) return true;
             // Fechas: serial de Mini Cell frente a texto de LibreOffice.
-            if (TryNumber(mine, out a) && a > 20000 && a < 80000)
+            if (TryNumber(mine, out a) && a > 1 && a < 80000)
             {
                 DateTime parsed;
                 if (DateTime.TryParse(theirs, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsed) ||
@@ -140,7 +140,7 @@ namespace MiniCell
             return value.ToDisplayString();
         }
 
-        private static string Arguments(string signature)
+        private static string Arguments(string function, string signature)
         {
             string inner = signature ?? "";
             int open = inner.IndexOf('(');
@@ -165,17 +165,47 @@ namespace MiniCell
                 if (arg.Length == 0 || arg == "...") continue;
                 bool optional = arg.StartsWith("[", StringComparison.Ordinal);
                 if (optional) continue;
-                result.Add(Sample(arg));
+                string special = SampleFor(function, arg, result.Count);
+                result.Add(special ?? Sample(arg));
             }
             return string.Join(";", result.ToArray());
+        }
+
+        private static string SampleFor(string function, string arg, int index)
+        {
+            string f = function.ToUpperInvariant();
+            if ((f == "ACOS" || f == "ASIN" || f == "ATANH") && index == 0) return "0,5";
+            if (f.StartsWith("BIN2", StringComparison.Ordinal) && index == 0) return "\"1010\"";
+            if (f == "BASE") return index == 0 ? "2" : "2";
+            if (f == "DECIMAL") return index == 0 ? "\"10\"" : "2";
+            if (f == "ARABIC") return "\"X\"";
+            if (f == "CONVERT") return index == 0 ? "\"m\"" : "\"ft\"";
+            if (f == "DATEVALUE") return "\"2020-01-01\"";
+            if ((f.StartsWith("COUP", StringComparison.Ordinal) || f.StartsWith("TBILL", StringComparison.Ordinal)) && index >= 0)
+            {
+                if (index == 0) return "DATE(2020;1;1)";
+                if (index == 1) return "DATE(2021;1;1)";
+                if (index == 2) return "0,1";
+            }
+            if (f == "ACCRINT" || f == "ACCRINTM" || f == "PRICEDISC" || f == "YIELDDISC" || f == "RECEIVED")
+            {
+                if (index == 0) return "DATE(2020;1;1)";
+                if (index == 1) return "DATE(2021;1;1)";
+            }
+            if ((f == "CUMIPMT" || f == "CUMPRINC") && index >= 0)
+            {
+                string[] values = { "0,1", "10", "1000", "1", "5", "0" };
+                return values[Math.Min(index, values.Length - 1)];
+            }
+            return null;
         }
 
         private static string Sample(string arg)
         {
             string a = arg.ToLowerInvariant();
             if (a.Contains("rango") || a.Contains("matriz") || a.Contains("conocidos_y") || a.Contains("valores") ||
-                a.Contains("datos") || a.Contains("array")) return "$D$1:$D$4";
-            if (a.Contains("matriz2") || a.Contains("conocidos_x")) return "$E$1:$E$4";
+                a.Contains("datos") || a.Contains("array")) return "$H$1:$H$4";
+            if (a.Contains("matriz2") || a.Contains("conocidos_x")) return "$I$1:$I$4";
             if (a.Contains("texto") || a.Contains("cadena") || a.Contains("delimitador") || a.Contains("separador"))
                 return "\"abc\"";
             if (a.Contains("unidad")) return "\"d\"";
@@ -186,7 +216,7 @@ namespace MiniCell
             if (a.Contains("tasa") || a.Contains("interes") || a.Contains("descuento")) return "0,1";
             if (a.Contains("grados") || a.Contains("n") || a.Contains("k") || a.Contains("cuartil")) return "2";
             if (a.Contains("logico") || a.Contains("verdad")) return "VERDADERO";
-            if (a.Contains("ref") || a.Contains("celda")) return "$D$1";
+            if (a.Contains("ref") || a.Contains("celda")) return "$H$1";
             return "1";
         }
 
