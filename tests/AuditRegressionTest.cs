@@ -83,7 +83,7 @@ public static class AuditRegressionTest
 
     private static void TestTextAndNumbers()
     {
-        string xlsx = P("tests/bin/text-types.xlsx");
+        string xlsx = P("tests/corpus/text-types.xlsx");
         if (File.Exists(xlsx))
         {
             Workbook wb = XlsxIO.Load(xlsx);
@@ -97,7 +97,7 @@ public static class AuditRegressionTest
         }
         else Check("fixture text-types.xlsx", false, "no existe");
 
-        string xls = P("tests/bin/numbers.xls");
+        string xls = P("tests/corpus/numbers.xls");
         if (File.Exists(xls))
         {
             Workbook wb = XlsIO.Load(xls);

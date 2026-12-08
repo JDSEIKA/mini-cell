@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.1.1
+
+- **CI:** los fixtures `text-types.xlsx` y `numbers.xls` estaban en `tests/bin` (ignorado) y no llegaban a GitHub; ahora viven en `tests/corpus` y se versionan. La acción «Compilar y probar» vuelve a pasar.
+- Documentación del servidor MCP incluida en el repositorio (`MCP.md`).
+
 ## 1.1.0
 
 - **Servidor MCP local opt-in:** `MiniCell.exe --control` expone la instancia en 127.0.0.1 con token; `MiniCell.exe --mcp` actúa como servidor MCP por stdio para clientes de IA.
