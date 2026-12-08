@@ -258,7 +258,7 @@ namespace CalcRapido
 
     public sealed class RibbonTabStrip : Control
     {
-        public string[] TabNames = new string[] { "Inicio", "Insertar", "FÃƒÂ³rmulas", "Datos", "Vista" };
+        public string[] TabNames = new string[] { "Inicio", "Insertar", "Fórmulas", "Datos", "Vista" };
         public int ActiveIndex;
         public bool SaveEnabled = true;
         public bool UndoEnabled;
@@ -510,8 +510,8 @@ namespace CalcRapido
                 case "cut": return "Cortar (Ctrl+X)";
                 case "copy": return "Copiar (Ctrl+C)";
                 case "clear": return "Borrar contenido (Supr)";
-                case "fontgrow": return "Aumentar tamaÃƒÂ±o de fuente";
-                case "fontshrink": return "Disminuir tamaÃƒÂ±o de fuente";
+                case "fontgrow": return "Aumentar tamaño de fuente";
+                case "fontshrink": return "Disminuir tamaño de fuente";
                 case "bold": return "Negrita (Ctrl+B)";
                 case "italic": return "Cursiva (Ctrl+I)";
                 case "underline": return "Subrayado (Ctrl+U)";
@@ -540,7 +540,7 @@ namespace CalcRapido
                 {
                     if (!string.IsNullOrEmpty(family.Name)) families.Add(family.Name);
                 }
-                catch (Exception caught) { Diagnostics.NoteOnce("operaciÃƒÂ³n tolerada en la cinta", caught); }
+                catch (Exception caught) { Diagnostics.NoteOnce("operación tolerada en la cinta", caught); }
             }
             families.Sort(StringComparer.CurrentCultureIgnoreCase);
             _fontName.Items.AddRange(families.ToArray());
@@ -576,7 +576,7 @@ namespace CalcRapido
                 }
             };
             g.AddItem(_fontSize, col, row, colSpan, rowSpan);
-            _tooltip.SetToolTip(_fontSize, "TamaÃƒÂ±o de fuente");
+            _tooltip.SetToolTip(_fontSize, "Tamaño de fuente");
         }
 
         private void BuildTabs()
@@ -615,7 +615,7 @@ namespace CalcRapido
             AddButton(style, "clearformat", "Borrar formato", IconKind.Close, true, 12, 0, 2, 3);
             style.Finish();
 
-            RibbonGroup align = NewGroup(home, "AlineaciÃƒÂ³n");
+            RibbonGroup align = NewGroup(home, "Alineación");
             AddButton(align, "alignleft", "Alinear a la izquierda", IconKind.AlignLeft, false, 0, 0, 1, 1, true);
             AddButton(align, "aligncenter", "Centrar", IconKind.AlignCenter, false, 1, 0, 1, 1, true);
             AddButton(align, "alignright", "Alinear a la derecha", IconKind.AlignRight, false, 2, 0, 1, 1, true);
@@ -624,7 +624,7 @@ namespace CalcRapido
             AddButton(align, "unmergecells", "Separar celdas", IconKind.Grid, false, 1, 2, 1, 1);
             align.Finish();
 
-            RibbonGroup number = NewGroup(home, "NÃƒÂºmero");
+            RibbonGroup number = NewGroup(home, "Número");
             AddButton(number, "currency", "Formato de moneda", IconKind.Currency, false, 0, 0, 1, 1);
             AddButton(number, "percent", "Formato de porcentaje", IconKind.Percent, false, 1, 0, 1, 1);
             AddButton(number, "comma", "Separador de miles", IconKind.Comma, false, 2, 0, 1, 1);
@@ -646,7 +646,7 @@ namespace CalcRapido
             AddButton(styles, "datefmt", "Fecha", IconKind.Date, false, 2, 1, 1, 1);
             styles.Finish();
 
-            RibbonGroup edit = NewGroup(home, "EdiciÃƒÂ³n");
+            RibbonGroup edit = NewGroup(home, "Edición");
             AddButton(edit, "autosum", "Autosuma", IconKind.Sum, true, 0, 0, 2, 3);
             AddButton(edit, "find", "Buscar (Ctrl+F)", IconKind.Find, false, 2, 0, 1, 1);
             edit.Finish();
@@ -666,16 +666,16 @@ namespace CalcRapido
             sheets.Finish();
             RibbonGroup insertData = NewGroup(insert, "Datos");
             AddButton(insertData, "find", "Buscar", IconKind.Find, true, 0, 0, 2, 3);
-            AddButton(insertData, "insertpivot", "Tabla dinÃƒÂ¡mica", IconKind.Table, true, 2, 0, 2, 3);
+            AddButton(insertData, "insertpivot", "Tabla dinámica", IconKind.Table, true, 2, 0, 2, 3);
             insertData.Finish();
-            RibbonGroup insertCharts = NewGroup(insert, "GrÃƒÂ¡ficos");
-            AddButton(insertCharts, "insertchart", "Insertar grÃƒÂ¡fico", IconKind.Chart, true, 0, 0, 2, 3);
+            RibbonGroup insertCharts = NewGroup(insert, "Gráficos");
+            AddButton(insertCharts, "insertchart", "Insertar gráfico", IconKind.Chart, true, 0, 0, 2, 3);
             insertCharts.Finish();
 
             List<RibbonGroup> formulas = new List<RibbonGroup>();
             _tabGroups[2] = formulas;
             RibbonGroup library = NewGroup(formulas, "Biblioteca de funciones");
-            AddButton(library, "insertfunction", "Insertar funciÃƒÂ³n", IconKind.Function, true, 0, 0, 2, 3);
+            AddButton(library, "insertfunction", "Insertar función", IconKind.Function, true, 0, 0, 2, 3);
             AddButton(library, "fnSUM", "SUMA", IconKind.Sum, false, 2, 0, 3, 1,
                 false, false, "\u03A3", true);
             AddButton(library, "fnAVERAGE", "PROMEDIO", IconKind.None, false, 5, 0, 4, 1,
@@ -689,9 +689,9 @@ namespace CalcRapido
             AddButton(library, "fnCOUNT", "CONTAR", IconKind.None, false, 5, 2, 4, 1,
                 false, false, "n", true);
             library.Finish();
-            RibbonGroup calc = NewGroup(formulas, "CÃƒÂ¡lculo");
+            RibbonGroup calc = NewGroup(formulas, "Cálculo");
             AddButton(calc, "recalc", "Recalcular", IconKind.Recalculate, true, 0, 0, 2, 3);
-            AddButton(calc, "showformulas", "Mostrar fÃƒÂ³rmulas", IconKind.ShowFormulas, false, 2, 0, 1, 1, true);
+            AddButton(calc, "showformulas", "Mostrar fórmulas", IconKind.ShowFormulas, false, 2, 0, 1, 1, true);
             AddButton(calc, "autosum", "Autosuma", IconKind.Sum, false, 2, 1, 1, 1);
             calc.Finish();
 
@@ -705,8 +705,8 @@ namespace CalcRapido
             RibbonGroup filter = NewGroup(data, "Filtro");
             AddButton(filter, "filter", "Autofiltro", IconKind.Filter, true, 0, 0, 2, 3);
             filter.Finish();
-            RibbonGroup validation = NewGroup(data, "ValidaciÃƒÂ³n");
-            AddButton(validation, "validation", "ValidaciÃƒÂ³n de datos", IconKind.Table, true, 0, 0, 2, 3);
+            RibbonGroup validation = NewGroup(data, "Validación");
+            AddButton(validation, "validation", "Validación de datos", IconKind.Table, true, 0, 0, 2, 3);
             validation.Finish();
             RibbonGroup dataTools = NewGroup(data, "Herramientas");
             AddButton(dataTools, "formatcells", "Formato", IconKind.Table, true, 0, 0, 2, 3);
@@ -732,8 +732,8 @@ namespace CalcRapido
             List<RibbonGroup> view = new List<RibbonGroup>();
             _tabGroups[4] = view;
             RibbonGroup show = NewGroup(view, "Mostrar");
-            AddButton(show, "gridlines", "LÃƒÂ­neas de cuadrÃƒÂ­cula", IconKind.Grid, true, 0, 0, 2, 3, true);
-            AddButton(show, "showformulas", "Mostrar fÃƒÂ³rmulas", IconKind.ShowFormulas, true, 2, 0, 2, 3, true);
+            AddButton(show, "gridlines", "Líneas de cuadrícula", IconKind.Grid, true, 0, 0, 2, 3, true);
+            AddButton(show, "showformulas", "Mostrar fórmulas", IconKind.ShowFormulas, true, 2, 0, 2, 3, true);
             show.Finish();
             RibbonGroup panes = NewGroup(view, "Paneles");
             AddButton(panes, "freeze", "Inmovilizar paneles", IconKind.Grid, true, 0, 0, 2, 3);
@@ -869,16 +869,16 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
             Version assemblyVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             long executableBytes = 0;
             try { executableBytes = new FileInfo(Application.ExecutablePath).Length; }
-            catch (Exception caught) { Diagnostics.NoteOnce("tamaÃƒÂ±o en Acerca de", caught); }
+            catch (Exception caught) { Diagnostics.NoteOnce("tamaño en Acerca de", caught); }
             string versionText = assemblyVersion == null ? "0.0.0" : assemblyVersion.ToString(3);
             string sizeText = executableBytes > 0
                 ? Math.Round(executableBytes / 1024.0).ToString("0", CultureInfo.CurrentCulture) + " KB"
-                : "tamaÃƒÂ±o desconocido";
+                : "tamaño desconocido";
             string text =
-                "Mini Excel Ã‚Â· Beta " + versionText + "\r\n" +
-                "Hoja de cÃƒÂ¡lculo para Windows\r\n\r\n" +
-                "Ejecutable: " + sizeText + " Ã‚Â· sin dependencias externas\r\n" +
-                "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervÃƒÂ­nculos)\r\n\r\n" +
+                "Mini Excel · Beta " + versionText + "\r\n" +
+                "Hoja de cálculo para Windows\r\n\r\n" +
+                "Ejecutable: " + sizeText + " · sin dependencias externas\r\n" +
+                "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)\r\n\r\n" +
                 "Atajos principales\r\n" +
                 "Ctrl+S  Guardar          Ctrl+O  Abrir\r\n" +
                 "Ctrl+Z  Deshacer         Ctrl+Y  Rehacer\r\n" +
@@ -965,10 +965,10 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
             _moreRect = new Rectangle(120, by + 2, 120, 22);
             using (SolidBrush b = new SolidBrush(Color.FromArgb(248, 248, 248))) g.FillRectangle(b, _emptyRect);
             using (Pen p = new Pen(Color.FromArgb(200, 200, 200))) g.DrawRectangle(p, _emptyRect);
-            string emptyText = _allowEmpty ? "Sin relleno" : "AutomÃƒÂ¡tico";
+            string emptyText = _allowEmpty ? "Sin relleno" : "Automático";
             TextRenderer.DrawText(g, emptyText, Theme.Font(8.5f), _emptyRect, Theme.FontDefault,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            TextRenderer.DrawText(g, "MÃƒÂ¡s colores...", Theme.Font(8.5f), _moreRect, Theme.Green,
+            TextRenderer.DrawText(g, "Más colores...", Theme.Font(8.5f), _moreRect, Theme.Green,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
@@ -1021,6 +1021,7 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Excel...", delegate { ShowAbout(); })
         }
     }
 }
+
 
 
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -165,7 +165,7 @@ namespace CalcRapido
                 }
                 finally
                 {
-                    try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("borrar recuperaciÃ³n antigua", caught); }
+                    try { if (File.Exists(plain)) File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("borrar recuperación antigua", caught); }
                 }
             }
             StringBuilder sb = new StringBuilder();

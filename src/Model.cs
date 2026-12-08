@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -1259,8 +1259,8 @@ namespace CalcRapido
         {
             StringBuilder sb = new StringBuilder();
             int i = 0;
-            // En Excel "m"/"mm" es mes salvo detrÃ¡s de la hora o delante de los
-            // segundos, donde es minuto. Sin esto, "dd/mm/yyyy hh:mm" ponÃ­a el
+            // En Excel "m"/"mm" es mes salvo detrás de la hora o delante de los
+            // segundos, donde es minuto. Sin esto, "dd/mm/yyyy hh:mm" ponía el
             // minuto como mes.
             bool afterHour = false;
             while (i < code.Length)
@@ -1603,7 +1603,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Quita solo las celdas derramadas de una fÃ³rmula concreta; el resto
+        /// Quita solo las celdas derramadas de una fórmula concreta; el resto
         /// del libro conserva sus resultados.
         /// </summary>
         internal void RemoveSpillsOf(long ownerKey)
@@ -1612,7 +1612,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Quita las celdas derramadas de una fÃ³rmula y, si se pide, devuelve sus
+        /// Quita las celdas derramadas de una fórmula y, si se pide, devuelve sus
         /// claves para avisar a los dependientes de que han dejado de existir.
         /// </summary>
         internal void RemoveSpillsOf(long ownerKey, List<long> removed)
@@ -1632,21 +1632,21 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Olvida quÃ© celdas bloqueaban derrames. Se llama al empezar un recÃ¡lculo
+        /// Olvida qué celdas bloqueaban derrames. Se llama al empezar un recálculo
         /// completo: la pasada vuelve a apuntar los bloqueos que sigan vivos, y
-        /// asÃ­ no se acumulan entradas de bloqueadores que ya no existen.
+        /// así no se acumulan entradas de bloqueadores que ya no existen.
         /// </summary>
         internal void ClearSpillBlockers()
         {
             _spillBlockers.Clear();
         }
 
-        /// <summary>CuÃ¡ntas celdas bloquean derrames ahora mismo (diagnÃ³stico).</summary>
+        /// <summary>Cuántas celdas bloquean derrames ahora mismo (diagnóstico).</summary>
         internal int SpillBlockerCount { get { return _spillBlockers.Count; } }
 
         /// <summary>
-        /// Un derrame bloqueado recuerda quÃ© celdas lo bloquean; si alguna
-        /// cambia, el dueÃ±o debe recalcularse para volver a intentarlo.
+        /// Un derrame bloqueado recuerda qué celdas lo bloquean; si alguna
+        /// cambia, el dueño debe recalcularse para volver a intentarlo.
         /// </summary>
         internal void RegisterSpillBlocker(int row, int col, long ownerKey)
         {
@@ -1676,8 +1676,8 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Rehace el Ã­ndice recorriendo las celdas. Solo se usa al comienzo de
-        /// un recÃ¡lculo completo, cuando ya hay que recorrer el libro entero.
+        /// Rehace el índice recorriendo las celdas. Solo se usa al comienzo de
+        /// un recálculo completo, cuando ya hay que recorrer el libro entero.
         /// </summary>
         internal void RebuildSpillIndex()
         {
@@ -1725,8 +1725,8 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Si se escribe encima de una celda derramada, la fÃ³rmula dueÃ±a debe
-        /// recalcularse para avisar con #Â¡DESBORDAMIENTO!.
+        /// Si se escribe encima de una celda derramada, la fórmula dueña debe
+        /// recalcularse para avisar con #¡DESBORDAMIENTO!.
         /// </summary>
         private void MarkSpillOwnerDirty(long ownerKey)
         {
@@ -2279,7 +2279,7 @@ namespace CalcRapido
             if (FormulaCount < 0) FormulaCount = 0;
         }
         internal bool SpillBlocked;
-        /// <summary>AlgÃºn derrame quedÃ³ bloqueado: conviene recalcular todo.</summary>
+        /// <summary>Algún derrame quedó bloqueado: conviene recalcular todo.</summary>
         internal long Version;
         private readonly Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation> _dirtyCells =
             new Dictionary<DependencyGraph.CellKey, DependencyGraph.CellLocation>();
@@ -2326,7 +2326,7 @@ namespace CalcRapido
             location.Col = col;
             location.Cell = cell;
             _dirtyCells[new DependencyGraph.CellKey(sheet, row, col)] = location;
-            // Si la ediciÃ³n cae fuera del rango usado que modela el grafo de
+            // Si la edición cae fuera del rango usado que modela el grafo de
             // dependencias, este deja de ser fiable: se reconstruye.
             if (Dependencies != null && !Dependencies.Unsafe && !FormulaGraphDirty &&
                 Dependencies.IsOutsideModel(sheet, row, col))
@@ -2334,7 +2334,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Marca la fÃ³rmula dueÃ±a de una celda derramada para que se recalcule
+        /// Marca la fórmula dueña de una celda derramada para que se recalcule
         /// (por ejemplo si el usuario escribe encima del derrame).
         /// </summary>
         internal void MarkSpillOwnerDirty(Sheet sheet, long ownerKey)
@@ -2368,7 +2368,7 @@ namespace CalcRapido
         }
 
         /// <summary>
-        /// Celdas sucias sin vaciar la lista: permite decidir si el recÃ¡lculo
+        /// Celdas sucias sin vaciar la lista: permite decidir si el recálculo
         /// incremental en vivo basta antes de comprometerse.
         /// </summary>
         internal List<DependencyGraph.CellLocation> PeekDirtyCells()

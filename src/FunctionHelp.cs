@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace CalcRapido
@@ -476,7 +476,7 @@ namespace CalcRapido
         Add(d, "BIN2HEX", "BIN.A.HEX(número; [lugares])", "Ingeniería", "Convierte un número binario a hexadecimal.");
         Add(d, "BIN2OCT", "BIN.A.OCT(número; [lugares])", "Ingeniería", "Convierte un número binario a octal.");
         Add(d, "ASC", "ASC(texto)", "Texto", "Convierte caracteres de ancho completo a medio ancho.");
-        Add(d, "ISFORMULA", "ESFORMULA(ref)", "InformaciÃ³n", "Verdadero si la celda contiene una fÃ³rmula.");
+        Add(d, "ISFORMULA", "ESFORMULA(ref)", "Información", "Verdadero si la celda contiene una fórmula.");
             Add(d, "ERF.PRECISE", "ERF.PRECISE(x)", "Ingenieria", "Funcion de error.");
             Add(d, "ERFC", "ERFC(x)", "Ingenieria", "Funcion de error complementaria.");
             Add(d, "ERFC.PRECISE", "ERFC.PRECISE(x)", "Ingenieria", "Funcion de error complementaria.");

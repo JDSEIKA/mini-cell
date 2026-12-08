@@ -1,9 +1,14 @@
-# Mini Excel
+﻿# Mini Excel
 
-> **Mini Excel Beta 0.0.181**
+> **Mini Excel Beta 0.0.182**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.182
+
+- **Instalador por usuario sin administrador:** ya no usa la carpeta temporal ni SetupLdr. Escribe directamente en `%LOCALAPPDATA%\Programs\MiniExcel`, crea accesos directos y registro de desinstalación HKCU. Se puede ejecutar desde cualquier carpeta normal.
+- **Textos corregidos:** la interfaz mostraba `FÃ³rmulas`, `cÃ¡lculo` y similares por doble codificación en los fuentes; se repararon todos los literales y el título de Acerca de.
+- **Compilación robusta:** `build.ps1` fija el directorio raíz, así las pruebas de validación encuentran su corpus aunque se invoque desde otra carpeta.
 ## Novedades de la Beta 0.0.181
 
 - **PDF/A-3b:** el PDF incluye metadatos XMP (`pdfaid:part=3`, `conformance=B`) e intent de salida sRGB con perfil ICC cuando Windows lo tiene. También se limita una página a 64 MB de contenido.

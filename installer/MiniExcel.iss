@@ -22,6 +22,7 @@ OutputBaseFilename=MiniExcel-Setup-{#MyAppVersion}
 SetupIconFile=..\assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
+UseSetupLdr=no
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
