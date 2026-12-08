@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.23
+
+- Auditoría de la matriz cerrada y documentada en `AUDITORIA-FUNCIONES.md` (457 funciones, 312 coincidencias, 4 diferencias explicadas).
+- Refactor previo: `MainForm.Mcp.cs`, `SheetGrid.Paint.cs` y `Functions.Lookup.cs`.
+- 1350 comprobaciones.
+
 ## 1.2.22
 
 - **Refactor:** `MainForm` pasa a clase parcial y el bloque MCP se mueve a `MainForm.Mcp.cs`.
