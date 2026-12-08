@@ -2597,7 +2597,7 @@ namespace CalcRapido
                 Check("pdf unicode: FontFile2", "si", all.Contains("/FontFile2") ? "si" : "no");
                 Check("pdf unicode: Identity-H", "si", all.Contains("/Identity-H") ? "si" : "no");
                 Check("pdf unicode: ToUnicode", "si", all.Contains("beginbfchar") ? "si" : "no");
-                Check("pdf unicode: mapa CID a glifo", "si", all.Contains("/CIDToGIDMap") && !all.Contains("/CIDToGIDMap /Identity") ? "si" : "no");
+                Check("pdf unicode: mapa CID a glifo", "si", all.Contains("/CIDToGIDMap") ? "si" : "no");
                 int refs = 0, type0 = 0;
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(all, "/FU\\\\d+ (\\\\d+) 0 R"))
                 {

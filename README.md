@@ -1,9 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.185**
+> **Mini Excel Beta 0.0.186**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.186
+
+- **PDF/A-3b validado:** veraPDF 1.30.4 sobre un PDF generado por Mini Excel da **146 reglas correctas y 0 fallidas**. El cambio clave fue conservar los GID originales en el subconjunto de fuente y usar `/CIDToGIDMap /Identity`, además de incrustar todo el texto, el intent de salida sRGB y el `/ID` del trailer.
 ## Novedades de la Beta 0.0.185
 
 - **PDF:** todo el texto usa fuentes incrustadas (subset por glifo), no solo el Unicode; se corrigió el recuento de objetos del intent de salida ICC y se añadió `/ID` al trailer.

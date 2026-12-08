@@ -338,7 +338,7 @@ namespace CalcRapido
                     offsets.Add(output.Position);
                     put((baseObj + 1) + " 0 obj\n<< /Type /Font /Subtype /CIDFontType2 /BaseFont " + name +
                         " /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " +
-                        (baseObj + 2) + " 0 R /CIDToGIDMap " + (baseObj + 5) + " 0 R /DW 1000 /W " + widthsArray + " >>\nendobj\n");
+                        (baseObj + 2) + " 0 R /CIDToGIDMap /Identity /DW 1000 /W " + widthsArray + " >>\nendobj\n");
                     offsets.Add(output.Position);
                     put((baseObj + 2) + " 0 obj\n<< /Type /FontDescriptor /FontName " + name +
                         " /Flags 4 /FontBBox [" + xMin + " " + yMin + " " + xMax + " " + yMax +

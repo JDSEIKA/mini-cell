@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
 namespace CalcRapido
 {
-    /// <summary>Lector mínimo de TrueType/OpenType (TTF y colecciones TTC) con subsetting.</summary>
+    /// <summary>Lector mÃ­nimo de TrueType/OpenType (TTF y colecciones TTC) con subsetting.</summary>
     internal sealed class TrueTypeFace
     {
         public string Path;
@@ -240,71 +240,53 @@ namespace CalcRapido
 
         public byte[] Subset(List<int> glyphs, out int[] widths, out int[] newToOld)
         {
-            glyphs.Sort();
             HashSet<int> set = new HashSet<int>();
             set.Add(0);
             for (int i = 0; i < glyphs.Count; i++)
-            {
                 if (glyphs[i] >= 0 && glyphs[i] < NumGlyphs) set.Add(glyphs[i]);
-            }
-            List<int> all = new List<int>(set);
-            all.Sort();
-            for (int i = 0; i < all.Count; i++)
-            {
-                int gid = all[i];
-                int start = GlyphStart(gid), end = GlyphEnd(gid);
-                if (end <= start) continue;
-                int p = _glyfOffset + start;
-                if (p + 10 > Data.Length) continue;
-                if ((short)ReadU16(Data, p) < 0) ExpandComponents(gid, set);
-            }
-            all = new List<int>(set);
-            all.Sort();
-            newToOld = all.ToArray();
-            Dictionary<int, int> map = new Dictionary<int, int>();
-            for (int i = 0; i < all.Count; i++) map[all[i]] = i;
-
-            int count = all.Count;
+            for (int i = 0; i < glyphs.Count; i++) ExpandComponents(glyphs[i], set);
+            int maxGid = 0;
+            foreach (int gid in set) if (gid > maxGid) maxGid = gid;
+            if (maxGid >= NumGlyphs) maxGid = NumGlyphs - 1;
+            int count = maxGid + 1;
+            // Se conservan los GID originales: CID = GID y CIDToGIDMap identidad.
+            newToOld = new int[count];
+            for (int i = 0; i < count; i++) newToOld[i] = i;
             MemoryStream glyf = new MemoryStream();
             List<int> offsets = new List<int>();
             for (int i = 0; i < count; i++)
             {
                 offsets.Add((int)glyf.Length);
-                int gid = all[i];
-                int start = GlyphStart(gid), end = GlyphEnd(gid);
-                if (end <= start) continue;
-                byte[] glyph = new byte[end - start];
-                Array.Copy(Data, _glyfOffset + start, glyph, 0, glyph.Length);
-                RemapComposite(glyph, map);
+                if (!set.Contains(i)) continue;
+                int gs = GlyphStart(i), ge = GlyphEnd(i);
+                if (ge <= gs) continue;
+                byte[] glyph = new byte[ge - gs];
+                Array.Copy(Data, _glyfOffset + gs, glyph, 0, glyph.Length);
                 glyf.Write(glyph, 0, glyph.Length);
                 while (glyf.Length % 4 != 0) glyf.WriteByte(0);
             }
             offsets.Add((int)glyf.Length);
-
             MemoryStream loca = new MemoryStream();
             for (int i = 0; i < offsets.Count; i++) WriteU32(loca, offsets[i]);
-
             MemoryStream hmtx = new MemoryStream();
             widths = new int[count];
             for (int i = 0; i < count; i++)
             {
-                int advance = Advance(all[i]);
+                int advance = Advance(i);
                 widths[i] = advance;
                 WriteU16(hmtx, advance);
                 int xMin = 0;
-                int gs = GlyphStart(all[i]), ge = GlyphEnd(all[i]);
+                int gs = GlyphStart(i), ge = GlyphEnd(i);
                 if (ge > gs && _glyfOffset + gs + 4 <= Data.Length) xMin = ReadS16(Data, _glyfOffset + gs + 2);
                 WriteU16(hmtx, xMin & 0xFFFF);
             }
-
             byte[] head = TableBytes("head", 54);
             head[8] = 0; head[9] = 0; head[10] = 0; head[11] = 0;
-            head[50] = 0; head[51] = 1; // long loca
+            head[50] = 0; head[51] = 1;
             byte[] hhea = TableBytes("hhea", 36);
             hhea[34] = (byte)(count >> 8); hhea[35] = (byte)count;
             byte[] maxp = TableBytes("maxp", 32);
             maxp[4] = (byte)(count >> 8); maxp[5] = (byte)count;
-
             return Assemble(new string[] { "head", "hhea", "maxp", "hmtx", "loca", "glyf" },
                 new byte[][] { head, hhea, maxp, hmtx.ToArray(), loca.ToArray(), glyf.ToArray() });
         }
@@ -385,7 +367,7 @@ namespace CalcRapido
         }
     }
 
-    /// <summary>Selecciona la fuente instalada adecuada para cada carácter.</summary>
+    /// <summary>Selecciona la fuente instalada adecuada para cada carÃ¡cter.</summary>
     internal static class UnicodeFonts
     {
         private static readonly Dictionary<string, TrueTypeFace> Cache = new Dictionary<string, TrueTypeFace>();
@@ -439,7 +421,7 @@ namespace CalcRapido
             return File.Exists(path) ? path : null;
         }
 
-        /// <summary>Libera la caché si supera el presupuesto indicado.</summary>
+        /// <summary>Libera la cachÃ© si supera el presupuesto indicado.</summary>
         public static void Trim(long maxBytes)
         {
             lock (CacheLock)
