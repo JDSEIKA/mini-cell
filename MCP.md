@@ -1,4 +1,4 @@
-# Servidor MCP de Mini Cell
+﻿# Servidor MCP de Mini Cell
 
 Mini Cell puede exponer su instancia abierta a un cliente MCP (IA) mediante un
 servidor local **opt-in**. No se abre ningún puerto si no se inicia con

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.1
+
+- **Control MCP desde la interfaz:** Archivo → Control MCP… activa o desactiva el servidor, guarda la preferencia y copia la configuración del cliente al portapapeles.
+- Si el control está activado, se inicia automáticamente al abrir Mini Cell.
+
 ## 1.2.0
 
 - **Guardar con contraseña compatible con Excel:** cifrado ECMA-376 Agile, AES-256-CBC y SHA-512 con 100.000 iteraciones, dentro de un contenedor OLE2 con `EncryptionInfo` y `EncryptedPackage`.

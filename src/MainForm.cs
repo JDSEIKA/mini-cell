@@ -93,6 +93,7 @@ namespace MiniCell
             }
             StartRecoveryTimer();
             FormClosing += MainFormClosing;
+            Shown += delegate { if (ControlServer.IsEnabledByUser()) EnableControl(); };
             DragEnter += delegate(object s, DragEventArgs e)
             {
                 if (e.Data != null && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
@@ -1499,6 +1500,43 @@ namespace MiniCell
         }
         private ControlServer _controlServer;
 
+        private void ToggleMcpControl()
+        {
+            if (_controlServer != null)
+            {
+                if (MessageBox.Show(this, "¿Desactivar el control MCP? El cliente de IA dejará de poder conectarse.",
+                        "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                _controlServer.Dispose();
+                _controlServer = null;
+                ControlServer.SetEnabledByUser(false);
+                _statusLabel.Text = "Control MCP desactivado";
+                return;
+            }
+            if (MessageBox.Show(this, "El control MCP permite que una IA lea y edite el libro abierto.\n\n" +
+                    "Solo escucha en 127.0.0.1 y guardar siempre pide confirmación.\n\n¿Activarlo?",
+                    "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            EnableControl();
+            ControlServer.SetEnabledByUser(true);
+            ShowMcpInstructions();
+        }
+
+        private void ShowMcpInstructions()
+        {
+            string exe = Application.ExecutablePath.Replace("\\", "\\\\");
+            string json = "{\n  \"mcpServers\": {\n    \"mini-cell\": {\n      \"command\": \"" + exe + "\",\n      \"args\": [\"--mcp\"]\n    }\n  }\n}";
+            string path = Path.Combine(ControlServer.ConfigDirectory, "mcp-config.json");
+            try
+            {
+                Directory.CreateDirectory(ControlServer.ConfigDirectory);
+                File.WriteAllText(path, json);
+                Clipboard.SetText(json);
+            }
+            catch (Exception) { }
+            MessageBox.Show(this, "Control MCP activo.\n\n" +
+                "La configuración para tu cliente MCP se copió al portapapeles y se guardó en:\n" + path +
+                "\n\nPega ese bloque en la configuración de tu cliente de IA y reinícialo.");
+        }
+
         internal void EnableControl()
         {
             if (_controlServer != null) return;
@@ -2506,6 +2544,7 @@ namespace MiniCell
                 case "saveas": SaveBookAs(); break;
                 case "savestrict": SaveStrictAs(); break;
                 case "saveencrypted": SaveEncryptedAs(); break;
+                case "mcpcontrol": ToggleMcpControl(); break;
                 case "exportcsv": ExportCsv(); break;
                 case "exit": Close(); break;
                 case "undo": Undo(); break;

@@ -32,6 +32,18 @@ namespace MiniCell
         }
 
         public static string ConfigPath { get { return Path.Combine(ConfigDirectory, "control.json"); } }
+        public static string EnabledPath { get { return Path.Combine(ConfigDirectory, "mcp-enabled"); } }
+        public static bool IsEnabledByUser() { try { return File.Exists(EnabledPath); } catch (Exception) { return false; } }
+        public static void SetEnabledByUser(bool enabled)
+        {
+            try
+            {
+                Directory.CreateDirectory(ConfigDirectory);
+                if (enabled) File.WriteAllText(EnabledPath, "1");
+                else if (File.Exists(EnabledPath)) File.Delete(EnabledPath);
+            }
+            catch (Exception) { }
+        }
 
         private ControlServer(MainForm form, TcpListener listener, string token)
         {
