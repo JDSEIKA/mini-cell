@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.2.5
+
+- **Contraseña para `.crb`:** el formato nativo se puede cifrar con el mismo contenedor Agile; se abre desde Mini Cell pidiendo la contraseña.
+- **MCP:** nuevas herramientas `minicell_open` y `minicell_export_pdf`.
+- Detección de cifrado corregida para no confundir un `.xls` normal con un contenedor cifrado.
+- Pruebas de ida y vuelta de `.crb` cifrado; 1234 comprobaciones.
+
 ## 1.2.4
 
 - **Guardar imágenes en paquetes nuevos:** `SaveNew` escribe `xl/media`, `xl/drawings`, relaciones y tipos de contenido. Verificado abriendo el archivo en Excel: 1 imagen.

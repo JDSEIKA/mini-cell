@@ -25,14 +25,10 @@ namespace MiniCell
         {
             try
             {
-                using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    if (stream.Length < 512) return false;
-                    byte[] head = new byte[8];
-                    if (stream.Read(head, 0, 8) != 8) return false;
-                    for (int i = 0; i < 8; i++) if (head[i] != Signature[i]) return false;
-                    return true;
-                }
+                FileInfo info = new FileInfo(path);
+                if (!info.Exists || info.Length < 512 || info.Length > 256L * 1024 * 1024) return false;
+                Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path));
+                return streams.ContainsKey("EncryptionInfo") && streams.ContainsKey("EncryptedPackage");
             }
             catch (Exception) { return false; }
         }

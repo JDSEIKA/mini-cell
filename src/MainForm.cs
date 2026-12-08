@@ -623,7 +623,9 @@ namespace MiniCell
                 }
                 string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniCell", "Encrypted");
                 Directory.CreateDirectory(dir);
-                string plain = Path.Combine(dir, Guid.NewGuid().ToString("N") + ".xlsx");
+                string extension = Path.GetExtension(originalPath);
+                if (string.IsNullOrEmpty(extension)) extension = ".xlsx";
+                string plain = Path.Combine(dir, Guid.NewGuid().ToString("N") + extension);
                 File.WriteAllBytes(plain, package);
                 if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } }
                 _plainTemp = plain;
@@ -774,7 +776,7 @@ namespace MiniCell
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Guardar con contraseña";
-                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx";
+                dlg.Filter = "Libro de Excel (*.xlsx)|*.xlsx|Libro de Mini Cell (*.crb)|*.crb";
                 dlg.DefaultExt = "xlsx";
                 dlg.AddExtension = true;
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
@@ -797,7 +799,8 @@ namespace MiniCell
                     _encryptedPassword = first;
                     _filePath = target;
                     _displayName = Path.GetFileNameWithoutExtension(target);
-                    XlsxIO.RefreshSourceInfo(_workbook, temp);
+                    if (string.Equals(Path.GetExtension(target), ".xlsx", StringComparison.OrdinalIgnoreCase))
+                        XlsxIO.RefreshSourceInfo(_workbook, temp);
                     _dirty = false;
                     ClearRecovery();
                     AddRecentFile(target);
@@ -1578,6 +1581,22 @@ namespace MiniCell
                     return WriteCell(args, false);
                 case "set_formula":
                     return WriteCell(args, true);
+                case "open":
+                    {
+                        if (_dirty) throw new InvalidOperationException("Hay cambios sin guardar; guarda antes de abrir otro libro.");
+                        string openPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";
+                        if (string.IsNullOrEmpty(openPath) || !File.Exists(openPath)) throw new InvalidOperationException("Archivo no encontrado.");
+                        OpenPath(openPath);
+                        return new Dictionary<string, object> { { "opened", openPath } };
+                    }
+                case "export_pdf":
+                    {
+                        string pdfPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";
+                        if (string.IsNullOrEmpty(pdfPath)) throw new InvalidOperationException("Falta la ruta del PDF.");
+                        Sheet targetSheet = ControlSheet(args);
+                        int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, false);
+                        return new Dictionary<string, object> { { "pages", pages }, { "path", pdfPath } };
+                    }
                 case "recalculate":
                     _workbook.Recalculate();
                     _grid.Invalidate();

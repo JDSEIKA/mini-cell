@@ -3414,7 +3414,7 @@ namespace MiniCell
         }
 
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
-        /// <summary>Cifrado Agile: ida y vuelta y rechazo de contraseña incorrecta.</summary>
+        /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
         private static void TestDynamicFunctions()
         {
@@ -3453,6 +3453,21 @@ namespace MiniCell
                 Workbook back = XlsxIO.Load(decoded);
                 Check("cifrado: contenido", "secreto", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
                 Check("cifrado: rechaza clave", "no", XlsxEncryption.TryDecrypt(encrypted, "mala", out package, out error) ? "si" : "no");
+                string crbPlain = Path.Combine(dir, "enc-" + Guid.NewGuid().ToString("N") + ".crb");
+                string crbEnc = crbPlain + ".enc";
+                try
+                {
+                    FileIO.Save(wb, crbPlain);
+                    XlsxEncryption.EncryptFile(crbPlain, crbEnc, "clave123");
+                    byte[] crbBytes; string crbError;
+                    Check("cifrado: crb descifra", "si", XlsxEncryption.TryDecrypt(crbEnc, "clave123", out crbBytes, out crbError) ? "si" : "no");
+                    string crbBack = Path.Combine(dir, "enc-crb-" + Guid.NewGuid().ToString("N") + ".crb");
+                    File.WriteAllBytes(crbBack, crbBytes);
+                    Workbook crbWorkbook = FileIO.Open(crbBack);
+                    Check("cifrado: crb contenido", "secreto", crbWorkbook.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                    try { File.Delete(crbBack); } catch (Exception) { }
+                }
+                finally { try { if (File.Exists(crbPlain)) File.Delete(crbPlain); } catch (Exception) { } try { if (File.Exists(crbEnc)) File.Delete(crbEnc); } catch (Exception) { } }
                 try { File.Delete(decoded); } catch (Exception) { }
             }
             finally

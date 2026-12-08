@@ -1,6 +1,6 @@
-# Pendientes y plan de Mini Cell
+﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.4**
+Actualizado: 2026-12-08 · Versión base: **1.2.5**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -21,13 +21,14 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 ### P1 — pérdida de datos y compatibilidad
 
 - [x] Guardar imágenes al crear un paquete nuevo (`SaveNew`).
-- [ ] Contraseña para `.crb` y `.ods`, o protección de estructura para libros no cifrados.
+- [x] Contraseña para `.crb` (contenedor Agile propio de Mini Cell).
+- [ ] Contraseña estándar para `.ods` o protección de estructura.
 - [ ] Limpiar copias temporales descifradas tras un cierre forzado.
 - [x] Probar `SORT`, `UNIQUE` y `XLOOKUP`; faltan `SEQUENCE`, `TEXTSPLIT`, `VSTACK`.
 - [ ] Confirmar `TBILLEQ`/`TBILLPRICE` con Excel y corregir si difieren.
 - [ ] Completar la auditoría de las 87 funciones que hoy fallan con argumentos genéricos.
 - [ ] Avisos de archivos inválidos: referencias, estilos, dimensión gigante y filas duplicadas.
-- [ ] Añadir al MCP: abrir/crear libro, exportar PDF y consultar formato.
+- [x] Añadir al MCP: abrir libro y exportar PDF; falta crear libro y consultar formato.
 
 ### P2 — calidad y mantenimiento
 

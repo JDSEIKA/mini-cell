@@ -42,6 +42,8 @@ llamadas a la instancia abierta.
 | `minicell_set_formula` | Escribe una fórmula |
 | `minicell_recalculate` | Recalcula el libro |
 | `minicell_save` | Guarda; la interfaz pide confirmación al usuario |
+| `minicell_open` | Abre otro libro; exige que no haya cambios sin guardar |
+| `minicell_export_pdf` | Exporta una hoja a PDF |
 
 ## Seguridad
 

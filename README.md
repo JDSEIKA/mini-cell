@@ -2,7 +2,7 @@
 
 Hoja de cálculo nativa para Windows, en un solo ejecutable y sin dependencias externas.
 
-**Versión actual: 1.2.4**
+**Versión actual: 1.2.5**
 
 ## Funciones principales
 
@@ -11,12 +11,12 @@ Hoja de cálculo nativa para Windows, en un solo ejecutable y sin dependencias e
 - Fórmulas, referencias, rangos con nombre, tablas, filtros, validación y formato condicional.
 - Gráficos, imágenes, impresión y exportación a PDF/A-3b.
 - Grabador de acciones con deshacer agrupado y guía en la Ayuda.
-- **Guardado con contraseña** en `.xlsx` compatible con Excel (AES-256 Agile).
+- **Guardado con contraseña** en `.xlsx` (compatible con Excel) y `.crb` (AES-256 Agile).
 - **Servidor MCP local opt-in** para controlar la aplicación desde un cliente de IA.
 
 ## Instalación
 
-Descarga `MiniCell-Setup-1.2.4.exe` desde
+Descarga `MiniCell-Setup-1.2.5.exe` desde
 [Releases](https://github.com/JDSEIKA/mini-cell/releases/latest).
 
 - Instalación para todos los usuarios en `Program Files` (requiere administrador).
@@ -38,7 +38,7 @@ También hay un ZIP portable con `MiniCell.exe` y la documentación.
 - Cifrado ECMA-376 Agile, AES-256-CBC y SHA-512.
 - Excel y LibreOffice piden la contraseña al abrir.
 - **No hay recuperación** si se olvida.
-- Solo `.xlsx`; `.crb`, `.ods` y `.csv` todavía no admiten contraseña.
+- `.xlsx` y `.crb`; `.ods` y `.csv` todavía no admiten contraseña.
 
 ## Servidor MCP
 
@@ -72,11 +72,11 @@ Requisitos: Windows, .NET Framework 4.8 y, para el instalador, Inno Setup 6.
 Genera `dist\MiniCell.exe` y ejecuta la batería completa.
 
 ```powershell
-.\installer\build-inno.ps1 -Version 1.2.4
+.\installer\build-inno.ps1 -Version 1.2.5
 ```
 
 ```powershell
-.\release.ps1 -Version 1.2.4 -Stable -Notes "Notas"
+.\release.ps1 -Version 1.2.5 -Stable -Notes "Notas"
 ```
 
 El release compila, prueba, genera instalador, ZIP y `SHA256SUMS.txt`, y publica.
