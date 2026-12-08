@@ -12,10 +12,11 @@ namespace MiniCell
         {
             try
             {
-                if (!File.Exists(path) || new FileInfo(path).Length > 256L * 1024 * 1024) return false;
+                if (!File.Exists(path) || new FileInfo(path).Length > 120L * 1024 * 1024) return false;
                 using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 using (ZipArchive zip = new ZipArchive(stream, ZipArchiveMode.Read))
                 {
+                    if (zip.Entries.Count > 10000) return false;
                     ZipArchiveEntry manifest = zip.GetEntry("META-INF/manifest.xml");
                     if (manifest == null) return false;
                     using (StreamReader reader = new StreamReader(manifest.Open()))

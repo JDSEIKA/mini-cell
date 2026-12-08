@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.27
+
+- Reauditoría: detección de `.ods` limita a 120 MB y 10.000 entradas, igual que el lector ODS.
+- `PENDIENTES.md` sincronizado con el estado real: MCP, migración, refactor y cifrado.
+- 1352 comprobaciones.
+
 ## 1.2.26
 
 - Reauditoría: lectura del manifiesto `.ods` limitada a 1 MB para evitar bombas ZIP al detectar contraseña.

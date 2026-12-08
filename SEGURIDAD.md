@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.26.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.27.
 
 ## Modelo de amenaza
 

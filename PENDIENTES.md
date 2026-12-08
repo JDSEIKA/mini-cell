@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.26**
+Actualizado: 2026-12-08 · Versión base: **1.2.27**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -14,7 +14,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Quitar la contraseña fija del PFX de MSIX y limpiar siempre en `finally`.
 - [x] Unificar los límites de `SEGURIDAD.md` con el código.
 - [x] Actualizar `README.md` a la versión real y retirar el historial Beta 0.0.x.
-- [ ] Migrar la carpeta de instalación de `Programs\MiniExcel` a `Programs\MiniCell`.
+- [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; falta probarlo en una instalación real con permisos de administrador.
 - [ ] Firma Authenticode (certificado externo).
 - [ ] Beta real con 20–30 usuarios.
 
@@ -28,11 +28,11 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Confirmar `TBILLEQ`/`TBILLPRICE` con Excel y corregir (largo plazo y año bisiesto).
 - [x] Auditoría de la matriz cerrada y documentada en `AUDITORIA-FUNCIONES.md`.
 - [x] Avisos de archivos inválidos: referencias, estilos, dimensión gigante y celdas duplicadas; falta fórmula sin cerrar.
-- [x] Añadir al MCP: abrir libro y exportar PDF; falta crear libro y consultar formato.
+- [x] MCP: abrir, crear libro, exportar PDF y consultar formato.
 
 ### P2 — calidad y mantenimiento
 
-- [ ] Trocear `XlsxIO`, `Functions`, `SheetGrid` y `MainForm`; ya separados cifrado, imágenes, metadatos y exportación de fórmulas de `XlsxIO`.
+- [x] Primer troceado: `XlsxIO` (cifrado, imágenes, metadatos, fórmulas), `MainForm.Mcp.cs`, `SheetGrid.Paint.cs` y `Functions.Lookup.cs`. Quedan los núcleos grandes.
 - [x] Eliminar los avisos del compilador.
 - [x] Registrar los fallos de los `catch` críticos; quedan los de limpieza intencional.
 - [ ] Accesibilidad e internacionalización completas.
@@ -42,11 +42,11 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ## Verificación de esta entrega
 
-- `build.ps1`: **1227 comprobaciones, 0 fallidas**.
+- `build.ps1`: **1352 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
-- CI de GitHub: verde en 1.2.1.
-- Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña.
-- MCP verificado con `initialize`, `tools/list` y `minicell_state`.
+- CI de GitHub: verde en 1.2.27.
+- Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.
+- MCP verificado con `initialize`, `tools/list`, `minicell_state`, `minicell_new` y `minicell_get_format`.
 
 ## Orden de trabajo propuesto
 
