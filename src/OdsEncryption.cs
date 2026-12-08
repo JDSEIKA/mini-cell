@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
+using System.Text;
 
 namespace MiniCell
 {
@@ -19,8 +20,17 @@ namespace MiniCell
                     if (manifest == null) return false;
                     using (StreamReader reader = new StreamReader(manifest.Open()))
                     {
-                        string xml = reader.ReadToEnd();
-                        return xml.IndexOf("encryption-data", StringComparison.OrdinalIgnoreCase) >= 0;
+                        // El manifiesto normal es pequeño; se limita la lectura para
+                        // que un ZIP malicioso no agote la memoria al detectar ODS.
+                        char[] buffer = new char[64 * 1024];
+                        StringBuilder xml = new StringBuilder();
+                        int read;
+                        while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
+                        {
+                            xml.Append(buffer, 0, read);
+                            if (xml.Length > 1024 * 1024) break;
+                        }
+                        return xml.ToString().IndexOf("encryption-data", StringComparison.OrdinalIgnoreCase) >= 0;
                     }
                 }
             }

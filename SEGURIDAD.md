@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.1.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.26.
 
 ## Modelo de amenaza
 
@@ -81,7 +81,9 @@ Mini Cell trata cada archivo como **no confiable**. Los riesgos considerados son
 - El contenedor es OLE2 con `EncryptionInfo` y `EncryptedPackage`; Excel y LibreOffice piden la contraseña.
 - No hay recuperación si se olvida la contraseña.
 - Al abrir un libro cifrado se descifra a una copia temporal en `%LOCALAPPDATA%\MiniCell\Encrypted`, que se borra al cerrar.
-- `.crb`, `.ods` y `.csv` no admiten contraseña todavía.
+- `.crb` admite contraseña con el mismo contenedor OLE2/Agile que `.xlsx`.
+- `.ods` **no admite contraseña por decisión de alcance**; un `.ods` protegido se rechaza con un aviso de formato no soportado.
+- `.csv` no admite contraseña.
 
 ### Protección de hoja
 

@@ -3536,7 +3536,7 @@ namespace MiniCell
                     return CellValue.FromRange(range);
                 }
             }
-            catch (FormulaParseException) { }
+            catch (FormulaParseException) { /* texto que no es una referencia válida */ }
             return CellValue.FromError(Errors.Ref);
         }
 

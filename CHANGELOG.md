@@ -1,4 +1,11 @@
-# Historial de cambios
+﻿# Historial de cambios
+
+## 1.2.26
+
+- Reauditoría: lectura del manifiesto `.ods` limitada a 1 MB para evitar bombas ZIP al detectar contraseña.
+- `SEGURIDAD.md` corregido: `.crb` sí admite contraseña; `.ods` no por decisión de alcance.
+- Comentario explícito en el `catch` de referencias inválidas; cero `catch` vacíos.
+- 1352 comprobaciones.
 
 ## 1.2.25
 

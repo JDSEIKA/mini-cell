@@ -1,4 +1,4 @@
-# Estado de desarrollo y compatibilidad con Excel
+﻿# Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-12-07  
 Versión: Mini Cell 1.0.2  
