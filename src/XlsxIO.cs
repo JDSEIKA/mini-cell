@@ -2136,7 +2136,8 @@ namespace CalcRapido
             try
             {
                 Image image;
-                if (!_imageCache.TryGetValue(imagePart, out image))
+                bool created = !_imageCache.TryGetValue(imagePart, out image);
+                if (created)
                 {
                     byte[] bytes = ReadEntryBytes(entry, MaxImageBytes);
                     if (!IsSafeRasterImage(bytes)) return;
@@ -2157,7 +2158,11 @@ namespace CalcRapido
                 si.Image = image;
                 XElement from = FirstDescendant(anchor, "from");
                 int fromRow, fromCol;
-                if (!ReadAnchorPoint(from, out fromCol, out fromRow)) { image.Dispose(); return; }
+                if (!ReadAnchorPoint(from, out fromCol, out fromRow))
+                {
+                    if (created) { _imageCache.Remove(imagePart); image.Dispose(); }
+                    return;
+                }
                 si.FromRow = fromRow;
                 si.FromCol = fromCol;
                 si.FromColOff = ReadAnchorOffset(from, "colOff");

@@ -2438,6 +2438,17 @@ namespace CalcRapido
             return global;
         }
 
+        public void DisposeImages()
+        {
+            HashSet<System.Drawing.Image> seen = new HashSet<System.Drawing.Image>();
+            foreach (Sheet sheet in Sheets)
+                foreach (SheetImage image in sheet.Images)
+                {
+                    if (image.Image == null || !seen.Add(image.Image)) continue;
+                    try { image.Image.Dispose(); } catch (Exception) { }
+                }
+        }
+
         public Workbook Clone()
         {
             Workbook wb = new Workbook();

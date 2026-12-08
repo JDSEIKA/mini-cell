@@ -1,6 +1,6 @@
 # Mini Excel
 
-> **Mini Excel 1.0.0**
+> **Mini Excel 1.0.1**
 
 > Ruta a la 1.0, auditoría y pendientes: [PENDIENTES-1.0.md](PENDIENTES-1.0.md).
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -201,22 +201,20 @@ namespace CalcRapido
 
         private static bool WildMatch(string text, int ti, string pattern, int pi)
         {
-            while (pi < pattern.Length)
+            int star = -1, mark = 0;
+            while (ti < text.Length)
             {
-                if (pattern[pi] == '*')
-                {
-                    while (pi < pattern.Length && pattern[pi] == '*') pi++;
-                    if (pi == pattern.Length) return true;
-                    for (int k = ti; k <= text.Length; k++)
-                        if (WildMatch(text, k, pattern, pi)) return true;
-                    return false;
-                }
-                if (ti >= text.Length) return false;
-                if (pattern[pi] == '?' || char.ToUpperInvariant(pattern[pi]) == char.ToUpperInvariant(text[ti]))
-                { ti++; pi++; continue; }
-                return false;
+                if (pi < pattern.Length && (pattern[pi] == '?' ||
+                    char.ToUpperInvariant(pattern[pi]) == char.ToUpperInvariant(text[ti])))
+                { ti++; pi++; }
+                else if (pi < pattern.Length && pattern[pi] == '*')
+                { star = pi++; mark = ti; }
+                else if (star >= 0)
+                { pi = star + 1; ti = ++mark; }
+                else return false;
             }
-            return ti == text.Length;
+            while (pi < pattern.Length && pattern[pi] == '*') pi++;
+            return pi == pattern.Length;
         }
     }
 }

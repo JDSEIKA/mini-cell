@@ -420,18 +420,30 @@ namespace CalcRapido
             _steps.Clear();
             string path = SidecarPath(workbookPath);
             if (path == null || !File.Exists(path)) return;
-            XDocument doc = XDocument.Load(path);
+            FileInfo info = new FileInfo(path);
+            if (info.Length > 4L * 1024 * 1024) return;
+            XDocument doc;
+            using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (System.Xml.XmlReader reader = System.Xml.XmlReader.Create(stream, new System.Xml.XmlReaderSettings
+            {
+                DtdProcessing = System.Xml.DtdProcessing.Prohibit,
+                XmlResolver = null,
+                MaxCharactersInDocument = 4L * 1024 * 1024
+            }))
+                doc = XDocument.Load(reader);
             if (doc.Root == null) return;
             foreach (XElement element in doc.Root.Elements("Action"))
             {
                 RecordedAction action = new RecordedAction();
                 string kind = (string)element.Attribute("kind");
-                action.Kind = (RecordedActionKind)Enum.Parse(typeof(RecordedActionKind), kind);
+                RecordedActionKind parsed;
+                if (!Enum.TryParse<RecordedActionKind>(kind, out parsed)) continue;
+                action.Kind = parsed;
                 action.SheetName = (string)element.Attribute("sheet");
-                action.Row1 = (int)element.Attribute("r1");
-                action.Col1 = (int)element.Attribute("c1");
-                action.Row2 = (int)element.Attribute("r2");
-                action.Col2 = (int)element.Attribute("c2");
+                action.Row1 = Math.Max(0, Math.Min(Limits.MaxRows - 1, (int)element.Attribute("r1")));
+                action.Col1 = Math.Max(0, Math.Min(Limits.MaxCols - 1, (int)element.Attribute("c1")));
+                action.Row2 = Math.Max(0, Math.Min(Limits.MaxRows - 1, (int)element.Attribute("r2")));
+                action.Col2 = Math.Max(0, Math.Min(Limits.MaxCols - 1, (int)element.Attribute("c2")));
                 action.Payload = (string)element.Attribute("payload");
                 if (_steps.Count < MaxSteps) _steps.Add(action);
             }

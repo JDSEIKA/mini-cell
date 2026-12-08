@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -10,6 +10,12 @@ namespace CalcRapido
     internal static class Builtins
     {
         private static readonly Random Rng = new Random(Environment.TickCount);
+        private static readonly object RngLock = new object();
+
+        internal static double NextRandomDouble()
+        {
+            lock (RngLock) return Rng.NextDouble();
+        }
         private static readonly Dictionary<string, string> DisplayNames =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static readonly Dictionary<string, string> Aliases = BuildAliases();
@@ -836,7 +842,7 @@ namespace CalcRapido
                 case "MOD": return FnMod(n, ctx);
                 case "POWER": return FnPower(n, ctx);
                 case "PI": return CellValue.FromNumber(Math.PI);
-                case "RAND": return CellValue.FromNumber(Rng.NextDouble());
+                case "RAND": return CellValue.FromNumber(NextRandomDouble());
                 case "RANDBETWEEN": return FnRandBetween(n, ctx);
                 case "CEILING":
                 case "FLOOR": return FnCeilingFloor(n, ctx, name == "CEILING");
@@ -1958,7 +1964,7 @@ namespace CalcRapido
             long lo = (long)loD, hi = (long)hiD;
             if (lo == hi) return CellValue.FromNumber(lo);
             double span = (double)(hi - lo + 1);
-            return CellValue.FromNumber(lo + Math.Floor(Rng.NextDouble() * span));
+            return CellValue.FromNumber(lo + Math.Floor(NextRandomDouble() * span));
         }
 
         private static CellValue FnCeilingFloor(FunctionNode n, EvalContext ctx, bool ceiling)

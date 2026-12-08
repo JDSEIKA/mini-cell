@@ -465,6 +465,7 @@ namespace CalcRapido
                         }
                         if (version >= 6)
                         {
+                            long imagePixels = 0;
                             int imageCount = r.ReadInt32();
                             if (imageCount < 0 || imageCount > 1000)
                                 throw new FileFormatException("Imágenes no válidas en el archivo .crb.");
@@ -487,9 +488,11 @@ namespace CalcRapido
                                     using (MemoryStream ms = new MemoryStream(bytes))
                                     using (Image src = Image.FromStream(ms))
                                     {
+                                        long pixels = (long)src.Width * src.Height;
                                         if (src.Width <= 0 || src.Height <= 0 ||
                                             src.Width > 12000 || src.Height > 12000 ||
-                                            (long)src.Width * src.Height > 25000000) continue;
+                                            pixels > 8000000 || imagePixels + pixels > 40000000) continue;
+                                        imagePixels += pixels;
                                         image.Image = new Bitmap(src);
                                     }
                                 }

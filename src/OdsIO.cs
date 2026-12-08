@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -22,8 +22,8 @@ namespace CalcRapido
         private static readonly XNamespace Text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
         private static readonly XNamespace Manifest = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
         private const long MaxEntryBytes = 60L * 1024 * 1024;
-        private const long MaxTotalBytes = 256L * 1024 * 1024;
-        private const long MaxFileBytes = 512L * 1024 * 1024;
+        private const long MaxTotalBytes = 384L * 1024 * 1024;
+        private const long MaxFileBytes = 120L * 1024 * 1024;
         private const int MaxEntries = 10000;
         private const int MaxCells = 2000000;
         private const long MaxExportCells = 2000000;
@@ -46,6 +46,8 @@ namespace CalcRapido
                     foreach (ZipArchiveEntry entry in zip.Entries)
                     {
                         if (entry.Length > MaxEntryBytes) throw new FileFormatException("Una parte del ODS es demasiado grande.");
+                        if (entry.Length > 16L * 1024 * 1024 && entry.CompressedLength > 0 && entry.Length / entry.CompressedLength > 500)
+                            throw new FileFormatException("Una parte del ODS tiene una compresión sospechosa.");
                         total += entry.Length;
                         if (total > MaxTotalBytes) throw new FileFormatException("El ODS descomprimido es demasiado grande.");
                     }
@@ -115,7 +117,7 @@ namespace CalcRapido
         private static XDocument ReadXml(ZipArchiveEntry entry)
         {
             using (Stream input = entry.Open())
-                return SafeXml.Load(input, 64L * 1024 * 1024);
+                return SafeXml.Load(input, 16L * 1024 * 1024);
         }
 
         private static int Repeat(XAttribute attribute, int fallback)

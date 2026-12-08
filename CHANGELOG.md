@@ -1,4 +1,18 @@
-﻿# Historial de cambios
+# Historial de cambios
+
+## 1.0.1
+
+- Instalador completo para todos los usuarios (Program Files, administrador), con licencia, privacidad, README y DPI.
+- Imágenes: se liberan al cerrar el libro y la caché ya no comparte bitmaps liberados.
+- `.crb`: presupuesto agregado de 40 MP y 8 MP por imagen.
+- `.ods`: archivo máximo 120 MB, total 384 MB, ratio de compresión y XML de 16 MB.
+- Glob de criterios sin retroceso exponencial.
+- `RAND`/`RANDBETWEEN`/`RANDARRAY` con bloqueo de hilo.
+- TrueType con límite de 64 MB y lecturas fuera de rango seguras.
+- PDF: temporal de salida eliminado en `finally`.
+- Exportar PDF confirma la edición y aborta el cálculo; borrar hoja también aborta el cálculo.
+- Sidecar de acciones: máximo 4 MB, XML sin DTD, validación de tipos y coordenadas.
+
 
 ## 1.0.0
 

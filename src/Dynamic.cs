@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Matrix = CalcRapido.Builtins.Matrix;
 
@@ -8,6 +8,8 @@ namespace CalcRapido
     internal static class DynamicFunctions
     {
         private static readonly Random Rng = new Random();
+        private static readonly object RngLock = new object();
+        private static double NextRandom() { lock (RngLock) return Rng.NextDouble(); }
 
         private static CellValue Fail(CellValue err)
         {
@@ -258,7 +260,7 @@ namespace CalcRapido
             Matrix m = new Matrix { Rows = rows, Cols = cols };
             for (int i = 0; i < rows * cols; i++)
             {
-                double v = min + Rng.NextDouble() * (max - min);
+                double v = min + NextRandom() * (max - min);
                 if (integer != 0) v = Math.Floor(v);
                 m.Cells.Add(CellValue.FromNumber(v));
             }

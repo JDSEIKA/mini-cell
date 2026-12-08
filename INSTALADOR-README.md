@@ -1,70 +1,39 @@
-# Instalador básico para GitHub Releases
+﻿# Instalador de Mini Excel
 
 Genera:
 
 ```text
-dist/MiniExcel-Setup-0.0.173.exe
+dist/MiniExcel-Setup-<versión>.exe
 ```
 
-Características:
+## Características
 
-- instalación **por usuario**, sin administrador;
-- destino: `%LOCALAPPDATA%\Programs\MiniExcel`;
-- acceso directo en el menú Inicio;
-- acceso directo opcional en el escritorio;
-- desinstalador en Aplicaciones instaladas;
-- opción de iniciar al terminar.
+- Instalación **para todos los usuarios** en `Program Files` (requiere administrador).
+- También permite elegir instalación solo para el usuario actual desde el asistente.
+- Página de licencia (MIT) y aviso de privacidad.
+- Acceso directo en el menú Inicio y, opcionalmente, en el escritorio.
+- Desinstalador en Aplicaciones instaladas.
+- Incluye `LICENSE`, `README.md`, `CHANGELOG.md` y `MiniExcel.exe.config` (DPI).
+- Firma opcional con `MCEX_SIGN_CERT`.
+- Cada release publica `SHA256SUMS.txt`.
 
-No modifica asociaciones de archivos, no escribe en `Program Files` y no requiere .NET adicional: usa .NET Framework 4.8, incluido en Windows 10/11.
-
-## Requisito
-
-Inno Setup 6:
-
-```powershell
-winget install JRSoftware.InnoSetup
-```
-
-## Publicar una versión (incluye instalador)
-
-```powershell
-.\release.ps1 -Version 0.0.174 -Notes "Cambios de la versión"
-```
-
-El script compila, ejecuta las pruebas, genera el instalador, deja en `dist` solo la versión actual, crea el zip mínimo, hace commit, etiqueta, sube a `main` y publica el release con **instalador + zip + ejecutable**.
-
-Sin publicar (solo comprobar):
-
-```powershell
-.\release.ps1 -Version 0.0.174 -DryRun
-```
 ## Compilar
 
 Requiere Inno Setup 6:
 
 ```powershell
-.\installer\build-installer.ps1
+winget install JRSoftware.InnoSetup
+.\installer\build-inno.ps1 -Version 1.0.1
 ```
 
-Si `ISCC.exe` no está en la ruta habitual:
+## Publicar
 
 ```powershell
-$env:INNO_SETUP_ISCC = 'C:\ruta\a\ISCC.exe'
-.\installer\build-installer.ps1
+.\release.ps1 -Version 1.0.1 -Stable -Notes "Qué cambia"
 ```
 
-## Firma
+Compila, prueba, genera el instalador, crea el zip y los hashes, hace commit, etiqueta y publica el release.
 
-El instalador se genera **sin firmar**. Windows SmartScreen puede mostrar una advertencia. Para distribuirlo masivamente conviene firmarlo con un certificado de firma de código de confianza:
+## Nota sobre Defender
 
-```powershell
-signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 `
-  /f cert.pfx /p PASSWORD .\dist\MiniExcel-Setup-0.0.173.exe
-```
-
-## Notas
-
-- El instalador es x64.
-- En Windows ARM64 se ejecuta bajo emulación x64.
-- El paquete MSIX es un canal distinto; no se mezcla con este instalador.
-- No incluye actualización automática. La app comprueba GitHub y avisa, pero no reemplaza el instalador.
+Algunos antivirus marcan los instaladores recién compilados como sospechosos (falso positivo por heurística). Firmar el ejecutable con un certificado reduce estos avisos.

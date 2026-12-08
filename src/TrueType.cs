@@ -29,6 +29,10 @@ namespace CalcRapido
         public static TrueTypeFace Load(string path, bool bold)
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+            try
+            {
+            FileInfo info = new FileInfo(path);
+            if (info.Length <= 0 || info.Length > 64L * 1024 * 1024) return null;
             byte[] data = File.ReadAllBytes(path);
             int face = 0;
             if (data.Length > 12 && data[0] == (byte)'t' && data[1] == (byte)'t' && data[2] == (byte)'c' && data[3] == (byte)'f')
@@ -45,10 +49,12 @@ namespace CalcRapido
             result.Family = System.IO.Path.GetFileNameWithoutExtension(path);
             if (bold) result.Family = result.Family + " Bold";
             return result;
+            }
+            catch (Exception) { return null; }
         }
 
-        private static int ReadU16(byte[] d, int p) { return (d[p] << 8) | d[p + 1]; }
-        private static int ReadU32(byte[] d, int p) { return (d[p] << 24) | (d[p + 1] << 16) | (d[p + 2] << 8) | d[p + 3]; }
+        private static int ReadU16(byte[] d, int p) { if (p < 0 || p + 2 > d.Length) return 0; return (d[p] << 8) | d[p + 1]; }
+        private static int ReadU32(byte[] d, int p) { if (p < 0 || p + 4 > d.Length) return 0; return (d[p] << 24) | (d[p + 1] << 16) | (d[p + 2] << 8) | d[p + 3]; }
         private static short ReadS16(byte[] d, int p) { return (short)ReadU16(d, p); }
 
         private bool Parse()

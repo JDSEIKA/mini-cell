@@ -211,12 +211,19 @@ namespace CalcRapido
         {
             if (_pages.Count == 0) throw new InvalidOperationException("El PDF no tiene páginas.");
             string full = Path.GetFullPath(path);
-            string temp = full + ".tmp-" + Guid.NewGuid().ToString("N");
-            using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write,
-                FileShare.None, 65536))
-                BuildTo(stream);
-            if (File.Exists(full)) File.Replace(temp, full, null);
-            else File.Move(temp, full);
+            string temp = full + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write,
+                    FileShare.None, 65536))
+                    BuildTo(stream);
+                if (File.Exists(full)) File.Replace(temp, full, null);
+                else File.Move(temp, full);
+            }
+            finally
+            {
+                try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+            }
         }
 
         public byte[] Build()

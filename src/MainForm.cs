@@ -642,6 +642,7 @@ namespace CalcRapido
             {
                 Workbook wb = FileIO.Open(path);
                 wb.Recalculate();
+                if (_workbook != null && !ReferenceEquals(_workbook, wb)) _workbook.DisposeImages();
                 _workbook = wb;
                 _filePath = path;
                 try { _actions.Load(path); }
@@ -1932,6 +1933,7 @@ namespace CalcRapido
             Sheet s = _workbook.Sheets[index];
             if (MessageBox.Show(this, "¿Eliminar la hoja «" + s.Name + "»?", "Mini Excel",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            AbortCalculation();
             PushUndo();
             _workbook.Sheets.RemoveAt(index);
             if (_workbook.ActiveSheetIndex >= _workbook.Sheets.Count)
@@ -2082,6 +2084,8 @@ namespace CalcRapido
 
         private void ExportPdf()
         {
+            if (!_grid.CommitEdit()) return;
+            AbortCalculation();
             Sheet[] sheets = new Sheet[_workbook.Sheets.Count];
             for (int i = 0; i < sheets.Length; i++) sheets[i] = _workbook.Sheets[i];
             int active = _workbook.Sheets.IndexOf(_grid.Sheet);
@@ -2111,8 +2115,9 @@ namespace CalcRapido
                     try
                     {
                         int pages = PdfExport.Export(_workbook, chosen, save.FileName, dlg.Options);
-                        string note = PdfExport.LastUnsupportedCharacters > 0
-                            ? " Se sustituyeron " + PdfExport.LastUnsupportedCharacters + " caracteres no latinos por ?." : "";
+                        string note = "";
+                        if (PdfExport.LastUnsupportedCharacters > 0) note += " Se sustituyeron " + PdfExport.LastUnsupportedCharacters + " caracteres no latinos.";
+                        if (PdfExport.LastSkippedGraphics > 0) note += " Se omitieron " + PdfExport.LastSkippedGraphics + " imágenes o gráficos.";
                         MessageBox.Show(this, "PDF creado con " + pages + " página(s)." + note, "Exportar a PDF",
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
