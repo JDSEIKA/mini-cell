@@ -1,4 +1,4 @@
-name: Compilar y probar
+﻿name: Compilar y probar
 
 # La auditoría pedía una máquina Windows que ejecute build.ps1 en cada cambio:
 # el proyecto usa csc.exe de .NET Framework y pruebas de consola.
@@ -15,15 +15,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
       - name: Compilar y ejecutar la batería de pruebas
         shell: pwsh
         run: ./build.ps1
 
       - name: Guardar el ejecutable compilado
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: MiniExcel-exe
-          path: dist/MiniExcel.exe
+          name: MiniCell-exe
+          path: dist/MiniCell.exe
           if-no-files-found: error
