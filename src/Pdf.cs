@@ -375,6 +375,7 @@ namespace MiniCell
                     XmlEscape(Title) + "</rdf:li></rdf:Alt></dc:title></rdf:Description>" +
                     "<rdf:Description rdf:about=\"\" xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\" xmp:CreatorTool=\"Mini Cell\"/>" +
                     "</rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>";
+                if (!hasIcc) xmp = xmp.Replace("<rdf:Description rdf:about=\"\" xmlns:pdfaid=\"http://www.aiim.org/pdfa/ns/id/\" pdfaid:part=\"3\" pdfaid:conformance=\"B\"/>", "");
                 byte[] xmpBytes = Encoding.UTF8.GetBytes(xmp);
                 offsets.Add(output.Position);
                 put(metaObj + " 0 obj\n<< /Type /Metadata /Subtype /XML /Length " + xmpBytes.Length + " >>\nstream\n");

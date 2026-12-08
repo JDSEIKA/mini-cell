@@ -7,7 +7,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Expresiones regulares y ajustes de tendencia.</summary>
-    internal static class MoreFunctions5
+    internal static class RegexRegressionFunctions
     {
         private static readonly TimeSpan RegexBudget = TimeSpan.FromMilliseconds(250);
 

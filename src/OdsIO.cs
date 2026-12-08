@@ -424,12 +424,27 @@ namespace MiniCell
             else if (value.Kind == ValueKind.Text && !string.IsNullOrEmpty(value.Text))
             {
                 element.SetAttributeValue(Office + "value-type", "string");
-                element.Add(new XElement(Text + "p", value.Text));
+                element.Add(new XElement(Text + "p", OdsText(value.Text)));
             }
             else if (value.Kind == ValueKind.Error)
             {
                 element.Add(new XElement(Text + "p", value.Error));
             }
+        }
+
+        private static string OdsText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            StringBuilder result = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char ch = text[i];
+                if (System.Xml.XmlConvert.IsXmlChar(ch) || ch == '\t' || ch == '\n' || ch == '\r') result.Append(ch);
+                else if (char.IsHighSurrogate(ch) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                    { result.Append(ch); result.Append(text[++i]); }
+                else result.Append('\uFFFD');
+            }
+            return result.ToString();
         }
 
         private static string FormulaToOdf(string formula)

@@ -1357,11 +1357,11 @@ namespace MiniCell
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK || dlg.Options == null) return;
                 PrintOptions options = dlg.Options;
-                using (WorkbookPrintDocument doc = new WorkbookPrintDocument(
-                    _workbook, options, _workbook.ActiveSheetIndex,
-                    _grid.SelectionTop, _grid.SelectionLeft, _grid.SelectionBottom, _grid.SelectionRight))
+                try
                 {
-                    try
+                    using (WorkbookPrintDocument doc = new WorkbookPrintDocument(
+                        _workbook, options, _workbook.ActiveSheetIndex,
+                        _grid.SelectionTop, _grid.SelectionLeft, _grid.SelectionBottom, _grid.SelectionRight))
                     {
                         if (options.PreviewRequested)
                         {
@@ -1378,15 +1378,19 @@ namespace MiniCell
                             }
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message,
-                            "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                }
+                catch (System.Drawing.Printing.InvalidPrinterException)
+                {
+                    MessageBox.Show(this, "No hay impresoras instaladas. Instala una impresora o exporta a PDF.",
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message,
+                        "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
-
         private bool ConfirmSave()
         {
             if (!_dirty) return true;

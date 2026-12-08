@@ -26,6 +26,7 @@ namespace MiniCell
     public sealed class UpdateSettings
     {
         public int IntervalDays = 7;
+        public bool AutoCheck = false;
         public DateTime LastCheckUtc = DateTime.MinValue;
         public string SkippedVersion;
 
@@ -115,7 +116,7 @@ namespace MiniCell
 
         public static bool ShouldCheck(UpdateSettings settings)
         {
-            if (settings == null || settings.IntervalDays <= 0) return false;
+            if (settings == null || !settings.AutoCheck || settings.IntervalDays <= 0) return false;
             if (settings.LastCheckUtc == DateTime.MinValue) return true;
             return DateTime.UtcNow - settings.LastCheckUtc >= TimeSpan.FromDays(settings.IntervalDays);
         }
@@ -128,7 +129,8 @@ namespace MiniCell
                 if (!File.Exists(UpdateSettings.FilePath)) return settings;
                 string text = File.ReadAllText(UpdateSettings.FilePath);
                 Match interval = Regex.Match(text, "\"intervalDays\"\\s*:\\s*([0-9]+)");
-                if (interval.Success) int.TryParse(interval.Groups[1].Value, out settings.IntervalDays);
+                if (interval.Success && int.TryParse(interval.Groups[1].Value, out settings.IntervalDays))
+                    settings.IntervalDays = Math.Max(0, Math.Min(365, settings.IntervalDays));
                 Match last = Regex.Match(text, "\"lastCheckUtc\"\\s*:\\s*\"([^\"]*)\"");
                 DateTime parsed;
                 if (last.Success && DateTime.TryParse(last.Groups[1].Value, CultureInfo.InvariantCulture,
@@ -268,7 +270,7 @@ namespace MiniCell
             CancelButton = close;
 
             UpdateSettings settings = UpdateService.LoadSettings();
-            _auto.Checked = settings.IntervalDays > 0;
+            _auto.Checked = settings.AutoCheck;
             _interval.SelectedIndex = settings.IntervalDays == 1 ? 1 : settings.IntervalDays == 30 ? 3 : 2;
             _current.Text = "Versión instalada: " + UpdateService.CurrentDisplayVersion;
             _latest.Text = "Última versión: sin comprobar";
@@ -279,7 +281,8 @@ namespace MiniCell
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             UpdateSettings settings = UpdateService.LoadSettings();
-            settings.IntervalDays = _auto.Checked ? ( _interval.SelectedIndex == 1 ? 1 : _interval.SelectedIndex == 3 ? 30 : 7) : 0;
+            settings.AutoCheck = _auto.Checked;
+            settings.IntervalDays = _auto.Checked ? (_interval.SelectedIndex == 1 ? 1 : _interval.SelectedIndex == 3 ? 30 : 7) : 0;
             UpdateService.SaveSettings(settings);
             base.OnFormClosed(e);
         }
@@ -289,13 +292,23 @@ namespace MiniCell
             _check.Enabled = false;
             _status.Text = "Comprobando…";
             Cursor = Cursors.WaitCursor;
-            UpdateCheckResult result = UpdateService.Check();
-            Cursor = Cursors.Default;
-            _check.Enabled = true;
-            ShowResult(result);
-            UpdateSettings settings = UpdateService.LoadSettings();
-            settings.LastCheckUtc = DateTime.UtcNow;
-            UpdateService.SaveSettings(settings);
+            System.Threading.Tasks.Task.Factory.StartNew(delegate
+            {
+                UpdateCheckResult result = UpdateService.Check();
+                try
+                {
+                    BeginInvoke(new Action(delegate
+                    {
+                        Cursor = Cursors.Default;
+                        _check.Enabled = true;
+                        ShowResult(result);
+                        UpdateSettings settings = UpdateService.LoadSettings();
+                        settings.LastCheckUtc = DateTime.UtcNow;
+                        UpdateService.SaveSettings(settings);
+                    }));
+                }
+                catch (Exception) { }
+            });
         }
 
         private void ShowResult(UpdateCheckResult result)

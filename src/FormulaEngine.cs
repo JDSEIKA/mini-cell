@@ -1306,7 +1306,16 @@ namespace MiniCell
             if (value.Kind == ValueKind.Range)
             {
                 RangeRef loose = value.Range;
-                value = GetCell(loose.Sheet, loose.Row1, loose.Col1);
+                long area = (long)loose.Rows * loose.Cols;
+                if (area > 1 && area <= 100000)
+                {
+                    List<CellValue> spill = new List<CellValue>((int)area);
+                    for (int sr = 0; sr < loose.Rows; sr++)
+                        for (int sc = 0; sc < loose.Cols; sc++)
+                            spill.Add(GetCell(loose.Sheet, loose.Row1 + sr, loose.Col1 + sc));
+                    value = CellValue.FromArray(spill, loose.Rows, loose.Cols);
+                }
+                else value = GetCell(loose.Sheet, loose.Row1, loose.Col1);
             }
             // El valor guardado solo sustituye a un error de nombre desconocido
             // (funcion no soportada). Cualquier otro error debe verse, y en

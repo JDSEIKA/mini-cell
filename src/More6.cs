@@ -5,7 +5,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Recorte de rangos y porcentaje de un total.</summary>
-    internal static class MoreFunctions6
+    internal static class TrimPercentFunctions
     {
         /// <summary>Elementos de un rango o de una matriz, o null si es un valor suelto.</summary>
         internal static List<CellValue> Spread(CellValue v, EvalContext ctx)

@@ -6,7 +6,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Información de celda, regresión simple, bonos y funciones por filas/columnas.</summary>
-    internal static class MoreFunctions
+    internal static class InformationLookupFunctions
     {
         // ---------------------------------------------------------------- CELL / INFO
         public static CellValue FnCell(FunctionNode n, EvalContext ctx)

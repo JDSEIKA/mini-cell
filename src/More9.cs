@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace MiniCell
 {
-    internal static class MoreFunctions9
+    internal static class EngineeringSpecialFunctions
     {
         private static bool Num(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out double v)
         {
@@ -213,7 +213,7 @@ namespace MiniCell
         {
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty; double x;
-            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
+            if (!EngineeringSpecialFunctions.Num(n, 0, ctx, ref err, out x)) return err;
             if (x <= 0 || x > 1) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(Math.Log((1 + Math.Sqrt(1 - x * x)) / x));
         }
@@ -222,9 +222,9 @@ namespace MiniCell
         {
             if (Builtins.WrongArgs(n, 1, 3)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty; double x, sig = 1, mode = 0;
-            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
-            if (n.Args.Count >= 2 && !MoreFunctions9.Num(n, 1, ctx, ref err, out sig)) return err;
-            if (n.Args.Count >= 3 && !MoreFunctions9.Num(n, 2, ctx, ref err, out mode)) return err;
+            if (!EngineeringSpecialFunctions.Num(n, 0, ctx, ref err, out x)) return err;
+            if (n.Args.Count >= 2 && !EngineeringSpecialFunctions.Num(n, 1, ctx, ref err, out sig)) return err;
+            if (n.Args.Count >= 3 && !EngineeringSpecialFunctions.Num(n, 2, ctx, ref err, out mode)) return err;
             if (sig == 0) return CellValue.FromNumber(0);
             return CellValue.FromNumber(Math.Floor(x / sig) * sig);
         }
@@ -233,9 +233,9 @@ namespace MiniCell
         {
             if (Builtins.WrongArgs(n, 1, 3)) return CellValue.FromError(Errors.Value);
             CellValue err = CellValue.Empty; double x, sig = 1, mode = 0;
-            if (!MoreFunctions9.Num(n, 0, ctx, ref err, out x)) return err;
-            if (n.Args.Count >= 2 && !MoreFunctions9.Num(n, 1, ctx, ref err, out sig)) return err;
-            if (n.Args.Count >= 3 && !MoreFunctions9.Num(n, 2, ctx, ref err, out mode)) return err;
+            if (!EngineeringSpecialFunctions.Num(n, 0, ctx, ref err, out x)) return err;
+            if (n.Args.Count >= 2 && !EngineeringSpecialFunctions.Num(n, 1, ctx, ref err, out sig)) return err;
+            if (n.Args.Count >= 3 && !EngineeringSpecialFunctions.Num(n, 2, ctx, ref err, out mode)) return err;
             if (sig == 0) return CellValue.FromNumber(0);
             return CellValue.FromNumber(Math.Ceiling(x / sig) * sig);
         }

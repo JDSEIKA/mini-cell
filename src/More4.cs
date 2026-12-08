@@ -7,7 +7,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Funciones naturales restantes y texto moderno.</summary>
-    internal static class MoreFunctions4
+    internal static class DatabaseDurationFunctions
     {
         private static bool DateArg(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out DateTime dt)
         {

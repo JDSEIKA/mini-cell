@@ -7,7 +7,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Funciones de la lista de auditoría que faltaban.</summary>
-    internal static class MoreFunctions10
+    internal static class EngineeringConversions
     {
         public static CellValue FnFactDouble(FunctionNode n, EvalContext ctx)
         {
@@ -45,7 +45,7 @@ namespace MiniCell
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
             double z; CellValue err = CellValue.Empty;
             if (!Builtins.GetNumber(n, 0, ctx, out z, out err)) return err;
-            return CellValue.FromNumber(0.5 * MoreFunctions9.ErfRaw(z / Math.Sqrt(2.0)));
+            return CellValue.FromNumber(0.5 * EngineeringSpecialFunctions.ErfRaw(z / Math.Sqrt(2.0)));
         }
 
         public static CellValue FnBin2Hex(FunctionNode n, EvalContext ctx)

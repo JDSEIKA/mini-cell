@@ -1,4 +1,4 @@
-﻿# Mini Cell
+# Mini Cell
 
 > **Mini Cell 1.0.2**
 

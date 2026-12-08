@@ -27,7 +27,15 @@ namespace MiniCell
             if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path);
             else if (ext == ".xlsx" || ext == ".xlsm") wb = XlsxIO.Load(path);
             else if (ext == ".ods") wb = OdsIO.Load(path);
-            else if (ext == ".xls") wb = XlsIO.Load(path);
+            else if (ext == ".xls")
+            {
+                try { wb = XlsIO.Load(path); }
+                catch (FileFormatException) { throw; }
+                catch (Exception ex)
+                {
+                    throw new FileFormatException("El archivo .xls está dañado o no es un libro válido: " + ex.Message);
+                }
+            }
             else if (ext == ".crb") wb = LoadNative(path);
             else throw new FileFormatException("Extensión no soportada. Use .xlsx, .xls, .ods, .csv, .tsv, .txt o .crb.");
             CompatibilityScanner.ScanFormulas(wb);

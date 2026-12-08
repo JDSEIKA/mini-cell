@@ -103,6 +103,8 @@ namespace MiniCell
                 using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Read))
                 {
                     CheckZipBudget(zip);
+                    if (zip.GetEntry("[Content_Types].xml") == null)
+                        throw new FileFormatException("El archivo .xlsx no contiene [Content_Types].xml; puede estar dañado.");
                     string workbookPath = FindWorkbookPath(zip);
                     XDocument wbDoc = ReadXml(zip, workbookPath);
                     string wbDir = PartDirectory(workbookPath);
@@ -574,7 +576,7 @@ namespace MiniCell
                     if (take > 0) sb.Append(t.Value, 0, take);
                     if (sb.Length >= MaxStringChars) break;
                 }
-                list.Add(sb.ToString());
+                list.Add(XmlDecode(sb.ToString()));
             }
             return list;
         }
@@ -2489,11 +2491,11 @@ namespace MiniCell
             if (string.Equals(t, "s", StringComparison.OrdinalIgnoreCase))
             {
                 int idx;
-                if (int.TryParse(rec.Value, out idx) && idx >= 0 && idx < shared.Count) return shared[idx];
+                if (int.TryParse(rec.Value, out idx) && idx >= 0 && idx < shared.Count) return XmlDecode(shared[idx]);
                 return "";
             }
-            if (string.Equals(t, "inlineStr", StringComparison.OrdinalIgnoreCase)) return rec.Inline ?? "";
-            if (string.Equals(t, "str", StringComparison.OrdinalIgnoreCase)) return rec.Value ?? "";
+            if (string.Equals(t, "inlineStr", StringComparison.OrdinalIgnoreCase)) return XmlDecode(rec.Inline ?? "");
+            if (string.Equals(t, "str", StringComparison.OrdinalIgnoreCase)) return XmlDecode(rec.Value ?? "");
             if (string.Equals(t, "b", StringComparison.OrdinalIgnoreCase))
                 return rec.Value == "1" ? "VERDADERO" : "FALSO";
             if (string.Equals(t, "e", StringComparison.OrdinalIgnoreCase)) return rec.Value ?? Errors.Error;
@@ -4561,6 +4563,18 @@ namespace MiniCell
             }
         }
 
+
+
+        private static string XmlDecode(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf("_x", StringComparison.Ordinal) < 0) return text;
+            return System.Text.RegularExpressions.Regex.Replace(text, "_x([0-9A-Fa-f]{4})_", delegate(System.Text.RegularExpressions.Match m)
+            {
+                int code;
+                return int.TryParse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out code)
+                    ? ((char)code).ToString() : m.Value;
+            });
+        }
         private static string XmlSafe(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -4573,7 +4587,7 @@ namespace MiniCell
                 {
                     sb.Append(c); sb.Append(text[++i]);
                 }
-                else sb.Append('\uFFFD');
+                else sb.Append("_x").Append(((int)c).ToString("X4", CultureInfo.InvariantCulture)).Append("_");
             }
             return sb.ToString();
         }

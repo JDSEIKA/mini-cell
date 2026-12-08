@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 1.0.4
+
+- **`.xls` dañado:** los desbordamientos internos se convierten en "archivo dañado" en español.
+- **Caracteres de control:** XLSX los guarda como `_xHHHH_` y los recupera al leer; ODS los sustituye en vez de lanzar `ArgumentException`.
+- **Impresión sin impresoras:** mensaje claro en vez de "error inesperado".
+- **PDF/A:** solo se declara si existe el perfil ICC sRGB; si falta, el PDF sale como PDF normal.
+- **Actualizaciones:** desactivadas hasta que el usuario las active; intervalo acotado 0–365; "Buscar ahora" en segundo plano.
+- **Rangos:** `=A1:A2` y los rangos devueltos por `INDEX` se derraman; `SUM(A:A)` y `SUM(1:1)` funcionan.
+- **Validación:** se rechaza un `.xlsx` sin `[Content_Types].xml`.
+- **Repositorio:** acciones de GitHub fijadas por SHA, artefacto `MiniCell.exe`, sin `pivot-log.txt`, y clases `MoreN` renombradas por dominio (InformationLookupFunctions, MatrixAndStatFunctions, EngineeringConversions…).
+
 ## 1.0.3
 
 - Arnés de auditoría corregido: filas espaciadas para matrices dinámicas, datos en columnas libres, argumentos por función (fechas, probabilidades, binarios, finanzas) y comparación de fechas.

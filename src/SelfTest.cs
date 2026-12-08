@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -1504,7 +1504,7 @@ namespace MiniCell
                 Check("archivos corruptos: carpeta de ejemplos", "si", "no");
                 return;
             }
-            string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "15_", "16_", "17_", "20_", "21_", "23_" };
+            string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "05_", "15_", "16_", "17_", "20_", "21_", "23_" };
             foreach (string file in Directory.GetFiles(dir))
             {
                 string name = Path.GetFileName(file);
@@ -2890,7 +2890,7 @@ namespace MiniCell
             Check("update: normaliza", "0.0.171", UpdateService.Normalize("v0.0.171-beta"));
             Check("update: nueva", "si", UpdateService.IsNewer("0.0.171", "0.0.170") ? "si" : "no");
             Check("update: misma", "no", UpdateService.IsNewer("0.0.170", "0.0.170") ? "si" : "no");
-            UpdateSettings settings = new UpdateSettings { IntervalDays = 7, LastCheckUtc = DateTime.MinValue };
+            UpdateSettings settings = new UpdateSettings { IntervalDays = 7, AutoCheck = true, LastCheckUtc = DateTime.MinValue };
             Check("update: primera comprobacion", "si", UpdateService.ShouldCheck(settings) ? "si" : "no");
             settings.IntervalDays = 0;
             Check("update: nunca", "no", UpdateService.ShouldCheck(settings) ? "si" : "no");
@@ -3361,6 +3361,51 @@ namespace MiniCell
                 finally { try { if (File.Exists(imgPath)) File.Delete(imgPath); } catch { } }
                 Check("guardar nuevo: rechaza perder imágenes", "si", rejected ? "si" : "no");
             }
+        }
+
+        /// <summary>Caracteres de control: XLSX los escapa, ODS no falla.</summary>
+        private static void TestControlCharacters()
+        {
+            Workbook wb = Book();
+            string text = "a" + (char)0x0B + "b" + (char)0 + "c";
+            wb.Sheets[0].SetTextLiteral(0, 0, text);
+            string xlsx = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ctrl-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            string ods = Path.ChangeExtension(xlsx, ".ods");
+            try
+            {
+                XlsxIO.Save(wb, xlsx);
+                Workbook back = XlsxIO.Load(xlsx);
+                Check("control: xlsx conserva el texto", text, back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                bool odsOk = true;
+                try { OdsIO.Save(wb, ods); }
+                catch (Exception) { odsOk = false; }
+                Check("control: ods guarda sin excepcion", "si", odsOk ? "si" : "no");
+            }
+            finally
+            {
+                try { if (File.Exists(xlsx)) File.Delete(xlsx); } catch { }
+                try { if (File.Exists(ods)) File.Delete(ods); } catch { }
+            }
+        }
+
+        /// <summary>Un rango suelto se derrama como en Excel 365.</summary>
+        private static void TestRangeSpill()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1);
+            s.SetNumber(1, 0, 2);
+            s.SetInput(0, 2, "=A1:A2");
+            wb.Recalculate();
+            Check("derrame: primera celda", "1", s.GetCell(0, 2).Value.ToDisplayString());
+            Check("derrame: segunda celda", "2", s.GetCell(1, 2).Value.ToDisplayString());
+            s.SetInput(4, 2, "=SUM(A:A)");
+            s.SetNumber(9, 0, 5);
+            s.SetNumber(9, 1, 6);
+            s.SetInput(10, 2, "=SUM(10:10)");
+            wb.Recalculate();
+            Check("suma columna completa", "8", s.GetCell(4, 2).Value.ToDisplayString());
+            Check("suma fila completa", "11", s.GetCell(10, 2).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

@@ -7,7 +7,7 @@ using Matrix = MiniCell.Builtins.Matrix;
 namespace MiniCell
 {
     /// <summary>Matrices, bit a bit, números romanos y utilidades varias.</summary>
-    internal static class MoreFunctions7
+    internal static class MatrixAndStatFunctions
     {
         public static CellValue FnMmult(FunctionNode n, EvalContext ctx)
         {

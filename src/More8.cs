@@ -6,7 +6,7 @@ using System.Text;
 namespace MiniCell
 {
     /// <summary>Funciones matemáticas y de texto de la fase 1 del plan.</summary>
-    internal static class MoreFunctions8
+    internal static class CombinatoricsFunctions
     {
         private static bool Num(FunctionNode n, int i, EvalContext ctx, ref CellValue err, out double v)
         {
