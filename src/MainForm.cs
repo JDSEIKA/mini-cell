@@ -1589,6 +1589,9 @@ namespace MiniCell
                         OpenPath(openPath);
                         return new Dictionary<string, object> { { "opened", openPath } };
                     }
+                case "new":
+                    NewBook(true);
+                    return new Dictionary<string, object> { { "created", true } };
                 case "export_pdf":
                     {
                         string pdfPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";

@@ -3439,6 +3439,18 @@ namespace MiniCell
             Check("TBILLEQ largo", "si", Math.Abs(t.GetCell(30, 0).Value.Number - 0.11013984535999) < 1e-10 ? "si" : "no");
             Check("TBILLPRICE largo", "si", Math.Abs(t.GetCell(30, 1).Value.Number - 89.8333333333333) < 1e-9 ? "si" : "no");
             Check("TBILLEQ corto", "si", Math.Abs(t.GetCell(30, 2).Value.Number - 0.105858468677494) < 1e-10 ? "si" : "no");
+            Sheet modern = Book().Sheets[0];
+            modern.SetNumber(0, 0, 1); modern.SetNumber(1, 0, 2);
+            modern.SetInput(0, 2, "=SEQUENCE(2;2)");
+            modern.SetInput(0, 5, "=TEXTSPLIT(\"a,b\";\",\")");
+            modern.SetInput(0, 8, "=VSTACK(A1:A2;A1:A2)");
+            modern.Workbook.Recalculate();
+            Check("SEQUENCE 1", "1", modern.GetCell(0, 2).Value.ToDisplayString());
+            Check("SEQUENCE 2", "2", modern.GetCell(0, 3).Value.ToDisplayString());
+            Check("SEQUENCE 3", "3", modern.GetCell(1, 2).Value.ToDisplayString());
+            Check("TEXTSPLIT a", "a", modern.GetCell(0, 5).Value.ToDisplayString());
+            Check("TEXTSPLIT b", "b", modern.GetCell(0, 6).Value.ToDisplayString());
+            Check("VSTACK 4", "2", modern.GetCell(3, 8).Value.ToDisplayString());
         }
 
         private static void TestEncryption()

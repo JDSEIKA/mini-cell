@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.8
+
+- **MCP:** nueva herramienta `minicell_new` para crear un libro.
+- Pruebas de `SEQUENCE`, `TEXTSPLIT` y `VSTACK`; 1243 comprobaciones.
+
 ## 1.2.7
 
 - Avisos de carga con nombre de hoja: referencia de celda inválida, estilo inexistente, dimensión declarada gigante y celdas duplicadas.

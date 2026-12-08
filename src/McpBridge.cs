@@ -84,6 +84,7 @@ namespace MiniCell
             tools.Add(Tool("minicell_set_formula", "Escribe una fórmula en una celda (sin el signo =).",
                 Props(new[] { "sheet", "cell", "formula" }, new[] { "cell", "formula" })));
             tools.Add(Tool("minicell_recalculate", "Recalcula el libro.", new Dictionary<string, object>()));
+            tools.Add(Tool("minicell_new", "Crea un libro nuevo; pide guardar si hay cambios.", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_open", "Abre un libro (requiere que no haya cambios sin guardar).",
                 Props(new[] { "path" }, new[] { "path" })));
             tools.Add(Tool("minicell_export_pdf", "Exporta la hoja activa o la indicada a PDF.",
@@ -133,6 +134,7 @@ namespace MiniCell
                 case "minicell_set_cell": command = "set_cell"; break;
                 case "minicell_set_formula": command = "set_formula"; break;
                 case "minicell_recalculate": command = "recalculate"; break;
+                case "minicell_new": command = "new"; break;
                 case "minicell_open": command = "open"; break;
                 case "minicell_export_pdf": command = "export_pdf"; break;
                 case "minicell_save": command = "save"; break;
