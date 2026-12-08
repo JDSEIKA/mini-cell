@@ -4,6 +4,35 @@
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.179
+
+- **Ficha de ayuda para las 72 funciones que no la tenían:** SUM, MAX, MIN, COUNT, MMULT, ROMAN, las distribuciones estadísticas y las financieras de descuento, entre otras. El catálogo queda con **455 funciones, todas con descripción**.
+- **Prueba de cobertura:** una comprobación falla si alguna función del catálogo se queda sin ficha.
+- **Ayuda → Funciones** muestra categoría, buscador y contador; **Ayuda → Atajos** está revisada contra el código real.
+
+### Comparativa de funciones frente a Excel
+
+Conteos por nombre, aproximados en Excel y medidos en Mini Excel. La cobertura de nombres no equivale a comportamiento idéntico.
+
+| Categoría | Excel (aprox.) | Mini Excel | Cobertura |
+|---|---:|---:|---:|
+| Matemáticas y trigonometría | 80 | 80 | 100 % |
+| Estadística | 110 | 108 | 98 % |
+| Texto | 30 | 44 | 147 % |
+| Fecha y hora | 25 | 25 | 100 % |
+| Búsqueda y referencia | 20 | 18 | 90 % |
+| Información | 20 | 22 | 110 % |
+| Lógica | 10 | 11 | 110 % |
+| Financieras | 55 | 47 | 85 % |
+| Ingeniería | 55 | 24 | 44 % |
+| Base de datos | 12 | 12 | 100 % |
+| Matrices y dinámicas | 10 | 30 | 300 % |
+| Números complejos | 25 | 34 | 136 % |
+| **Total de nombres** | **~500** | **455** | **91 %** |
+
+## Novedades de la Beta 0.0.177
+
+- Las 40 funciones de la lista de auditoría se reconocen: añadidas FACTDOUBLE, MUNIT, GAUSS, BIN2HEX, BIN2OCT, ASC, ISFORMULA, PERCENTRANK, VARA e ISNONTEXT; las demás ya existían desde 0.0.173.
 ## Novedades de la Beta 0.0.176
 
 - **Funciones de la lista de auditoría:** las 40 se reconocen. Añadidas FACTDOUBLE, MUNIT, GAUSS, BIN2HEX, BIN2OCT, ASC, ISFORMULA, PERCENTRANK, VARA e ISNONTEXT; las demás ya existían tras 0.0.173.
