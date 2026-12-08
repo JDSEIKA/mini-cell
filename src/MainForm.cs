@@ -741,7 +741,8 @@ namespace CalcRapido
         {
             using (ActionDialog dlg = new ActionDialog(_actions, _workbook,
                 delegate { return _filePath; },
-                delegate { _dirty = true; UpdateTitle(); }))
+                delegate { _dirty = true; UpdateTitle(); },
+                delegate { return new int[] { _grid.ActiveRow, _grid.ActiveCol }; }))
             {
                 dlg.ShowDialog(this);
             }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -13,7 +13,10 @@ namespace CalcRapido
         Values = 0,
         Style = 1,
         ColumnWidth = 2,
-        RowHeight = 3
+        RowHeight = 3,
+        Filter = 4,
+        Merge = 5,
+        Unmerge = 6
     }
 
     public sealed class RecordedAction
@@ -22,6 +25,8 @@ namespace CalcRapido
         public string SheetName;
         public int Row1, Col1, Row2, Col2;
         public string Payload;
+        public int AnchorRow = -1;
+        public int AnchorCol = -1;
 
         public string Describe()
         {
@@ -32,6 +37,9 @@ namespace CalcRapido
                 case RecordedActionKind.Style: return "Formato en " + range;
                 case RecordedActionKind.ColumnWidth: return "Ancho de columna " + (Col1 + 1);
                 case RecordedActionKind.RowHeight: return "Alto de fila " + (Row1 + 1);
+                case RecordedActionKind.Filter: return "Filtro en " + range;
+                case RecordedActionKind.Merge: return "Combinar " + range;
+                case RecordedActionKind.Unmerge: return "Separar " + range;
                 default: return "Acción";
             }
         }
@@ -49,6 +57,11 @@ namespace CalcRapido
         private readonly List<RecordedAction> _steps = new List<RecordedAction>();
 
         public bool Recording { get; private set; }
+        public bool Relative;
+        public int AnchorRow = -1;
+        public int AnchorCol = -1;
+        public int ReplayAnchorRow = -1;
+        public int ReplayAnchorCol = -1;
         public bool Replaying { get; private set; }
         public IList<RecordedAction> Steps { get { return _steps; } }
 
@@ -71,6 +84,19 @@ namespace CalcRapido
         public void RemoveAt(int index)
         {
             if (index >= 0 && index < _steps.Count) _steps.RemoveAt(index);
+        }
+
+        private void Mark(RecordedAction action)
+        {
+            if (Relative) { action.AnchorRow = AnchorRow; action.AnchorCol = AnchorCol; }
+        }
+
+        public void SetAnchor(int row, int col)
+        {
+            if (Recording && !Replaying && _steps.Count == 0 && AnchorRow < 0)
+            {
+                AnchorRow = row; AnchorCol = col;
+            }
         }
 
         private bool CanAdd(Sheet sheet, int r1, int c1, int r2, int c2)
@@ -99,9 +125,44 @@ namespace CalcRapido
                 }
             }
             action.Payload = text.ToString();
+            Mark(action);
             _steps.Add(action);
         }
 
+
+        public void RecordFilter(Sheet sheet)
+        {
+            if (!Recording || Replaying || sheet == null) return;
+            if (_steps.Count >= MaxSteps) return;
+            RecordedAction action = new RecordedAction();
+            action.Kind = RecordedActionKind.Filter;
+            action.SheetName = sheet.Name;
+            action.Row1 = 0; action.Col1 = 0; action.Row2 = 0; action.Col2 = 0;
+            StringBuilder payload = new StringBuilder();
+            payload.Append(sheet.AutoFilterRef ?? "").Append('|');
+            bool first = true;
+            foreach (int row in sheet.HiddenRows)
+            {
+                if (!first) payload.Append(',');
+                payload.Append(row.ToString(CultureInfo.InvariantCulture));
+                first = false;
+            }
+            action.Payload = payload.ToString();
+            Mark(action);
+            _steps.Add(action);
+        }
+
+        public void RecordMerge(Sheet sheet, MergeRange range, bool add)
+        {
+            if (!CanAdd(sheet, range.Row1, range.Col1, range.Row2, range.Col2)) return;
+            RecordedAction action = new RecordedAction();
+            action.Kind = add ? RecordedActionKind.Merge : RecordedActionKind.Unmerge;
+            action.SheetName = sheet.Name;
+            action.Row1 = range.Row1; action.Col1 = range.Col1; action.Row2 = range.Row2; action.Col2 = range.Col2;
+            if (Relative) { action.AnchorRow = AnchorRow; action.AnchorCol = AnchorCol; }
+            Mark(action);
+            _steps.Add(action);
+        }
         public void RecordStyle(Sheet sheet, int r1, int c1, int r2, int c2)
         {
             if (!CanAdd(sheet, r1, c1, r2, c2)) return;
@@ -111,6 +172,7 @@ namespace CalcRapido
             action.SheetName = sheet.Name;
             action.Row1 = r1; action.Col1 = c1; action.Row2 = r2; action.Col2 = c2;
             action.Payload = EncodeStyle(first == null ? CellStyle.Default : first.EffectiveStyle);
+            Mark(action);
             _steps.Add(action);
         }
 
@@ -122,6 +184,7 @@ namespace CalcRapido
             action.SheetName = sheet.Name;
             action.Row1 = 0; action.Col1 = col; action.Row2 = 0; action.Col2 = col;
             action.Payload = width.ToString("0.##", CultureInfo.InvariantCulture);
+            Mark(action);
             _steps.Add(action);
         }
 
@@ -133,6 +196,7 @@ namespace CalcRapido
             action.SheetName = sheet.Name;
             action.Row1 = row; action.Col1 = 0; action.Row2 = row; action.Col2 = 0;
             action.Payload = points.ToString("0.##", CultureInfo.InvariantCulture);
+            Mark(action);
             _steps.Add(action);
         }
 
@@ -150,12 +214,23 @@ namespace CalcRapido
                     Sheet sheet = FindSheet(workbook, action.SheetName);
                     if (sheet == null) sheet = workbook.ActiveSheet;
                     if (sheet == null) { error = "No hay hoja activa."; return applied; }
-                    if (action.Kind == RecordedActionKind.Values) ApplyValues(sheet, action);
-                    else if (action.Kind == RecordedActionKind.Style) ApplyStyle(sheet, action);
+                    int dr = 0, dc = 0;
+                    if (Relative && action.AnchorRow >= 0 && ReplayAnchorRow >= 0)
+                    {
+                        dr = ReplayAnchorRow - action.AnchorRow;
+                        dc = ReplayAnchorCol - action.AnchorCol;
+                    }
+                    if (action.Kind == RecordedActionKind.Values) ApplyValues(sheet, action, dr, dc);
+                    else if (action.Kind == RecordedActionKind.Style) ApplyStyle(sheet, action, dr, dc);
                     else if (action.Kind == RecordedActionKind.ColumnWidth)
                         sheet.SetColWidth(action.Col1, ParseFloat(action.Payload));
                     else if (action.Kind == RecordedActionKind.RowHeight)
                         sheet.SetRowHeightPoints(action.Row1, ParseFloat(action.Payload));
+                    else if (action.Kind == RecordedActionKind.Filter) ApplyFilter(sheet, action);
+                    else if (action.Kind == RecordedActionKind.Merge)
+                        sheet.AddMerge(new MergeRange(action.Row1 + dr, action.Col1 + dc, action.Row2 + dr, action.Col2 + dc));
+                    else if (action.Kind == RecordedActionKind.Unmerge)
+                        sheet.RemoveMergeAt(action.Row1 + dr, action.Col1 + dc);
                     applied++;
                 }
             }
@@ -170,6 +245,25 @@ namespace CalcRapido
             return applied;
         }
 
+
+        private static void ApplyFilter(Sheet sheet, RecordedAction action)
+        {
+            string payload = action.Payload ?? "";
+            int bar = payload.IndexOf('|');
+            sheet.AutoFilterRef = bar < 0 ? payload : payload.Substring(0, bar);
+            sheet.HiddenRows.Clear();
+            if (bar >= 0 && bar + 1 < payload.Length)
+            {
+                string[] parts = payload.Substring(bar + 1).Split(',');
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    int row;
+                    if (int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out row))
+                        sheet.HiddenRows.Add(row);
+                }
+            }
+            sheet.RowsDirty = true;
+        }
         private static Sheet FindSheet(Workbook workbook, string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -179,24 +273,24 @@ namespace CalcRapido
             return null;
         }
 
-        private static void ApplyValues(Sheet sheet, RecordedAction action)
+        private static void ApplyValues(Sheet sheet, RecordedAction action, int dr, int dc)
         {
             string[] rows = action.Payload.Split('\n');
-            int r2 = Math.Min(action.Row2, action.Row1 + rows.Length - 1);
-            for (int r = action.Row1; r <= r2; r++)
+            int r2 = Math.Min(action.Row2 + dr, action.Row1 + dr + rows.Length - 1);
+            for (int r = action.Row1 + dr; r <= r2; r++)
             {
-                string[] cells = rows[r - action.Row1].Split('\t');
-                for (int c = action.Col1; c <= action.Col2 && c - action.Col1 < cells.Length; c++)
-                    sheet.SetInput(r, c, Unescape(cells[c - action.Col1]));
+                string[] cells = rows[r - action.Row1 - dr].Split('\t');
+                for (int c = action.Col1 + dc; c <= action.Col2 + dc && c - action.Col1 - dc < cells.Length; c++)
+                    sheet.SetInput(r, c, Unescape(cells[c - action.Col1 - dc]));
             }
         }
 
-        private static void ApplyStyle(Sheet sheet, RecordedAction action)
+        private static void ApplyStyle(Sheet sheet, RecordedAction action, int dr, int dc)
         {
             CellStyle style = DecodeStyle(action.Payload);
             style.Shared = true;
-            for (int r = action.Row1; r <= action.Row2; r++)
-                for (int c = action.Col1; c <= action.Col2; c++)
+            for (int r = action.Row1 + dr; r <= action.Row2 + dr; r++)
+                for (int c = action.Col1 + dc; c <= action.Col2 + dc; c++)
                     sheet.SetStyle(r, c, style);
         }
 

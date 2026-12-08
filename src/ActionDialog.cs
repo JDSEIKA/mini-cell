@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -13,9 +13,12 @@ namespace CalcRapido
         private readonly Action _changed;
         private readonly ListBox _list;
         private readonly Label _state;
+        private readonly CheckBox _relative;
+        private readonly Func<int[]> _activeCell;
 
-        public ActionDialog(ActionRecorder recorder, Workbook workbook, Func<string> path, Action changed)
+        public ActionDialog(ActionRecorder recorder, Workbook workbook, Func<string> path, Action changed, Func<int[]> activeCell)
         {
+            _activeCell = activeCell;
             _recorder = recorder;
             _workbook = workbook;
             _path = path;
@@ -45,6 +48,12 @@ namespace CalcRapido
             _list.SetBounds(12, 62, 496, 220);
             Controls.Add(_list);
 
+            _relative = new CheckBox();
+            _relative.Text = "Rangos relativos a la celda activa";
+            _relative.SetBounds(12, 262, 300, 22);
+            _relative.Checked = recorder.Relative;
+            _relative.CheckedChanged += delegate { recorder.Relative = _relative.Checked; };
+            Controls.Add(_relative);
             Button record = MakeButton("Grabar", 12, 296, 90);
             record.Click += delegate
             {
@@ -146,6 +155,15 @@ namespace CalcRapido
                 MessageBox.Show(this, "No hay libro abierto.", "Acciones",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
+            }
+            if (_activeCell != null)
+            {
+                int[] anchor = _activeCell();
+                if (anchor != null && anchor.Length >= 2)
+                {
+                    _recorder.ReplayAnchorRow = anchor[0];
+                    _recorder.ReplayAnchorCol = anchor[1];
+                }
             }
             string error;
             int applied = _recorder.Run(_workbook, out error);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -498,6 +498,7 @@ namespace CalcRapido
             Sheet.RowsDirty = true;
             RebuildMetrics();
             OnChanged();
+            if (Recorder != null) Recorder.RecordFilter(Sheet);
             Invalidate();
         }
 
@@ -513,6 +514,7 @@ namespace CalcRapido
             Sheet.RowsDirty = true;
             RebuildMetrics();
             OnChanged();
+            if (Recorder != null) Recorder.RecordFilter(Sheet);
             Invalidate();
         }
 
@@ -1624,7 +1626,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
-            if (Recorder != null) Recorder.RecordValues(Sheet, _editRow, _editCol, _editRow, _editCol);
+            if (Recorder != null) { Recorder.SetAnchor(ActiveRow, ActiveCol); Recorder.RecordValues(Sheet, _editRow, _editCol, _editRow, _editCol); }
             CloseEditor();
             OnChanged();
             RaiseSelectionChanged();
@@ -1808,7 +1810,7 @@ namespace CalcRapido
                 }
             }
             OnChanged();
-            if (Recorder != null) Recorder.RecordStyle(Sheet, _selTop, _selLeft, _selBottom, _selRight);
+            if (Recorder != null) { Recorder.SetAnchor(ActiveRow, ActiveCol); Recorder.RecordStyle(Sheet, _selTop, _selLeft, _selBottom, _selRight); }
         }
 
         public void ClearFormatting()
@@ -1843,7 +1845,9 @@ namespace CalcRapido
             for (int r = _selTop; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     if (r != _selTop || c != _selLeft) Sheet.ClearContents(r, c);
-            Sheet.AddMerge(new MergeRange(_selTop, _selLeft, _selBottom, _selRight));
+            MergeRange mergedRange = new MergeRange(_selTop, _selLeft, _selBottom, _selRight);
+            Sheet.AddMerge(mergedRange);
+            if (Recorder != null) Recorder.RecordMerge(Sheet, mergedRange, true);
             _activeRow = _selTop; _activeCol = _selLeft;
             _anchorRow = _activeRow; _anchorCol = _activeCol;
             OnChanged();
@@ -1858,7 +1862,11 @@ namespace CalcRapido
             List<MergeRange> remove = new List<MergeRange>();
             foreach (MergeRange m in Sheet.Merges)
                 if (m.Intersects(_selTop, _selLeft, _selBottom, _selRight)) remove.Add(m);
-            foreach (MergeRange m in remove) Sheet.Merges.Remove(m);
+            foreach (MergeRange m in remove)
+            {
+                if (Recorder != null) Recorder.RecordMerge(Sheet, m, false);
+                Sheet.Merges.Remove(m);
+            }
             if (remove.Count > 0)
             {
                 Sheet.RebuildMergeLookup();
@@ -2278,7 +2286,7 @@ namespace CalcRapido
             for (int r = _selTop + 1; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     CopyCell(_selTop, c, r, c, r - _selTop, 0);
-            if (Recorder != null) Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight);
+            if (Recorder != null) { Recorder.SetAnchor(ActiveRow, ActiveCol); Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight); }
             OnChanged();
         }
 
@@ -2301,7 +2309,7 @@ namespace CalcRapido
             for (int c = _selLeft + 1; c <= _selRight; c++)
                 for (int r = _selTop; r <= _selBottom; r++)
                     CopyCell(r, _selLeft, r, c, 0, c - _selLeft);
-            if (Recorder != null) Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight);
+            if (Recorder != null) { Recorder.SetAnchor(ActiveRow, ActiveCol); Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight); }
             OnChanged();
         }
 
@@ -2511,7 +2519,7 @@ namespace CalcRapido
                 }
             }
             Sheet.RecalculateUsedRange();
-            if (Recorder != null) Recorder.RecordValues(Sheet, top, left, bottom, right);
+            if (Recorder != null) { Recorder.SetAnchor(ActiveRow, ActiveCol); Recorder.RecordValues(Sheet, top, left, bottom, right); }
             OnChanged();
             RaiseSelectionChanged();
         }

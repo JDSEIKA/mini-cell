@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3278,6 +3278,43 @@ namespace CalcRapido
                 finally { try { if (File.Exists(fake)) File.Delete(fake); } catch { } }
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch { } }
+        }
+
+        /// <summary>Grabador v2: filtros, combinaciones y rangos relativos.</summary>
+        private static void TestActionsV2()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            s.AutoFilterRef = "A1:B10";
+            s.HiddenRows.Add(3);
+            ActionRecorder filter = new ActionRecorder();
+            filter.Start();
+            filter.RecordFilter(s);
+            filter.Stop();
+            Workbook target = Book();
+            string error;
+            filter.Run(target, out error);
+            Check("acciones v2: filtro ref", "A1:B10", target.Sheets[0].AutoFilterRef ?? "");
+            Check("acciones v2: fila oculta", "si", target.Sheets[0].HiddenRows.Contains(3) ? "si" : "no");
+            ActionRecorder merge = new ActionRecorder();
+            merge.Start();
+            merge.RecordMerge(s, new MergeRange(0, 0, 1, 1), true);
+            merge.Stop();
+            Workbook target2 = Book();
+            merge.Run(target2, out error);
+            Check("acciones v2: combinar", "1", target2.Sheets[0].Merges.Count.ToString());
+            ActionRecorder relative = new ActionRecorder();
+            relative.Relative = true;
+            relative.Start();
+            relative.SetAnchor(0, 0);
+            s.SetInput(0, 0, "7");
+            relative.RecordValues(s, 0, 0, 0, 0);
+            relative.Stop();
+            relative.ReplayAnchorRow = 2;
+            relative.ReplayAnchorCol = 1;
+            Workbook target3 = Book();
+            relative.Run(target3, out error);
+            Check("acciones v2: relativo", "7", target3.Sheets[0].GetCell(2, 1).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

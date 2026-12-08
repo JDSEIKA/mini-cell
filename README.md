@@ -1,9 +1,13 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.186**
+> **Mini Excel Beta 0.0.187**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.187
+
+- **Grabador v2:** graba y reproduce también **filtros** (referencia y filas ocultas), **combinar/separar celdas** y permite **rangos relativos a la celda activa** (casilla en el diálogo). Un filtro grabado se reaplica con su `AutoFilterRef` y sus filas ocultas; una combinación se reproduce en el mismo rango o desplazada si se usan rangos relativos.
+- Pruebas nuevas de filtro, combinación y desplazamiento relativo.
 ## Novedades de la Beta 0.0.186
 
 - **PDF/A-3b validado:** veraPDF 1.30.4 sobre un PDF generado por Mini Excel da **146 reglas correctas y 0 fallidas**. El cambio clave fue conservar los GID originales en el subconjunto de fuente y usar `/CIDToGIDMap /Identity`, además de incrustar todo el texto, el intent de salida sRGB y el `/ID` del trailer.
