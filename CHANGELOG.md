@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.21
+
+- **MODE.SNGL** acepta varios argumentos, como Excel (antes solo un rango).
+- Auditoría de funciones varias: CHOOSE, MODE.SNGL, NORM.S.INV, FISHER, TRIMMEAN, ERROR.TYPE, FORMULATEXT y HLOOKUP.
+- 1348 comprobaciones, todas correctas.
+
 ## 1.2.20
 
 - Auditoría de 22 funciones financieras, de fecha y texto contra Excel: IPMT, PPMT, ISPMT, DB, VDB, XIRR, XNPV, MIRR, DAYS360, YEARFRAC, WEEKNUM, FIND, SEARCH, REPLACE, EXACT, CHAR, CODE, UNICHAR, UNICODE, ADDRESS, OFFSET e INDIRECT.

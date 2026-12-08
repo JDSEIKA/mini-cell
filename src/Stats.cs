@@ -1082,8 +1082,13 @@ namespace MiniCell
         private static List<double> Modes(FunctionNode n, EvalContext ctx, out CellValue err)
         {
             err = CellValue.Empty;
-            List<double> v = Collect(n, 0, ctx, ref err);
-            if (v == null) return null;
+            List<double> v = new List<double>();
+            for (int i = 0; i < n.Args.Count; i++)
+            {
+                List<double> part = Collect(n, i, ctx, ref err);
+                if (part == null) return null;
+                v.AddRange(part);
+            }
             Dictionary<double, int> counts = new Dictionary<double, int>();
             int best = 0;
             foreach (double d in v)
@@ -1101,7 +1106,7 @@ namespace MiniCell
 
         public static CellValue FnModeMult(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err; List<double> modes = Modes(n, ctx, out err);
             if (modes == null) return err;
             List<CellValue> values = new List<CellValue>();
@@ -1111,7 +1116,7 @@ namespace MiniCell
 
         public static CellValue FnModeSngl(FunctionNode n, EvalContext ctx)
         {
-            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            if (Builtins.WrongArgs(n, 1, 255)) return CellValue.FromError(Errors.Value);
             CellValue err; List<double> modes = Modes(n, ctx, out err);
             if (modes == null) return err;
             return CellValue.FromNumber(modes[0]);
