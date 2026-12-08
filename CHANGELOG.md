@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.9
+
+- **La celda dueña de una matriz dinámica ya muestra su primer valor.** El motor calculaba bien FILTER, pero la cuadrícula no pintaba valores de tipo matriz y B1 aparecía vacío aunque B2 sí mostraba el derrame.
+- Con el libro guardado por Excel: `B1=2`, `B2=9`.
+
 ## 1.0.8
 
 - **Abrir FILTER guardado por Excel:** Excel escribe `_xlfn._xlws.FILTER`; el lector ahora quita los prefijos `_xlfn.` y `_xlws.` repetidos. Antes la función quedaba como desconocida y B1 salía vacío.

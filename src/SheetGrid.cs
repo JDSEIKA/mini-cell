@@ -3890,6 +3890,7 @@ namespace MiniCell
             CellValue v = cell.Value;
             if (v.Kind == ValueKind.Error) { isError = true; return v.Error; }
             if (v.Kind == ValueKind.Text) { forceText = true; return v.Text; }
+            if (v.Kind == ValueKind.Array) return v.ToDisplayString();
             if (v.Kind == ValueKind.Empty) return "";
             return NumberFormatter.Format(v, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
         }

@@ -7,7 +7,7 @@ internal static class CheckFilterLoad
     {
         if (args.Length == 0) { Console.WriteLine("Falta la ruta."); return 2; }
         Workbook wb = XlsxIO.Load(args[0]);
-        wb.Recalculate();
+        if (args.Length < 2 || args[1] != "norecalc") wb.Recalculate();
         Sheet s = wb.Sheets[0];
         Console.WriteLine("B1=" + s.GetCell(0, 1).Value.ToDisplayString());
         Console.WriteLine("B2=" + s.GetCell(1, 1).Value.ToDisplayString());
