@@ -87,6 +87,8 @@ namespace MiniCell
             tools.Add(Tool("minicell_new", "Crea un libro nuevo; pide guardar si hay cambios.", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_open", "Abre un libro (requiere que no haya cambios sin guardar).",
                 Props(new[] { "path" }, new[] { "path" })));
+            tools.Add(Tool("minicell_get_format", "Consulta el formato de una celda.",
+                Props(new[] { "sheet", "cell" }, new[] { "cell" })));
             tools.Add(Tool("minicell_export_pdf", "Exporta la hoja activa o la indicada a PDF.",
                 Props(new[] { "path", "sheet" }, new[] { "path" })));
             tools.Add(Tool("minicell_save", "Guarda el libro. La interfaz pide confirmación al usuario.", new Dictionary<string, object>()));
@@ -136,6 +138,7 @@ namespace MiniCell
                 case "minicell_recalculate": command = "recalculate"; break;
                 case "minicell_new": command = "new"; break;
                 case "minicell_open": command = "open"; break;
+                case "minicell_get_format": command = "get_format"; break;
                 case "minicell_export_pdf": command = "export_pdf"; break;
                 case "minicell_save": command = "save"; break;
                 default: return Error(id, -32601, "Herramienta desconocida: " + name);

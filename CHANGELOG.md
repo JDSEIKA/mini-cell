@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.9
+
+- **MCP:** nueva herramienta `minicell_get_format` para consultar negrita, cursiva, fuente, colores y formato numérico de una celda.
+- Los errores al guardar el sidecar de acciones y al copiar la configuración MCP ya se registran en el log en vez de perderse.
+
 ## 1.2.8
 
 - **MCP:** nueva herramienta `minicell_new` para crear un libro.

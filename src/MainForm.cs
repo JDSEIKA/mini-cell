@@ -756,7 +756,7 @@ namespace MiniCell
                 _dirty = false;
                 ClearRecovery();
                 AddRecentFile(_encryptedPath);
-                try { _actions.Save(_encryptedPath); } catch (Exception) { }
+                try { _actions.Save(_encryptedPath); } catch (Exception caught) { Diagnostics.Note("guardar acciones cifrado", caught); }
                 UpdateTitle();
                 _statusLabel.Text = "Guardado cifrado";
                 return true;
@@ -837,7 +837,7 @@ namespace MiniCell
                 _dirty = false;
                 ClearRecovery();
                 AddRecentFile(_filePath);
-                try { _actions.Save(_filePath); } catch (Exception) { }
+                try { _actions.Save(_filePath); } catch (Exception caught) { Diagnostics.Note("guardar acciones", caught); }
                 UpdateTitle();
                 _statusLabel.Text = "Guardado";
                 return true;
@@ -1534,7 +1534,7 @@ namespace MiniCell
                 File.WriteAllText(path, json);
                 Clipboard.SetText(json);
             }
-            catch (Exception) { }
+            catch (Exception caught) { Diagnostics.Note("config MCP en portapapeles", caught); }
             MessageBox.Show(this, "Control MCP activo.\n\n" +
                 "La configuración para tu cliente MCP se copió al portapapeles y se guardó en:\n" + path +
                 "\n\nPega ese bloque en la configuración de tu cliente de IA y reinícialo.");
@@ -1588,6 +1588,29 @@ namespace MiniCell
                         if (string.IsNullOrEmpty(openPath) || !File.Exists(openPath)) throw new InvalidOperationException("Archivo no encontrado.");
                         OpenPath(openPath);
                         return new Dictionary<string, object> { { "opened", openPath } };
+                    }
+                case "get_format":
+                    {
+                        Sheet formatSheet = ControlSheet(args);
+                        string formatCell = args.ContainsKey("cell") ? Convert.ToString(args["cell"]) : "";
+                        int fr, fc; bool far, fac;
+                        if (!AddressUtil.TryParseCell(formatCell.Replace("$", ""), out fr, out fc, out far, out fac))
+                            throw new InvalidOperationException("Celda no válida: " + formatCell);
+                        Cell formatTarget = formatSheet.GetCell(fr, fc);
+                        CellStyle style = formatTarget == null ? CellStyle.Default : formatTarget.EffectiveStyle;
+                        return new Dictionary<string, object>
+                        {
+                            { "cell", formatCell },
+                            { "bold", style.Bold },
+                            { "italic", style.Italic },
+                            { "underline", style.Underline },
+                            { "fontName", style.FontName ?? "" },
+                            { "fontSize", style.FontSize },
+                            { "fontColor", style.FontColor.ToArgb().ToString("X8") },
+                            { "fillColor", style.FillColor.ToArgb().ToString("X8") },
+                            { "format", style.Format.ToString() },
+                            { "customFormat", style.CustomFormat ?? "" }
+                        };
                     }
                 case "new":
                     NewBook(true);
@@ -2556,6 +2579,7 @@ namespace MiniCell
             if (cmd == null) return;
             switch (cmd)
             {
+                case "get_format":
                 case "new": NewBook(true); break;
                 case "print": ShowPrintDialog(); break;
                 case "insertchart": InsertChart(); break;
