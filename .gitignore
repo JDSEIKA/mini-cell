@@ -1,4 +1,4 @@
-# Generated files
+﻿# Generated files
 *.log
 *.user
 *.suo
@@ -34,3 +34,4 @@ dist/stats.exe
 /descargas/
 /MiniExcel_bateria_*.xlsx
 /installer/Output/
+tests/bin/
