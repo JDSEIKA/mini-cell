@@ -196,6 +196,9 @@ namespace CalcRapido
         AddAlias(d, "BIN2OCT", "BIN.A.OCT");
         AddAlias(d, "ASC", "ASC");
         AddAlias(d, "ISFORMULA", "ESFORMULA");
+        AddAlias(d, "PERCENTRANK", "RANGO.PERCENTIL");
+        AddAlias(d, "VARA", "VARA");
+        AddAlias(d, "ISNONTEXT", "NOESTEXTO");
             AddAlias(d, "GESTEP", "MAYOR.O.IGUAL");
             AddAlias(d, "LOGEST", "EST.LOG");
             AddAlias(d, "SKEW.P", "COEF.ASIMETRIA.P");
@@ -723,6 +726,9 @@ namespace CalcRapido
             case "BIN2OCT": return MoreFunctions10.FnBin2Oct(n, ctx);
             case "ASC": return MoreFunctions10.FnAsc(n, ctx);
             case "ISFORMULA": return MoreFunctions10.FnIsFormula(n, ctx);
+            case "PERCENTRANK": return MoreFunctions10.FnPercentRank(n, ctx);
+            case "VARA": return MoreFunctions10.FnVara(n, ctx);
+            case "ISNONTEXT": return MoreFunctions10.FnIsNonText(n, ctx);
             case "GESTEP": return MoreFunctions9.FnGESTEP(n, ctx);
                 case "UNIQUE": return FnUnique(n, ctx);
                 case "SEQUENCE": return FnSequence(n, ctx);

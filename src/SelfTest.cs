@@ -3100,6 +3100,9 @@ namespace CalcRapido
             s.SetInput(7, 0, "=ISFORMULA(A1)");
             s.SetInput(8, 0, "=ISFORMULA(B9)");
             s.SetInput(9, 0, "=MUNIT(2)");
+            s.SetInput(30, 0, "=PERCENTRANK({1;2;3};2)");
+            s.SetInput(31, 0, "=VARA(1;2)");
+            s.SetInput(32, 0, "=ISNONTEXT(\"x\")");
             wb.Recalculate();
             Check("factdouble 7", "105", s.GetCell(0, 0).Value.ToDisplayString());
             Check("factdouble 6", "48", s.GetCell(1, 0).Value.ToDisplayString());
@@ -3112,6 +3115,9 @@ namespace CalcRapido
             Check("esformula no", "FALSO", s.GetCell(8, 0).Value.ToDisplayString());
             Check("munit 2x2", "1", s.GetCell(9, 0).Value.ToDisplayString());
             Check("munit esquina", "0", s.GetCell(9, 1).Value.ToDisplayString());
+            Check("percentrank", "0,5", s.GetCell(30, 0).Value.ToDisplayString());
+            Check("vara", "0,5", s.GetCell(31, 0).Value.ToDisplayString());
+            Check("isnontext", "FALSO", s.GetCell(32, 0).Value.ToDisplayString());
         }
 
         private static void TestDiagnostics()

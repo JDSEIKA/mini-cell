@@ -111,6 +111,86 @@ namespace CalcRapido
             return CellValue.FromText(result.ToString());
         }
 
+
+        public static CellValue FnPercentRank(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
+            CellValue err = CellValue.Empty; double x;
+            if (!Builtins.GetNumber(n, 1, ctx, out x, out err)) return err;
+            double digits = 3;
+            if (n.Args.Count >= 3 && !Builtins.GetNumber(n, 2, ctx, out digits, out err)) return err;
+            CellValue source = Builtins.Arg(n, 0, ctx);
+            if (source.IsError) return source;
+            List<double> values = new List<double>();
+            if (source.Kind == ValueKind.Range)
+            {
+                foreach (CellValue item in Builtins.RangeValues(source.Range, ctx))
+                    if (item.Kind == ValueKind.Number) values.Add(item.Number);
+            }
+            else if (source.Kind == ValueKind.Array)
+            {
+                if (source.Values != null)
+                    foreach (CellValue item in source.Values)
+                        if (item.Kind == ValueKind.Number) values.Add(item.Number);
+            }
+            else if (source.Kind == ValueKind.Number) values.Add(source.Number);
+            if (values.Count < 2) return CellValue.FromError(Errors.Num);
+            values.Sort();
+            if (x < values[0] || x > values[values.Count - 1]) return CellValue.FromError(Errors.NA);
+            double rank = -1;
+            for (int i = 0; i < values.Count; i++)
+            {
+                if (Math.Abs(values[i] - x) < 1e-12) { rank = i; break; }
+                if (i + 1 < values.Count && values[i] < x && x < values[i + 1])
+                {
+                    rank = i + (x - values[i]) / (values[i + 1] - values[i]);
+                    break;
+                }
+            }
+            if (rank < 0) return CellValue.FromError(Errors.NA);
+            double result = rank / (values.Count - 1);
+            int places = Math.Max(0, (int)Math.Truncate(digits));
+            return CellValue.FromNumber(Math.Round(result, Math.Min(15, places)));
+        }
+
+        public static CellValue FnVara(FunctionNode n, EvalContext ctx)
+        {
+            if (n.Args.Count == 0) return CellValue.FromError(Errors.Value);
+            double sum = 0, sum2 = 0;
+            int count = 0;
+            for (int i = 0; i < n.Args.Count; i++)
+            {
+                CellValue v = Builtins.Arg(n, i, ctx);
+                if (v.IsError) return v;
+                if (v.Kind == ValueKind.Range || v.Kind == ValueKind.Array)
+                {
+                    foreach (CellValue item in (v.Kind == ValueKind.Range ? Builtins.RangeValues(v.Range, ctx) : v.Values))
+                    {
+                        double number = Numeric(item);
+                        sum += number; sum2 += number * number; count++;
+                    }
+                }
+                else { double number = Numeric(v); sum += number; sum2 += number * number; count++; }
+            }
+            if (count < 2) return CellValue.FromError(Errors.Div0);
+            double variance = (sum2 - sum * sum / count) / (count - 1);
+            return CellValue.FromNumber(Math.Max(0, variance));
+        }
+
+        private static double Numeric(CellValue value)
+        {
+            if (value.Kind == ValueKind.Number) return value.Number;
+            if (value.Kind == ValueKind.Bool) return value.Bool ? 1 : 0;
+            return 0;
+        }
+
+        public static CellValue FnIsNonText(FunctionNode n, EvalContext ctx)
+        {
+            if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
+            CellValue value = Builtins.Arg(n, 0, ctx);
+            if (value.IsError) return value;
+            return CellValue.FromBool(value.Kind != ValueKind.Text);
+        }
         public static CellValue FnIsFormula(FunctionNode n, EvalContext ctx)
         {
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);

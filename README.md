@@ -1,12 +1,12 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.176**
+> **Mini Excel Beta 0.0.177**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
 ## Novedades de la Beta 0.0.176
 
-- **Funciones de la lista de auditoría:** añadidas FACTDOUBLE, MUNIT, GAUSS, BIN2HEX, BIN2OCT, ASC e ISFORMULA. Las otras 33 de la lista ya existían tras la actualización a 0.0.173.
+- **Funciones de la lista de auditoría:** las 40 se reconocen. Añadidas FACTDOUBLE, MUNIT, GAUSS, BIN2HEX, BIN2OCT, ASC, ISFORMULA, PERCENTRANK, VARA e ISNONTEXT; las demás ya existían tras 0.0.173.
 - Con esto, los 40 nombres de la lista se reconocen y tienen ayuda integrada.
 ## Novedades de la Beta 0.0.175
 
