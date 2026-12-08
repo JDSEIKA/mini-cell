@@ -1302,6 +1302,12 @@ namespace CalcRapido
             // Si Excel guardó un resultado válido y el motor no entiende una
             // función o un nombre de este libro, conservamos el valor cacheado
             // en vez de mostrar #NAME?/#VALUE! y perder el dato visible.
+            // Un rango suelto en una celda muestra su primera celda (Excel lo derramaría).
+            if (value.Kind == ValueKind.Range)
+            {
+                RangeRef loose = value.Range;
+                value = GetCell(loose.Sheet, loose.Row1, loose.Col1);
+            }
             // El valor guardado solo sustituye a un error de nombre desconocido
             // (funcion no soportada). Cualquier otro error debe verse, y en
             // cuanto la formula se calcula bien el valor guardado se descarta.

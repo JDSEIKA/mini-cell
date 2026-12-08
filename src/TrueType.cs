@@ -394,9 +394,26 @@ namespace CalcRapido
 
         public static TrueTypeFace Pick(int code, bool bold)
         {
-            string file = FileFor(code, bold);
-            if (file == null) return null;
-            return Load(file, bold);
+            TrueTypeFace face = TryFace(FileFor(code, bold), bold, code);
+            if (face != null) return face;
+            // Reserva si falta la fuente del idioma (Wine, Windows sin CJK, CI).
+            string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            string[] fallbacks = { bold ? "segoeuib.ttf" : "segoeui.ttf", "arial.ttf", "tahoma.ttf" };
+            for (int i = 0; i < fallbacks.Length; i++)
+            {
+                string candidate = System.IO.Path.Combine(fonts, fallbacks[i]);
+                face = TryFace(File.Exists(candidate) ? candidate : null, bold, code);
+                if (face != null) return face;
+            }
+            return null;
+        }
+
+        private static TrueTypeFace TryFace(string file, bool bold, int code)
+        {
+            if (string.IsNullOrEmpty(file)) return null;
+            TrueTypeFace face = Load(file, bold);
+            if (face == null) return null;
+            return face.Glyph(code) != 0 ? face : null;
         }
 
         private static string FileFor(int code, bool bold)

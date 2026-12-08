@@ -1,9 +1,18 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.173**
+> **Mini Excel Beta 0.0.174**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.174
+
+- **Tablas dinámicas:** el evaluador de campos calculados limita la profundidad a 200 y devuelve error en vez de tumbar la aplicación con millones de paréntesis, potencias o signos.
+- **Rangos en celdas:** `=F1:G2` y `=OFFSET(...)` muestran su primera celda en lugar de quedar en blanco; `INDEX` acepta 0 para fila o columna (devuelve la fila o columna completa).
+- **Funciones:** añadidas MAXA, MINA y STDEVA. `ROMAN(0)` devuelve vacío como Excel.
+- **Matrices:** MMULT, MDETERM y MINVERSE rechazan matrices de más de 200×200 en vez de bloquearse.
+- **Impresión:** los saltos de página se consultan con un conjunto (ya no es cuadrático) y la escala al abrir se limita a 10–400 %.
+- **Números:** al guardar se usa el formato de ida y vuelta (`R`), que no redondea valores extremos.
+- **Pruebas:** la suite de archivos corruptos falla si no encuentra los ejemplos; las pruebas de PDF se omiten cuando faltan las fuentes del sistema y el exportador busca fuentes de reserva.
 ## Novedades de la Beta 0.0.173
 
 - `.xls`: lectura de hipervínculos URL, archivos, rutas UNC y enlaces internos.

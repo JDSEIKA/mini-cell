@@ -1499,7 +1499,11 @@ namespace CalcRapido
         private static void TestCorruptFiles()
         {
             string dir = FindCorruptFixtures();
-            if (dir == null) return;
+            if (dir == null)
+            {
+                Check("archivos corruptos: carpeta de ejemplos", "si", "no");
+                return;
+            }
             string[] rechazar = { "00_", "01_", "02_", "03_", "04_", "15_", "16_", "17_", "20_", "21_", "23_" };
             foreach (string file in Directory.GetFiles(dir))
             {
@@ -2543,9 +2547,18 @@ namespace CalcRapido
             Check("romano", "MMXXIV", s.GetCell(4, 0).Value.ToDisplayString());
             Check("arabe", "2024", s.GetCell(5, 0).Value.ToDisplayString());
             Check("bitand", "8", s.GetCell(6, 0).Value.ToDisplayString());
+            s.SetInput(20, 0, "=MAXA(1;2;\"x\")");
+            s.SetInput(21, 0, "=MINA(1;2;\"x\")");
+            s.SetInput(22, 0, "=STDEVA(1;2;3)");
+            s.SetInput(23, 0, "=ROMAN(0)");
+            wb.Recalculate();
             Check("offset suelto", "7", s.GetCell(7, 0).Value.ToDisplayString());
             Check("mmult", "7", s.GetCell(9, 0).Value.ToDisplayString());
             Check("minverse", "-2", s.GetCell(10, 0).Value.ToDisplayString());
+            Check("maxa", "2", s.GetCell(20, 0).Value.ToDisplayString());
+            Check("mina", "0", s.GetCell(21, 0).Value.ToDisplayString());
+            Check("stdeva", "1", s.GetCell(22, 0).Value.ToDisplayString());
+            Check("romano cero", "", s.GetCell(23, 0).Value.ToDisplayString());
         }
 
         /// <summary>Un anillo largo de referencias da #¡CIRC!, no #¡VALOR!.</summary>
@@ -2562,6 +2575,13 @@ namespace CalcRapido
         /// <summary>PDF con chino y árabe: fuente embebida y aviso en cero.</summary>
         private static void TestPdfUnicode()
         {
+            string fontDir = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            if (!File.Exists(System.IO.Path.Combine(fontDir, "segoeui.ttf")) ||
+                !File.Exists(System.IO.Path.Combine(fontDir, "msyh.ttc")))
+            {
+                Check("pdf unicode: fuentes del sistema", "omitida", "omitida");
+                return;
+            }
             Workbook wb = Book();
             Sheet s = wb.Sheets[0];
             s.SetTextLiteral(0, 0, "Hola 世界");

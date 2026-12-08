@@ -438,6 +438,9 @@ namespace CalcRapido
         AddAlias(d, "MINVERSE", "MINVERSA");
         AddAlias(d, "T", "T");
         AddAlias(d, "AVERAGEA", "PROMEDIOA");
+        AddAlias(d, "MAXA", "MAXA");
+        AddAlias(d, "MINA", "MINA");
+        AddAlias(d, "STDEVA", "DESVESTA");
         AddAlias(d, "BITAND", "BIT.Y");
         AddAlias(d, "BITOR", "BIT.O");
         AddAlias(d, "BITXOR", "BIT.XO");
@@ -1053,6 +1056,9 @@ namespace CalcRapido
             case "MINVERSE": return MoreFunctions7.FnMinverse(n, ctx);
             case "T": return MoreFunctions7.FnT(n, ctx);
             case "AVERAGEA": return MoreFunctions7.FnAverageA(n, ctx);
+            case "MAXA": return MoreFunctions7.FnMaxA(n, ctx);
+            case "MINA": return MoreFunctions7.FnMinA(n, ctx);
+            case "STDEVA": return MoreFunctions7.FnStdevA(n, ctx);
             case "BITAND": return MoreFunctions7.FnBitAnd(n, ctx);
             case "BITOR": return MoreFunctions7.FnBitOr(n, ctx);
             case "BITXOR": return MoreFunctions7.FnBitXor(n, ctx);
@@ -4077,6 +4083,18 @@ namespace CalcRapido
             {
                 if (r.Rows == 1 && r.Cols > 1) { colArg = rowArg; rowArg = 1; }
                 else colArg = 1;
+            }
+            if (rowArg == 0 || colArg == 0)
+            {
+                // Excel: 0 en fila devuelve la columna entera; 0 en columna, la fila entera.
+                if (rowArg == 0 && colArg == 0) return CellValue.FromRange(r);
+                if (rowArg == 0)
+                {
+                    if (colArg > r.Cols) return CellValue.FromError(Errors.Ref);
+                    return CellValue.FromRange(new RangeRef(r.Sheet, r.Row1, r.Col1 + colArg - 1, r.Row2, r.Col1 + colArg - 1));
+                }
+                if (rowArg > r.Rows) return CellValue.FromError(Errors.Ref);
+                return CellValue.FromRange(new RangeRef(r.Sheet, r.Row1 + rowArg - 1, r.Col1, r.Row1 + rowArg - 1, r.Col2));
             }
             if (rowArg < 1 || colArg < 1) return CellValue.FromError(Errors.Value);
             if (rowArg > r.Rows || colArg > r.Cols) return CellValue.FromError(Errors.Ref);

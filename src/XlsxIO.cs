@@ -1182,7 +1182,7 @@ namespace CalcRapido
                             int paperSize = ParseInt(reader.GetAttribute("paperSize"));
                             if (paperSize > 0) sheet.PrintPaperSize = paperSize;
                             int scale = ParseInt(reader.GetAttribute("scale"));
-                            if (scale > 0) sheet.PrintScalePercent = scale;
+                            if (scale > 0) sheet.PrintScalePercent = Math.Max(10, Math.Min(400, scale));
                         }
                         else if (local == "printOptions")
                         {
@@ -1205,7 +1205,7 @@ namespace CalcRapido
                         else if (local == "brk")
                         {
                             int id = ParseInt(reader.GetAttribute("id"));
-                            if (id >= 0) sheet.PrintRowBreaks.Add(id);
+                            if (id >= 0 && sheet.PrintRowBreaks.Count < 10000) sheet.PrintRowBreaks.Add(id);
                         }
                         else if (local == "drawing" || local == "legacyDrawing" || local == "tableParts" ||
                                  local == "hyperlinks" || local == "conditionalFormatting" ||
@@ -1695,7 +1695,7 @@ namespace CalcRapido
                 {
                     int id;
                     if (int.TryParse(Attr(br, "id"), out id) && id >= 0)
-                        sheet.PrintRowBreaks.Add(id);
+                        if (sheet.PrintRowBreaks.Count < 10000) sheet.PrintRowBreaks.Add(id);
                 }
             }
             XElement printOptions = FirstDescendant(doc.Root, "printOptions");
@@ -4604,7 +4604,7 @@ namespace CalcRapido
                         break;
                     case ValueKind.Number:
                         writer.WriteStartElement("v", Ns.NamespaceName);
-                        writer.WriteString(cell.Value.Number.ToString("G17", CultureInfo.InvariantCulture));
+                        writer.WriteString(cell.Value.Number.ToString("R", CultureInfo.InvariantCulture));
                         writer.WriteEndElement();
                         break;
                     case ValueKind.Bool:
@@ -4629,7 +4629,7 @@ namespace CalcRapido
             if (value.Kind == ValueKind.Number)
             {
                 writer.WriteStartElement("v", Ns.NamespaceName);
-                writer.WriteString(value.Number.ToString("G17", CultureInfo.InvariantCulture));
+                writer.WriteString(value.Number.ToString("R", CultureInfo.InvariantCulture));
                 writer.WriteEndElement();
             }
             else if (value.Kind == ValueKind.Text)
@@ -4655,7 +4655,7 @@ namespace CalcRapido
         private static void AddCachedValue(XElement cEl, CellValue v)
         {
             if (v.Kind == ValueKind.Number)
-                cEl.Add(new XElement(Ns + "v", v.Number.ToString("G17", CultureInfo.InvariantCulture)));
+                cEl.Add(new XElement(Ns + "v", v.Number.ToString("R", CultureInfo.InvariantCulture)));
             else if (v.Kind == ValueKind.Text)
             {
                 cEl.Add(new XAttribute("t", "str"));

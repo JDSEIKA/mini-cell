@@ -156,6 +156,9 @@ namespace CalcRapido
 
             public double ParseExpression()
             {
+                if (++_depth > 200) { _depth--; throw new FormatException("expresión demasiado profunda"); }
+                try
+                {
                 double value = ParseTerm();
                 while (true)
                 {
@@ -167,6 +170,8 @@ namespace CalcRapido
                     double right = ParseTerm();
                     value = op == '+' ? value + right : value - right;
                 }
+                }
+                finally { _depth--; }
             }
 
             private double ParseTerm()
@@ -187,6 +192,9 @@ namespace CalcRapido
 
             private double ParseFactor()
             {
+                if (++_depth > 200) { _depth--; throw new FormatException("expresión demasiado profunda"); }
+                try
+                {
                 double value = ParseUnary();
                 SkipSpaces();
                 if (_pos < _text.Length && _text[_pos] == '^')
@@ -196,10 +204,15 @@ namespace CalcRapido
                     value = Math.Pow(value, exponent);
                 }
                 return value;
+                }
+                finally { _depth--; }
             }
 
             private double ParseUnary()
             {
+                if (++_depth > 200) { _depth--; throw new FormatException("expresión demasiado profunda"); }
+                try
+                {
                 SkipSpaces();
                 if (_pos < _text.Length && (_text[_pos] == '+' || _text[_pos] == '-'))
                 {
@@ -209,6 +222,8 @@ namespace CalcRapido
                     return sign == '-' ? -value : value;
                 }
                 return ParsePrimary();
+                }
+                finally { _depth--; }
             }
 
             private double ParsePrimary()

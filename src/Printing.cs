@@ -305,6 +305,7 @@ namespace CalcRapido
                 return;
             }
 
+            HashSet<int> rowBreaks = new HashSet<int>(sheet.PrintRowBreaks);
             int col = c1;
             while (col <= c2)
             {
@@ -333,7 +334,7 @@ namespace CalcRapido
                         if (row > startRow && height + h > pageH) break;
                         height += h;
                         row++;
-                        if (sheet.PrintRowBreaks.Contains(row - 1)) break;
+                        if (rowBreaks.Contains(row - 1)) break;
                     }
                     if (row == startRow) row++;
                     int endRow = Math.Max(startRow, row - 1);

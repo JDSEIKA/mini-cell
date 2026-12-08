@@ -149,6 +149,7 @@ namespace CalcRapido
             double available = pageWidth - margin - marginRight;
             List<Chunk> chunks = BuildChunks(c1, c2, widths, titleColumns, available);
 
+            HashSet<int> rowBreaks = new HashSet<int>(sheet.PrintRowBreaks);
             _skippedGraphics = 0;
             int pages = 0;
             bool firstChunk = true;
@@ -162,7 +163,7 @@ namespace CalcRapido
                 bool newPage = true;
                 for (int r = r1; r <= r2; r++)
                 {
-                    bool forced = sheet.PrintRowBreaks != null && r > r1 && sheet.PrintRowBreaks.Contains(r);
+                    bool forced = rowBreaks != null && r > r1 && rowBreaks.Contains(r);
                     double limit = pageHeight - bottomMargin - footerSpace;
                     if ((y + rowHeights[r] > limit && r > r1) || forced)
                     {

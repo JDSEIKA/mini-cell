@@ -15,6 +15,7 @@ namespace CalcRapido
             Matrix a = Builtins.ToMatrix(Builtins.Arg(n, 0, ctx), ctx);
             Matrix b = Builtins.ToMatrix(Builtins.Arg(n, 1, ctx), ctx);
             if (a.Cols != b.Rows) return CellValue.FromError(Errors.Value);
+            if (a.Rows > 200 || a.Cols > 200 || b.Cols > 200) return CellValue.FromError(Errors.Num);
             Matrix result = new Matrix { Rows = a.Rows, Cols = b.Cols };
             for (int i = 0; i < a.Rows; i++)
                 for (int j = 0; j < b.Cols; j++)
@@ -198,7 +199,8 @@ namespace CalcRapido
             double number; CellValue err = CellValue.Empty;
             if (!Builtins.GetNumber(n, 0, ctx, out number, out err)) return err;
             int value = (int)Math.Truncate(number);
-            if (value < 1 || value > 3999) return CellValue.FromError(Errors.Value);
+            if (value == 0) return CellValue.FromText("");
+            if (value < 0 || value > 3999) return CellValue.FromError(Errors.Value);
             int[] values = { 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 };
             string[] symbols = { "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
             StringBuilder text = new StringBuilder();
@@ -207,6 +209,61 @@ namespace CalcRapido
             return CellValue.FromText(text.ToString());
         }
 
+
+        public static CellValue FnMaxA(FunctionNode n, EvalContext ctx) { return ExtremeA(n, ctx, true); }
+        public static CellValue FnMinA(FunctionNode n, EvalContext ctx) { return ExtremeA(n, ctx, false); }
+
+        private static CellValue ExtremeA(FunctionNode n, EvalContext ctx, bool max)
+        {
+            if (n.Args.Count == 0) return CellValue.FromError(Errors.Value);
+            double best = max ? double.MinValue : double.MaxValue;
+            bool any = false;
+            for (int i = 0; i < n.Args.Count; i++)
+            {
+                CellValue v = Builtins.Arg(n, i, ctx);
+                if (v.IsError) return v;
+                if (v.Kind == ValueKind.Range || v.Kind == ValueKind.Array)
+                {
+                    foreach (CellValue item in (v.Kind == ValueKind.Range ? Builtins.RangeValues(v.Range, ctx) : v.Values))
+                    {
+                        double number = Numeric(item);
+                        best = max ? Math.Max(best, number) : Math.Min(best, number);
+                        any = true;
+                    }
+                }
+                else
+                {
+                    double number = Numeric(v);
+                    best = max ? Math.Max(best, number) : Math.Min(best, number);
+                    any = true;
+                }
+            }
+            return any ? CellValue.FromNumber(best) : CellValue.FromNumber(0);
+        }
+
+        public static CellValue FnStdevA(FunctionNode n, EvalContext ctx)
+        {
+            if (n.Args.Count == 0) return CellValue.FromError(Errors.Value);
+            double sum = 0, sum2 = 0;
+            int count = 0;
+            for (int i = 0; i < n.Args.Count; i++)
+            {
+                CellValue v = Builtins.Arg(n, i, ctx);
+                if (v.IsError) return v;
+                if (v.Kind == ValueKind.Range || v.Kind == ValueKind.Array)
+                {
+                    foreach (CellValue item in (v.Kind == ValueKind.Range ? Builtins.RangeValues(v.Range, ctx) : v.Values))
+                    {
+                        double number = Numeric(item);
+                        sum += number; sum2 += number * number; count++;
+                    }
+                }
+                else { double number = Numeric(v); sum += number; sum2 += number * number; count++; }
+            }
+            if (count < 2) return CellValue.FromError(Errors.Div0);
+            double variance = (sum2 - sum * sum / count) / (count - 1);
+            return CellValue.FromNumber(Math.Sqrt(Math.Max(0, variance)));
+        }
         public static CellValue FnArabic(FunctionNode n, EvalContext ctx)
         {
             if (Builtins.WrongArgs(n, 1, 1)) return CellValue.FromError(Errors.Value);
