@@ -113,16 +113,17 @@ namespace MiniCell
 
         private static double BesselI(double x, int order)
         {
-            double sum = 0, term = 1;
-            for (int k = 0; k < 200; k++)
+            double factorial = 1;
+            for (int i = 2; i <= order; i++) factorial *= i;
+            double term = Math.Pow(x / 2, order) / factorial;
+            double sum = term;
+            for (int k = 1; k < 200; k++)
             {
-                if (k > 0) term *= (x * x / 4) / (k * (k + order));
+                term *= (x * x / 4) / (k * (k + order));
                 sum += term;
                 if (Math.Abs(term) < 1e-16 * Math.Abs(sum)) break;
             }
-            if (order == 0) return sum;
-            // I_n(x) = sum (x/2)^(2k+n)/(k!(k+n)!)
-            return sum * Math.Pow(x / 2, order);
+            return sum;
         }
 
         private static double BesselK(double x, int order)

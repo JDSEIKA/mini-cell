@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.19
+
+- **BESSELI corregida:** faltaba dividir por el factorial del orden; ahora coincide con Excel.
+- Auditoría de 19 funciones de ingeniería y matrices: BESSELJ/I/K/Y, ERF, ERFC, IMABS, IMSUM, IMPRODUCT, IMLOG10, IMSQRT, IMPOWER, MDETERM, MMULT, BASE, DECIMAL, BIN2DEC y HEX2DEC.
+- 1318 comprobaciones, todas correctas.
+
 ## 1.2.18
 
 - Auditoría de 27 funciones estadísticas y matemáticas contra Excel: AVERAGE, MEDIAN, STDEV.S, VAR.S, PERCENTILE.INC, QUARTILE.INC, RANK.EQ, CORREL, SLOPE, INTERCEPT, FORECAST.LINEAR, SUMPRODUCT, SUMIFS, COUNTIFS, AVERAGEIFS, MAXIFS, MINIFS, ROUND, MROUND, CEILING, FLOOR, GCD, LCM, FACT, COMBIN, PERMUT y SUMSQ.

@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3416,6 +3416,52 @@ namespace MiniCell
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
         /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
+        private static void TestEngineeringFunctions()
+        {
+            Workbook wb = Book(); Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, 1); s.SetNumber(0, 1, 2); s.SetNumber(1, 0, 3); s.SetNumber(1, 1, 4);
+            s.SetNumber(0, 2, 5); s.SetNumber(0, 3, 6); s.SetNumber(1, 2, 7); s.SetNumber(1, 3, 8);
+            s.SetInput(0, 5, "=BESSELJ(1;2)");
+            s.SetInput(1, 5, "=BESSELI(1;2)");
+            s.SetInput(2, 5, "=BESSELK(1;2)");
+            s.SetInput(3, 5, "=BESSELY(1;2)");
+            s.SetInput(4, 5, "=ERF(1)");
+            s.SetInput(5, 5, "=ERFC(1)");
+            s.SetInput(6, 5, "=IMABS(\"3+4i\")");
+            s.SetInput(7, 5, "=IMSUM(\"1+i\";\"2+2i\")");
+            s.SetInput(8, 5, "=IMPRODUCT(\"1+i\";\"1-i\")");
+            s.SetInput(9, 5, "=IMLOG10(\"2\")");
+            s.SetInput(10, 5, "=IMSQRT(\"-1\")");
+            s.SetInput(11, 5, "=IMPOWER(\"1+i\";2)");
+            s.SetInput(12, 5, "=MDETERM(A1:B2)");
+            s.SetInput(13, 5, "=INDEX(MMULT(A1:B2;C1:D2);1;1)");
+            s.SetInput(14, 5, "=INDEX(MMULT(A1:B2;C1:D2);2;2)");
+            s.SetInput(15, 5, "=BASE(10;2)");
+            s.SetInput(16, 5, "=DECIMAL(\"1010\";2)");
+            s.SetInput(17, 5, "=BIN2DEC(\"1010\")");
+            s.SetInput(18, 5, "=HEX2DEC(\"FF\")");
+            wb.Recalculate();
+            Check("BESSELJ", "si", Math.Abs(s.GetCell(0, 5).Value.Number - 0.114903484992469) < 1e-9 ? "si" : "no");
+            Check("BESSELI", "si", Math.Abs(s.GetCell(1, 5).Value.Number - 0.135747666580699) < 1e-7 ? "si" : "no");
+            Check("BESSELK", "si", Math.Abs(s.GetCell(2, 5).Value.Number - 1.62483888441723) < 1e-7 ? "si" : "no");
+            Check("BESSELY", "si", Math.Abs(s.GetCell(3, 5).Value.Number + 1.65068261330395) < 1e-7 ? "si" : "no");
+            Check("ERF", "si", Math.Abs(s.GetCell(4, 5).Value.Number - 0.842700792949715) < 1e-12 ? "si" : "no");
+            Check("ERFC", "si", Math.Abs(s.GetCell(5, 5).Value.Number - 0.157299207050285) < 1e-12 ? "si" : "no");
+            Check("IMABS", "5", s.GetCell(6, 5).Value.ToDisplayString());
+            Check("IMSUM", "si", s.GetCell(7, 5).Value.ToDisplayString().Replace(" ", "").Contains("3+3i") ? "si" : "no");
+            Check("IMPRODUCT", "2", s.GetCell(8, 5).Value.ToDisplayString());
+            Check("IMLOG10", "si", s.GetCell(9, 5).Value.ToDisplayString().StartsWith("0.3010299956") ? "si" : "no");
+            Check("IMSQRT", "si", s.GetCell(10, 5).Value.ToDisplayString().Contains("i") ? "si" : "no");
+            Check("IMPOWER", "si", s.GetCell(11, 5).Value.ToDisplayString().Contains("2i") ? "si" : "no");
+            Check("MDETERM", "-2", s.GetCell(12, 5).Value.ToDisplayString());
+            Check("MMULT 1", "19", s.GetCell(13, 5).Value.ToDisplayString());
+            Check("MMULT 2", "50", s.GetCell(14, 5).Value.ToDisplayString());
+            Check("BASE", "1010", s.GetCell(15, 5).Value.ToDisplayString());
+            Check("DECIMAL", "10", s.GetCell(16, 5).Value.ToDisplayString());
+            Check("BIN2DEC", "10", s.GetCell(17, 5).Value.ToDisplayString());
+            Check("HEX2DEC", "255", s.GetCell(18, 5).Value.ToDisplayString());
+        }
+
         private static void TestStatsMathFunctions()
         {
             Workbook wb = Book(); Sheet s = wb.Sheets[0];
