@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestDynamicFunctions, TestFinancialFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3416,6 +3416,39 @@ namespace MiniCell
         /// <summary>Correcciones puntuales de la auditoría de funciones.</summary>
         /// <summary>Cifrado Agile en XLSX y CRB.</summary>
         /// <summary>Matrices dinámicas modernas: SORT, UNIQUE y XLOOKUP.</summary>
+        private static void TestFinancialFunctions()
+        {
+            Workbook wb = Book(); Sheet s = wb.Sheets[0];
+            s.SetNumber(0, 0, -1000); s.SetNumber(1, 0, 300); s.SetNumber(2, 0, 400); s.SetNumber(3, 0, 500);
+            s.SetInput(0, 2, "=PMT(0,05/12;360;-200000)");
+            s.SetInput(1, 2, "=FV(0,05/12;360;-1000)");
+            s.SetInput(2, 2, "=PV(0,05;10;-1000)");
+            s.SetInput(3, 2, "=NPV(0,1;100;200;300)");
+            s.SetInput(4, 2, "=IRR(A1:A4)");
+            s.SetInput(5, 2, "=SLN(10000;1000;5)");
+            s.SetInput(6, 2, "=SYD(10000;1000;5;2)");
+            s.SetInput(7, 2, "=DDB(10000;1000;5;2)");
+            s.SetInput(8, 2, "=RATE(360;-1000;200000)");
+            s.SetInput(9, 2, "=EFFECT(0,1;12)");
+            s.SetInput(10, 2, "=NOMINAL(0,1;12)");
+            s.SetInput(11, 2, "=CUMIPMT(0,05/12;360;200000;1;12;0)");
+            s.SetInput(12, 2, "=CUMPRINC(0,05/12;360;200000;1;12;0)");
+            wb.Recalculate();
+            Check("PMT", "si", Math.Abs(s.GetCell(0, 2).Value.Number - 1073.64324602428) < 0.01 ? "si" : "no");
+            Check("FV", "si", Math.Abs(s.GetCell(1, 2).Value.Number - 832258.635361477) < 0.1 ? "si" : "no");
+            Check("PV", "si", Math.Abs(s.GetCell(2, 2).Value.Number - 7721.73492918481) < 0.1 ? "si" : "no");
+            Check("NPV", "si", Math.Abs(s.GetCell(3, 2).Value.Number - 481.592787377911) < 1e-6 ? "si" : "no");
+            Check("IRR", "si", Math.Abs(s.GetCell(4, 2).Value.Number - 0.0889633946933499) < 1e-9 ? "si" : "no");
+            Check("SLN", "1800", s.GetCell(5, 2).Value.ToDisplayString());
+            Check("SYD", "2400", s.GetCell(6, 2).Value.ToDisplayString());
+            Check("DDB", "2400", s.GetCell(7, 2).Value.ToDisplayString());
+            Check("RATE", "si", Math.Abs(s.GetCell(8, 2).Value.Number - 0.00365592795236275) < 1e-10 ? "si" : "no");
+            Check("EFFECT", "si", Math.Abs(s.GetCell(9, 2).Value.Number - 0.104713067441297) < 1e-10 ? "si" : "no");
+            Check("NOMINAL", "si", Math.Abs(s.GetCell(10, 2).Value.Number - 0.0956896851468452) < 1e-10 ? "si" : "no");
+            Check("CUMIPMT", "si", Math.Abs(s.GetCell(11, 2).Value.Number + 9932.98826115638) < 0.1 ? "si" : "no");
+            Check("CUMPRINC", "si", Math.Abs(s.GetCell(12, 2).Value.Number + 2950.73069113496) < 0.1 ? "si" : "no");
+        }
+
         private static void TestDynamicFunctions()
         {
             Workbook wb = Book();

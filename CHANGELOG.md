@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.16
+
+- Auditoría de 13 funciones financieras contra Excel: PMT, FV, PV, NPV, IRR, SLN, SYD, DDB, RATE, EFFECT, NOMINAL, CUMIPMT y CUMPRINC.
+- 1258 comprobaciones, todas correctas.
+
 ## 1.2.15
 
 - **Refactor:** `FormulaExport` sale de `XlsxIO` a `XlsxIO.FormulaExport.cs`. Sin cambios de comportamiento.
