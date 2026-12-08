@@ -112,6 +112,7 @@ namespace CalcRapido
         private bool _blinkOn;
         private Timer _autoScroll;
         private Point _lastMouse;
+        public ActionRecorder Recorder;
         private readonly Dictionary<string, Font> _fontCache = new Dictionary<string, Font>();
         private readonly Dictionary<string, Font> _scaledFonts = new Dictionary<string, Font>();
         private readonly Dictionary<string, int> _textWidthCache = new Dictionary<string, int>();
@@ -1623,6 +1624,7 @@ namespace CalcRapido
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
+            if (Recorder != null) Recorder.RecordValues(Sheet, _editRow, _editCol, _editRow, _editCol);
             CloseEditor();
             OnChanged();
             RaiseSelectionChanged();
@@ -1806,6 +1808,7 @@ namespace CalcRapido
                 }
             }
             OnChanged();
+            if (Recorder != null) Recorder.RecordStyle(Sheet, _selTop, _selLeft, _selBottom, _selRight);
         }
 
         public void ClearFormatting()
@@ -2275,6 +2278,7 @@ namespace CalcRapido
             for (int r = _selTop + 1; r <= _selBottom; r++)
                 for (int c = _selLeft; c <= _selRight; c++)
                     CopyCell(_selTop, c, r, c, r - _selTop, 0);
+            if (Recorder != null) Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight);
             OnChanged();
         }
 
@@ -2297,6 +2301,7 @@ namespace CalcRapido
             for (int c = _selLeft + 1; c <= _selRight; c++)
                 for (int r = _selTop; r <= _selBottom; r++)
                     CopyCell(r, _selLeft, r, c, 0, c - _selLeft);
+            if (Recorder != null) Recorder.RecordValues(Sheet, _selTop, _selLeft, _selBottom, _selRight);
             OnChanged();
         }
 
@@ -2506,6 +2511,7 @@ namespace CalcRapido
                 }
             }
             Sheet.RecalculateUsedRange();
+            if (Recorder != null) Recorder.RecordValues(Sheet, top, left, bottom, right);
             OnChanged();
             RaiseSelectionChanged();
         }
@@ -3104,6 +3110,7 @@ namespace CalcRapido
                     }
                     float points = _resizeStartHeight + dy * 3f / (4f * _zoom * _uiScale);
                     Sheet.SetRowHeightPoints(_resizeRow, points);
+            if (Recorder != null) Recorder.RecordRowHeight(Sheet, _resizeRow, points);
                     RebuildMetrics();
                     Invalidate();
                 }
@@ -3162,6 +3169,7 @@ namespace CalcRapido
                     }
                     float w = _resizeStartWidth + dx / (_zoom * _uiScale);
                     Sheet.SetColWidth(_resizeCol, w);
+            if (Recorder != null) Recorder.RecordColumnWidth(Sheet, _resizeCol, w);
                     RebuildMetrics();
                     Invalidate();
                 }

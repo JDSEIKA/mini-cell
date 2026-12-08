@@ -1,0 +1,159 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace CalcRapido
+{
+    /// <summary>Grabador de acciones: lista de pasos, sin lenguaje ni código.</summary>
+    public sealed class ActionDialog : Form
+    {
+        private readonly ActionRecorder _recorder;
+        private readonly Workbook _workbook;
+        private readonly Func<string> _path;
+        private readonly Action _changed;
+        private readonly ListBox _list;
+        private readonly Label _state;
+
+        public ActionDialog(ActionRecorder recorder, Workbook workbook, Func<string> path, Action changed)
+        {
+            _recorder = recorder;
+            _workbook = workbook;
+            _path = path;
+            _changed = changed;
+
+            Text = "Acciones grabadas";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            StartPosition = FormStartPosition.CenterParent;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            ClientSize = new Size(520, 420);
+            Font = new Font("Segoe UI", 9f);
+
+            Label title = new Label();
+            title.Text = "Grabador de acciones";
+            title.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+            title.SetBounds(12, 10, 300, 24);
+            Controls.Add(title);
+
+            _state = new Label();
+            _state.SetBounds(12, 38, 480, 20);
+            _state.ForeColor = Color.FromArgb(90, 90, 90);
+            Controls.Add(_state);
+
+            _list = new ListBox();
+            _list.SetBounds(12, 62, 496, 220);
+            Controls.Add(_list);
+
+            Button record = MakeButton("Grabar", 12, 296, 90);
+            record.Click += delegate
+            {
+                _recorder.Start();
+                RefreshList();
+            };
+            Button stop = MakeButton("Detener", 108, 296, 90);
+            stop.Click += delegate
+            {
+                _recorder.Stop();
+                RefreshList();
+            };
+            Button run = MakeButton("Ejecutar", 204, 296, 90);
+            run.Click += delegate { RunSteps(); };
+            Button remove = MakeButton("Borrar paso", 300, 296, 100);
+            remove.Click += delegate
+            {
+                if (_list.SelectedIndex >= 0)
+                {
+                    _recorder.RemoveAt(_list.SelectedIndex);
+                    RefreshList();
+                }
+            };
+            Button clear = MakeButton("Limpiar", 406, 296, 102);
+            clear.Click += delegate
+            {
+                _recorder.Clear();
+                RefreshList();
+            };
+
+            Button save = MakeButton("Guardar", 12, 336, 90);
+            save.Click += delegate
+            {
+                try
+                {
+                    _recorder.Save(_path());
+                    MessageBox.Show(this, "Acciones guardadas junto al libro.", "Acciones",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudieron guardar: " + ex.Message, "Acciones",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            Button load = MakeButton("Cargar", 108, 336, 90);
+            load.Click += delegate
+            {
+                try
+                {
+                    _recorder.Load(_path());
+                    RefreshList();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudieron cargar: " + ex.Message, "Acciones",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            Button close = MakeButton("Cerrar", 406, 336, 102);
+            close.DialogResult = DialogResult.OK;
+            Controls.Add(close);
+            AcceptButton = close;
+            CancelButton = close;
+
+            RefreshList();
+        }
+
+        private Button MakeButton(string text, int x, int y, int width)
+        {
+            Button button = new Button();
+            button.Text = text;
+            button.SetBounds(x, y, width, 30);
+            Controls.Add(button);
+            return button;
+        }
+
+        private void RefreshList()
+        {
+            _list.BeginUpdate();
+            _list.Items.Clear();
+            foreach (RecordedAction action in _recorder.Steps) _list.Items.Add(action.Describe());
+            _list.EndUpdate();
+            _state.Text = _recorder.Recording
+                ? "Grabando… los cambios de valores, formato, orden y relleno se añaden a la lista."
+                : "Detenido. " + _recorder.Steps.Count + " paso(s).";
+        }
+
+        private void RunSteps()
+        {
+            if (_recorder.Steps.Count == 0)
+            {
+                MessageBox.Show(this, "No hay acciones que ejecutar.", "Acciones",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (_workbook == null)
+            {
+                MessageBox.Show(this, "No hay libro abierto.", "Acciones",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string error;
+            int applied = _recorder.Run(_workbook, out error);
+            if (_changed != null) _changed();
+            MessageBox.Show(this,
+                applied + " acción(es) aplicadas." + (string.IsNullOrEmpty(error) ? "" : "\n\n" + error),
+                "Acciones", MessageBoxButtons.OK,
+                string.IsNullOrEmpty(error) ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+    }
+}

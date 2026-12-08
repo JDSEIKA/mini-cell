@@ -37,6 +37,7 @@ namespace CalcRapido
 
         private RibbonBar _ribbon;
         private SheetGrid _grid;
+        private readonly ActionRecorder _actions = new ActionRecorder();
         private SheetTabs _tabs;
         private Panel _formulaPanel;
         private TextBox _nameBox;
@@ -118,6 +119,7 @@ namespace CalcRapido
         private void BuildInterface()
         {
             _grid = new SheetGrid();
+            _grid.Recorder = _actions;
             _grid.Dock = DockStyle.Fill;
             _grid.FormulaValidator = ValidateFormula;
             _grid.BeforeChange += delegate(object sender, BeforeChangeEventArgs e)
@@ -636,6 +638,7 @@ namespace CalcRapido
                 wb.Recalculate();
                 _workbook = wb;
                 _filePath = path;
+                _actions.Load(path);
                 _displayName = Path.GetFileNameWithoutExtension(path);
                 _dirty = false;
                 _undo.Clear();
@@ -715,6 +718,7 @@ namespace CalcRapido
                 _dirty = false;
                 ClearRecovery();
                 AddRecentFile(_filePath);
+                try { _actions.Save(_filePath); } catch (Exception) { }
                 UpdateTitle();
                 _statusLabel.Text = "Guardado";
                 return true;
@@ -724,6 +728,16 @@ namespace CalcRapido
                 MessageBox.Show(this, "No se pudo guardar el archivo:\n\n" + ex.Message, "Mini Excel",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
+            }
+        }
+
+        private void ShowActions()
+        {
+            using (ActionDialog dlg = new ActionDialog(_actions, _workbook,
+                delegate { return _filePath; },
+                delegate { _dirty = true; UpdateTitle(); }))
+            {
+                dlg.ShowDialog(this);
             }
         }
 
@@ -2244,6 +2258,7 @@ namespace CalcRapido
                 case "filter": ShowFilter(); break;
                 case "validation": ShowValidation(); break;
                 case "freeze": _grid.FreezePanesAtActive(); _dirty = true; UpdateTitle(); break;
+                case "actions": ShowActions(); break;
                 case "unfreeze": _grid.UnfreezePanes(); _dirty = true; UpdateTitle(); break;
                 case "fontgrow":
                     _grid.ApplyStyle(delegate(CellStyle st)

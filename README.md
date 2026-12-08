@@ -1,9 +1,14 @@
 # Mini Excel
 
-> **Mini Excel Beta 0.0.174**
+> **Mini Excel Beta 0.0.175**
 > Seguridad de apertura: ver [SEGURIDAD.md](SEGURIDAD.md). — vista previa, no estable 1.0. Ver `PRUEBAS-COMPATIBILIDAD.md` para
 > los límites de `.xls`, fórmulas compartidas, imágenes y objetos avanzados.
 
+## Novedades de la Beta 0.0.175
+
+- **Grabador de acciones** (Vista → Automatizar → Acciones…): graba lo que haces (valores, formato, ordenar, rellenar, ancho de columna y alto de fila) y lo reproduce. No ejecuta código: la lista de pasos es cerrada y validada.
+- Los pasos se guardan junto al libro en `<libro>.mxactions.xml` y se cargan al abrir.
+- Límites: 200 pasos, 50.000 celdas por paso. Al reproducir no se graba nada.
 ## Novedades de la Beta 0.0.174
 
 - **Tablas dinámicas:** el evaluador de campos calculados limita la profundidad a 200 y devuelve error en vez de tumbar la aplicación con millones de paréntesis, potencias o signos.

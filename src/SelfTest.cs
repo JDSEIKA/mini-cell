@@ -34,7 +34,7 @@ namespace CalcRapido
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3039,6 +3039,50 @@ namespace CalcRapido
                 System.IO.Compression.ZipArchiveEntry signatureEntry = output.CreateEntry("xl/vbaProjectSignature.bin");
                 using (System.IO.Stream to = signatureEntry.Open()) to.Write(signature, 0, signature.Length);
             }
+        }
+
+        /// <summary>Grabador de acciones: reproducir, persistir y no grabar al reproducir.</summary>
+        private static void TestActions()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            ActionRecorder recorder = new ActionRecorder();
+            recorder.Start();
+            s.SetInput(2, 0, "9");
+            recorder.RecordValues(s, 2, 0, 2, 0);
+            CellStyle bold = new CellStyle();
+            bold.SetBold(true);
+            s.SetStyle(0, 0, bold);
+            recorder.RecordStyle(s, 0, 0, 0, 0);
+            s.SetColWidth(1, 140);
+            recorder.RecordColumnWidth(s, 1, 140);
+            recorder.Stop();
+            Check("acciones: tres pasos", "3", recorder.Steps.Count.ToString());
+            Workbook target = Book();
+            string error;
+            int applied = recorder.Run(target, out error);
+            Sheet ts = target.Sheets[0];
+            Check("acciones: aplicadas", "3", applied.ToString());
+            Check("acciones: valor", "9", ts.GetCell(2, 0).Value.ToDisplayString());
+            Check("acciones: estilo", "si", ts.GetCell(0, 0).EffectiveStyle.Bold ? "si" : "no");
+            Check("acciones: ancho", "140", ((int)ts.GetColWidth(1)).ToString());
+            Check("acciones: sin error", "", error ?? "");
+            string basePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "act-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                recorder.Save(basePath);
+                ActionRecorder reloaded = new ActionRecorder();
+                reloaded.Load(basePath);
+                Check("acciones: guardar y cargar", "3", reloaded.Steps.Count.ToString());
+            }
+            finally
+            {
+                try { File.Delete(basePath + ".mxactions.xml"); } catch { }
+            }
+            recorder.Start();
+            recorder.Run(target, out error);
+            recorder.Stop();
+            Check("acciones: no graba al reproducir", "0", recorder.Steps.Count.ToString());
         }
 
         private static void TestDiagnostics()
