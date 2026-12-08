@@ -1,6 +1,8 @@
-﻿; Instalador basico de Mini Excel para distribucion en GitHub Releases.
+; Instalador basico de Mini Excel para distribucion en GitHub Releases.
 #define MyAppName "Mini Excel"
+#ifndef MyAppVersion
 #define MyAppVersion "0.0.173"
+#endif
 #define MyAppPublisher "JDSEIKA"
 #define MyAppExeName "MiniExcel.exe"
 #define MyAppId "{{8F2C7E51-3F7B-4B9A-BE0C-6D2A71E3F4A1}"
@@ -26,7 +28,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=no
 RestartApplications=no
-VersionInfoVersion=0.0.173.0
+VersionInfoVersion={#MyAppVersion}.0
 VersionInfoCompany=JDSEIKA
 VersionInfoDescription=Mini Excel installer
 VersionInfoProductName=Mini Excel

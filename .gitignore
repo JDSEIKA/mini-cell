@@ -25,3 +25,12 @@ dist/pivot-log.txt
 dist/edit-log.txt
 dist/recent.txt
 dist/*.tmp-*
+dist/tmp*.exe
+dist/dyn.exe
+dist/extra.exe
+dist/pivot.exe
+dist/stats.exe
+/ZZZ/
+/descargas/
+/MiniExcel_bateria_*.xlsx
+/installer/Output/

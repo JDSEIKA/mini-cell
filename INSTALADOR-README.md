@@ -1,4 +1,4 @@
-﻿# Instalador básico para GitHub Releases
+# Instalador básico para GitHub Releases
 
 Genera:
 
@@ -17,6 +17,27 @@ Características:
 
 No modifica asociaciones de archivos, no escribe en `Program Files` y no requiere .NET adicional: usa .NET Framework 4.8, incluido en Windows 10/11.
 
+## Requisito
+
+Inno Setup 6:
+
+```powershell
+winget install JRSoftware.InnoSetup
+```
+
+## Publicar una versión (incluye instalador)
+
+```powershell
+.\release.ps1 -Version 0.0.174 -Notes "Cambios de la versión"
+```
+
+El script compila, ejecuta las pruebas, genera el instalador, deja en `dist` solo la versión actual, crea el zip mínimo, hace commit, etiqueta, sube a `main` y publica el release con **instalador + zip + ejecutable**.
+
+Sin publicar (solo comprobar):
+
+```powershell
+.\release.ps1 -Version 0.0.174 -DryRun
+```
 ## Compilar
 
 Requiere Inno Setup 6:
