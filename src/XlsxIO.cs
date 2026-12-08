@@ -164,6 +164,7 @@ namespace MiniCell
                             sheetDoc = ReadXmlIfExists(zip, part);
                             sheet = new Sheet(wb, MakeUniqueName(wb, name));
                             if (sheetDoc != null) ParseSheet(sheetDoc, sheet, shared, styles, dxfs, theme, sheetRels, styleCache);
+                NormalizeArrayFormulaRanges(sheet);
                             if (sheetDoc != null) ParseSheetTables(zip, sheet, sheetDoc, sheetRels, tables, tableStyles);
                             if (sheetDoc != null) ParseSheetCharts(zip, sheet, sheetDoc, sheetRels);
                         }
@@ -3229,6 +3230,51 @@ namespace MiniCell
         {
             string xml = @"<metadata xmlns=""http://schemas.openxmlformats.org/spreadsheetml/2006/main"" xmlns:xda=""http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray""><metadataTypes count=""1""><metadataType name=""XLDAPR"" minSupportedVersion=""120000"" copy=""1"" pasteAll=""1"" pasteValues=""1"" merge=""1"" splitFirst=""1"" rowColShift=""1"" clearFormats=""1"" clearComments=""1"" assign=""1"" coerce=""1"" cellMeta=""1""/></metadataTypes><futureMetadata name=""XLDAPR"" count=""1""><bk><extLst><ext uri=""{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}""><xda:dynamicArrayProperties fDynamic=""1"" fCollapsed=""0""/></ext></extLst></bk></futureMetadata><cellMetadata count=""1""><bk><rc t=""1"" v=""0""/></bk></cellMetadata></metadata>";
             return XDocument.Parse(xml);
+        }
+
+        /// <summary>
+        /// Excel guarda las matrices dinámicas con t="array" y ref, pero puede
+        /// dejar los valores hijos como celdas normales. Al abrir hay que
+        /// vaciarlos para que el motor vuelva a derramar y no dé #SPILL.
+        /// </summary>
+        private static void NormalizeArrayFormulaRanges(Sheet sheet)
+        {
+            List<KeyValuePair<long, Cell>> entries = new List<KeyValuePair<long, Cell>>();
+            foreach (KeyValuePair<long, Cell> entry in sheet.Cells) entries.Add(entry);
+            foreach (KeyValuePair<long, Cell> entry in entries)
+            {
+                int ownerRow, ownerCol;
+                CellStore.DecodeKey(entry.Key, out ownerRow, out ownerCol);
+                Cell cell = entry.Value;
+                if (cell == null || !cell.IsFormula) continue;
+                if (!string.Equals(cell.SourceFormulaType, "array", StringComparison.OrdinalIgnoreCase)) continue;
+                string range = cell.SourceFormulaRef;
+                if (string.IsNullOrEmpty(range)) continue;
+                string[] parts = range.Split(':');
+                if (parts.Length > 2) continue;
+                int r1, c1, r2, c2; bool ar, ac;
+                if (!AddressUtil.TryParseCell(parts[0].Replace("$", ""), out r1, out c1, out ar, out ac)) continue;
+                r2 = r1; c2 = c1;
+                if (parts.Length == 2 && !AddressUtil.TryParseCell(parts[1].Replace("$", ""), out r2, out c2, out ar, out ac)) continue;
+                if (r1 > r2) { int tr = r1; r1 = r2; r2 = tr; }
+                if (c1 > c2) { int tc = c1; c1 = c2; c2 = tc; }
+                if ((long)(r2 - r1 + 1) * (c2 - c1 + 1) > 100000) continue;
+                for (int r = r1; r <= r2; r++)
+                    for (int c = c1; c <= c2; c++)
+                    {
+                        if (r == ownerRow && c == ownerCol) continue;
+                        Cell child = sheet.GetCell(r, c);
+                        if (child == null || child.IsFormula) continue;
+                        child.SetFormula(null);
+                        child.SetRaw(null);
+                        child.ResetAst();
+                        child.SetValue(CellValue.Empty);
+                        child.SetCachedValue(CellValue.Empty);
+                        child.SetHasCachedValue(false);
+                        child.SetSpillOwner(0);
+                        child.SetDirty(false);
+                    }
+            }
         }
 
         private static void PatchWorkbook(XDocument wbDoc, XDocument wbRelDoc, XDocument ctDoc,

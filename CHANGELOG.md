@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.7
+
+- **Abrir matrices dinámicas guardadas por Excel:** al cargar una fórmula `t="array"` se vacían las celdas hijas que Excel dejó como valores; así Mini Cell vuelve a derramar y no muestra `#¡DESBORDAMIENTO!`.
+- Verificado con un libro guardado por Excel: `B1=2`, `B2=9` tras recalcular.
+
 ## 1.0.6
 
 - **FILTER y matrices dinámicas compatibles con Excel 365:** la fórmula se guarda con `cm="1"`, `t="array" ref="B1:B2"` y el paquete incluye `xl/metadata.xml` (XLDAPR) con su relación y tipo de contenido. Excel ya no añade `@` ni devuelve solo el primer valor; derrama y recalcula al editar.
