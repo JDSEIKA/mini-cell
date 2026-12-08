@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.6
+
+- **TBILLEQ** corregido para vencimientos de más de 182 días: usa la fórmula cuadrática y año base 366 cuando el intervalo incluye el 29 de febrero. Coincide con Excel (`0,11013984535999` para 2020-01-01 → 2021-01-01).
+- **TBILLPRICE** acepta vencimientos de hasta 366 días y coincide con Excel (`89,8333333333333`).
+- Pruebas contra valores reales de Excel; 1237 comprobaciones.
+
 ## 1.2.5
 
 - **Contraseña para `.crb`:** el formato nativo se puede cifrar con el mismo contenedor Agile; se abre desde Mini Cell pidiendo la contraseña.

@@ -5139,7 +5139,7 @@ namespace MiniCell
             if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
             if (!Num(n, 2, ctx, ref err, out discount)) return err;
             double days = (maturity - settlement).TotalDays;
-            if (discount <= 0 || days <= 0 || days > 365) return CellValue.FromError(Errors.Num);
+            if (discount <= 0 || days <= 0 || days > 366) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(100 * (1 - discount * days / 360));
         }
 
@@ -5153,7 +5153,7 @@ namespace MiniCell
             if (!DateArg(n, 1, ctx, ref err, out maturity)) return err;
             if (!Num(n, 2, ctx, ref err, out price)) return err;
             double days = (maturity - settlement).TotalDays;
-            if (price <= 0 || days <= 0 || days > 365) return CellValue.FromError(Errors.Num);
+            if (price <= 0 || days <= 0 || days > 366) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber((100 - price) / price * 360 / days);
         }
 

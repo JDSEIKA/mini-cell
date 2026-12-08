@@ -3431,6 +3431,14 @@ namespace MiniCell
             Check("SORT 3", "3", s.GetCell(2, 2).Value.ToDisplayString());
             Check("UNIQUE conserva", "3", s.GetCell(0, 5).Value.ToDisplayString());
             Check("XLOOKUP", "30", s.GetCell(0, 7).Value.ToDisplayString());
+            Sheet t = wb.Sheets[0];
+            t.SetInput(30, 0, "=TBILLEQ(DATE(2020;1;1);DATE(2021;1;1);0,1)");
+            t.SetInput(30, 1, "=TBILLPRICE(DATE(2020;1;1);DATE(2021;1;1);0,1)");
+            t.SetInput(30, 2, "=TBILLEQ(DATE(2020;1;1);DATE(2020;6;1);0,1)");
+            wb.Recalculate();
+            Check("TBILLEQ largo", "si", Math.Abs(t.GetCell(30, 0).Value.Number - 0.11013984535999) < 1e-10 ? "si" : "no");
+            Check("TBILLPRICE largo", "si", Math.Abs(t.GetCell(30, 1).Value.Number - 89.8333333333333) < 1e-9 ? "si" : "no");
+            Check("TBILLEQ corto", "si", Math.Abs(t.GetCell(30, 2).Value.Number - 0.105858468677494) < 1e-10 ? "si" : "no");
         }
 
         private static void TestEncryption()

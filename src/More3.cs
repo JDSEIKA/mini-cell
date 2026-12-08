@@ -423,7 +423,19 @@ namespace MiniCell
             if (!Builtins.GetNumber(n, 2, ctx, out discount, out err)) return err;
             double days = (maturity - settlement).TotalDays;
             if (days <= 0 || days > 366 || discount <= 0 || discount >= 1) return CellValue.FromError(Errors.Num);
-            return CellValue.FromNumber(365 * discount / (360 - discount * days));
+            if (days <= 182)
+                return CellValue.FromNumber(365 * discount / (360 - discount * days));
+            int yearBase = 365;
+            for (int year = settlement.Year; year <= maturity.Year; year++)
+                if (DateTime.IsLeapYear(year))
+                {
+                    DateTime leap = new DateTime(year, 2, 29);
+                    if (leap >= settlement && leap <= maturity) { yearBase = 366; break; }
+                }
+            double ratio = days / yearBase;
+            double denom = discount * days - 360;
+            double value = (-ratio + Math.Sqrt(ratio * ratio - (2 * ratio - 1) * (discount * days / denom))) / (ratio - 0.5);
+            return CellValue.FromNumber(value);
         }
 
     }
