@@ -185,7 +185,7 @@ namespace MiniCell
                     finally { XlsxIO.EncryptTemporaryFiles = oldEncrypt; }
                     if ((File.GetAttributes(plain) & FileAttributes.Encrypted) == 0)
                     {
-                        try { File.Delete(plain); } catch { }
+                        try { File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
                         Diagnostics.NoteOnce("recuperación sin cifrar",
                             new IOException("No se pudo cifrar el temporal de recuperación; no se guarda el snapshot."));
                         return;
@@ -236,7 +236,7 @@ namespace MiniCell
                 }
                 catch (Exception ex)
                 {
-                    try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza de recuperación", caught); }
                     throw new IOException("No se pudo cifrar el temporal de recuperación.", ex);
                 }
                 Workbook wb = XlsxIO.Load(temp);

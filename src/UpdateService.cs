@@ -138,7 +138,7 @@ namespace MiniCell
                 Match skipped = Regex.Match(text, "\"skippedVersion\"\\s*:\\s*\"([^\"]*)\"");
                 if (skipped.Success) settings.SkippedVersion = skipped.Groups[1].Value;
             }
-            catch { }
+            catch (Exception caught) { Diagnostics.NoteOnce("preferencias de actualización", caught); }
             return settings;
         }
 
@@ -154,7 +154,7 @@ namespace MiniCell
                     "\",\"skippedVersion\":\"" + Escape(settings.SkippedVersion) + "\"}";
                 File.WriteAllText(UpdateSettings.FilePath, json, new UTF8Encoding(false));
             }
-            catch { }
+            catch (Exception caught) { Diagnostics.NoteOnce("preferencias de actualización", caught); }
         }
 
         private static string Fetch(string url)
@@ -307,7 +307,7 @@ namespace MiniCell
                         UpdateService.SaveSettings(settings);
                     }));
                 }
-                catch (Exception) { }
+                catch (Exception caught) { Diagnostics.NoteOnce("abrir actualización", caught); }
             });
         }
 

@@ -1,6 +1,6 @@
 # Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.9**
+Actualizado: 2026-12-08 · Versión base: **1.2.10**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -34,7 +34,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 - [ ] Trocear `XlsxIO.cs`, `Functions.cs`, `SheetGrid.cs` y `MainForm.cs`.
 - [x] Eliminar los avisos del compilador.
-- [ ] Revisar los 62 `catch` vacíos y registrar los fallos que importan.
+- [x] Registrar los fallos de los `catch` críticos; quedan los de limpieza intencional.
 - [ ] Accesibilidad e internacionalización completas.
 - [ ] Asociaciones de archivos opt-in en el instalador.
 - [ ] Limpiar el historial Git de binarios antiguos y decidir si se borran releases viejos.

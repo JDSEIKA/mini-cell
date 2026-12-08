@@ -627,7 +627,7 @@ namespace MiniCell
                 if (string.IsNullOrEmpty(extension)) extension = ".xlsx";
                 string plain = Path.Combine(dir, Guid.NewGuid().ToString("N") + extension);
                 File.WriteAllBytes(plain, package);
-                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } }
+                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } }
                 _plainTemp = plain;
                 _encryptedPath = originalPath;
                 _encryptedPassword = password;
@@ -637,7 +637,7 @@ namespace MiniCell
             {
                 _encryptedPath = null;
                 _encryptedPassword = null;
-                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } _plainTemp = null; }
+                if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } _plainTemp = null; }
             }
             // Antes de abrir un .xlsx grande se avisa con una estimación barata:
             // leer la etiqueta dimension de cada hoja cuesta unos pocos KB.
@@ -793,7 +793,7 @@ namespace MiniCell
                     _workbook.Recalculate();
                     FileIO.Save(_workbook, temp);
                     XlsxEncryption.EncryptFile(temp, target, first);
-                    if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } }
+                    if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } }
                     _plainTemp = temp;
                     _encryptedPath = target;
                     _encryptedPassword = first;
@@ -809,7 +809,7 @@ namespace MiniCell
                 }
                 catch (Exception ex)
                 {
-                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception) { }
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); }
                     MessageBox.Show(this, "No se pudo guardar cifrado:\n\n" + ex.Message, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -1734,7 +1734,7 @@ namespace MiniCell
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
             if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
-            if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception) { } _plainTemp = null; }
+            if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } _plainTemp = null; }
             AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
@@ -2560,7 +2560,7 @@ namespace MiniCell
                             ShowUpdates(result);
                     }));
                 }
-                catch { }
+                catch (Exception caught) { Diagnostics.NoteOnce("comprobar actualizaciones", caught); }
             });
         }
 

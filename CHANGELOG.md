@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.2.10
+
+- Los fallos al limpiar temporales, preferencias de actualización, recuperación y sidecar se registran en el log en vez de perderse.
+- Sin cambios de comportamiento visibles.
+
 ## 1.2.9
 
 - **MCP:** nueva herramienta `minicell_get_format` para consultar negrita, cursiva, fuente, colores y formato numérico de una celda.
