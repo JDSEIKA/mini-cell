@@ -1,4 +1,4 @@
-using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Xml.Linq; using CalcRapido;
+﻿using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Xml.Linq; using MiniCell;
 class P { static int ok,bad; static void C(string n,bool v,string d){if(v){ok++;Console.WriteLine("OK  "+n);}else{bad++;Console.WriteLine("BAD "+n+" "+d);}}
 static void Main(){
         TestCulture.Set();

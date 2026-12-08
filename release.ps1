@@ -20,23 +20,23 @@ Set-Content -Path $assembly -Value $text -Encoding UTF8
 # 2. Compilar y probar
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build.ps1')
 if ($LASTEXITCODE -ne 0) { throw 'La compilacion o las pruebas fallaron' }
-$exe = Join-Path $root 'dist\MiniExcel.exe'
-if (-not (Test-Path $exe)) { throw 'No se genero dist\MiniExcel.exe' }
+$exe = Join-Path $root 'dist\MiniCell.exe'
+if (-not (Test-Path $exe)) { throw 'No se genero dist\MiniCell.exe' }
 
 # 3. Instalador por usuario
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-inno.ps1') -Version $Version
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la compilacion del instalador' }
-$setup = Join-Path $root "dist\MiniExcel-Setup-$Version.exe"
+$setup = Join-Path $root "dist\MiniCell-Setup-$Version.exe"
 if (-not (Test-Path $setup)) { throw "No se genero $setup" }
 
 # 4. Solo la version actual
-Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniExcel-Beta-*.zip' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
-Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniExcel-Setup-*.exe' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
+Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniCell-Beta-*.zip' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
+Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniCell-Setup-*.exe' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
 
 # 5. Paquete minimo
-$zip = if ($Stable) { Join-Path $root "dist\MiniExcel-$Version.zip" } else { Join-Path $root "dist\MiniExcel-Beta-$Version.zip" }
+$zip = if ($Stable) { Join-Path $root "dist\MiniCell-$Version.zip" } else { Join-Path $root "dist\MiniCell-Beta-$Version.zip" }
 if (Test-Path $zip) { Remove-Item $zip -Force }
-$stage = Join-Path $env:TEMP "miniexcel-$Version"
+$stage = Join-Path $env:TEMP "minicell-$Version"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item $exe $stage
@@ -73,11 +73,11 @@ if ($DryRun) {
     Write-Host "DryRun: $zip, $setup y $hashFile listos (sin git ni GitHub)"
     return
 }
-if (-not $Notes) { $Notes = "Mini Excel $Version" }
+if (-not $Notes) { $Notes = "Mini Cell $Version" }
 
 # 6. Git
-git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md .gitignore installer
-git add dist/MiniExcel.exe
+git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md FUNCIONES-AUDITORIA.md FUNCIONES-AUDITORIA.tsv tests/FunctionMatrix.cs .gitignore installer
+git add dist/MiniCell.exe
 git add -u dist
 git add $zip $setup $hashFile
 git commit -m "${Version}: release con instalador"
@@ -91,13 +91,13 @@ git push origin $tag
 if ($LASTEXITCODE -ne 0) { throw 'git push tag fallo' }
 
 # 7. Release
-$notesFile = Join-Path $env:TEMP "miniexcel-$Version.md"
+$notesFile = Join-Path $env:TEMP "minicell-$Version.md"
 Set-Content -Path $notesFile -Value $Notes -Encoding UTF8
-$title = if ($Stable) { "Mini Excel $Version" } else { "Mini Excel Beta $Version" }
+$title = if ($Stable) { "Mini Cell $Version" } else { "Mini Cell Beta $Version" }
 gh release create $tag $zip $setup $exe $hashFile --title $title --notes-file $notesFile --latest
 if ($LASTEXITCODE -ne 0) { throw 'gh release create fallo' }
 Remove-Item $notesFile -Force
 
-$description = if ($Stable) { "Mini Excel $Version - hoja de calculo nativa para Windows" } else { "Mini Excel Beta $Version - hoja de calculo nativa para Windows" }
+$description = if ($Stable) { "Mini Cell $Version - hoja de calculo nativa para Windows" } else { "Mini Cell Beta $Version - hoja de calculo nativa para Windows" }
 gh repo edit --description $description
 Write-Host "Publicado $tag con instalador, zip, ejecutable y SHA256SUMS"

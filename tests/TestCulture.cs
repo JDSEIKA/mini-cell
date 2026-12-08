@@ -1,7 +1,7 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Threading;
 
-namespace CalcRapido
+namespace MiniCell
 {
     /// <summary>Fija la cultura de las pruebas para que no dependan del runner.</summary>
     internal static class TestCulture

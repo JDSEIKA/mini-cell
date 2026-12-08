@@ -16,19 +16,19 @@ if (-not $SkipBuild) {
     if ($LASTEXITCODE -ne 0) { throw 'Falló build.ps1 -Platform x64' }
 }
 New-Item -ItemType Directory -Force -Path $layout, (Join-Path $layout 'Assets') | Out-Null
-Copy-Item (Join-Path $root 'dist\MiniExcel.exe') $layout
+Copy-Item (Join-Path $root 'dist\MiniCell.exe') $layout
 Copy-Item (Join-Path $root 'packaging\AppxManifest.xml') $layout
 Copy-Item (Join-Path $root 'packaging\Assets\*.png') (Join-Path $layout 'Assets')
-$unsigned = Join-Path $dist ("MiniExcel-$version-x64-unsigned.msix")
-$signed = Join-Path $dist ("MiniExcel-$version-x64.msix")
+$unsigned = Join-Path $dist ("MiniCell-$version-x64-unsigned.msix")
+$signed = Join-Path $dist ("MiniCell-$version-x64.msix")
 & $makeappx pack /d $layout /p $unsigned /o
 if ($LASTEXITCODE -ne 0) { throw 'MakeAppx falló' }
-$pfx = Join-Path $layout 'MiniExcelDev.pfx'
-$cer = Join-Path $dist 'MiniExcelDev.cer'
-$password = 'MiniExcelDev!'
-$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=MiniExcelDev' `
+$pfx = Join-Path $layout 'MiniCellDev.pfx'
+$cer = Join-Path $dist 'MiniCellDev.cer'
+$password = 'MiniCellDev!'
+$cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=MiniCellDev' `
     -KeyUsage DigitalSignature -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 `
-    -CertStoreLocation 'Cert:\CurrentUser\My' -FriendlyName 'Mini Excel Dev'
+    -CertStoreLocation 'Cert:\CurrentUser\My' -FriendlyName 'Mini Cell Dev'
 $secure = ConvertTo-SecureString -String $password -Force -AsPlainText
 Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $secure | Out-Null
 Export-Certificate -Cert $cert -FilePath $cer | Out-Null
@@ -38,5 +38,5 @@ if ($LASTEXITCODE -ne 0) { throw 'signtool falló; se conserva el MSIX sin firma
 Get-Item $unsigned, $signed, $cer | Select-Object Name, Length
 Write-Host "MSIX: $signed"
 Remove-Item $layout -Recurse -Force -ErrorAction SilentlyContinue
-Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq 'CN=MiniExcelDev' } |
+Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq 'CN=MiniCellDev' } |
     Remove-Item -Force -ErrorAction SilentlyContinue

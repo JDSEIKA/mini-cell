@@ -1,5 +1,5 @@
-using System;
-using CalcRapido;
+﻿using System;
+using MiniCell;
 
 public static class ModernFunctionsProbe
 {

@@ -5,7 +5,7 @@ Fecha: 2026-12-07
 ## Completado
 
 - Arnés de paridad reutilizable con 392 casos + 50 disposiciones dorados de Excel.
-- Prueba automática `TestParityGolden`: ejecuta los 392 casos + 50 disposiciones en Mini Excel y los compara con la salida guardada de Excel.
+- Prueba automática `TestParityGolden`: ejecuta los 392 casos + 50 disposiciones en Mini Cell y los compara con la salida guardada de Excel.
 - Matriz permanente en `tests/parity/cases.tsv` y `tests/parity/excel.tsv`.
 - Prueba de ida y vuelta de una tabla dinámica real creada por Excel:
   - se abre el `.xlsx`;

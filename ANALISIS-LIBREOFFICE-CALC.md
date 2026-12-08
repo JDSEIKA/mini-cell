@@ -1,7 +1,7 @@
-# Análisis de LibreOffice Calc y opciones de mejora para Mini Excel
+﻿# Análisis de LibreOffice Calc y opciones de mejora para Mini Cell
 
 Fecha: 2026-12-01  
-Mini Excel analizado: Beta 0.0.10, commit `539916c`  
+Mini Cell analizado: Beta 0.0.10, commit `539916c`  
 LibreOffice analizado: `LibreOffice/core`, commit `fe2b90ec4bb3d6adde67bcfe18adae350399380b` (2026-12-01)
 
 ## 1. Resumen ejecutivo
@@ -17,7 +17,7 @@ LibreOffice Calc no es una hoja de cálculo pequeña con más funciones: es una 
 - filtros de importación/exportación separados del motor;
 - una batería enorme de pruebas de comportamiento.
 
-Mini Excel tiene una virtud distinta: es compacto, nativo, arranca rápido y no depende de terceros. No conviene convertirlo en un clon de LibreOffice. Conviene **adoptar sus ideas arquitectónicas** sin copiar su código.
+Mini Cell tiene una virtud distinta: es compacto, nativo, arranca rápido y no depende de terceros. No conviene convertirlo en un clon de LibreOffice. Conviene **adoptar sus ideas arquitectónicas** sin copiar su código.
 
 La mejora de mayor impacto no es añadir más funciones: es **cambiar el modelo de recálculo, el almacenamiento de celdas y el deshacer**. Eso habilita el resto.
 
@@ -35,7 +35,7 @@ Se descargó el repositorio oficial:
 
 El análisis es estático: se leyó el código y los encabezados; no se compiló LibreOffice ni se ejecutó Calc. Las cifras de líneas corresponden al subconjunto descargado, no a todo el repositorio de LibreOffice.
 
-Mini Excel se midió directamente:
+Mini Cell se midió directamente:
 
 - 24 archivos `.cs`, ~25.500 líneas.
 - 304 pruebas automatizadas.
@@ -71,7 +71,7 @@ El recorrido es:
 1. `ScCompiler::CompileString()` ([compiler.cxx](../../research/libreoffice-core/sc/source/core/tool/compiler.cxx)) convierte el texto en un `ScTokenArray`/RPN.
 2. `ScFormulaCell` guarda el código compilado y su resultado ([formulacell.hxx](../../research/libreoffice-core/sc/inc/formulacell.hxx)).
 3. `ScInterpreter` ejecuta los tokens ([interpre.hxx](../../research/libreoffice-core/sc/source/core/inc/interpre.hxx)).
-4. El intérprete despacha cientos de operaciones en `interpr1.cxx` a `interpr8.cxx`; se contaron **490 etiquetas `case oc...`** en esos archivos, no 490 funciones únicas, pero sí una cobertura de operaciones muy superior a la de Mini Excel.
+4. El intérprete despacha cientos de operaciones en `interpr1.cxx` a `interpr8.cxx`; se contaron **490 etiquetas `case oc...`** en esos archivos, no 490 funciones únicas, pero sí una cobertura de operaciones muy superior a la de Mini Cell.
 5. Las fórmulas compartidas se agrupan en `ScFormulaCellGroup`; el grupo comparte código y puede calcularse en bloque. Existe cálculo paralelo y una implementación OpenCL (`sc/source/core/opencl/formulagroupcl.cxx`).
 
 La compilación a tokens tiene tres ventajas frente a interpretar un árbol recursivo:
@@ -116,9 +116,9 @@ Esto permite conservar partes desconocidas, aplicar formatos por tablas de estil
 
 ### 3.6 Pruebas
 
-Calc tiene pruebas unitarias y de integración en `sc/qa/unit` y pruebas de filtros en otros módulos. No se descargó ese subconjunto completo, pero la estructura existe y es una de las diferencias más importantes con Mini Excel: el comportamiento se prueba por casos, no solo por “compila y abre un archivo”.
+Calc tiene pruebas unitarias y de integración en `sc/qa/unit` y pruebas de filtros en otros módulos. No se descargó ese subconjunto completo, pero la estructura existe y es una de las diferencias más importantes con Mini Cell: el comportamiento se prueba por casos, no solo por “compila y abre un archivo”.
 
-## 4. Cómo está construido Mini Excel
+## 4. Cómo está construido Mini Cell
 
 ### 4.1 Modelo
 
@@ -169,7 +169,7 @@ Problemas:
 
 ## 5. Comparación directa
 
-| Dimensión | LibreOffice Calc | Mini Excel 0.0.10 | Lectura |
+| Dimensión | LibreOffice Calc | Mini Cell 0.0.10 | Lectura |
 |---|---|---|---|
 | Modelo de documento | `ScDocument` → `ScTable` → `ScColumn` | `Workbook` → `Sheet` → `Dictionary<long, Cell>` | LO separa y comprime; Mini simplifica |
 | Almacenamiento | Columnas, bloques comprimidos, almacenes separados | Diccionario global por hoja | LO escala mejor |
@@ -348,7 +348,7 @@ Añade dependencias, licencias y memoria; contradice la filosofía actual. Solo 
 
 LibreOffice core se distribuye bajo **Mozilla Public License 2.0**; el sitio oficial lo indica en https://www.libreoffice.org/licenses/ y el repositorio incluye `COPYING.MPL`.
 
-Mini Excel es **MIT**. No se debe copiar código de LibreOffice a Mini Excel sin cumplir MPL y sin revisar la compatibilidad de licencias. La estrategia correcta es:
+Mini Cell es **MIT**. No se debe copiar código de LibreOffice a Mini Cell sin cumplir MPL y sin revisar la compatibilidad de licencias. La estrategia correcta es:
 
 - estudiar arquitectura y comportamiento;
 - escribir una implementación independiente;
@@ -359,7 +359,7 @@ Mini Excel es **MIT**. No se debe copiar código de LibreOffice a Mini Excel sin
 
 No intentar “hacer un LibreOffice pequeño”. LibreOffice ganó por arquitectura y años de pruebas, no por tener más botones.
 
-Para Mini Excel, el orden correcto es:
+Para Mini Cell, el orden correcto es:
 
 1. **grafo de dependencias + tokens/RPN + recálculo en segundo plano**;
 2. **streaming XLSX + almacenamiento columnar**;

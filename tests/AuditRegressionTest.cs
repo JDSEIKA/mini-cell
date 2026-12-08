@@ -1,9 +1,9 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
 using System.Windows.Forms;
-using CalcRapido;
+using MiniCell;
 
 public static class AuditRegressionTest
 {

@@ -1,9 +1,9 @@
-# Auditoría estricta — instantánea de Mini Excel Beta 0.0.19
+﻿# Auditoría estricta — instantánea de Mini Cell Beta 0.0.19
 
 Fecha: 2026-11-17  
 Alcance: código fuente completo de `src/` (29 archivos, 27.543 líneas), compilación, pruebas automatizadas y sondas dinámicas.  
-Artefacto auditado inicialmente: `dist/MiniExcel.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
-Artefacto corregido: `dist/MiniExcel.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
+Artefacto auditado inicialmente: `dist/MiniCell.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
+Artefacto corregido: `dist/MiniCell.exe`, 595.456 bytes, SHA-256 `6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173`.
 
 ## Veredicto
 
@@ -208,7 +208,7 @@ Recomendación: fuzzing de `.xls`, `.xlsx`, imágenes y XML; ejecutar el decodif
 ### A-12 — Sin firma de código ni reputación
 
 Severidad: **Media**  
-Artefacto: `MiniExcel.exe`.
+Artefacto: `MiniCell.exe`.
 
 El ejecutable no está firmado. Windows SmartScreen puede bloquearlo y no hay verificación de integridad para el usuario.
 

@@ -1,4 +1,4 @@
-# Pruebas con archivos reales y LibreOffice
+﻿# Pruebas con archivos reales y LibreOffice
 
 Fecha: 2026-11-11
 
@@ -131,7 +131,7 @@ GridLogic (freeze/autofiltro/validación): 45 correctas, 0 fallidas
 
 Se probaron además siete plantillas `.xlsx` de gráficos descargadas de
 [`xlsx-chart`](https://unpkg.com/xlsx-chart@0.3.0/template/), no solo archivos
-generados por Mini Excel: columnas, líneas, áreas, circular, dispersión y radar.
+generados por Mini Cell: columnas, líneas, áreas, circular, dispersión y radar.
 La comparación visual con LibreOffice muestra diferencias de estilo y ejes,
 pero los archivos se abren y los gráficos se conservan.
 
@@ -183,7 +183,7 @@ y fórmulas.
 - **`SimpleStrict.xlsx`**: se abre; el guardado conservador se bloquea, pero se puede
   generar una copia strict desde Archivo.
 
-La diferencia de `TEXT` es esperada: Mini Excel está en español y LibreOffice en
+La diferencia de `TEXT` es esperada: Mini Cell está en español y LibreOffice en
 esta prueba usó el punto decimal.
 
 ## Rendimiento

@@ -1,4 +1,4 @@
-﻿# Auditoría de paridad — Mini Excel 0.0.147
+﻿# Auditoría de paridad — Mini Cell 0.0.147
 
 Fecha: 2026-12-07
 
@@ -12,7 +12,7 @@ Referencias:
 
 - Microsoft Excel 16.0, COM local.
 - LibreOffice Calc 26.8, UNO local.
-- Mini Excel 0.0.147, motor propio.
+- Mini Cell 0.0.147, motor propio.
 
 La matriz completa de fórmulas se ejecutó en los tres motores y se comparó el primer valor del resultado, con tolerancia relativa de 2e-6.
 
@@ -20,9 +20,9 @@ La matriz completa de fórmulas se ejecutó en los tres motores y se comparó el
 
 | Comparación | Coincidencias | Diferencias |
 |---|---:|---:|
-| Excel frente a Mini Excel | 63/63 | 0 |
+| Excel frente a Mini Cell | 63/63 | 0 |
 | Excel frente a LibreOffice | 55/63 | 8 |
-| Mini Excel frente a LibreOffice | 55/63 | 8 |
+| Mini Cell frente a LibreOffice | 55/63 | 8 |
 
 Las diferencias están concentradas en funciones que LibreOffice no implementa o implementa con otra convención.
 
@@ -39,7 +39,7 @@ Las diferencias están concentradas en funciones que LibreOffice no implementa o
 | `FORECAST.ETS.SEASONALITY` | 0 | 1 | Distinta detección de estacionalidad |
 | `FORECAST.ETS.STAT` | 0 | `#525` | No disponible en esta versión |
 
-## Diferencias Mini Excel–Excel
+## Diferencias Mini Cell–Excel
 
 En la primera pasada aparecieron diferencias en:
 
@@ -80,7 +80,7 @@ No cubre todavía:
 
 La paridad inicial es alta: **63/63 casos frente a Excel**.
 
-Las diferencias restantes son de **LibreOffice** en funciones no disponibles o con otra convención, no fallos de Mini Excel.
+Las diferencias restantes son de **LibreOffice** en funciones no disponibles o con otra convención, no fallos de Mini Cell.
 
 La deuda principal es la **paridad profunda**, no la existencia de las funciones:
 

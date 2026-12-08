@@ -1,6 +1,6 @@
-using System;
+﻿using System;
 using System.IO;
-using CalcRapido;
+using MiniCell;
 
 public static class WarningProbe
 {

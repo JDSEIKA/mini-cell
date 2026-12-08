@@ -1,4 +1,4 @@
-# Auditoría de implementación — Mini Excel Beta 0.0.26
+﻿# Auditoría de implementación — Mini Cell Beta 0.0.26
 
 Fecha: 2026-12-03
 Alcance: `src/` completo (32 archivos, 31.161 líneas)

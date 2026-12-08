@@ -1,6 +1,6 @@
-# Compatibilidad con Excel: funciones básicas
+﻿# Compatibilidad con Excel: funciones básicas
 
-Comparación de Mini Excel con Excel en el subconjunto de funciones que usa una hoja de
+Comparación de Mini Cell con Excel en el subconjunto de funciones que usa una hoja de
 cálculo normal. La referencia son las reglas documentadas de Excel y 47 casos ejecutados
 en `tests/BasicCompatProbe.cs`.
 
@@ -8,7 +8,7 @@ Leyenda:
 
 - **Alta**: el caso típico coincide con Excel.
 - **Parcial**: el caso básico funciona, pero faltan variantes, máscaras o casos límite.
-- **No soportada**: Excel la tiene y Mini Excel no.
+- **No soportada**: Excel la tiene y Mini Cell no.
 
 ## Resultado general
 
@@ -32,7 +32,7 @@ Leyenda:
 
 Las siguientes 47 comprobaciones pasan con los valores esperados de Excel:
 
-| Función / caso | Resultado en Mini Excel |
+| Función / caso | Resultado en Mini Cell |
 |---|---:|
 | `SUM(1;2;3)` | 6 |
 | `AVERAGE(1;2;3)` | 2 |
@@ -82,7 +82,7 @@ Las siguientes 47 comprobaciones pasan con los valores esperados de Excel:
 
 ### 1. Aritmética y operadores
 
-| Excel | Mini Excel | Estado |
+| Excel | Mini Cell | Estado |
 |---|---|---|
 | `+ - * /` | Sí | Alta |
 | `^` | Sí | Alta; precedencia corregida |

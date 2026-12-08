@@ -1,4 +1,4 @@
-﻿# Compila CalcRápido con el compilador de .NET Framework incluido en Windows.
+﻿# Compila Mini Cell con el compilador de .NET Framework incluido en Windows.
 param([string]$Platform = 'anycpu')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -24,19 +24,19 @@ $testCulture = Join-Path $root 'tests\TestCulture.cs'
 $src = Get-ChildItem (Join-Path $root 'src\*.cs') |
     Where-Object { $_.Name -ne 'SelfTest.cs' } |
     Sort-Object Name | ForEach-Object { $_.FullName }
-$exe = Join-Path $root 'dist\MiniExcel.exe'
+$exe = Join-Path $root 'dist\MiniCell.exe'
 $configSource = Join-Path $root 'src\app.config'
 if (Test-Path $configSource) { Copy-Item $configSource ($exe + '.config') -Force }
 $args = @('/target:winexe', ('/out:' + $exe), ('/win32icon:' + (Join-Path $root 'assets\app.ico')),
           ('/win32manifest:' + (Join-Path $root 'assets\app.manifest'))) + $common + $src
-Write-Host 'Compilando MiniExcel.exe...'
+Write-Host 'Compilando MiniCell.exe...'
 & $csc $args
 if ($LASTEXITCODE -ne 0) { throw "La compilación falló (código $LASTEXITCODE)." }
 
 $testFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs', 'SelfTest.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $testMain = Join-Path $root 'tests\TestMain.cs'
-$testExe = Join-Path $root 'tests\bin\CalcRapido.Tests.exe'
+$testExe = Join-Path $root 'tests\bin\MiniCell.Tests.exe'
 $targs = @('/target:exe', ('/out:' + $testExe)) + $common + $testFiles + @($testCulture, $testMain)
 Write-Host 'Compilando pruebas del motor...'
 & $csc $targs

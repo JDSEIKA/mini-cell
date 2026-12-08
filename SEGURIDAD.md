@@ -1,11 +1,11 @@
-# Seguridad al abrir archivos
+﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-07
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Excel Beta 0.0.140.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell Beta 0.0.140.
 
 ## Modelo de amenaza
 
-Mini Excel trata cada archivo como **no confiable**. Los riesgos considerados son:
+Mini Cell trata cada archivo como **no confiable**. Los riesgos considerados son:
 
 - ZIP bombs y paquetes con partes descomprimidas enormes;
 - XML con DTD, entidades o documentos gigantes;
@@ -89,7 +89,7 @@ La contraseña de protección de hoja se guarda con el mecanismo compatible con 
 
 - La aplicación **no está firmada** con Authenticode.
 - **No hay sandbox del sistema operativo**: se ejecuta con los permisos del usuario.
-- Los límites de lectura reducen el riesgo de archivos malformados, pero no convierten a Mini Excel en una barrera para abrir archivos hostiles.
+- Los límites de lectura reducen el riesgo de archivos malformados, pero no convierten a Mini Cell en una barrera para abrir archivos hostiles.
 - Para documentos no confiables, use una máquina virtual o un usuario aislado y mantenga antivirus/SmartScreen activos.
 
 ## Evidencia de pruebas
@@ -160,7 +160,7 @@ Los archivos de prueba no forman parte del paquete distribuible.
 
 1. Abrir archivos no confiables con un usuario sin privilegios.
 2. Mantener Windows y .NET Framework actualizados.
-3. No habilitar macros manualmente: Mini Excel no las ejecuta.
+3. No habilitar macros manualmente: Mini Cell no las ejecuta.
 4. Revisar los avisos de apertura antes de guardar.
 5. Usar copia de seguridad antes de abrir libros de origen desconocido.
 6. Si se distribuye la aplicación, firmar el ejecutable y publicar hashes SHA-256.

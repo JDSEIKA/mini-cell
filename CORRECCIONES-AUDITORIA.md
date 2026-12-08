@@ -1,7 +1,7 @@
-# Correcciones de la auditoría estricta
+﻿# Correcciones de la auditoría estricta
 
 Fecha: 2026-12-04
-Base: Mini Excel Beta 0.0.30 (cambios posteriores en `main`)
+Base: Mini Cell Beta 0.0.30 (cambios posteriores en `main`)
 
 ## Ronda Beta 0.0.31 — deshacer acotado (D4) y contador de fórmulas (D12)
 
@@ -353,11 +353,11 @@ Total:      330 comprobaciones, 0 fallidas
 ## Artefactos
 
 ```text
-MiniExcel.exe
+MiniCell.exe
 595.456 bytes
 SHA-256: 6C1486D058952571A367DB75B1F24266E32EBC2C017141981A8876018C38F173
 
-MiniExcel-Beta-0.0.11.zip
+MiniCell-Beta-0.0.11.zip
 303152 bytes
 SHA-256: 15517FD3591C94D4CC6692A7B8008739000874942B1CD9BE375FDF1F81ED540F
 ```
