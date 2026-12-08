@@ -298,7 +298,7 @@ namespace MiniCell
         public static CellValue FnFindB(FunctionNode n, EvalContext ctx, bool matchCase)
         {
             if (Builtins.WrongArgs(n, 2, 3)) return CellValue.FromError(Errors.Value);
-            string find, within, errText; CellValue err;
+            string find, within; CellValue err;
             CellValue e = TextArg(n, 0, ctx, out find, out err);
             if (e.IsError) return e;
             e = TextArg(n, 1, ctx, out within, out err);

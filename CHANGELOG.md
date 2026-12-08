@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.2.3
+
+- Eliminados los avisos del compilador de variables sin usar.
+- Pruebas nuevas de matrices dinámicas `SORT`, `UNIQUE` y `XLOOKUP`; 1232 comprobaciones.
+- Confirmado que `XLOOKUP(2; A1:A3; E1:E3)` devuelve la fila correcta.
+
 ## 1.2.2
 
 - **MCP:** la escritura de `control.json` reintenta, limpia temporales y ya no muestra el diálogo de excepción no controlada si `%APPDATA%\MiniCell` está bloqueado; el error se informa y el control queda desactivado.

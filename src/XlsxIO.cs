@@ -1023,8 +1023,6 @@ namespace MiniCell
             List<string> shared, List<CellStyle> styles, Dictionary<string, string> sheetRels,
             Dictionary<int, CellStyle> styleCache)
         {
-            bool warnedInvalidNumber = false;
-            bool warnedUnknownType = false;
             ZipArchiveEntry entry = GetEntry(zip, part);
             if (entry == null || entry.Length < 64L * 1024) return null;
             if (sheetRels != null && sheetRels.Count > 0) return null;
