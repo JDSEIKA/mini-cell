@@ -1,0 +1,146 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace MiniCell
+{
+    /// <summary>
+    /// Servidor local opt-in para que un cliente MCP controle la instancia
+    /// abierta. Escucha solo en 127.0.0.1 y exige un token aleatorio por
+    /// ejecución. No se inicia salvo que se pase --control.
+    /// </summary>
+    internal sealed class ControlServer : IDisposable
+    {
+        private readonly MainForm _form;
+        private readonly TcpListener _listener;
+        private readonly string _token;
+        private readonly Thread _thread;
+        private volatile bool _stopping;
+
+        public static string ConfigDirectory
+        {
+            get
+            {
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MiniCell");
+            }
+        }
+
+        public static string ConfigPath { get { return Path.Combine(ConfigDirectory, "control.json"); } }
+
+        private ControlServer(MainForm form, TcpListener listener, string token)
+        {
+            _form = form;
+            _listener = listener;
+            _token = token;
+            _thread = new Thread(AcceptLoop);
+            _thread.IsBackground = true;
+            _thread.Name = "MiniCell control";
+        }
+
+        public static ControlServer Start(MainForm form)
+        {
+            TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            byte[] random = new byte[32];
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create()) rng.GetBytes(random);
+            string token = Convert.ToBase64String(random).Replace("+", "-").Replace("/", "_").TrimEnd('=');
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            ControlServer server = new ControlServer(form, listener, token);
+            Directory.CreateDirectory(ConfigDirectory);
+            JavaScriptSerializer json = new JavaScriptSerializer();
+            string text = json.Serialize(new Dictionary<string, object>
+            {
+                { "port", port },
+                { "token", token },
+                { "pid", System.Diagnostics.Process.GetCurrentProcess().Id },
+                { "startedUtc", DateTime.UtcNow.ToString("o") }
+            });
+            AtomicIO.Save(ConfigPath, delegate(string temp) { File.WriteAllText(temp, text, new UTF8Encoding(false)); });
+            server._thread.Start();
+            return server;
+        }
+
+        private void AcceptLoop()
+        {
+            while (!_stopping)
+            {
+                TcpClient client = null;
+                try
+                {
+                    client = _listener.AcceptTcpClient();
+                    ThreadPool.QueueUserWorkItem(delegate(object state) { Serve((TcpClient)state); }, client);
+                }
+                catch (Exception)
+                {
+                    if (!_stopping) Thread.Sleep(50);
+                }
+            }
+        }
+
+        private void Serve(TcpClient client)
+        {
+            using (client)
+            using (NetworkStream stream = client.GetStream())
+            using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
+            using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true })
+            {
+                JavaScriptSerializer json = new JavaScriptSerializer();
+                json.MaxJsonLength = 4 * 1024 * 1024;
+                string line;
+                while ((line = reader.ReadLine()) != null)
+                {
+                    Dictionary<string, object> response = new Dictionary<string, object>();
+                    try
+                    {
+                        Dictionary<string, object> request =
+                            json.Deserialize<Dictionary<string, object>>(line);
+                        if (request == null) throw new InvalidOperationException("Petición vacía.");
+                        object id = request.ContainsKey("id") ? request["id"] : null;
+                        response["id"] = id;
+                        string token = request.ContainsKey("token") ? Convert.ToString(request["token"]) : "";
+                        if (!ConstantEquals(token, _token))
+                        {
+                            response["error"] = "Token no válido.";
+                            writer.WriteLine(json.Serialize(response));
+                            continue;
+                        }
+                        string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
+                        Dictionary<string, object> args = null;
+                        if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
+                        object result = _form.Invoke(new Func<object>(delegate
+                        {
+                            return _form.ControlCommand(command, args);
+                        }));
+                        response["result"] = result;
+                    }
+                    catch (Exception ex)
+                    {
+                        response["error"] = ex.Message;
+                    }
+                    writer.WriteLine(json.Serialize(response));
+                }
+            }
+        }
+
+        private static bool ConstantEquals(string a, string b)
+        {
+            if (a == null || b == null || a.Length != b.Length) return false;
+            int diff = 0;
+            for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
+            return diff == 0;
+        }
+
+        public void Dispose()
+        {
+            _stopping = true;
+            try { _listener.Stop(); } catch (Exception) { }
+            try { if (File.Exists(ConfigPath)) File.Delete(ConfigPath); } catch (Exception) { }
+        }
+    }
+}

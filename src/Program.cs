@@ -10,6 +10,15 @@ namespace MiniCell
         [STAThread]
         private static void Main(string[] args)
         {
+            if (args != null)
+            {
+                foreach (string arg in args)
+                    if (string.Equals(arg, "--mcp", StringComparison.OrdinalIgnoreCase))
+                    {
+                        Environment.ExitCode = McpBridge.Run();
+                        return;
+                    }
+            }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
@@ -36,7 +45,13 @@ namespace MiniCell
             }
             try
             {
-                Application.Run(new MainForm(path));
+                MainForm form = new MainForm(path);
+                bool control = false;
+                if (args != null)
+                    foreach (string arg in args)
+                        if (string.Equals(arg, "--control", StringComparison.OrdinalIgnoreCase)) control = true;
+                if (control) form.Shown += delegate { form.EnableControl(); };
+                Application.Run(form);
             }
             catch (Exception ex)
             {

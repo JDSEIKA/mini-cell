@@ -16,7 +16,7 @@ $common = @(
     '/nologo', '/codepage:65001', '/optimize+', ('/platform:' + $Platform), '/debug-',
     '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
     '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll',
-    '/r:System.Xml.dll', '/r:System.Xml.Linq.dll', '/r:System.Security.dll', '/r:System.Numerics.dll'
+    '/r:System.Xml.dll', '/r:System.Xml.Linq.dll', '/r:System.Security.dll', '/r:System.Numerics.dll', '/r:System.Web.Extensions.dll'
 )
 
 $testCulture = Join-Path $root 'tests\TestCulture.cs'

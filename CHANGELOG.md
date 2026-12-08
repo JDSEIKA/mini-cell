@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.1.0
+
+- **Servidor MCP local opt-in:** `MiniCell.exe --control` expone la instancia en 127.0.0.1 con token; `MiniCell.exe --mcp` actúa como servidor MCP por stdio para clientes de IA.
+- Herramientas: estado, hojas, leer rango, escribir celda, escribir fórmula, recalcular y guardar con confirmación.
+- Documentación en `MCP.md`.
+- El guardado con contraseña queda para la siguiente entrega.
+
 ## 1.0.9
 
 - **La celda dueña de una matriz dinámica ya muestra su primer valor.** El motor calculaba bien FILTER, pero la cuadrícula no pintaba valores de tipo matriz y B1 aparecía vacío aunque B2 sí mostraba el derrame.

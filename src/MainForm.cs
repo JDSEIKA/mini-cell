@@ -1391,6 +1391,137 @@ namespace MiniCell
                 }
             }
         }
+        private ControlServer _controlServer;
+
+        internal void EnableControl()
+        {
+            if (_controlServer != null) return;
+            _controlServer = ControlServer.Start(this);
+            _statusLabel.Text = "Control MCP activo en 127.0.0.1";
+        }
+
+        /// <summary>Ejecuta una orden del servidor de control. Corre en el hilo de la interfaz.</summary>
+        internal object ControlCommand(string command, Dictionary<string, object> args)
+        {
+            if (args == null) args = new Dictionary<string, object>();
+            switch (command)
+            {
+                case "state":
+                    return new Dictionary<string, object>
+                    {
+                        { "file", _filePath ?? "" },
+                        { "name", _displayName ?? "" },
+                        { "dirty", _dirty },
+                        { "activeSheet", _grid.Sheet == null ? "" : _grid.Sheet.Name },
+                        { "sheets", SheetNames() },
+                        { "selection", AddressUtil.CellName(_grid.SelectionTop, _grid.SelectionLeft) + ":" + AddressUtil.CellName(_grid.SelectionBottom, _grid.SelectionRight) }
+                    };
+                case "list_sheets":
+                    return SheetNames();
+                case "get_range":
+                    return ReadRange(args);
+                case "set_cell":
+                    return WriteCell(args, false);
+                case "set_formula":
+                    return WriteCell(args, true);
+                case "recalculate":
+                    _workbook.Recalculate();
+                    _grid.Invalidate();
+                    return new Dictionary<string, object> { { "recalculated", true } };
+                case "save":
+                    if (!_dirty) return new Dictionary<string, object> { { "saved", true }, { "note", "sin cambios" } };
+                    if (MessageBox.Show(this, "La IA solicita guardar el libro. ¿Permitir?", "Control MCP",
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                        throw new InvalidOperationException("El usuario rechazó el guardado.");
+                    bool saved = SaveBook();
+                    return new Dictionary<string, object> { { "saved", saved } };
+                default:
+                    throw new InvalidOperationException("Comando no soportado: " + command);
+            }
+        }
+
+        private object SheetNames()
+        {
+            List<string> names = new List<string>();
+            foreach (Sheet sheet in _workbook.Sheets) names.Add(sheet.Name);
+            return names;
+        }
+
+        private Sheet ControlSheet(Dictionary<string, object> args)
+        {
+            string name = args.ContainsKey("sheet") ? Convert.ToString(args["sheet"]) : null;
+            if (string.IsNullOrEmpty(name)) return _grid.Sheet;
+            foreach (Sheet sheet in _workbook.Sheets)
+                if (string.Equals(sheet.Name, name, StringComparison.OrdinalIgnoreCase)) return sheet;
+            int index;
+            if (int.TryParse(name, out index) && index >= 1 && index <= _workbook.Sheets.Count)
+                return _workbook.Sheets[index - 1];
+            throw new InvalidOperationException("Hoja no encontrada: " + name);
+        }
+
+        private object ReadRange(Dictionary<string, object> args)
+        {
+            string reference = args.ContainsKey("range") ? Convert.ToString(args["range"]) : "";
+            string sheetName = null;
+            int bang = reference.LastIndexOf('!');
+            if (bang >= 0) { sheetName = reference.Substring(0, bang); reference = reference.Substring(bang + 1); }
+            if (sheetName != null) args["sheet"] = sheetName;
+            Sheet sheet = ControlSheet(args);
+            string[] parts = reference.Replace("$", "").Split(':');
+            int r1, c1, r2, c2; bool ar, ac;
+            if (parts.Length == 0 || !AddressUtil.TryParseCell(parts[0], out r1, out c1, out ar, out ac))
+                throw new InvalidOperationException("Rango no válido: " + reference);
+            r2 = r1; c2 = c1;
+            if (parts.Length > 1 && !AddressUtil.TryParseCell(parts[1], out r2, out c2, out ar, out ac))
+                throw new InvalidOperationException("Rango no válido: " + reference);
+            List<object> rows = new List<object>();
+            for (int r = r1; r <= r2; r++)
+            {
+                List<object> row = new List<object>();
+                for (int c = c1; c <= c2; c++)
+                {
+                    Cell cell = sheet.GetCell(r, c);
+                    CellValue value = cell == null ? CellValue.Empty : cell.Value;
+                    if (value.Kind == ValueKind.Number) row.Add(value.Number);
+                    else if (value.Kind == ValueKind.Bool) row.Add(value.Bool);
+                    else if (value.Kind == ValueKind.Empty) row.Add(null);
+                    else row.Add(value.ToDisplayString());
+                }
+                rows.Add(row);
+            }
+            return rows;
+        }
+
+        private object WriteCell(Dictionary<string, object> args, bool formula)
+        {
+            Sheet sheet = ControlSheet(args);
+            string address = args.ContainsKey("cell") ? Convert.ToString(args["cell"]) : "";
+            int row, col; bool ar, ac;
+            if (!AddressUtil.TryParseCell(address.Replace("$", ""), out row, out col, out ar, out ac))
+                throw new InvalidOperationException("Celda no válida: " + address);
+            if (formula)
+            {
+                string text = args.ContainsKey("formula") ? Convert.ToString(args["formula"]) : "";
+                sheet.SetInput(row, col, text.StartsWith("=", StringComparison.Ordinal) ? text : "=" + text);
+            }
+            else
+            {
+                object raw = args.ContainsKey("value") ? args["value"] : null;
+                double number;
+                if (raw is double || raw is int || raw is long || raw is decimal)
+                    sheet.SetNumber(row, col, Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture));
+                else if (raw != null && double.TryParse(Convert.ToString(raw), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out number))
+                    sheet.SetNumber(row, col, number);
+                else sheet.SetTextLiteral(row, col, raw == null ? "" : Convert.ToString(raw));
+            }
+            _workbook.Recalculate();
+            _dirty = true;
+            _grid.Invalidate();
+            UpdateTitle();
+            return new Dictionary<string, object> { { "cell", address }, { "ok", true } };
+        }
+
         private bool ConfirmSave()
         {
             if (!_dirty) return true;
@@ -1403,6 +1534,7 @@ namespace MiniCell
 
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
+            if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
             AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
