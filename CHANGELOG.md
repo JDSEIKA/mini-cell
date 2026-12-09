@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.36 — libros grandes
+
+- **Carga más rápida y ligera:** `sharedStrings.xml` con `XmlReader`, `XlsxCell` como struct y setters de carga que no formatean números ni disparan undo por celda.
+- **1M de celdas:** de 4,0 s a 2,4 s y de 218 MB a 129 MB gestionados; 2M de 8,5 s a 4,9 s y de 440 MB a 258 MB.
+- **Interfaz:** la carga de cualquier libro se ejecuta en segundo plano con diálogo cancelable.
+- **Undo:** no clona libros de más de 300.000 celdas; las escrituras MCP usan delta.
+- **Auditoría de funciones:** matriz corregida; 457 funciones, 340 OK, 0 diferencias de valor, 84 errores compartidos por argumentos, 2 casos de arnés y 24 diferencias de LibreOffice.
+- 1360 pruebas y todas las sondas verdes.
+
 ## 1.2.35
 
 - **MCP:** el servidor ya no arranca automáticamente al reiniciar Mini Cell; sigue siendo opt-in por sesión. `--control` sigue disponible para pruebas.
