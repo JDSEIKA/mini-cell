@@ -1,33 +1,42 @@
-param([switch]$SkipBuild)
+﻿param([switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $assembly = Get-Content (Join-Path $root 'src\AssemblyInfo.cs') -Raw
 $match = [regex]::Match($assembly, 'AssemblyFileVersion\("(\d+\.\d+\.\d+)')
 if (-not $match.Success) { throw 'No se pudo leer la versión de AssemblyInfo.cs.' }
-$version = $match.Groups[1].Value + '.0'
+$fileVersion = $match.Groups[1].Value
+$version = $fileVersion + '.0'
 $dist = Join-Path $root 'dist'
 $layout = Join-Path $env:TEMP ('minicell-msix-' + [guid]::NewGuid().ToString('N'))
-$sdk = Get-ChildItem (Join-Path $env:USERPROFILE '.nuget\packages\microsoft.windows.sdk.buildtools') -Directory -ErrorAction SilentlyContinue |
-    Sort-Object Name -Descending | Select-Object -First 1
-if (-not $sdk) { throw 'Instala Microsoft.Windows.SDK.BuildTools (NuGet) para obtener MakeAppx.' }
-$tools = Join-Path $sdk.FullName 'bin\10.0.26100.0\x64'
-$makeappx = Join-Path $tools 'makeappx.exe'
-$signtool = Join-Path $tools 'signtool.exe'
-if (-not (Test-Path $makeappx)) { throw "No se encontró MakeAppx en $tools" }
+$sdkRoot = $env:MCEX_SDK_BUILDTOOLS
+if (-not $sdkRoot -or -not (Test-Path $sdkRoot)) {
+    $sdk = Get-ChildItem (Join-Path $env:USERPROFILE '.nuget\packages\microsoft.windows.sdk.buildtools') -Directory -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending | Select-Object -First 1
+    if (-not $sdk) { throw 'Instala Microsoft.Windows.SDK.BuildTools (NuGet) o define MCEX_SDK_BUILDTOOLS.' }
+    $sdkRoot = $sdk.FullName
+}
+$makeappx = Get-ChildItem $sdkRoot -Filter makeappx.exe -Recurse -File |
+    Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+$signtool = Get-ChildItem $sdkRoot -Filter signtool.exe -Recurse -File |
+    Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+if (-not $makeappx -or -not $signtool) { throw "No se encontraron MakeAppx/SignTool en $sdkRoot" }
 if (-not $SkipBuild) {
     & (Join-Path $root 'build.ps1') -Platform x64
     if ($LASTEXITCODE -ne 0) { throw 'Falló build.ps1 -Platform x64' }
 }
+Get-ChildItem $dist -Filter 'MiniCell-*-x64*.msix' -File -ErrorAction SilentlyContinue | Remove-Item -Force
 New-Item -ItemType Directory -Force -Path $layout, (Join-Path $layout 'Assets') | Out-Null
 Copy-Item (Join-Path $root 'dist\MiniCell.exe') $layout
-Copy-Item (Join-Path $root 'packaging\AppxManifest.xml') $layout
+$manifest = Get-Content (Join-Path $root 'packaging\AppxManifest.xml') -Raw
+$manifest = [regex]::Replace($manifest, '(<Identity[^>]*?Version=")[^"]*(")', '${1}' + $version + '${2}')
+Set-Content -Path (Join-Path $layout 'AppxManifest.xml') -Value $manifest -Encoding UTF8
 Copy-Item (Join-Path $root 'packaging\Assets\*.png') (Join-Path $layout 'Assets')
-$unsigned = Join-Path $dist ("MiniCell-$version-x64-unsigned.msix")
-$signed = Join-Path $dist ("MiniCell-$version-x64.msix")
+$unsigned = Join-Path $dist ("MiniCell-$fileVersion-x64-unsigned.msix")
+$signed = Join-Path $dist ("MiniCell-$fileVersion-x64.msix")
 $pfx = Join-Path $layout 'MiniCellDev.pfx'
 $cer = Join-Path $dist 'MiniCellDev.cer'
 $cert = $null
-& $makeappx pack /d $layout /p $unsigned /o
+& $makeappx.FullName pack /d $layout /p $unsigned /o
 if ($LASTEXITCODE -ne 0) { throw 'MakeAppx falló' }
 
 try {
@@ -40,9 +49,10 @@ try {
     Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $secure | Out-Null
     Export-Certificate -Cert $cert -FilePath $cer | Out-Null
     Copy-Item $unsigned $signed -Force
-    & $signtool sign /fd SHA256 /f $pfx /p $password $signed 2>&1 | Out-Null
+    & $signtool.FullName sign /fd SHA256 /f $pfx /p $password $signed 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'signtool falló; se conserva el MSIX sin firmar.' }
-    Get-Item $unsigned, $signed, $cer | Select-Object Name, Length
+    Remove-Item $unsigned -Force -ErrorAction SilentlyContinue
+    Get-Item $signed, $cer | Select-Object Name, Length
     Write-Host "MSIX: $signed"
 }
 finally {

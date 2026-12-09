@@ -23,6 +23,8 @@ namespace MiniCell
         private readonly string _token;
         private readonly Thread _thread;
         private volatile bool _stopping;
+        private int _activeClients;
+        private const int MaxConnections = 16;
 
         public static string ConfigDirectory
         {
@@ -120,7 +122,21 @@ namespace MiniCell
                 try
                 {
                     client = _listener.AcceptTcpClient();
-                    ThreadPool.QueueUserWorkItem(delegate(object state) { Serve((TcpClient)state); }, client);
+                    if (Interlocked.Increment(ref _activeClients) > MaxConnections)
+                    {
+                        Interlocked.Decrement(ref _activeClients);
+                        try { client.Close(); } catch (Exception caught) { Diagnostics.NoteOnce("conexión MCP rechazada", caught); }
+                        continue;
+                    }
+                    try
+                    {
+                        ThreadPool.QueueUserWorkItem(delegate(object state) { Serve((TcpClient)state); }, client);
+                    }
+                    catch (Exception)
+                    {
+                        Interlocked.Decrement(ref _activeClients);
+                        try { client.Close(); } catch (Exception caught) { Diagnostics.NoteOnce("conexión MCP rechazada", caught); }
+                    }
                 }
                 catch (Exception)
                 {
@@ -160,27 +176,40 @@ namespace MiniCell
                             if (!ConstantEquals(token, _token))
                             {
                                 response["error"] = "Token no válido.";
-                                writer.WriteLine(json.Serialize(response));
-                                continue;
                             }
-                            string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
-                            Dictionary<string, object> args = null;
-                            if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
-                            object result = _form.Invoke(new Func<object>(delegate
+                            else
                             {
-                                return _form.ControlCommand(command, args);
-                            }));
-                            response["result"] = result;
+                                string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
+                                Dictionary<string, object> args = null;
+                                if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
+                                object result = _form.Invoke(new Func<object>(delegate
+                                {
+                                    return _form.ControlCommand(command, args);
+                                }));
+                                response["result"] = result;
+                            }
+                            writer.WriteLine(json.Serialize(response));
                         }
                         catch (Exception ex)
                         {
-                            response["error"] = ex.Message;
+                            try
+                            {
+                                Dictionary<string, object> errorResponse = new Dictionary<string, object>();
+                                errorResponse["id"] = null;
+                                errorResponse["error"] = ex.Message;
+                                writer.WriteLine(json.Serialize(errorResponse));
+                            }
+                            catch (Exception sendError)
+                            {
+                                Diagnostics.NoteOnce("respuesta MCP", sendError);
+                                break;
+                            }
                         }
-                        writer.WriteLine(json.Serialize(response));
                     }
                 }
             }
             catch (Exception caught) { Diagnostics.NoteOnce("conexión MCP", caught); }
+            finally { Interlocked.Decrement(ref _activeClients); }
         }
 
         private static string ReadBoundedLine(StreamReader reader)

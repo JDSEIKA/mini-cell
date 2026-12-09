@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.32.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.33.
 
 ## Modelo de amenaza
 
@@ -169,7 +169,11 @@ Los archivos de prueba no forman parte del paquete distribuible.
 ### Servidor MCP
 
 - Cada petición se limita a 4 MB y 30 segundos de lectura; una línea excesiva o lenta cierra la conexión.
-- Las lecturas de celdas se limitan a 50.000 celdas y la exportación PDF no sobrescribe archivos.
+- Máximo 16 conexiones simultáneas.
+- Las lecturas se limitan a 50.000 celdas y 2 MB de texto; la exportación PDF no sobrescribe archivos.
+- Abrir pide confirmación y solo admite rutas locales y extensiones soportadas; se rechazan las rutas UNC.
+- `set_cell` y `set_formula` piden confirmación y se pueden deshacer.
+- Si el usuario activa MCP, el servidor vuelve a arrancar en los siguientes inicios hasta que lo desactive.
 
 ### Integridad del cifrado
 

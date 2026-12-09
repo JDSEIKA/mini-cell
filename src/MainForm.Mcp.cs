@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -36,7 +36,15 @@ namespace MiniCell
                     {
                         if (_dirty) throw new InvalidOperationException("Hay cambios sin guardar; guarda antes de abrir otro libro.");
                         string openPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";
-                        if (string.IsNullOrEmpty(openPath) || !File.Exists(openPath)) throw new InvalidOperationException("Archivo no encontrado.");
+                        if (string.IsNullOrEmpty(openPath) || IsNetworkPath(openPath))
+                            throw new InvalidOperationException("Solo se permiten archivos locales.");
+                        if (!IsSupportedOpenPath(openPath))
+                            throw new InvalidOperationException("Extensión no permitida para abrir por MCP.");
+                        if (!File.Exists(openPath)) throw new InvalidOperationException("Archivo no encontrado.");
+                        if (MessageBox.Show(this, "La IA solicita abrir:\n\n" + openPath +
+                                "\n\n¿Permitir la apertura?", "Control MCP",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                            throw new InvalidOperationException("El usuario rechazó la apertura.");
                         OpenPath(openPath);
                         return new Dictionary<string, object> { { "opened", openPath } };
                     }
@@ -70,6 +78,8 @@ namespace MiniCell
                     {
                         string pdfPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";
                         if (string.IsNullOrEmpty(pdfPath)) throw new InvalidOperationException("Falta la ruta del PDF.");
+                        if (IsNetworkPath(pdfPath))
+                            throw new InvalidOperationException("Solo se permiten rutas locales para PDF.");
                         if (!string.Equals(Path.GetExtension(pdfPath), ".pdf", StringComparison.OrdinalIgnoreCase))
                             throw new InvalidOperationException("La ruta debe terminar en .pdf.");
                         if (File.Exists(pdfPath))
@@ -132,6 +142,7 @@ namespace MiniCell
             if (area > 50000)
                 throw new InvalidOperationException("El rango supera el límite de 50.000 celdas.");
             List<object> rows = new List<object>();
+            long textChars = 0;
             for (int r = r1; r <= r2; r++)
             {
                 List<object> row = new List<object>();
@@ -142,7 +153,14 @@ namespace MiniCell
                     if (value.Kind == ValueKind.Number) row.Add(value.Number);
                     else if (value.Kind == ValueKind.Bool) row.Add(value.Bool);
                     else if (value.Kind == ValueKind.Empty) row.Add(null);
-                    else row.Add(value.ToDisplayString());
+                    else
+                    {
+                        string text = value.ToDisplayString();
+                        textChars += text == null ? 0 : text.Length;
+                        if (textChars > 2 * 1024 * 1024)
+                            throw new InvalidOperationException("La respuesta del rango supera 2 MB de texto.");
+                        row.Add(text);
+                    }
                 }
                 rows.Add(row);
             }
@@ -156,6 +174,10 @@ namespace MiniCell
             int row, col; bool ar, ac;
             if (!AddressUtil.TryParseCell(address.Replace("$", ""), out row, out col, out ar, out ac))
                 throw new InvalidOperationException("Celda no válida: " + address);
+            if (MessageBox.Show(this, "La IA solicita escribir en " + address + ".\n\n¿Permitir el cambio?",
+                    "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                throw new InvalidOperationException("El usuario rechazó el cambio.");
+            PushUndo();
             if (formula)
             {
                 string text = args.ContainsKey("formula") ? Convert.ToString(args["formula"]) : "";
@@ -177,6 +199,33 @@ namespace MiniCell
             _grid.Invalidate();
             UpdateTitle();
             return new Dictionary<string, object> { { "cell", address }, { "ok", true } };
+        }
+
+        private static bool IsNetworkPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            if (path.StartsWith("\\\\", StringComparison.Ordinal) || path.StartsWith("//", StringComparison.Ordinal))
+                return true;
+            Uri uri;
+            return Uri.TryCreate(path, UriKind.Absolute, out uri) && uri.IsUnc;
+        }
+
+        private static bool IsSupportedOpenPath(string path)
+        {
+            switch ((Path.GetExtension(path) ?? "").ToLowerInvariant())
+            {
+                case ".xlsx":
+                case ".xlsm":
+                case ".xls":
+                case ".ods":
+                case ".csv":
+                case ".tsv":
+                case ".txt":
+                case ".crb":
+                    return true;
+                default:
+                    return false;
+            }
         }
     }
 }

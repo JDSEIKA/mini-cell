@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.33
+
+- **Contraseñas:** el verificador exige la longitud completa del hash y compara en tiempo constante; una contraseña vacía o un hash vacío se rechazan.
+- **MCP:** `set_cell`/`set_formula` piden confirmación y registran deshacer; `open` pide confirmación, solo abre extensiones soportadas y rechaza rutas UNC; `export_pdf` rechaza UNC; límite de 16 conexiones, 2 MB de texto por lectura y respuesta serializada dentro del control de errores.
+- **Documentación:** MCP.md actualizado a 11 herramientas; SEGURIDAD y diálogo de consentimiento avisan de abrir, exportar y persistencia del control.
+- 1358 comprobaciones.
+
 ## 1.2.32
 
 - **Instalador:** la migración ya no copia el ejecutable ni la configuración antiguos sobre los nuevos. Renombra `Programs\MiniExcel` a `MiniExcel.pre-migracion`; si no puede, no borra nada.

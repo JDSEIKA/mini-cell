@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -3833,6 +3833,7 @@ namespace MiniCell
                 Workbook back = XlsxIO.Load(decoded);
                 Check("cifrado: contenido", "secreto", back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
                 Check("cifrado: rechaza clave", "no", XlsxEncryption.TryDecrypt(encrypted, "mala", out package, out error) ? "si" : "no");
+                Check("cifrado: rechaza contraseña vacía", "no", XlsxEncryption.TryDecrypt(encrypted, "", out package, out error) ? "si" : "no");
                 string protHash, protSalt; PasswordProtection.Create("clave", out protHash, out protSalt);
                 Workbook protBook = Book(); protBook.StructureProtectionHash = protHash; protBook.StructureProtectionSalt = protSalt; protBook.StructureProtectionSpin = PasswordProtection.SpinCount;
                 string protFile = Path.Combine(dir, "prot-" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -3842,6 +3843,7 @@ namespace MiniCell
                     Workbook protBack = XlsxIO.Load(protFile);
                     Check("estructura: vuelve", "si", protBack.StructureProtectionHash == protHash ? "si" : "no");
                     Check("estructura: verifica", "si", PasswordProtection.Verify("clave", protBack.StructureProtectionHash, protBack.StructureProtectionSalt, protBack.StructureProtectionSpin) ? "si" : "no");
+                    Check("estructura: rechaza hash vacío", "no", PasswordProtection.Verify("x", "", "", 100000) ? "si" : "no");
                 }
                 finally { try { if (File.Exists(protFile)) File.Delete(protFile); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
                 string crbPlain = Path.Combine(dir, "enc-" + Guid.NewGuid().ToString("N") + ".crb");

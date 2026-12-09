@@ -257,9 +257,8 @@ namespace MiniCell
                 byte[] verifier = AesDecrypt(kVin, pwSalt, Convert.FromBase64String(GetAttr(encryptedKey, "encryptedVerifierHashInput")));
                 byte[] expected = AesDecrypt(kVval, pwSalt, Convert.FromBase64String(GetAttr(encryptedKey, "encryptedVerifierHashValue")));
                 byte[] actual = SHA512(verifier);
-                int compare = Math.Min(actual.Length, expected.Length);
-                for (int i = 0; i < compare; i++)
-                    if (actual[i] != expected[i]) { error = "Contraseña incorrecta."; return false; }
+                if (expected.Length != actual.Length || !FixedTimeEquals(actual, expected, actual.Length))
+                    { error = "Contraseña incorrecta."; return false; }
                 byte[] key = AesDecrypt(kVkey, pwSalt, Convert.FromBase64String(GetAttr(encryptedKey, "encryptedKeyValue")));
                 if (key.Length < 32) { error = "Clave cifrada no válida."; return false; }
                 byte[] secret = new byte[32]; Buffer.BlockCopy(key, 0, secret, 0, 32);

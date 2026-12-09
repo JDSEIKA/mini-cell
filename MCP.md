@@ -41,22 +41,26 @@ llamadas a la instancia abierta.
 | `minicell_set_cell` | Escribe un valor |
 | `minicell_set_formula` | Escribe una fórmula |
 | `minicell_recalculate` | Recalcula el libro |
+| `minicell_new` | Crea un libro nuevo; pide guardar si hay cambios |
+| `minicell_get_format` | Consulta el formato de una celda |
 | `minicell_save` | Guarda; la interfaz pide confirmación al usuario |
-| `minicell_open` | Abre otro libro; exige que no haya cambios sin guardar |
-| `minicell_export_pdf` | Exporta una hoja a PDF |
+| `minicell_open` | Abre un libro local con extensión soportada; exige que no haya cambios sin guardar |
+| `minicell_export_pdf` | Exporta una hoja a un PDF nuevo; no sobrescribe |
 
 ## Seguridad
 
 - Solo `127.0.0.1`, nunca red externa.
 - Token aleatorio de 32 bytes por ejecución; se borra al cerrar.
-- Guardar requiere confirmación en la interfaz.
+- Guardar y cada `set_cell`/`set_formula` requieren confirmación en la interfaz; las escrituras se pueden deshacer.
+- Abrir pide confirmación, solo admite archivos locales con extensión soportada y rechaza rutas UNC.
+- Exportar PDF exige `.pdf`, rechaza rutas UNC y no sobrescribe un archivo existente.
+- Máximo 4 MB, 30 segundos, 16 conexiones simultáneas, 50.000 celdas y 2 MB de texto por lectura.
 - No hay herramienta para cerrar, borrar archivos ni ejecutar comandos.
-- El modo control es opcional; sin `--control` no existe servidor.
+- El modo control es opt-in. Si el usuario lo activa, queda activo en los siguientes inicios hasta que lo desactive desde **Archivo → Control MCP…**.
 
 ## Limitaciones actuales
 
-- Debe haber una instancia abierta con `--control`.
+- Debe haber una instancia abierta con `--control` o con el control activado por el usuario.
 - Una sola instancia por usuario.
-- La edición se hace sobre el libro abierto; para abrir otro archivo, hazlo
-  desde la interfaz.
+- La edición se hace sobre el libro abierto. `minicell_open` solo abre archivos locales compatibles y no admite rutas UNC.
 - Guardar en un libro cifrado usa el mismo diálogo de confirmación; la contraseña no se expone al cliente MCP.

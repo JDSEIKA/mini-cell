@@ -1560,8 +1560,11 @@ namespace MiniCell
                 _statusLabel.Text = "Control MCP desactivado";
                 return;
             }
-            if (MessageBox.Show(this, "El control MCP permite que una IA lea y edite el libro abierto.\n\n" +
-                    "Solo escucha en 127.0.0.1 y guardar siempre pide confirmación.\n\n¿Activarlo?",
+            if (MessageBox.Show(this, "El control MCP permite que una IA lea y edite el libro abierto, " +
+                    "abra archivos locales compatibles (con confirmación) y exporte PDFs nuevos.\n\n" +
+                    "Solo escucha en 127.0.0.1. Guardar y cada escritura piden confirmación; abrir y exportar " +
+                    "no pueden usar rutas UNC ni sobrescribir un PDF existente.\n\n" +
+                    "Quedará activo en los próximos inicios hasta que lo desactives. ¿Activarlo?",
                     "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             EnableControl();
             ControlServer.SetEnabledByUser(true);
