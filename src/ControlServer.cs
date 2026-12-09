@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Diagnostics;
 using System.Threading;
 using System.Web.Script.Serialization;
 
@@ -128,48 +129,74 @@ namespace MiniCell
             }
         }
 
+        private const int MaxRequestChars = 4 * 1024 * 1024;
+        private const int RequestTimeoutMs = 30000;
+
         private void Serve(TcpClient client)
         {
-            using (client)
-            using (NetworkStream stream = client.GetStream())
-            using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
-            using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true })
+            try
             {
-                JavaScriptSerializer json = new JavaScriptSerializer();
-                json.MaxJsonLength = 4 * 1024 * 1024;
-                string line;
-                while ((line = reader.ReadLine()) != null)
+                using (client)
+                using (NetworkStream stream = client.GetStream())
+                using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
+                using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true })
                 {
-                    Dictionary<string, object> response = new Dictionary<string, object>();
-                    try
+                    stream.ReadTimeout = RequestTimeoutMs;
+                    stream.WriteTimeout = RequestTimeoutMs;
+                    JavaScriptSerializer json = new JavaScriptSerializer();
+                    json.MaxJsonLength = MaxRequestChars;
+                    string line;
+                    while ((line = ReadBoundedLine(reader)) != null)
                     {
-                        Dictionary<string, object> request =
-                            json.Deserialize<Dictionary<string, object>>(line);
-                        if (request == null) throw new InvalidOperationException("Petición vacía.");
-                        object id = request.ContainsKey("id") ? request["id"] : null;
-                        response["id"] = id;
-                        string token = request.ContainsKey("token") ? Convert.ToString(request["token"]) : "";
-                        if (!ConstantEquals(token, _token))
+                        Dictionary<string, object> response = new Dictionary<string, object>();
+                        try
                         {
-                            response["error"] = "Token no válido.";
-                            writer.WriteLine(json.Serialize(response));
-                            continue;
+                            Dictionary<string, object> request =
+                                json.Deserialize<Dictionary<string, object>>(line);
+                            if (request == null) throw new InvalidOperationException("Petición vacía.");
+                            object id = request.ContainsKey("id") ? request["id"] : null;
+                            response["id"] = id;
+                            string token = request.ContainsKey("token") ? Convert.ToString(request["token"]) : "";
+                            if (!ConstantEquals(token, _token))
+                            {
+                                response["error"] = "Token no válido.";
+                                writer.WriteLine(json.Serialize(response));
+                                continue;
+                            }
+                            string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
+                            Dictionary<string, object> args = null;
+                            if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
+                            object result = _form.Invoke(new Func<object>(delegate
+                            {
+                                return _form.ControlCommand(command, args);
+                            }));
+                            response["result"] = result;
                         }
-                        string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
-                        Dictionary<string, object> args = null;
-                        if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
-                        object result = _form.Invoke(new Func<object>(delegate
+                        catch (Exception ex)
                         {
-                            return _form.ControlCommand(command, args);
-                        }));
-                        response["result"] = result;
+                            response["error"] = ex.Message;
+                        }
+                        writer.WriteLine(json.Serialize(response));
                     }
-                    catch (Exception ex)
-                    {
-                        response["error"] = ex.Message;
-                    }
-                    writer.WriteLine(json.Serialize(response));
                 }
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("conexión MCP", caught); }
+        }
+
+        private static string ReadBoundedLine(StreamReader reader)
+        {
+            StringBuilder line = new StringBuilder();
+            Stopwatch clock = Stopwatch.StartNew();
+            while (true)
+            {
+                if (clock.ElapsedMilliseconds > RequestTimeoutMs)
+                    throw new IOException("Tiempo de espera agotado leyendo la petición MCP.");
+                int ch = reader.Read();
+                if (ch < 0) return line.Length == 0 ? null : line.ToString();
+                if (ch == '\n') return line.ToString().TrimEnd('\r');
+                if (line.Length >= MaxRequestChars)
+                    throw new InvalidDataException("La petición MCP supera el límite de 4 MB.");
+                line.Append((char)ch);
             }
         }
 

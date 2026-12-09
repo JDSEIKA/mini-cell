@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestOdsPasswordWarning, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestCfbHardening, TestOdsPasswordWarning, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3735,6 +3735,31 @@ namespace MiniCell
                 try { File.Delete(encrypted); File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza ODS de prueba", caught); }
             }
         }
+        private static void TestCfbHardening()
+        {
+            byte[] data = new byte[8 * 512];
+            byte[] sig = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
+            Buffer.BlockCopy(sig, 0, data, 0, sig.Length);
+            Put16(data, 30, 9); Put16(data, 32, 6);
+            Put32(data, 44, 1); Put32(data, 48, 0); Put32(data, 56, 4096);
+            Put32(data, 60, 0xFFFFFFFE); Put32(data, 64, 0);
+            Put32(data, 68, 0); Put32(data, 72, 2);
+            for (int i = 0; i < 109; i++) Put32(data, 76 + i * 4, 0xFFFFFFFF);
+            Put32(data, 76, 1);
+            for (int i = 0; i < 127; i++) Put32(data, 512 + i * 4, 0xFFFFFFFF);
+            Put32(data, 512 + 127 * 4, 0);
+            bool rejected = false;
+            try { CfbReader.Read(data); }
+            catch (FileFormatException) { rejected = true; }
+            Check("CFB DIFAT cíclica rechazada", "si", rejected ? "si" : "no");
+        }
+
+        private static void Put16(byte[] data, int offset, int value)
+        { data[offset] = (byte)value; data[offset + 1] = (byte)(value >> 8); }
+
+        private static void Put32(byte[] data, int offset, uint value)
+        { data[offset] = (byte)value; data[offset + 1] = (byte)(value >> 8); data[offset + 2] = (byte)(value >> 16); data[offset + 3] = (byte)(value >> 24); }
+
         private static void TestEncryption()
         {
             string dir = AppDomain.CurrentDomain.BaseDirectory;

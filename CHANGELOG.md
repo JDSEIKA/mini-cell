@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.29
+
+- **CFB/OLE2:** detección de ciclos DIFAT/FAT, rechazo de sectores repetidos, límites de 160 MB por flujo, 16 MB de directorio y 8 millones de entradas FAT.
+- **MCP:** máximo de 4 MB y 30 segundos por petición; una línea enorme o lenta cierra la conexión.
+- Prueba de regresión de DIFAT cíclica; 1353 comprobaciones.
+
 ## 1.2.28
 
 - **Cifrado:** se verifica el HMAC-SHA512 antes de descifrar; un paquete alterado se rechaza. El tamaño declarado se limita a 128 MB antes de reservar memoria.

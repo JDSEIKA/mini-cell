@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.28.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.29.
 
 ## Modelo de amenaza
 
@@ -159,6 +159,17 @@ Los archivos de prueba no forman parte del paquete distribuible.
   no son hojas de cálculo (gráfico, diálogo, macros) cuentan 0. Si no se puede
   estimar, se devuelve «desconocido» y se avisa por tamaño del archivo (≥ 8 MB).
 
+### Contenedor OLE2
+
+- El lector CFB/OLE2 valida el tamaño de sector, el número de tablas y cada sector contra el archivo real.
+- Rechaza cadenas DIFAT/FAT cíclicas, sectores repetidos y flujos que superen 160 MB (16 MB para el directorio).
+- La tabla FAT se limita a 8 millones de entradas antes de reservar memoria.
+
+### Servidor MCP
+
+- Cada petición se limita a 4 MB y 30 segundos de lectura; una línea excesiva o lenta cierra la conexión.
+- Las lecturas de celdas se limitan a 50.000 celdas y la exportación PDF no sobrescribe archivos.
+
 ### Integridad del cifrado
 
 - El paquete `.xlsx`/`.crb` cifrado incluye un HMAC-SHA512 que se verifica antes de descifrar; un byte alterado se rechaza.
@@ -169,11 +180,6 @@ Los archivos de prueba no forman parte del paquete distribuible.
 
 - La contraseña de estructura usa SHA-512 con sal y 100.000 iteraciones; impide añadir, renombrar o eliminar hojas desde la interfaz.
 - No es cifrado: alguien con acceso al archivo puede quitarla o modificarlo.
-
-### MCP
-
-- Las lecturas se limitan a 50.000 celdas por petición.
-- La exportación PDF exige extensión `.pdf` y no sobrescribe un archivo existente.
 
 ## Limitaciones de seguridad
 
