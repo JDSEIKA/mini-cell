@@ -16,6 +16,7 @@ dist/MiniCell-Setup-<versión>.exe
 - Incluye `LICENSE`, `README.md`, `CHANGELOG.md` y `MiniCell.exe.config` (DPI).
 - Firma opcional con `MCEX_SIGN_CERT`.
 - Cada release publica `SHA256SUMS.txt`.
+- Si existe una instalación antigua en `%LOCALAPPDATA%\Programs\MiniExcel`, el instalador **no copia** su ejecutable ni su configuración sobre la versión nueva: renombra la carpeta a `MiniExcel.pre-migracion` para conservarla como copia recuperable. Si no puede renombrarla, no borra nada.
 
 ## Compilar
 

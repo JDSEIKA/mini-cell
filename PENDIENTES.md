@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.31**
+Actualizado: 2026-12-08 · Versión base: **1.2.32**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -14,7 +14,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Quitar la contraseña fija del PFX de MSIX y limpiar siempre en `finally`.
 - [x] Unificar los límites de `SEGURIDAD.md` con el código.
 - [x] Actualizar `README.md` a la versión real y retirar el historial Beta 0.0.x.
-- [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; falta probarlo en una instalación real con permisos de administrador.
+- [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; renombra la carpeta antigua a `MiniExcel.pre-migracion`; falta probarlo en una instalación real con permisos de administrador.
 - [ ] Firma Authenticode (certificado externo).
 - [ ] Beta real con 20–30 usuarios.
 

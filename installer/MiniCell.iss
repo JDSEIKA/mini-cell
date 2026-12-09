@@ -1,4 +1,4 @@
-﻿; Instalador completo de Mini Cell (todos los usuarios, requiere administrador).
+; Instalador completo de Mini Cell (todos los usuarios, requiere administrador).
 #ifndef MyAppVersion
 #define MyAppVersion "1.0.1"
 #endif
@@ -66,18 +66,24 @@ Type: filesandordirs; Name: "{app}"
 [Code]
 procedure MigrateOldFolder();
 var
-  OldDir, NewDir: String;
+  OldDir, NewDir, BackupDir: String;
 begin
   OldDir := ExpandConstant('{localappdata}\Programs\MiniExcel');
   NewDir := ExpandConstant('{app}');
   if (not DirExists(OldDir)) or (CompareText(OldDir, NewDir) = 0) then exit;
-  if not FileExists(OldDir + '\MiniCell.exe') then exit;
-  CopyFile(OldDir + '\MiniCell.exe', NewDir + '\MiniCell.exe', False);
-  CopyFile(OldDir + '\MiniCell.exe.config', NewDir + '\MiniCell.exe.config', False);
-  CopyFile(OldDir + '\LICENSE', NewDir + '\LICENSE', False);
-  CopyFile(OldDir + '\README.md', NewDir + '\README.md', False);
-  DelTree(OldDir, True, True, True);
-  RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniCell');
+
+  { La instalación nueva ya debe estar completa antes de tocar la anterior. }
+  if not FileExists(NewDir + '\MiniCell.exe') then exit;
+
+  { No copiar el ejecutable ni la configuración antiguos sobre los nuevos.
+    Se conserva la carpeta anterior como copia recuperable; si no se puede
+    renombrar, se deja intacta y no se borra nada. }
+  BackupDir := OldDir + '.pre-migracion';
+  if DirExists(BackupDir) then exit;
+  if RenameFile(OldDir, BackupDir) then
+  begin
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniCell');
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

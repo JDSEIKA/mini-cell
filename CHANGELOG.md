@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.32
+
+- **Instalador:** la migración ya no copia el ejecutable ni la configuración antiguos sobre los nuevos. Renombra `Programs\MiniExcel` a `MiniExcel.pre-migracion`; si no puede, no borra nada.
+- **Release beta:** se publica con `--prerelease` y `--latest=false`; una beta ya no puede quedar como versión principal ni ser ofrecida por el actualizador.
+- 1356 comprobaciones.
+
 ## 1.2.31
 
 - **CFB/OLE2:** se aplica de verdad el filtro de flujos solicitados y el total declarado de 64 flujos / 192 MB.

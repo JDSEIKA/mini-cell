@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes = '',
     [switch]$DryRun,
@@ -95,7 +95,14 @@ if ($LASTEXITCODE -ne 0) { throw 'git push tag fallo' }
 $notesFile = Join-Path $env:TEMP "minicell-$Version.md"
 Set-Content -Path $notesFile -Value $Notes -Encoding UTF8
 $title = if ($Stable) { "Mini Cell $Version" } else { "Mini Cell Beta $Version" }
-gh release create $tag $zip $setup $exe $hashFile --title $title --notes-file $notesFile --latest
+$releaseArgs = @($tag, $zip, $setup, $exe, $hashFile, '--title', $title, '--notes-file', $notesFile)
+if ($Stable) {
+    $releaseArgs += '--latest'
+} else {
+    $releaseArgs += '--prerelease'
+    $releaseArgs += '--latest=false'
+}
+& gh release create @releaseArgs
 if ($LASTEXITCODE -ne 0) { throw 'gh release create fallo' }
 Remove-Item $notesFile -Force
 
