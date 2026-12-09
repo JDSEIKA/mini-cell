@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -805,6 +805,46 @@ namespace MiniCell
         }
 
         internal void SetTextLiteral(string text)
+        {
+            ResetAst();
+            Dirty = true;
+            SpillOwner = 0;
+            Formula = null;
+            FormulaDirty = false;
+            CachedValue = CellValue.Empty;
+            HasCachedValue = false;
+            SourceFormulaType = null;
+            SourceFormulaRef = null;
+            SourceFormulaAca = false;
+            SourceFormulaBx = false;
+            if (string.IsNullOrEmpty(text))
+            {
+                Raw = null;
+                Value = CellValue.Empty;
+                return;
+            }
+            Raw = text;
+            Value = CellValue.FromText(text);
+        }
+
+        internal void SetNumberLoaded(double value)
+        {
+            ResetAst();
+            Dirty = true;
+            SpillOwner = 0;
+            Formula = null;
+            FormulaDirty = false;
+            CachedValue = CellValue.Empty;
+            HasCachedValue = false;
+            SourceFormulaType = null;
+            SourceFormulaRef = null;
+            SourceFormulaAca = false;
+            SourceFormulaBx = false;
+            Value = CellValue.FromNumber(value);
+            Raw = null;
+        }
+
+        internal void SetTextLiteralLoaded(string text)
         {
             ResetAst();
             Dirty = true;
@@ -1764,6 +1804,29 @@ namespace MiniCell
             {
                 Store.Remove(row, col);
             }
+            if (row > UsedMaxRow) UsedMaxRow = row;
+            if (col > UsedMaxCol) UsedMaxCol = col;
+        }
+
+        internal void SetTextLiteralLoaded(int row, int col, string text)
+        {
+            DataVersion++;
+            Cell c = GetOrCreate(row, col);
+            bool wasFormula = c.IsFormula;
+            c.SetTextLiteralLoaded(text);
+            if (wasFormula) TrackFormulaCount(true, c);
+            if (string.IsNullOrEmpty(text) && IsBlank(c)) Store.Remove(row, col);
+            if (row > UsedMaxRow) UsedMaxRow = row;
+            if (col > UsedMaxCol) UsedMaxCol = col;
+        }
+
+        internal void SetNumberLoaded(int row, int col, double value)
+        {
+            DataVersion++;
+            Cell c = GetOrCreate(row, col);
+            bool wasFormula = c.IsFormula;
+            c.SetNumberLoaded(value);
+            if (wasFormula) TrackFormulaCount(true, c);
             if (row > UsedMaxRow) UsedMaxRow = row;
             if (col > UsedMaxCol) UsedMaxCol = col;
         }

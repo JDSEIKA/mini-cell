@@ -10,6 +10,7 @@ namespace MiniCell
         [STAThread]
         private static void Main(string[] args)
         {
+            if (BenchLarge.TryRun(args)) return;
             if (args != null)
             {
                 foreach (string arg in args)

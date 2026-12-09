@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -177,7 +177,7 @@ namespace MiniCell
             if (MessageBox.Show(this, "La IA solicita escribir en " + address + ".\n\n¿Permitir el cambio?",
                     "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 throw new InvalidOperationException("El usuario rechazó el cambio.");
-            PushUndo();
+            PushUndo(false);
             if (formula)
             {
                 string text = args.ContainsKey("formula") ? Convert.ToString(args["formula"]) : "";

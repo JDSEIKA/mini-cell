@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace MiniCell
@@ -226,7 +226,7 @@ namespace MiniCell
             {
                 long cells = 0;
                 foreach (Sheet s in current.Sheets) cells += s.Cells.Count;
-                if (cells > 2000000)
+                if (cells > MaxHistoryCells)
                 {
                     _undo.Clear(); _redo.Clear(); return;
                 }

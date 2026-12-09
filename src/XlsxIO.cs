@@ -114,8 +114,7 @@ namespace MiniCell
                     string sharedPath = ResolvePart(wbDir, RelTargetByType(relDoc, "/sharedStrings") ?? "sharedStrings.xml");
                     string stylesPath = ResolvePart(wbDir, RelTargetByType(relDoc, "/styles") ?? "styles.xml");
                     string themePath = ResolvePart(wbDir, RelTargetByType(relDoc, "/theme") ?? "theme/theme1.xml");
-                    XDocument sharedDoc = ReadXmlIfExists(zip, sharedPath);
-                    List<string> shared = ParseSharedStrings(sharedDoc);
+                    List<string> shared = ParseSharedStrings(zip, sharedPath);
                     ThemeColors theme = ParseTheme(ReadXmlIfExists(zip, themePath));
                     Color[] themePalette = theme.AccentPalette();
                     XDocument stylesDoc = ReadXmlIfExists(zip, stylesPath);
@@ -569,23 +568,37 @@ namespace MiniCell
             return d;
         }
 
-        private static List<string> ParseSharedStrings(XDocument doc)
+        private static List<string> ParseSharedStrings(ZipArchive zip, string path)
         {
             List<string> list = new List<string>();
-            if (doc == null || doc.Root == null) return list;
-            foreach (XElement si in Descendants(doc.Root, "si"))
+            ZipArchiveEntry entry = GetEntry(zip, path);
+            if (entry == null) return list;
+            if (entry.Length > MaxEntryBytes) throw new FileFormatException("sharedStrings.xml es demasiado grande.");
+            using (Stream input = entry.Open())
+            using (XmlReader reader = SafeXml.CreateReader(input, MaxXmlCharacters))
             {
-                if (list.Count >= MaxSharedStrings)
-                    throw new FileFormatException("El archivo .xlsx contiene demasiadas cadenas.");
-                StringBuilder sb = new StringBuilder();
-                foreach (XElement t in Descendants(si, "t"))
+                while (reader.Read())
                 {
-                    if (t.Value == null) continue;
-                    int take = Math.Min(t.Value.Length, MaxStringChars - sb.Length);
-                    if (take > 0) sb.Append(t.Value, 0, take);
-                    if (sb.Length >= MaxStringChars) break;
+                    if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "si") continue;
+                    if (list.Count >= MaxSharedStrings)
+                        throw new FileFormatException("El archivo .xlsx contiene demasiadas cadenas.");
+                    StringBuilder sb = new StringBuilder();
+                    if (!reader.IsEmptyElement)
+                    {
+                        int siDepth = reader.Depth;
+                        while (reader.Read())
+                        {
+                            if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == siDepth) break;
+                            if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "t") continue;
+                            string part = ReadElementText(reader);
+                            if (string.IsNullOrEmpty(part)) continue;
+                            int take = Math.Min(part.Length, MaxStringChars - sb.Length);
+                            if (take > 0) sb.Append(part, 0, take);
+                            if (sb.Length >= MaxStringChars) break;
+                        }
+                    }
+                    list.Add(XmlDecode(sb.ToString()));
                 }
-                list.Add(XmlDecode(sb.ToString()));
             }
             return list;
         }
@@ -1157,7 +1170,7 @@ namespace MiniCell
                                                 else SkipElement(reader);
                                             }
                                         }
-                                        if (!deferThis) ApplyCellRecord(sheet, rec, shared, styles, styleCache);
+                                        if (!deferThis) ApplyCellRecord(sheet, ref rec, shared, styles, styleCache);
                                     }
                                 }
                             }
@@ -1424,18 +1437,25 @@ namespace MiniCell
                 if (rec.HasFormula && rec.Shared && !string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)
                     masters[rec.SharedIndex] = new SharedFormula(rec.Formula, rec.Row, rec.Col);
             }
-            foreach (XlsxCell rec in records)
+            for (int i = 0; i < records.Count; i++)
             {
+                XlsxCell rec = records[i];
                 if (rec.HasFormula && rec.Shared && string.IsNullOrEmpty(rec.Formula) && rec.SharedIndex != null)
                 {
                     SharedFormula master;
                     if (masters.TryGetValue(rec.SharedIndex, out master))
+                    {
                         rec.Formula = FormulaEngine.TranslateFormula("=" + master.Formula, rec.Row - master.Row, rec.Col - master.Col).TrimStart('=');
+                        records[i] = rec;
+                    }
                 }
             }
 
-            foreach (XlsxCell rec in records)
-                ApplyCellRecord(sheet, rec, shared, styles, styleCache);
+            for (int i = 0; i < records.Count; i++)
+            {
+                XlsxCell rec = records[i];
+                ApplyCellRecord(sheet, ref rec, shared, styles, styleCache);
+            }
             ParsePageSetup(sheet, doc);
             ParseConditionalFormats(sheet, doc, dxfs, theme);
             ParseDataValidations(sheet, doc);
@@ -1462,7 +1482,7 @@ namespace MiniCell
             return false;
         }
 
-        private static void ApplyCellRecord(Sheet sheet, XlsxCell rec, List<string> shared,
+        private static void ApplyCellRecord(Sheet sheet, ref XlsxCell rec, List<string> shared,
                                             List<CellStyle> styles, Dictionary<int, CellStyle> styleCache)
         {
             if (rec.Row < 0 || rec.Col < 0 || rec.Row >= Limits.MaxRows || rec.Col >= Limits.MaxCols) return;
@@ -1500,10 +1520,10 @@ namespace MiniCell
                 {
                     double number;
                     if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
-                        sheet.SetNumber(rec.Row, rec.Col, number);
+                        sheet.SetNumberLoaded(rec.Row, rec.Col, number);
                     else if (!string.IsNullOrEmpty(text))
                     {
-                        sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                        sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                         if (sheet.Workbook != null && !HasWarning(sheet.Workbook, "valor numérico no válido"))
                         {
                             sheet.Workbook.AddLoadWarning("Hoja «" + sheet.Name + "» celda " + AddressUtil.CellName(rec.Row, rec.Col) +
@@ -1524,19 +1544,19 @@ namespace MiniCell
                     {
                         double serial = dt.ToOADate();
                         if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
-                        sheet.SetNumber(rec.Row, rec.Col, serial);
+                        sheet.SetNumberLoaded(rec.Row, rec.Col, serial);
                         CellStyle dateStyle = new CellStyle();
                         dateStyle.SetFormatValue(NumberFormatKind.Date);
                         sheet.SetStyle(rec.Row, rec.Col, dateStyle);
                         rec.ForceDateStyle = true;
                     }
-                    else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                    else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                 }
                 else if (string.Equals(type, "s", StringComparison.OrdinalIgnoreCase) ||
                          string.Equals(type, "inlineStr", StringComparison.OrdinalIgnoreCase) ||
                          string.Equals(type, "str", StringComparison.OrdinalIgnoreCase))
                 {
-                    sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                    sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                 }
                 else if (!string.IsNullOrEmpty(text))
                 {
@@ -1545,7 +1565,7 @@ namespace MiniCell
                             " tiene un tipo de celda desconocido; se leyó como texto.");
                     // s, inlineStr, str y tipos desconocidos son texto literal:
                     // nunca se reinterpretan como fórmula, número o booleano.
-                    sheet.SetTextLiteral(rec.Row, rec.Col, text);
+                    sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                 }
                 else if (rec.StyleIndex > 0) sheet.GetOrCreate(rec.Row, rec.Col);
             }
@@ -2552,12 +2572,12 @@ namespace MiniCell
             return sb.ToString();
         }
 
-        private sealed class XlsxCell
+        private struct XlsxCell
         {
             public int Row;
             public int Col;
             public string Type;
-            public int StyleIndex = -1;
+            public int StyleIndex;
             public bool HasFormula;
             public bool Shared;
             public string SharedIndex;
