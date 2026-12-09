@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace MiniCell
@@ -98,7 +98,8 @@ namespace MiniCell
                 List<uint> chain = new List<uint>();
                 HashSet<uint> seen = new HashSet<uint>();
                 uint current = start;
-                while (current < 0xFFFFFFFA)
+                long wantedSectors = size == uint.MaxValue ? long.MaxValue : ((long)size + sectorSize - 1) / sectorSize;
+                while (current < 0xFFFFFFFA && chain.Count < wantedSectors)
                 {
                     if (current > lastSector || !seen.Add(current))
                         throw new FileFormatException("Cadena de sectores OLE2 inválida o cíclica.");
@@ -153,6 +154,8 @@ namespace MiniCell
                 throw new FileFormatException("El directorio OLE2 tiene demasiadas entradas.");
             DirEntry root = entries.Find(delegate(DirEntry e) { return e.Type == 5; });
             if (root == null) throw new FileFormatException("Contenedor OLE2 sin entrada raíz.");
+            if (root.Size > MaxTotalStreamBytes)
+                throw new FileFormatException("El mini flujo OLE2 es demasiado grande.");
             byte[] miniStream = readChain(root.Start, root.Size, MaxStreamBytes);
             List<uint> miniFat = new List<uint>();
             if (numMiniFat > 0 && firstMiniFat < 0xFFFFFFFA)
@@ -163,9 +166,20 @@ namespace MiniCell
                 for (int i = 0; i < bytes.Length / 4; i++) miniFat.Add(U32(bytes, i * 4));
             }
 
+            long totalStreamBytes = root.Size;
+            if (totalStreamBytes > MaxTotalStreamBytes)
+                throw new FileFormatException("El mini flujo OLE2 es demasiado grande.");
+            int streamCount = 0;
             foreach (DirEntry entry in entries)
             {
                 if (entry.Type != 2) continue;
+                streamCount++;
+                if (streamCount > MaxStreams)
+                    throw new FileFormatException("Hay demasiados flujos OLE2.");
+                if (wanted != null && !wanted.Contains(entry.Name)) continue;
+                if (entry.Size > MaxTotalStreamBytes || totalStreamBytes + entry.Size > MaxTotalStreamBytes)
+                    throw new FileFormatException("Los flujos OLE2 superan el límite total.");
+                totalStreamBytes += entry.Size;
                 byte[] stream;
                 if (entry.Size < miniCutoff)
                 {

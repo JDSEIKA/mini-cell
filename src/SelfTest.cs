@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -3737,19 +3737,27 @@ namespace MiniCell
         }
         private static void TestCfbAggregate()
         {
-            bool many = false, huge = false;
-            try { CfbReader.Read(BuildCfbStreams(65, 1)); }
+            bool many = false, total = false, filter = false;
+            try { CfbReader.Read(BuildCfbStreams(65, 4096)); }
             catch (FileFormatException) { many = true; }
-            try { CfbReader.Read(BuildCfbStreams(1, 200u * 1024 * 1024)); }
-            catch (FileFormatException) { huge = true; }
+            try { CfbReader.Read(BuildCfbStreams(49, 4u * 1024 * 1024)); }
+            catch (FileFormatException) { total = true; }
+            try
+            {
+                Dictionary<string, byte[]> selected = CfbReader.Read(BuildCfbStreams(2, 4096), "S1");
+                filter = selected.Count == 1 && selected.ContainsKey("S1");
+            }
+            catch (FileFormatException) { filter = false; }
             Check("CFB demasiados flujos rechazado", "si", many ? "si" : "no");
-            Check("CFB flujo total excesivo rechazado", "si", huge ? "si" : "no");
+            Check("CFB total de flujos rechazado", "si", total ? "si" : "no");
+            Check("CFB filtro de flujos solicitado", "si", filter ? "si" : "no");
         }
 
         private static byte[] BuildCfbStreams(int count, uint size)
         {
             int dirSectors = ((count + 1) * 128 + 511) / 512;
-            int sectorCount = 1 + dirSectors;
+            int dataSector = 1 + dirSectors;
+            int sectorCount = dataSector + 1;
             byte[] data = new byte[(sectorCount + 1) * 512];
             byte[] sig = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
             Buffer.BlockCopy(sig, 0, data, 0, sig.Length);
@@ -3761,11 +3769,13 @@ namespace MiniCell
             Put32(data, 76, 0);
             for (int i = 0; i < 128; i++) Put32(data, 512 + i * 4, 0xFFFFFFFF);
             Put32(data, 512, 0xFFFFFFFD);
-            for (int i = 1; i <= dirSectors; i++) Put32(data, 512 + i * 4, i == dirSectors ? 0xFFFFFFFEu : (uint)(i + 1));
+            for (int i = 1; i <= dirSectors; i++)
+                Put32(data, 512 + i * 4, i == dirSectors ? (uint)dataSector : (uint)(i + 1));
+            Put32(data, 512 + dataSector * 4, 0xFFFFFFFE);
             int dir = 1024;
             WriteCfbEntry(data, dir, 0, "Root Entry", 5, 0xFFFFFFFE, 0);
             for (int i = 0; i < count; i++)
-                WriteCfbEntry(data, dir + (i + 1) * 128, i + 1, "S" + i, 2, 0xFFFFFFFE, size);
+                WriteCfbEntry(data, dir + (i + 1) * 128, i + 1, "S" + i, 2, (uint)dataSector, size);
             return data;
         }
 

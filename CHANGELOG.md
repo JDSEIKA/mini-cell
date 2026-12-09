@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.31
+
+- **CFB/OLE2:** se aplica de verdad el filtro de flujos solicitados y el total declarado de 64 flujos / 192 MB.
+- Las entradas no solicitadas no se copian a memoria; las cadenas compartidas dejan de multiplicar el trabajo.
+- Pruebas de regresión con un CFB válido: 65 flujos, 49 flujos de 4 MB compartiendo sectores y filtro de flujo solicitado; 1356 comprobaciones.
+
 ## 1.2.30
 
 - **CFB/OLE2:** límite agregado de 64 flujos, 192 MB y 4.096 entradas de directorio; las cadenas compartidas ya no se copian sin control.
