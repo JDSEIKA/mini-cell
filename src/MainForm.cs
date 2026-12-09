@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -681,8 +681,15 @@ namespace MiniCell
             }
             try
             {
-                Workbook wb = FileIO.Open(path);
-                wb.Recalculate();
+                Workbook wb;
+                using (WorkbookLoadDialog loadDialog = new WorkbookLoadDialog(path))
+                {
+                    loadDialog.ShowDialog(this);
+                    if (loadDialog.Cancelled) return;
+                    wb = loadDialog.Result;
+                    if (loadDialog.Error != null) throw loadDialog.Error;
+                }
+                if (wb == null) throw new InvalidOperationException("No se pudo cargar el libro.");
                 if (_workbook != null && !ReferenceEquals(_workbook, wb)) _workbook.DisposeImages();
                 _workbook = wb;
                 _filePath = originalPath;
