@@ -56,7 +56,7 @@ llamadas a la instancia abierta.
 - Exportar PDF exige `.pdf`, rechaza rutas UNC y no sobrescribe un archivo existente.
 - Máximo 4 MB, 30 segundos, 16 conexiones simultáneas, 50.000 celdas y 2 MB de texto por lectura.
 - No hay herramienta para cerrar, borrar archivos ni ejecutar comandos.
-- El modo control es opt-in. Si el usuario lo activa, queda activo en los siguientes inicios hasta que lo desactive desde **Archivo → Control MCP…**.
+- El modo control es opt-in y dura solo la sesión actual; no se inicia automáticamente al volver a abrir Mini Cell.
 
 ## Limitaciones actuales
 

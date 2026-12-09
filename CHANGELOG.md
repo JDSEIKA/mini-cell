@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.35
+
+- **MCP:** el servidor ya no arranca automáticamente al reiniciar Mini Cell; sigue siendo opt-in por sesión. `--control` sigue disponible para pruebas.
+- El diálogo de consentimiento y la documentación reflejan que el control dura solo la ventana actual.
+- 1360 comprobaciones.
+
 ## 1.2.34
 
 - **PDF MCP:** exportación sin sobrescritura real (`File.Move` con destino nuevo); se elimina la carrera entre `File.Exists` y `File.Replace`.

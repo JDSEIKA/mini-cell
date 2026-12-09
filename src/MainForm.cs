@@ -93,7 +93,6 @@ namespace MiniCell
             }
             StartRecoveryTimer();
             FormClosing += MainFormClosing;
-            Shown += delegate { if (ControlServer.IsEnabledByUser()) EnableControl(); };
             DragEnter += delegate(object s, DragEventArgs e)
             {
                 if (e.Data != null && e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
@@ -1564,7 +1563,7 @@ namespace MiniCell
                     "abra archivos locales compatibles (con confirmación) y exporte PDFs nuevos.\n\n" +
                     "Solo escucha en 127.0.0.1. Guardar y cada escritura piden confirmación; abrir y exportar " +
                     "no pueden usar rutas UNC ni sobrescribir un PDF existente.\n\n" +
-                    "Quedará activo en los próximos inicios hasta que lo desactives. ¿Activarlo?",
+                    "Solo estará activo mientras esta ventana esté abierta; al reiniciar Mini Cell deberás activarlo de nuevo. ¿Activarlo?",
                     "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             EnableControl();
             ControlServer.SetEnabledByUser(true);
