@@ -1,5 +1,15 @@
 ﻿# Historial de cambios
 
+## 1.2.28
+
+- **Cifrado:** se verifica el HMAC-SHA512 antes de descifrar; un paquete alterado se rechaza. El tamaño declarado se limita a 128 MB antes de reservar memoria.
+- **`.crb` cifrado:** el temporal se guarda con el formato nativo `.crb`, no como XLSX; se puede reabrir con su contraseña.
+- **Protección de estructura:** añadir, renombrar y eliminar hojas exige la contraseña.
+- **Spin count:** limitado a 200.000 al cargar y verificar, para evitar bloqueos.
+- **MCP:** lecturas limitadas a 50.000 celdas; `export_pdf` exige `.pdf` y no sobrescribe archivos.
+- **SEGURIDAD.md:** límites y afirmaciones corregidos.
+- 1352 comprobaciones.
+
 ## 1.2.27
 
 - Reauditoría: detección de `.ods` limita a 120 MB y 10.000 entradas, igual que el lector ODS.

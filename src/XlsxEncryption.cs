@@ -20,13 +20,15 @@ namespace MiniCell
         private static readonly byte[] BlockKeyValue = { 0x14, 0x6E, 0x0B, 0xE7, 0xAB, 0xAC, 0xD0, 0xD6 };
         private static readonly byte[] BlockHmacKey = { 0x5F, 0xB2, 0xAD, 0x01, 0x0C, 0xB9, 0xE1, 0xF6 };
         private static readonly byte[] BlockHmacValue = { 0xA0, 0x67, 0x7F, 0x02, 0xB2, 0x2C, 0x84, 0x33 };
+        private const long MaxContainerBytes = 256L * 1024 * 1024;
+        private const long MaxDecryptedBytes = 128L * 1024 * 1024;
 
         public static bool IsEncrypted(string path)
         {
             try
             {
                 FileInfo info = new FileInfo(path);
-                if (!info.Exists || info.Length < 512 || info.Length > 256L * 1024 * 1024) return false;
+                if (!info.Exists || info.Length < 512 || info.Length > MaxContainerBytes) return false;
                 Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path));
                 return streams.ContainsKey("EncryptionInfo") && streams.ContainsKey("EncryptedPackage");
             }
@@ -231,6 +233,9 @@ namespace MiniCell
             package = null; error = null;
             try
             {
+                FileInfo source = new FileInfo(path);
+                if (!source.Exists || source.Length > MaxContainerBytes)
+                    { error = "El contenedor cifrado es demasiado grande."; return false; }
                 Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path));
                 byte[] info, encrypted;
                 if (!streams.TryGetValue("EncryptionInfo", out info) || !streams.TryGetValue("EncryptedPackage", out encrypted))
@@ -259,6 +264,18 @@ namespace MiniCell
                 if (key.Length < 32) { error = "Clave cifrada no válida."; return false; }
                 byte[] secret = new byte[32]; Buffer.BlockCopy(key, 0, secret, 0, 32);
                 byte[] salt = Convert.FromBase64String(GetAttr(keyData, "saltValue"));
+                XElement integrity = Find(doc, "dataIntegrity");
+                if (integrity == null) { error = "El archivo cifrado no incluye integridad HMAC."; return false; }
+                string hmacKeyText = GetAttr(integrity, "encryptedHmacKey");
+                string hmacValueText = GetAttr(integrity, "encryptedHmacValue");
+                if (hmacKeyText.Length == 0 || hmacValueText.Length == 0)
+                    { error = "La integridad HMAC está incompleta."; return false; }
+                byte[] hmacKey = AesDecrypt(secret, DeriveIv(salt, BlockHmacKey), Convert.FromBase64String(hmacKeyText));
+                byte[] expectedHmac = AesDecrypt(secret, DeriveIv(salt, BlockHmacValue), Convert.FromBase64String(hmacValueText));
+                byte[] actualHmac;
+                using (HMACSHA512 hmac = new HMACSHA512(hmacKey)) actualHmac = hmac.ComputeHash(encrypted);
+                if (!FixedTimeEquals(actualHmac, expectedHmac, actualHmac.Length))
+                    { error = "El paquete cifrado fue alterado (HMAC no válido)."; return false; }
                 package = DecryptPackageStream(encrypted, secret, salt);
                 return true;
             }
@@ -281,9 +298,13 @@ namespace MiniCell
         private static byte[] DecryptPackageStream(byte[] encrypted, byte[] key, byte[] salt)
         {
             if (encrypted.Length < 8) throw new FileFormatException("Paquete cifrado truncado.");
+            if ((encrypted.Length - 8) % 16 != 0) throw new FileFormatException("Paquete cifrado con longitud no válida.");
             long size = 0;
             for (int i = 0; i < 8; i++) size |= (long)encrypted[i] << (8 * i);
-            int total = (int)Math.Min(size, (long)encrypted.Length * 4);
+            if (size <= 0 || size > MaxDecryptedBytes)
+                throw new FileFormatException("El tamaño declarado del paquete cifrado no es válido.");
+            if (size > encrypted.Length) throw new FileFormatException("El paquete cifrado está truncado.");
+            int total = (int)size;
             byte[] output = new byte[total];
             byte[] counter = new byte[4];
             int written = 0;
@@ -296,6 +317,7 @@ namespace MiniCell
                 Buffer.BlockCopy(counter, 0, ivInput, salt.Length, 4);
                 byte[] iv = Fit(SHA512(ivInput), 16);
                 int take = Math.Min(4096, encrypted.Length - offset);
+                if (take % 16 != 0) throw new FileFormatException("Paquete cifrado con bloque incompleto.");
                 byte[] block = new byte[take];
                 Buffer.BlockCopy(encrypted, offset, block, 0, take);
                 byte[] plain = AesDecrypt(key, iv, block);
@@ -303,7 +325,15 @@ namespace MiniCell
                 Buffer.BlockCopy(plain, 0, output, written, copy);
                 written += copy;
             }
+            if (written != total) throw new FileFormatException("El paquete cifrado está truncado.");
             return output;
+        }
+        private static bool FixedTimeEquals(byte[] a, byte[] b, int length)
+        {
+            if (a == null || b == null || length < 0 || a.Length < length || b.Length < length) return false;
+            int diff = 0;
+            for (int i = 0; i < length; i++) diff |= a[i] ^ b[i];
+            return diff == 0;
         }
 
         private static byte[] AesDecrypt(byte[] key, byte[] iv, byte[] data)

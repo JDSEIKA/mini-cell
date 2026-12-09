@@ -133,7 +133,8 @@ namespace MiniCell
             {
                 wb.StructureProtectionHash = Attr(protection, "workbookHashValue");
                 wb.StructureProtectionSalt = Attr(protection, "workbookSaltValue");
-                int spin; if (int.TryParse(Attr(protection, "workbookSpinCount"), out spin)) wb.StructureProtectionSpin = spin;
+                int spin; if (int.TryParse(Attr(protection, "workbookSpinCount"), out spin) && spin > 0)
+                    wb.StructureProtectionSpin = Math.Min(spin, PasswordProtection.MaxSpinCount);
             }
                     ParseDefinedNames(wbDoc, wb);
                     int activeTab = 0;

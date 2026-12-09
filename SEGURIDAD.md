@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.27.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.28.
 
 ## Modelo de amenaza
 
@@ -145,8 +145,10 @@ Los archivos de prueba no forman parte del paquete distribuible.
 
 ## Libros grandes
 
-- Límites de lectura: 120 MB de archivo, 60 MB por entrada, 256 MB
-  descomprimidos, 4.000.000 de celdas en total y 2.000.000 por hoja.
+- Límites de lectura:
+  - `.xlsx`: 120 MB de archivo, 128 MB por entrada, 384 MB descomprimidos, 10.000 entradas.
+  - `.ods`: 120 MB de archivo, 60 MB por entrada, 384 MB descomprimidos, 10.000 entradas.
+  - 4.000.000 de celdas en total y 2.000.000 por hoja (`.xlsx`); `.ods` limita a 2.000.000.
 - Medido con hojas densas de números: 500.000 celdas ≈ 280 MB y 2,7 s;
   1.000.000 ≈ 490 MB y 6 s; 2.000.000 ≈ 920 MB y 13 s. A partir de 500.000 se
   avisa al abrir y, por encima de un millón, la interfaz pide confirmación
@@ -157,13 +159,29 @@ Los archivos de prueba no forman parte del paquete distribuible.
   no son hojas de cálculo (gráfico, diálogo, macros) cuentan 0. Si no se puede
   estimar, se devuelve «desconocido» y se avisa por tamaño del archivo (≥ 8 MB).
 
+### Integridad del cifrado
+
+- El paquete `.xlsx`/`.crb` cifrado incluye un HMAC-SHA512 que se verifica antes de descifrar; un byte alterado se rechaza.
+- El tamaño declarado del paquete se valida contra un máximo de 128 MB antes de reservar memoria.
+- El contador de iteraciones de la protección de estructura se limita a 200.000 al cargar y al verificar.
+
+### Protección de estructura
+
+- La contraseña de estructura usa SHA-512 con sal y 100.000 iteraciones; impide añadir, renombrar o eliminar hojas desde la interfaz.
+- No es cifrado: alguien con acceso al archivo puede quitarla o modificarlo.
+
+### MCP
+
+- Las lecturas se limitan a 50.000 celdas por petición.
+- La exportación PDF exige extensión `.pdf` y no sobrescribe un archivo existente.
+
 ## Limitaciones de seguridad
 
 - El proceso no está en un sandbox del sistema operativo.
 - No se escanea con antivirus ni se verifica firma digital.
 - Las imágenes se validan por cabecera y tamaño, pero GDI+ sigue siendo el decodificador final.
 - El lector `.xls` no es un parser formalmente verificado.
-- Los archivos cifrados no se abren.
+- Los `.xlsx` y `.crb` cifrados se abren pidiendo la contraseña; los `.ods` protegidos no se abren porque ese formato no está soportado.
 - No hay aislamiento de red: la aplicación no descarga enlaces, pero el sistema operativo puede abrirlos si el usuario pulsa un hipervínculo permitido.
 - La mejor defensa sigue siendo abrir archivos de origen desconocido en una cuenta o máquina aislada.
 

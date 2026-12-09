@@ -70,6 +70,10 @@ namespace MiniCell
                     {
                         string pdfPath = args.ContainsKey("path") ? Convert.ToString(args["path"]) : "";
                         if (string.IsNullOrEmpty(pdfPath)) throw new InvalidOperationException("Falta la ruta del PDF.");
+                        if (!string.Equals(Path.GetExtension(pdfPath), ".pdf", StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidOperationException("La ruta debe terminar en .pdf.");
+                        if (File.Exists(pdfPath))
+                            throw new InvalidOperationException("El PDF ya existe; elige otra ruta.");
                         Sheet targetSheet = ControlSheet(args);
                         int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, false);
                         return new Dictionary<string, object> { { "pages", pages }, { "path", pdfPath } };
@@ -124,6 +128,9 @@ namespace MiniCell
             r2 = r1; c2 = c1;
             if (parts.Length > 1 && !AddressUtil.TryParseCell(parts[1], out r2, out c2, out ar, out ac))
                 throw new InvalidOperationException("Rango no válido: " + reference);
+            long area = (long)(r2 - r1 + 1) * (c2 - c1 + 1);
+            if (area > 50000)
+                throw new InvalidOperationException("El rango supera el límite de 50.000 celdas.");
             List<object> rows = new List<object>();
             for (int r = r1; r <= r2; r++)
             {

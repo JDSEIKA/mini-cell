@@ -830,7 +830,9 @@ namespace MiniCell
                 if (second == null) return;
                 if (first != second) { MessageBox.Show(this, "Las contraseñas no coinciden.", "Mini Cell"); return; }
                 string target = dlg.FileName;
-                string temp = Path.Combine(Path.GetDirectoryName(target), "~minicell-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                string extension = Path.GetExtension(target);
+                if (string.IsNullOrEmpty(extension)) extension = ".xlsx";
+                string temp = Path.Combine(Path.GetDirectoryName(target), "~minicell-" + Guid.NewGuid().ToString("N") + extension);
                 try
                 {
                     _workbook.Recalculate();
@@ -2082,8 +2084,19 @@ namespace MiniCell
             UpdateRibbonState();
         }
 
+        private bool EnsureStructureUnlocked()
+        {
+            if (_workbook == null || string.IsNullOrEmpty(_workbook.StructureProtectionHash)) return true;
+            string password = InputDialog.ShowPassword(this, "Estructura protegida", "Contraseña para modificar las hojas:");
+            if (password == null) return false;
+            if (PasswordProtection.Verify(password, _workbook.StructureProtectionHash, _workbook.StructureProtectionSalt, _workbook.StructureProtectionSpin)) return true;
+            MessageBox.Show(this, "La contraseña no coincide.", "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+
         private void AddSheet()
         {
+            if (!EnsureStructureUnlocked()) return;
             if (_grid.IsEditing) _grid.CommitEdit();
             PushUndo();
             Sheet s = _workbook.AddSheet(null);
@@ -2100,6 +2113,7 @@ namespace MiniCell
         private void RenameSheet(int index)
         {
             if (_workbook == null || index < 0 || index >= _workbook.Sheets.Count) return;
+            if (!EnsureStructureUnlocked()) return;
             Sheet s = _workbook.Sheets[index];
             string name = InputDialog.Show(this, "Cambiar nombre de hoja", "Nuevo nombre:", s.Name);
             if (name == null) return;
@@ -2147,6 +2161,7 @@ namespace MiniCell
                 MessageBox.Show(this, "Un libro debe contener al menos una hoja.", "Mini Cell");
                 return;
             }
+            if (!EnsureStructureUnlocked()) return;
             Sheet s = _workbook.Sheets[index];
             if (MessageBox.Show(this, "¿Eliminar la hoja «" + s.Name + "»?", "Mini Cell",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;

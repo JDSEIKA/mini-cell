@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -8,6 +8,7 @@ namespace MiniCell
     internal static class PasswordProtection
     {
         public const int SpinCount = 100000;
+        public const int MaxSpinCount = 200000;
 
         public static void Create(string password, out string hashBase64, out string saltBase64)
         {
@@ -23,7 +24,7 @@ namespace MiniCell
             {
                 byte[] expected = Convert.FromBase64String(hashBase64 ?? "");
                 byte[] salt = Convert.FromBase64String(saltBase64 ?? "");
-                byte[] actual = Compute(password, salt, spinCount <= 0 ? SpinCount : spinCount);
+                byte[] actual = Compute(password, salt, spinCount <= 0 ? SpinCount : Math.Min(spinCount, MaxSpinCount));
                 if (actual.Length != expected.Length) return false;
                 int diff = 0;
                 for (int i = 0; i < actual.Length; i++) diff |= actual[i] ^ expected[i];
