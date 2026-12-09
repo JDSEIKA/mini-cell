@@ -88,6 +88,11 @@ namespace MiniCell
             }
             catch (Exception ex) { failure = ex; }
 
+            if (failure != null && loaded != null)
+            {
+                loaded.DisposeImages();
+                loaded = null;
+            }
             if (Cancelled)
             {
                 if (loaded != null) loaded.DisposeImages();

@@ -1,4 +1,4 @@
-# Rendimiento de libros grandes — rama `perf/1m-cells`
+﻿# Rendimiento de libros grandes — rama `perf/1m-cells`
 
 Banco: `MiniCell.exe --bench-large N --bench-kind number|text|formula --bench-out archivo.txt`.
 Equipo de desarrollo actual. Los valores son orientativos.
