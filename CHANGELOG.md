@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.30
+
+- **CFB/OLE2:** límite agregado de 64 flujos, 192 MB y 4.096 entradas de directorio; las cadenas compartidas ya no se copian sin control.
+- **Detección de cifrado:** solo extrae `EncryptionInfo` y `EncryptedPackage`.
+- Pruebas de regresión para exceso de flujos y tamaño acumulado; 1355 comprobaciones.
+
 ## 1.2.29
 
 - **CFB/OLE2:** detección de ciclos DIFAT/FAT, rechazo de sectores repetidos, límites de 160 MB por flujo, 16 MB de directorio y 8 millones de entradas FAT.

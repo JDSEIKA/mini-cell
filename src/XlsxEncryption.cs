@@ -29,7 +29,7 @@ namespace MiniCell
             {
                 FileInfo info = new FileInfo(path);
                 if (!info.Exists || info.Length < 512 || info.Length > MaxContainerBytes) return false;
-                Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path));
+                Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path), "EncryptionInfo", "EncryptedPackage");
                 return streams.ContainsKey("EncryptionInfo") && streams.ContainsKey("EncryptedPackage");
             }
             catch (Exception) { return false; }
@@ -236,7 +236,7 @@ namespace MiniCell
                 FileInfo source = new FileInfo(path);
                 if (!source.Exists || source.Length > MaxContainerBytes)
                     { error = "El contenedor cifrado es demasiado grande."; return false; }
-                Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path));
+                Dictionary<string, byte[]> streams = CfbReader.Read(File.ReadAllBytes(path), "EncryptionInfo", "EncryptedPackage");
                 byte[] info, encrypted;
                 if (!streams.TryGetValue("EncryptionInfo", out info) || !streams.TryGetValue("EncryptedPackage", out encrypted))
                     { error = "El contenedor cifrado no contiene EncryptionInfo/EncryptedPackage."; return false; }

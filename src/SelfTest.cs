@@ -34,7 +34,7 @@ namespace MiniCell
                 TestSpillBlockersCleanup, TestNumericFidelity, TestYearFracBases,
                 TestLookupIndex, TestLookupFidelity, TestAggregateIndex, TestYearFracEdges,
                 TestSortComparer, TestCalculationJob, TestFullGraphBuildJob, TestSpillRetention,
-                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestCfbHardening, TestOdsPasswordWarning, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
+                TestOdsTrailingEmptyRows, TestCompatibilityScanner, TestFormulaCounter, TestDiagnostics, TestDeepFormulaGuard, TestDate1900Serials, TestConcatLimit, TestDenormals, TestPowerAssoc, TestTextLengths, TestCorruptFiles, TestFinance, TestStats, TestDynamic, TestExtra, TestPivot, TestPivotAggregates, TestPivotColumns, TestPivotColumnAggregates, TestPivotNativeWrite, TestPivotNativeWriteColumn, TestPivotNativeMultipleData, TestPivotReload, TestPivotHeal, TestPivotGroup, TestPivotCalc, TestPivotSort, TestPdf, TestPdfAdvanced, TestPdfSetup, TestTrig, TestComplex, TestChartXml, TestHelp, TestCatalog, TestPdfOptions, TestMore7, TestCycleError, TestPdfUnicode, TestShape, TestLimits, TestPdfStream, TestStreamLoad, TestErrorLiteral, TestAuditFixes, TestAuditFixes2, TestFontCache, TestStyleOwnership, TestFuzzRoundTrip, TestCrossSheetStyles, TestUpdates, TestXlsHyperlink, TestSharedStringNoWarning, TestMacroPreservation, TestActions, TestActionsV2, TestAuditFunctions, TestHelpCoverage, TestFunctionCoverage, TestPendingAudit, TestFileSafety, TestSaveRegressions, TestControlCharacters, TestRangeSpill, TestFunctionFixes, TestEncryption, TestCfbHardening, TestCfbAggregate, TestOdsPasswordWarning, TestDynamicFunctions, TestFinancialFunctions, TestTextDateFunctions, TestStatsMathFunctions, TestEngineeringFunctions, TestMoreFinancialDateText, TestMiscFunctions, TestSigns, TestSaveToBytes, TestCountBlank, TestDbEngBond, TestMore4, TestRegexTrend, TestTrimPercent, TestValidation,
                 TestNewFunctions, TestFinancialAndRangeFunctions, TestFinanceReference,
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
@@ -3735,6 +3735,49 @@ namespace MiniCell
                 try { File.Delete(encrypted); File.Delete(plain); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza ODS de prueba", caught); }
             }
         }
+        private static void TestCfbAggregate()
+        {
+            bool many = false, huge = false;
+            try { CfbReader.Read(BuildCfbStreams(65, 1)); }
+            catch (FileFormatException) { many = true; }
+            try { CfbReader.Read(BuildCfbStreams(1, 200u * 1024 * 1024)); }
+            catch (FileFormatException) { huge = true; }
+            Check("CFB demasiados flujos rechazado", "si", many ? "si" : "no");
+            Check("CFB flujo total excesivo rechazado", "si", huge ? "si" : "no");
+        }
+
+        private static byte[] BuildCfbStreams(int count, uint size)
+        {
+            int dirSectors = ((count + 1) * 128 + 511) / 512;
+            int sectorCount = 1 + dirSectors;
+            byte[] data = new byte[(sectorCount + 1) * 512];
+            byte[] sig = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
+            Buffer.BlockCopy(sig, 0, data, 0, sig.Length);
+            Put16(data, 30, 9); Put16(data, 32, 6);
+            Put32(data, 44, 1); Put32(data, 48, 1); Put32(data, 56, 4096);
+            Put32(data, 60, 0xFFFFFFFE); Put32(data, 64, 0);
+            Put32(data, 68, 0xFFFFFFFE); Put32(data, 72, 0);
+            for (int i = 0; i < 109; i++) Put32(data, 76 + i * 4, 0xFFFFFFFF);
+            Put32(data, 76, 0);
+            for (int i = 0; i < 128; i++) Put32(data, 512 + i * 4, 0xFFFFFFFF);
+            Put32(data, 512, 0xFFFFFFFD);
+            for (int i = 1; i <= dirSectors; i++) Put32(data, 512 + i * 4, i == dirSectors ? 0xFFFFFFFEu : (uint)(i + 1));
+            int dir = 1024;
+            WriteCfbEntry(data, dir, 0, "Root Entry", 5, 0xFFFFFFFE, 0);
+            for (int i = 0; i < count; i++)
+                WriteCfbEntry(data, dir + (i + 1) * 128, i + 1, "S" + i, 2, 0xFFFFFFFE, size);
+            return data;
+        }
+
+        private static void WriteCfbEntry(byte[] data, int offset, int index, string name, byte type, uint start, uint size)
+        {
+            for (int i = 0; i < name.Length; i++) Put16(data, offset + i * 2, name[i]);
+            Put16(data, offset + 64, (name.Length + 1) * 2);
+            data[offset + 66] = type; data[offset + 67] = 1;
+            Put32(data, offset + 68, 0xFFFFFFFF); Put32(data, offset + 72, 0xFFFFFFFF); Put32(data, offset + 76, 0xFFFFFFFF);
+            Put32(data, offset + 116, start); Put32(data, offset + 120, size);
+        }
+
         private static void TestCfbHardening()
         {
             byte[] data = new byte[8 * 512];

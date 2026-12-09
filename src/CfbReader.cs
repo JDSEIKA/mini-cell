@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace MiniCell
@@ -12,10 +12,15 @@ namespace MiniCell
         private const long MaxDirectoryBytes = 16L * 1024 * 1024;
         private const long MaxFatEntries = 8L * 1024 * 1024;
         private const int MaxDifatSteps = 100000;
+        private const int MaxStreams = 64;
+        private const long MaxTotalStreamBytes = 192L * 1024 * 1024;
+        private const int MaxDirectoryEntries = 4096;
 
-        public static Dictionary<string, byte[]> Read(byte[] data)
+        public static Dictionary<string, byte[]> Read(byte[] data, params string[] wantedStreams)
         {
             Dictionary<string, byte[]> streams = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            HashSet<string> wanted = wantedStreams == null || wantedStreams.Length == 0
+                ? null : new HashSet<string>(wantedStreams, StringComparer.Ordinal);
             if (data == null || data.Length < 512) throw new FileFormatException("Contenedor cifrado no válido.");
             byte[] signature = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
             for (int i = 0; i < signature.Length; i++)
@@ -144,6 +149,8 @@ namespace MiniCell
                 });
             }
 
+            if (entries.Count > MaxDirectoryEntries)
+                throw new FileFormatException("El directorio OLE2 tiene demasiadas entradas.");
             DirEntry root = entries.Find(delegate(DirEntry e) { return e.Type == 5; });
             if (root == null) throw new FileFormatException("Contenedor OLE2 sin entrada raíz.");
             byte[] miniStream = readChain(root.Start, root.Size, MaxStreamBytes);

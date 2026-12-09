@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.29.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.30.
 
 ## Modelo de amenaza
 
@@ -163,6 +163,7 @@ Los archivos de prueba no forman parte del paquete distribuible.
 
 - El lector CFB/OLE2 valida el tamaño de sector, el número de tablas y cada sector contra el archivo real.
 - Rechaza cadenas DIFAT/FAT cíclicas, sectores repetidos y flujos que superen 160 MB (16 MB para el directorio).
+- Máximo 64 flujos, 192 MB acumulados y 4.096 entradas de directorio.
 - La tabla FAT se limita a 8 millones de entradas antes de reservar memoria.
 
 ### Servidor MCP
