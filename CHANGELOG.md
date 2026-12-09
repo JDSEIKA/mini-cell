@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.34
+
+- **PDF MCP:** exportación sin sobrescritura real (`File.Move` con destino nuevo); se elimina la carrera entre `File.Exists` y `File.Replace`.
+- Prueba de que un PDF existente no se modifica al exportar con `AllowOverwrite = false`.
+- 1360 comprobaciones.
+
 ## 1.2.33
 
 - **Contraseñas:** el verificador exige la longitud completa del hash y compara en tiempo constante; una contraseña vacía o un hash vacío se rechazan.

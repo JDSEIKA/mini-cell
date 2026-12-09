@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -85,7 +85,7 @@ namespace MiniCell
                         if (File.Exists(pdfPath))
                             throw new InvalidOperationException("El PDF ya existe; elige otra ruta.");
                         Sheet targetSheet = ControlSheet(args);
-                        int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, false);
+                        int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, new PdfExport.Options { Landscape = false, AllowOverwrite = false });
                         return new Dictionary<string, object> { { "pages", pages }, { "path", pdfPath } };
                     }
                 case "recalculate":

@@ -21,6 +21,7 @@ namespace MiniCell
             public bool RepeatHeaderColumn;
             public bool CenterHorizontal;
             public bool CenterVertical;
+            public bool AllowOverwrite = true;
             /// <summary>Rango de una hoja (selección actual); -1 = sin límite.</summary>
             public int RangeRow1 = -1, RangeCol1 = -1, RangeRow2 = -1, RangeCol2 = -1;
 
@@ -55,7 +56,7 @@ namespace MiniCell
                 doc.AddPage(options.Width, options.Height);
                 pages = 1;
             }
-            doc.Save(path);
+            doc.Save(path, options.AllowOverwrite);
             LastUnsupportedCharacters = doc.UnsupportedCharacters;
             LastSkippedGraphics = _skippedGraphics;
             UnicodeFonts.Trim(32L * 1024 * 1024);

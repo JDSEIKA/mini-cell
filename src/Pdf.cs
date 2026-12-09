@@ -209,15 +209,22 @@ namespace MiniCell
 
         public void Save(string path)
         {
+            Save(path, true);
+        }
+
+        public void Save(string path, bool allowOverwrite)
+        {
             if (_pages.Count == 0) throw new InvalidOperationException("El PDF no tiene páginas.");
             string full = Path.GetFullPath(path);
+            if (!allowOverwrite && File.Exists(full))
+                throw new IOException("El archivo PDF ya existe.");
             string temp = full + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write,
                     FileShare.None, 65536))
                     BuildTo(stream);
-                if (File.Exists(full)) File.Replace(temp, full, null);
+                if (allowOverwrite && File.Exists(full)) File.Replace(temp, full, null);
                 else File.Move(temp, full);
             }
             finally

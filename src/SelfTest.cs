@@ -2274,6 +2274,12 @@ namespace MiniCell
                 Check("pdf: texto presente", "si", all.Contains("Tj") ? "si" : "no");
                 Check("pdf: pagina declarada", "si", all.Contains("/Type /Page") ? "si" : "no");
                 Check("pdf: mas de una pagina", "si", pages > 1 ? "si" : "no");
+                long before = new FileInfo(path).Length;
+                bool rejected = false;
+                try { PdfExport.Export(wb, new Sheet[] { s }, path, new PdfExport.Options { AllowOverwrite = false }); }
+                catch (IOException) { rejected = true; }
+                Check("pdf: no sobrescribe", "si", rejected ? "si" : "no");
+                Check("pdf: archivo intacto", "si", new FileInfo(path).Length == before ? "si" : "no");
             }
             finally
             {
