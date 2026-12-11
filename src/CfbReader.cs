@@ -133,9 +133,9 @@ namespace MiniCell
             {
                 byte type = dirBytes[off + 66];
                 if (type == 0) continue;
-                int nameLen = U16(dirBytes, off + 64);
+                int nameLen = Math.Min((int)U16(dirBytes, off + 64), 64);
                 string name = "";
-                for (int i = 0; i + 1 < nameLen; i += 2)
+                for (int i = 0; i + 1 < nameLen && off + i + 1 < dirBytes.Length; i += 2)
                 {
                     int code = U16(dirBytes, off + i);
                     if (code == 0) break;

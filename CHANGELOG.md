@@ -1,5 +1,20 @@
 ﻿# Historial de cambios
 
+## 1.2.43 — segunda pasada de errores ocultos
+
+- **ODS:** el lector acepta 192 MB por `content.xml`, alineado con el escritor de 1M–2M de celdas.
+- **Cancelación:** `.xls` y `.crb` ya propagan `OperationCanceledException` en vez de convertirla en `FileFormatException`.
+- **Estilos:** fuentes y formatos numéricos se limpian de caracteres XML inválidos antes de guardar.
+- **Acciones:** los valores conservan su tipo (texto, número, booleano, error, fórmula) al reproducir; se avisa de pasos descartados y se rechazan atributos inválidos.
+- **MCP:** los errores de `Invoke` desempaquetan `InnerException`.
+- **Cifrado:** `EncryptionInfo` se limita a 4 MB antes de parsear.
+- **CFB/OLE2:** el nombre del directorio se acota a 64 bytes.
+- **Imágenes:** se liberan también las imágenes de `DeletedImages`.
+- **CSV:** una carga con más filas que el máximo se rechaza en vez de truncarse.
+- **Combinaciones:** máximo de 10.000 por hoja.
+- **Firma:** `signtool` usa `/tr` y `/td SHA256`.
+- 1367 comprobaciones.
+
 ## 1.2.42 — auditoría de errores ocultos
 
 - **Cifrado:** cerrar un libro cifrado ya no borra `_plainTemp` antes de `ConfirmSave`; guardar vuelve a funcionar.

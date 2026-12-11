@@ -25,6 +25,7 @@ namespace MiniCell
         public string SheetName;
         public int Row1, Col1, Row2, Col2;
         public string Payload;
+        public bool TypedValues;
         public int AnchorRow = -1;
         public int AnchorCol = -1;
 
@@ -63,6 +64,7 @@ namespace MiniCell
         public int ReplayAnchorRow = -1;
         public int ReplayAnchorCol = -1;
         public bool Replaying { get; private set; }
+        public int DiscardedSteps { get; private set; }
         public IList<RecordedAction> Steps { get { return _steps; } }
 
         public void Start()
@@ -112,6 +114,7 @@ namespace MiniCell
             if (!CanAdd(sheet, r1, c1, r2, c2)) return;
             RecordedAction action = new RecordedAction();
             action.Kind = RecordedActionKind.Values;
+            action.TypedValues = true;
             action.SheetName = sheet.Name;
             action.Row1 = r1; action.Col1 = c1; action.Row2 = r2; action.Col2 = c2;
             StringBuilder text = new StringBuilder();
@@ -121,7 +124,7 @@ namespace MiniCell
                 for (int c = c1; c <= c2; c++)
                 {
                     if (c > c1) text.Append('\t');
-                    text.Append(Escape(CellText(sheet.GetCell(r, c))));
+                    text.Append(CellPayload(sheet.GetCell(r, c)));
                 }
             }
             action.Payload = text.ToString();
@@ -212,8 +215,7 @@ namespace MiniCell
                 foreach (RecordedAction action in _steps)
                 {
                     Sheet sheet = FindSheet(workbook, action.SheetName);
-                    if (sheet == null) sheet = workbook.ActiveSheet;
-                    if (sheet == null) { error = "No hay hoja activa."; return applied; }
+                    if (sheet == null) { DiscardedSteps++; continue; }
                     int dr = 0, dc = 0;
                     if (Relative && action.AnchorRow >= 0 && ReplayAnchorRow >= 0)
                     {
@@ -231,6 +233,7 @@ namespace MiniCell
                         sheet.AddMerge(new MergeRange(action.Row1 + dr, action.Col1 + dc, action.Row2 + dr, action.Col2 + dc));
                     else if (action.Kind == RecordedActionKind.Unmerge)
                         sheet.RemoveMergeAt(action.Row1 + dr, action.Col1 + dc);
+                    else { DiscardedSteps++; continue; }
                     applied++;
                 }
             }
@@ -264,6 +267,17 @@ namespace MiniCell
             }
             sheet.RowsDirty = true;
         }
+        private static bool TryReadCoord(XElement element, string name, int limit, out int value)
+        {
+            value = 0;
+            XAttribute attribute = element.Attribute(name);
+            if (attribute == null) return false;
+            int parsed;
+            if (!int.TryParse(attribute.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) return false;
+            value = Math.Max(0, Math.Min(limit - 1, parsed));
+            return true;
+        }
+
         private static Sheet FindSheet(Workbook workbook, string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -281,8 +295,46 @@ namespace MiniCell
             {
                 string[] cells = rows[r - action.Row1 - dr].Split('\t');
                 for (int c = action.Col1 + dc; c <= action.Col2 + dc && c - action.Col1 - dc < cells.Length; c++)
-                    sheet.SetInput(r, c, Unescape(cells[c - action.Col1 - dc]));
+                {
+                    string value = Unescape(cells[c - action.Col1 - dc]);
+                    if (!action.TypedValues || value.Length == 0)
+                    {
+                        sheet.SetInput(r, c, value);
+                        continue;
+                    }
+                    char kind = value[0];
+                    string body = value.Substring(1);
+                    if (kind == 'T') sheet.SetTextLiteral(r, c, body);
+                    else if (kind == 'N')
+                    {
+                        double number;
+                        if (double.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out number))
+                            sheet.SetNumber(r, c, number);
+                    }
+                    else if (kind == 'B') sheet.SetInput(r, c, body == "1" ? "VERDADERO" : "FALSO");
+                    else if (kind == 'E') sheet.SetError(r, c, body);
+                    else if (kind == 'F') sheet.SetInput(r, c, body);
+                    else if (kind == 'Z') sheet.SetInput(r, c, "");
+                    else sheet.SetInput(r, c, value);
+                }
             }
+        }
+
+        private static string CellPayload(Cell cell)
+        {
+            if (cell == null) return "Z";
+            if (cell.IsFormula)
+            {
+                string formula = cell.SourceFormulaText;
+                if (string.IsNullOrEmpty(formula)) formula = cell.Formula;
+                return "F" + Escape("=" + (formula ?? ""));
+            }
+            CellValue value = cell.Value;
+            if (value.Kind == ValueKind.Text) return "T" + Escape(cell.Raw ?? value.Text ?? "");
+            if (value.Kind == ValueKind.Number) return "N" + value.Number.ToString("R", CultureInfo.InvariantCulture);
+            if (value.Kind == ValueKind.Bool) return "B" + (value.Bool ? "1" : "0");
+            if (value.Kind == ValueKind.Error) return "E" + Escape(value.Error ?? "");
+            return "Z";
         }
 
         private static void ApplyStyle(Sheet sheet, RecordedAction action, int dr, int dc)
@@ -400,7 +452,8 @@ namespace MiniCell
                     new XAttribute("sheet", action.SheetName ?? ""),
                     new XAttribute("r1", action.Row1), new XAttribute("c1", action.Col1),
                     new XAttribute("r2", action.Row2), new XAttribute("c2", action.Col2),
-                    new XAttribute("payload", action.Payload ?? "")));
+                    new XAttribute("payload", action.Payload ?? ""),
+                    new XAttribute("typed", action.TypedValues ? "1" : "0")));
             string full = Path.GetFullPath(path);
             string temp = full + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
@@ -418,6 +471,7 @@ namespace MiniCell
         public void Load(string workbookPath)
         {
             _steps.Clear();
+            DiscardedSteps = 0;
             string path = SidecarPath(workbookPath);
             if (path == null || !File.Exists(path)) return;
             FileInfo info = new FileInfo(path);
@@ -437,17 +491,23 @@ namespace MiniCell
                 RecordedAction action = new RecordedAction();
                 string kind = (string)element.Attribute("kind");
                 RecordedActionKind parsed;
-                if (!Enum.TryParse<RecordedActionKind>(kind, out parsed)) continue;
+                if (!Enum.TryParse<RecordedActionKind>(kind, out parsed) || !Enum.IsDefined(typeof(RecordedActionKind), parsed))
+                { DiscardedSteps++; continue; }
                 action.Kind = parsed;
                 action.SheetName = (string)element.Attribute("sheet");
-                action.Row1 = Math.Max(0, Math.Min(Limits.MaxRows - 1, (int)element.Attribute("r1")));
-                action.Col1 = Math.Max(0, Math.Min(Limits.MaxCols - 1, (int)element.Attribute("c1")));
-                action.Row2 = Math.Max(0, Math.Min(Limits.MaxRows - 1, (int)element.Attribute("r2")));
-                action.Col2 = Math.Max(0, Math.Min(Limits.MaxCols - 1, (int)element.Attribute("c2")));
+                int row1, col1, row2, col2;
+                if (!TryReadCoord(element, "r1", Limits.MaxRows, out row1) ||
+                    !TryReadCoord(element, "c1", Limits.MaxCols, out col1) ||
+                    !TryReadCoord(element, "r2", Limits.MaxRows, out row2) ||
+                    !TryReadCoord(element, "c2", Limits.MaxCols, out col2))
+                { DiscardedSteps++; continue; }
+                action.Row1 = row1; action.Col1 = col1; action.Row2 = row2; action.Col2 = col2;
                 action.Payload = (string)element.Attribute("payload");
+                action.TypedValues = string.Equals((string)element.Attribute("typed"), "1", StringComparison.Ordinal);
                 long area = (long)(action.Row2 - action.Row1 + 1) * (action.Col2 - action.Col1 + 1);
-                if (area <= 0 || area > MaxCellsPerStep) continue;
+                if (area <= 0 || area > MaxCellsPerStep) { DiscardedSteps++; continue; }
                 if (_steps.Count < MaxSteps) _steps.Add(action);
+                else DiscardedSteps++;
             }
         }
     }

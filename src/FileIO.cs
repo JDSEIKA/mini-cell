@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -31,6 +31,7 @@ namespace MiniCell
             else if (ext == ".xls")
             {
                 try { wb = XlsIO.Load(path, isCancelled); }
+                catch (OperationCanceledException) { throw; }
                 catch (FileFormatException) { throw; }
                 catch (Exception ex)
                 {
@@ -200,7 +201,12 @@ namespace MiniCell
                         w.Write(sheet.AutoFilterRef ?? "");
                     }
                 }
-                if (File.Exists(path)) File.Replace(temp, path, null);
+                if (File.Exists(path))
+                {
+                    try { File.Replace(temp, path, null); }
+                    catch (PlatformNotSupportedException ex) { throw new IOException("El sistema de archivos no permite el reemplazo atómico.", ex); }
+                    catch (IOException ex) { throw new IOException("No se pudo reemplazar el archivo; el original no fue modificado.", ex); }
+                }
                 else File.Move(temp, path);
             }
             finally
@@ -529,6 +535,7 @@ namespace MiniCell
                     return wb;
                 }
             }
+            catch (OperationCanceledException) { throw; }
             catch (FileFormatException) { throw; }
             catch (EndOfStreamException) { throw new FileFormatException("El archivo está incompleto o dañado."); }
             catch (IOException ex) { throw new IOException("No se pudo leer el archivo: " + ex.Message, ex); }
@@ -682,7 +689,8 @@ namespace MiniCell
                 foreach (List<string> fields in ReadRows(reader, delimiter))
                 {
                     ThrowIfCancelled(isCancelled);
-                    if (row >= Limits.MaxRows) break;
+                    if (row >= Limits.MaxRows)
+                        throw new FileFormatException("El CSV supera el máximo de filas de Mini Cell.");
                     int maxCols = Math.Min(fields.Count, 4000);
                     for (int c = 0; c < maxCols; c++)
                     {

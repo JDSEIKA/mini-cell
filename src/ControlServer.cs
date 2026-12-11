@@ -192,11 +192,13 @@ namespace MiniCell
                         }
                         catch (Exception ex)
                         {
+                            Exception actual = ex is System.Reflection.TargetInvocationException &&
+                                ex.InnerException != null ? ex.InnerException : ex;
                             try
                             {
                                 Dictionary<string, object> errorResponse = new Dictionary<string, object>();
                                 errorResponse["id"] = null;
-                                errorResponse["error"] = ex.Message;
+                                errorResponse["error"] = actual.Message;
                                 writer.WriteLine(json.Serialize(errorResponse));
                             }
                             catch (Exception sendError)

@@ -696,6 +696,8 @@ namespace MiniCell
                 _filePath = originalPath;
                 try { _actions.Load(originalPath); }
                 catch (Exception actionsError) { _actions.Clear(); Diagnostics.Note("cargar acciones", actionsError); }
+                if (_actions.DiscardedSteps > 0)
+                    wb.AddLoadWarning("Se descartaron " + _actions.DiscardedSteps + " acciones inválidas o fuera de los límites.");
                 _displayName = Path.GetFileNameWithoutExtension(originalPath);
                 _dirty = false;
                 _undo.Clear();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -1215,7 +1215,7 @@ namespace MiniCell
                         {
                             int r1, c1, r2, c2;
                             if (AddressUtil.TryParseRange(reader.GetAttribute("ref"), out r1, out c1, out r2, out c2))
-                                sheet.Merges.Add(new MergeRange(r1, c1, r2, c2));
+                                if (sheet.Merges.Count < 10000) sheet.Merges.Add(new MergeRange(r1, c1, r2, c2));
                         }
                         else if (local == "pane")
                         {
@@ -1406,7 +1406,7 @@ namespace MiniCell
                 string r = Attr(mc, "ref");
                 int r1, c1, r2, c2;
                 if (AddressUtil.TryParseRange(r, out r1, out c1, out r2, out c2))
-                    sheet.Merges.Add(new MergeRange(r1, c1, r2, c2));
+                    if (sheet.Merges.Count < 10000) sheet.Merges.Add(new MergeRange(r1, c1, r2, c2));
             }
             sheet.RebuildMergeLookup();
 
@@ -4762,6 +4762,20 @@ namespace MiniCell
                     ? ((char)code).ToString() : m.Value;
             });
         }
+        private static string XmlClean(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            StringBuilder sb = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (XmlConvert.IsXmlChar(c)) { sb.Append(c); continue; }
+                if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+                    sb.Append(c).Append(text[++i]);
+            }
+            return sb.ToString();
+        }
+
         private static bool IsHex(char c)
         {
             return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
@@ -5271,7 +5285,7 @@ namespace MiniCell
                 XElement font = new XElement(Ns + "font",
                     new XElement(Ns + "sz", new XAttribute("val", s.FontSize.ToString("0.##", CultureInfo.InvariantCulture))),
                     new XElement(Ns + "color", new XAttribute("rgb", Argbs(s.FontColor))),
-                    new XElement(Ns + "name", new XAttribute("val", s.FontName ?? "Segoe UI")),
+                    new XElement(Ns + "name", new XAttribute("val", XmlClean(s.FontName ?? "Segoe UI"))),
                     new XElement(Ns + "family", new XAttribute("val", "2")));
                 if (s.Bold) font.Add(new XElement(Ns + "b"));
                 if (s.Italic) font.Add(new XElement(Ns + "i"));
@@ -5306,7 +5320,7 @@ namespace MiniCell
             {
                 if (st.Format == NumberFormatKind.General) return 0;
                 if (st.Format == NumberFormatKind.Text) return 49;
-                string code = st.CustomFormat;
+                string code = XmlClean(st.CustomFormat);
                 if (string.IsNullOrEmpty(code))
                 {
                     switch (st.Format)
@@ -5416,7 +5430,7 @@ namespace MiniCell
                 if (st.Format == NumberFormatKind.General) return 0;
                 if (st.Format == NumberFormatKind.Text) return 49;
                 string code = null;
-                if (!string.IsNullOrEmpty(st.CustomFormat)) code = st.CustomFormat;
+                if (!string.IsNullOrEmpty(st.CustomFormat)) code = XmlClean(st.CustomFormat);
                 else switch (st.Format)
                 {
                     case NumberFormatKind.Number:
@@ -5435,7 +5449,7 @@ namespace MiniCell
                         code = "hh:mm:ss";
                         break;
                     case NumberFormatKind.Custom:
-                        code = st.CustomFormat;
+                        code = XmlClean(st.CustomFormat);
                         break;
                     default:
                         return 0;
@@ -5473,7 +5487,7 @@ namespace MiniCell
                     XElement font = new XElement(Ns + "font",
                         new XElement(Ns + "sz", new XAttribute("val", s.FontSize.ToString("0.##", CultureInfo.InvariantCulture))),
                         new XElement(Ns + "color", new XAttribute("rgb", Argb(s.FontColor))),
-                        new XElement(Ns + "name", new XAttribute("val", s.FontName ?? "Segoe UI")),
+                        new XElement(Ns + "name", new XAttribute("val", XmlClean(s.FontName ?? "Segoe UI"))),
                         new XElement(Ns + "family", new XAttribute("val", "2")));
                     if (s.Bold) font.Add(new XElement(Ns + "b"));
                     if (s.Italic) font.Add(new XElement(Ns + "i"));

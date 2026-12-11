@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -21,7 +21,7 @@ namespace MiniCell
         private static readonly XNamespace Table = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
         private static readonly XNamespace Text = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
         private static readonly XNamespace Manifest = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";
-        private const long MaxEntryBytes = 60L * 1024 * 1024;
+        private const long MaxEntryBytes = 192L * 1024 * 1024;
         private const long MaxTotalBytes = 384L * 1024 * 1024;
         private const long MaxFileBytes = 120L * 1024 * 1024;
         private const int MaxEntries = 10000;
@@ -113,6 +113,7 @@ namespace MiniCell
                     return wb;
                 }
             }
+            catch (OperationCanceledException) { throw; }
             catch (FileFormatException) { throw; }
             catch (InvalidDataException) { throw new FileFormatException("El archivo ODS no es un paquete válido."); }
             catch (Exception ex) { throw new FileFormatException("No se pudo abrir el ODS: " + ex.Message); }
@@ -167,7 +168,7 @@ namespace MiniCell
             int spanRows = Repeat(cell.Attribute(Table + "number-rows-spanned"), 1);
             if ((spanCols > 1 || spanRows > 1) && row + spanRows <= Limits.MaxRows &&
                 col + spanCols <= Limits.MaxCols)
-                sheet.Merges.Add(new MergeRange(row, col, row + spanRows - 1, col + spanCols - 1));
+                if (sheet.Merges.Count < 10000) sheet.Merges.Add(new MergeRange(row, col, row + spanRows - 1, col + spanCols - 1));
             string formula = (string)cell.Attribute(Table + "formula");
             string type = (string)cell.Attribute(Office + "value-type");
             string text = CellText(cell);

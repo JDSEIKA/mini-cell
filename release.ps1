@@ -28,7 +28,7 @@ function Sign-IfConfigured([string]$file) {
     if (-not $env:MCEX_SIGN_CERT) { Write-Host "Sin certificado: $file no se firma (MCEX_SIGN_CERT)."; return }
     $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue)
     if (-not $signtool) { throw 'MCEX_SIGN_CERT definido pero signtool.exe no esta en PATH.' }
-    $certArgs = @('sign','/fd','SHA256','/f',$env:MCEX_SIGN_CERT)
+    $certArgs = @('sign','/fd','SHA256','/tr','http://timestamp.digicert.com','/td','SHA256','/f',$env:MCEX_SIGN_CERT)
     if ($env:MCEX_SIGN_PASSWORD) { $certArgs += @('/p',$env:MCEX_SIGN_PASSWORD) }
     $certArgs += $file
     & $signtool.Source @certArgs

@@ -3115,6 +3115,15 @@ namespace MiniCell
             recorder.Run(target, out error);
             recorder.Stop();
             Check("acciones: no graba al reproducir", "0", recorder.Steps.Count.ToString());
+            Workbook textSource = Book();
+            textSource.Sheets[0].SetTextLiteral(5, 0, "=1+1");
+            ActionRecorder textRecorder = new ActionRecorder();
+            textRecorder.Start();
+            textRecorder.RecordValues(textSource.Sheets[0], 5, 0, 5, 0);
+            textRecorder.Stop();
+            Workbook textTarget = Book();
+            textRecorder.Run(textTarget, out error);
+            Check("acciones: conserva texto con =", "=1+1", textTarget.Sheets[0].GetCell(5, 0).Value.ToDisplayString());
         }
 
         /// <summary>Funciones añadidas de la lista de auditoría.</summary>

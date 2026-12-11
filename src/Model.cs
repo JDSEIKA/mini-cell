@@ -2523,6 +2523,12 @@ namespace MiniCell
                     if (image.Image == null || !seen.Add(image.Image)) continue;
                     try { image.Image.Dispose(); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
                 }
+            foreach (Sheet sheet in Sheets)
+                foreach (SheetImage image in sheet.DeletedImages)
+                {
+                    if (image.Image == null || !seen.Add(image.Image)) continue;
+                    try { image.Image.Dispose(); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+                }
         }
 
         public Workbook Clone()

@@ -242,6 +242,8 @@ namespace MiniCell
                     { error = "El contenedor cifrado no contiene EncryptionInfo/EncryptedPackage."; return false; }
                 if (info.Length < 8 || info[0] != 4 || info[2] != 4)
                     { error = "Solo se admite cifrado Agile de Excel."; return false; }
+                if (info.Length > 4 * 1024 * 1024)
+                    { error = "El EncryptionInfo es demasiado grande."; return false; }
                 string xml = Encoding.UTF8.GetString(info, 8, info.Length - 8);
                 XDocument doc = XDocument.Parse(xml);
                 XElement keyData = Find(doc, "keyData");
