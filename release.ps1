@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes = '',
     [switch]$DryRun,
@@ -51,7 +51,9 @@ Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniCell-Setup-*.exe' | Where-Ob
 # 5. Paquete minimo
 $zip = if ($Stable) { Join-Path $root "dist\MiniCell-$Version.zip" } else { Join-Path $root "dist\MiniCell-Beta-$Version.zip" }
 if (Test-Path $zip) { Remove-Item $zip -Force }
-$stage = Join-Path $env:TEMP "minicell-$Version"
+$tempRoot = [IO.Path]::GetTempPath()
+if ([string]::IsNullOrWhiteSpace($tempRoot)) { throw "TEMP no está definido; no se puede preparar el paquete." }
+$stage = Join-Path $tempRoot "minicell-$Version"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item $exe $stage
@@ -95,7 +97,7 @@ git push origin $tag
 if ($LASTEXITCODE -ne 0) { throw 'git push tag fallo' }
 
 # 7. Release
-$notesFile = Join-Path $env:TEMP "minicell-$Version.md"
+$notesFile = Join-Path $tempRoot "minicell-$Version.md"
 Set-Content -Path $notesFile -Value $Notes -Encoding UTF8
 $title = if ($Stable) { "Mini Cell $Version" } else { "Mini Cell Beta $Version" }
 $releaseArgs = @($tag, $zip, $setup, $exe, $hashFile, '--title', $title, '--notes-file', $notesFile)

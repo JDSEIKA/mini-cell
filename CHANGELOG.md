@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.45
+
+- **Release:** `release.ps1` valida `TEMP` antes de preparar el ZIP; ya no puede resolver una ruta relativa si `TEMP` está vacío.
+- 1367 comprobaciones.
+
 ## 1.2.44 — cierre de pendientes conscientes
 
 - **Guardado durante una carga:** `Save` no espera al candado; devuelve un error claro en vez de congelar la UI.
