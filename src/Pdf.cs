@@ -96,7 +96,7 @@ namespace MiniCell
                          int red, int green, int blue)
         {
             if (_page == null || string.IsNullOrEmpty(text)) return;
-            WriteUnicode(x, y, text, size, bold, red, green, blue);
+            WriteUnicode(x, y, text, size, bold, italic, red, green, blue);
         }
 
         private static bool HasUnicode(string text)
@@ -105,10 +105,11 @@ namespace MiniCell
             return false;
         }
 
-        private void WriteUnicode(double x, double y, string text, double size, bool bold,
+        private void WriteUnicode(double x, double y, string text, double size, bool bold, bool italic,
                                   int red, int green, int blue)
         {
             text = TextShaper.Prepare(text);
+            string matrix = italic ? "1 0 0.21 1 " : "1 0 0 1 "; // cursiva sintética
             int i = 0;
             while (i < text.Length)
             {
@@ -118,7 +119,7 @@ namespace MiniCell
                     string f = bold ? "/F2" : "/F1";
                     UnsupportedCharacters++;
                     Write("BT " + f + " " + Num(size) + " Tf " + Num(red / 255.0) + " " +
-                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " + Num(x) + " " +
+                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg " + matrix + Num(x) + " " +
                         Num(_page.Height - y - size * 0.8) + " Tm (?) Tj ET\n");
                     x += size * 0.5;
                     i++;
@@ -144,7 +145,7 @@ namespace MiniCell
                 }
                 if (hex.Length > 0)
                     Write("BT " + embedded.Resource + " " + Num(size) + " Tf " + Num(red / 255.0) + " " +
-                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg 1 0 0 1 " + Num(x) + " " +
+                        Num(green / 255.0) + " " + Num(blue / 255.0) + " rg " + matrix + Num(x) + " " +
                         Num(_page.Height - y - size * 0.8) + " Tm <" + hex + "> Tj ET\n");
                 x += advance * size / Math.Max(1, face.UnitsPerEm);
                 i = j;

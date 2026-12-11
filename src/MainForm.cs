@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -1465,7 +1465,7 @@ namespace MiniCell
             SheetChart chart = _grid.SelectedChart;
             if (chart == null) return;
             using (ChartInsertDialog dlg = new ChartInsertDialog(chart.Title, chart.Kind,
-                chart.ShowLegend, chart.ShowAxes, chart.Stacked, chart.ShowDataLabels, chart.AxisTitleX, chart.AxisTitleY, chart.ShowGridlines, chart.SecondaryAxis))
+                chart.ShowLegend, chart.ShowAxes, chart.Stacked, chart.ShowDataLabels, chart.AxisTitleX, chart.AxisTitleY, chart.ShowGridlines, chart.SecondaryAxis, chart.LegendTop))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 PushUndo();

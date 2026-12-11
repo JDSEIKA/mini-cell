@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Drawing;
@@ -104,6 +104,8 @@ namespace MiniCell
     {
         public static bool Refresh(Sheet sheet, PivotRange pivot)
         {
+            if (pivot != null && sheet != null && sheet.Workbook != null)
+                pivot.DateOffset = sheet.Workbook.DateOffset;
             return RefreshGuarded(sheet, pivot, -1, null);
         }
 
@@ -238,7 +240,6 @@ namespace MiniCell
 
         private static bool RefreshCore(Sheet sheet, PivotRange pivot, int filterField, string filterValue)
         {
-            ReloadCache(sheet, pivot);
             if (sheet == null || pivot == null || pivot.Cache == null) return false;
             if (pivot.ColField >= 0) return RefreshColumns(sheet, pivot, filterField, filterValue);
             List<int> rowFields = new List<int>();
@@ -388,7 +389,7 @@ namespace MiniCell
                 return start.ToString("0.###") + " - " + (start + size).ToString("0.###");
             }
             DateTime date;
-            if (!TryGroupDate(value, out date)) return value.ToDisplayString();
+            if (!TryGroupDate(pivot, value, out date)) return value.ToDisplayString();
             switch (pivot.GroupKind)
             {
                 case 1: return date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
@@ -398,12 +399,40 @@ namespace MiniCell
             return value.ToDisplayString();
         }
 
-        private static bool TryGroupDate(CellValue value, out DateTime date)
+        private static bool TryGroupSortKey(PivotRange pivot, int field, CellValue value, out double key)
+        {
+            key = 0;
+            if (pivot == null || pivot.GroupKind <= 0 || field < 0 || field >= pivot.Cache.FieldNames.Count)
+                return false;
+            if (!string.Equals(pivot.Cache.FieldNames[field], pivot.GroupFieldName,
+                StringComparison.CurrentCultureIgnoreCase)) return false;
+            if (pivot.GroupKind == 4)
+            {
+                if (value.Kind != ValueKind.Number) return false;
+                double size = pivot.GroupSize > 0 ? pivot.GroupSize : 1;
+                key = Math.Floor(value.Number / size) * size;
+                return true;
+            }
+            DateTime date;
+            if (!TryGroupDate(pivot, value, out date)) return false;
+            key = date.Ticks;
+            return true;
+        }
+
+        private static bool TryGroupDate(PivotRange pivot, CellValue value, out DateTime date)
         {
             date = DateTime.MinValue;
-            if (value.Kind == ValueKind.Number && value.Number > 0 && value.Number < 2958466)
+            if (value.Kind == ValueKind.Number && value.Number >= 0 && value.Number < 2958466)
             {
-                date = DateTime.FromOADate(value.Number + 1);
+                double serial = value.Number;
+                if (pivot == null || pivot.DateOffset == 0)
+                {
+                    // Excel 1900 conserva el 29/02/1900 ficticio: los seriales
+                    // 1..59 van un día por detrás de OLE Automation.
+                    if (serial < 60) serial += 1;
+                }
+                try { date = DateTime.FromOADate(serial + (pivot == null ? 0 : pivot.DateOffset)); }
+                catch (ArgumentException) { return false; }
                 return true;
             }
             if (value.Kind == ValueKind.Text)
@@ -452,6 +481,7 @@ namespace MiniCell
 
             List<string> colOrder = new List<string>();
             HashSet<string> colSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, double> colSort = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             foreach (string label in labels)
             {
                 bool exists = false;
@@ -459,18 +489,50 @@ namespace MiniCell
                     if (pivot.ColField < record.Count &&
                         string.Equals(GroupLabel(pivot, pivot.ColField, record[pivot.ColField]), label, StringComparison.OrdinalIgnoreCase))
                     { exists = true; break; }
-                if (exists && colSeen.Add(label)) colOrder.Add(label);
+                if (exists && colSeen.Add(label))
+                {
+                    colOrder.Add(label);
+                    foreach (List<CellValue> record in pivot.Cache.Rows)
+                        if (pivot.ColField < record.Count &&
+                            string.Equals(GroupLabel(pivot, pivot.ColField, record[pivot.ColField]), label,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            double key;
+                            if (TryGroupSortKey(pivot, pivot.ColField, record[pivot.ColField], out key))
+                                colSort[label] = key;
+                            break;
+                        }
+                }
             }
             foreach (List<CellValue> record in pivot.Cache.Rows)
                 if (pivot.ColField < record.Count)
                 {
                     string v = GroupLabel(pivot, pivot.ColField, record[pivot.ColField]);
-                    if (colSeen.Add(v)) colOrder.Add(v);
+                    if (colSeen.Add(v))
+                    {
+                        colOrder.Add(v);
+                        double key;
+                        if (TryGroupSortKey(pivot, pivot.ColField, record[pivot.ColField], out key))
+                            colSort[v] = key;
+                    }
                 }
-
+            if (colSort.Count > 0)
+                colOrder.Sort(delegate(string a, string b)
+                {
+                    double ka, kb;
+                    bool hasA = colSort.TryGetValue(a, out ka);
+                    bool hasB = colSort.TryGetValue(b, out kb);
+                    if (hasA && hasB)
+                    {
+                        int cmp = ka.CompareTo(kb);
+                        if (cmp != 0) return cmp;
+                    }
+                    return string.Compare(a, b, StringComparison.CurrentCultureIgnoreCase);
+                });
             List<string> rowOrder = new List<string>();
             Dictionary<string, string[]> rowKeys = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, PivotAccumulator[]> cells = new Dictionary<string, PivotAccumulator[]>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, double> rowSort = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             foreach (List<CellValue> record in pivot.Cache.Rows)
             {
                 if (filterField >= 0 && filterField < record.Count &&
@@ -491,6 +553,9 @@ namespace MiniCell
                 {
                     rowKeys[rowKey] = values;
                     rowOrder.Add(rowKey);
+                    double sortKey;
+                    if (TryGroupSortKey(pivot, rowFields[0], record[rowFields[0]], out sortKey))
+                        rowSort[rowKey] = sortKey;
                 }
                 string col = GroupLabel(pivot, pivot.ColField, record[pivot.ColField]);
                 string key = rowKey + "\u001e" + col;
@@ -533,7 +598,18 @@ namespace MiniCell
             }
             else
             {
-                sortedRows.Sort(StringComparer.CurrentCultureIgnoreCase);
+                sortedRows.Sort(delegate(string a, string b)
+                {
+                    double ka, kb;
+                    bool hasA = rowSort.TryGetValue(a, out ka);
+                    bool hasB = rowSort.TryGetValue(b, out kb);
+                    if (hasA && hasB)
+                    {
+                        int cmp = ka.CompareTo(kb);
+                        if (cmp != 0) return cmp;
+                    }
+                    return string.Compare(a, b, StringComparison.CurrentCultureIgnoreCase);
+                });
             }
             rowOrder = sortedRows;
 

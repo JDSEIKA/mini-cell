@@ -1,5 +1,20 @@
 ﻿# Historial de cambios
 
+## 1.2.46 — tablas y gráficos
+
+- **Gráficos:** las barras y columnas usan el cero real como línea base; los valores negativos ya no salen del área.
+- **Gráficos:** el diálogo guarda leyenda arriba, paleta, etiquetas, títulos de eje, líneas de división y eje secundario.
+- **Tablas dinámicas:** agrupación de fechas corregida (sin +1 día y con soporte 1904); meses/trimestres se ordenan cronológicamente.
+- **Tablas dinámicas:** se eliminó una recarga duplicada de caché que podía producir refrescos oscilantes.
+- **Formato condicional:** percentil real sobre los valores del rango, no interpolación lineal.
+- **Impresión/PDF:** las columnas de título ya tienen ancho; cursiva PDF sintética; subconjuntos TrueType con cotas.
+- **Filas:** se conservan las propiedades de filas vacías al guardar.
+- **GDI+:** se liberan pinceles y StringFormat del dibujo de gráficos.
+- **AtomicIO:** `Flush(true)` antes del reemplazo.
+- **ROMAN:** formas 1–4.
+- **WEEKNUM:** calendario gregoriano y domingo correcto.
+- 1371 comprobaciones.
+
 ## 1.2.45
 
 - **Release:** `release.ps1` valida `TEMP` antes de preparar el ZIP; ya no puede resolver una ruta relativa si `TEMP` está vacío.

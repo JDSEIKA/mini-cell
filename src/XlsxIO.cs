@@ -3526,12 +3526,21 @@ namespace MiniCell
             foreach (int r in sheet.HiddenRows) if (!byRow.ContainsKey(r)) byRow[r] = new List<KeyValuePair<int, Cell>>();
 
             Dictionary<int, XElement> sourceRows = new Dictionary<int, XElement>();
-            if (sourceSheet != null && sourceSheet.Root != null && !sheet.RowsDirty && !sheet.StructureDirty)
+            if (sourceSheet != null && sourceSheet.Root != null && !sheet.StructureDirty)
             {
                 foreach (XElement rowEl in Descendants(sourceSheet.Root, "row"))
                 {
                     int r;
-                    if (int.TryParse(Attr(rowEl, "r"), out r) && r > 0) sourceRows[r - 1] = rowEl;
+                    if (int.TryParse(Attr(rowEl, "r"), out r) && r > 0)
+                    {
+                        sourceRows[r - 1] = rowEl;
+                        bool hasProperties = false;
+                        foreach (XAttribute a in rowEl.Attributes())
+                            if (!string.Equals(a.Name.LocalName, "r", StringComparison.OrdinalIgnoreCase))
+                            { hasProperties = true; break; }
+                        if (hasProperties && !byRow.ContainsKey(r - 1))
+                            byRow[r - 1] = new List<KeyValuePair<int, Cell>>();
+                    }
                 }
             }
 
@@ -3553,6 +3562,16 @@ namespace MiniCell
                     if (sheet.RowHeights.TryGetValue(r, out ht))
                     {
                         row.SetAttributeValue("ht", ht.ToString("0.##", CultureInfo.InvariantCulture));
+                        row.SetAttributeValue("customHeight", "1");
+                    }
+                    if (sheet.HiddenRows.Contains(r)) row.SetAttributeValue("hidden", "1");
+                }
+                if (srcRow != null)
+                {
+                    float currentHeight;
+                    if (sheet.RowHeights.TryGetValue(r, out currentHeight))
+                    {
+                        row.SetAttributeValue("ht", currentHeight.ToString("0.##", CultureInfo.InvariantCulture));
                         row.SetAttributeValue("customHeight", "1");
                     }
                     if (sheet.HiddenRows.Contains(r)) row.SetAttributeValue("hidden", "1");

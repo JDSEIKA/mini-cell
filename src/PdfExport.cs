@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -102,7 +102,6 @@ namespace MiniCell
             List<double> widths = new List<double>();
             for (int c = 0; c <= c2; c++)
             {
-                if (c < c1) { widths.Add(0); continue; }
                 int longest = 0;
                 for (int r = r1; r <= r2 && r < r1 + 400; r++)
                 {

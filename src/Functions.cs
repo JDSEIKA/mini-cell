@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -3617,11 +3617,19 @@ namespace MiniCell
                 DateTime date;
                 if (!TryDate(ctx, serial, out date)) return CellValue.FromError(Errors.Num);
                 int type = (int)Math.Truncate(typeD);
-                Calendar cal = CultureInfo.CurrentCulture.Calendar;
+                Calendar cal = new GregorianCalendar();
                 CalendarWeekRule rule = CalendarWeekRule.FirstDay;
                 DayOfWeek first = DayOfWeek.Sunday;
-                if (type == 21) { rule = CalendarWeekRule.FirstFourDayWeek; first = DayOfWeek.Monday; }
-                else if (type == 2) first = DayOfWeek.Monday;
+                if (type == 21)
+                    return CellValue.FromNumber(IsoWeekNumber(date));
+                if (type == 2) first = DayOfWeek.Monday;
+                else if (type == 11) first = DayOfWeek.Monday;
+                else if (type == 12) first = DayOfWeek.Tuesday;
+                else if (type == 13) first = DayOfWeek.Wednesday;
+                else if (type == 14) first = DayOfWeek.Thursday;
+                else if (type == 15) first = DayOfWeek.Friday;
+                else if (type == 16) first = DayOfWeek.Saturday;
+                else if (type == 17) first = DayOfWeek.Sunday;
                 return CellValue.FromNumber(cal.GetWeekOfYear(date, rule, first));
             }
             catch { return CellValue.FromError(Errors.Num); }

@@ -2557,6 +2557,10 @@ namespace MiniCell
             s.SetInput(21, 0, "=MINA(1;2;\"x\")");
             s.SetInput(22, 0, "=STDEVA(1;2;3)");
             s.SetInput(23, 0, "=ROMAN(0)");
+            s.SetInput(24, 0, "=ROMAN(499;1)");
+            s.SetInput(25, 0, "=ROMAN(499;2)");
+            s.SetInput(26, 0, "=ROMAN(499;3)");
+            s.SetInput(27, 0, "=ROMAN(499;4)");
             wb.Recalculate();
             Check("offset suelto", "7", s.GetCell(7, 0).Value.ToDisplayString());
             Check("mmult", "7", s.GetCell(9, 0).Value.ToDisplayString());
@@ -2565,6 +2569,10 @@ namespace MiniCell
             Check("mina", "0", s.GetCell(21, 0).Value.ToDisplayString());
             Check("stdeva", "1", s.GetCell(22, 0).Value.ToDisplayString());
             Check("romano cero", "", s.GetCell(23, 0).Value.ToDisplayString());
+            Check("romano forma 1", "LDVLIV", s.GetCell(24, 0).Value.ToDisplayString());
+            Check("romano forma 2", "XDIX", s.GetCell(25, 0).Value.ToDisplayString());
+            Check("romano forma 3", "VDIV", s.GetCell(26, 0).Value.ToDisplayString());
+            Check("romano forma 4", "ID", s.GetCell(27, 0).Value.ToDisplayString());
         }
 
         /// <summary>Un anillo largo de referencias da #¡CIRC!, no #¡VALOR!.</summary>

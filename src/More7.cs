@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -198,15 +198,56 @@ namespace MiniCell
         {
             double number; CellValue err = CellValue.Empty;
             if (!Builtins.GetNumber(n, 0, ctx, out number, out err)) return err;
+            int form = 0;
+            double formValue = 0;
+            if (n.Args.Count > 1)
+            {
+                if (!Builtins.GetNumber(n, 1, ctx, out formValue, out err)) return err;
+                form = (int)Math.Truncate(formValue);
+            }
+            if (form < 0 || form > 4) return CellValue.FromError(Errors.Value);
             int value = (int)Math.Truncate(number);
             if (value == 0) return CellValue.FromText("");
             if (value < 0 || value > 3999) return CellValue.FromError(Errors.Value);
-            int[] values = { 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 };
-            string[] symbols = { "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
+            int[] values;
+            string[] symbols;
+            RomanTable(form, out values, out symbols);
             StringBuilder text = new StringBuilder();
             for (int i = 0; i < values.Length; i++)
                 while (value >= values[i]) { text.Append(symbols[i]); value -= values[i]; }
             return CellValue.FromText(text.ToString());
+        }
+
+        private static void RomanTable(int form, out int[] values, out string[] symbols)
+        {
+            if (form == 0)
+            {
+                values = new int[] { 1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1 };
+                symbols = new string[] { "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I" };
+                return;
+            }
+            List<int> v = new List<int> { 1000 };
+            List<string> s = new List<string> { "M" };
+            if (form >= 1) { AddRoman(v, s, 950, "LM"); AddRoman(v, s, 450, "LD"); AddRoman(v, s, 95, "VC"); AddRoman(v, s, 45, "VL"); }
+            if (form >= 2) { AddRoman(v, s, 990, "XM"); AddRoman(v, s, 490, "XD"); AddRoman(v, s, 99, "IC"); AddRoman(v, s, 49, "IL"); }
+            if (form >= 3) { AddRoman(v, s, 995, "VM"); AddRoman(v, s, 495, "VD"); }
+            if (form >= 4) { AddRoman(v, s, 999, "IM"); AddRoman(v, s, 499, "ID"); }
+            AddRoman(v, s, 900, "CM"); AddRoman(v, s, 500, "D"); AddRoman(v, s, 400, "CD");
+            AddRoman(v, s, 100, "C"); AddRoman(v, s, 90, "XC"); AddRoman(v, s, 50, "L");
+            AddRoman(v, s, 40, "XL"); AddRoman(v, s, 10, "X"); AddRoman(v, s, 9, "IX");
+            AddRoman(v, s, 5, "V"); AddRoman(v, s, 4, "IV"); AddRoman(v, s, 1, "I");
+            List<int> order = new List<int>();
+            for (int i = 0; i < v.Count; i++) order.Add(i);
+            order.Sort(delegate(int a, int b) { return v[b].CompareTo(v[a]); });
+            values = new int[order.Count];
+            symbols = new string[order.Count];
+            for (int i = 0; i < order.Count; i++) { values[i] = v[order[i]]; symbols[i] = s[order[i]]; }
+        }
+
+        private static void AddRoman(List<int> values, List<string> symbols, int value, string symbol)
+        {
+            if (values.Contains(value)) return;
+            values.Add(value); symbols.Add(symbol);
         }
 
 

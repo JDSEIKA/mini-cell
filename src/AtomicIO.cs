@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 
 namespace MiniCell
@@ -26,6 +26,9 @@ namespace MiniCell
                 writer(temp);
                 if (!File.Exists(temp))
                     throw new IOException("El escritor no generó el archivo temporal.");
+                // Fuerza contenido y metadatos antes de sustituir el original.
+                using (FileStream flush = new FileStream(temp, FileMode.Open, FileAccess.ReadWrite, FileShare.Read))
+                    flush.Flush(true);
                 if (File.Exists(full))
                 {
                     try

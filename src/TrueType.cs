@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -265,7 +265,7 @@ namespace MiniCell
                 offsets.Add((int)glyf.Length);
                 if (!set.Contains(i)) continue;
                 int gs = GlyphStart(i), ge = GlyphEnd(i);
-                if (ge <= gs) continue;
+                if (ge <= gs || gs < 0 || _glyfOffset + ge > Data.Length) continue;
                 byte[] glyph = new byte[ge - gs];
                 Array.Copy(Data, _glyfOffset + gs, glyph, 0, glyph.Length);
                 glyf.Write(glyph, 0, glyph.Length);

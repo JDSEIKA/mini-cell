@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -260,7 +260,7 @@ namespace MiniCell
             RangeStats stats = Stats(sheet, cf);
             double min = stats.Min, max = stats.Max;
             if (stats.Values.Count == 0) { min = value; max = value; }
-            List<double> points = ThresholdValues(cf, rule, min, max, value);
+            List<double> points = ThresholdValues(cf, rule, min, max, value, stats.Values);
             if (points.Count < 2) { color = rule.ScaleColors[0]; return true; }
             int segment = 0;
             for (int i = 1; i < points.Count; i++)
@@ -276,7 +276,7 @@ namespace MiniCell
         }
 
         private static List<double> ThresholdValues(ConditionalFormat cf, ConditionalRule rule,
-                                                    double min, double max, double cellValue)
+                                                    double min, double max, double cellValue, List<double> values)
         {
             List<double> points = new List<double>();
             for (int i = 0; i < rule.Thresholds.Count; i++)
@@ -287,17 +287,22 @@ namespace MiniCell
                 else if (type == "percent")
                     points.Add(min + (max - min) * rule.Thresholds[i] / 100.0);
                 else if (type == "percentile")
-                    points.Add(Percentile(cf, rule, sheet: null, percentile: rule.Thresholds[i],
-                        min: min, max: max));
+                    points.Add(Percentile(values, rule.Thresholds[i], min, max));
                 else points.Add(rule.Thresholds[i]);
             }
             return points;
         }
 
-        private static double Percentile(ConditionalFormat cf, ConditionalRule rule, Sheet sheet,
-                                         double percentile, double min, double max)
+        private static double Percentile(List<double> values, double percentile, double min, double max)
         {
-            return min + (max - min) * Math.Max(0, Math.Min(1, percentile / 100.0));
+            if (values == null || values.Count == 0)
+                return min + (max - min) * Math.Max(0, Math.Min(1, percentile / 100.0));
+            double p = Math.Max(0, Math.Min(100, percentile)) / 100.0;
+            double position = p * (values.Count - 1);
+            int lower = (int)Math.Floor(position);
+            int upper = Math.Min(values.Count - 1, lower + 1);
+            double fraction = position - lower;
+            return values[lower] + (values[upper] - values[lower]) * fraction;
         }
 
         private static Color Lerp(Color a, Color b, double f)
@@ -317,7 +322,7 @@ namespace MiniCell
             RangeStats stats = Stats(sheet, cf);
             double min = stats.Min, max = stats.Max;
             if (stats.Values.Count == 0) { min = value; max = value; }
-            List<double> points = ThresholdValues(cf, rule, min, max, value);
+            List<double> points = ThresholdValues(cf, rule, min, max, value, stats.Values);
             int index = 0;
             for (int i = 0; i < points.Count; i++) if (value >= points[i]) index = i;
             int count = Math.Max(3, Math.Min(5, points.Count + 1));

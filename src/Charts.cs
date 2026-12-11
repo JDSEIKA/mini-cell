@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -149,6 +149,8 @@ namespace MiniCell
         public string GroupFieldName;
         public int GroupKind;
         public double GroupSize = 1;
+        /// <summary>Desplazamiento OLE del libro (1462 si usa fechas 1904).</summary>
+        public double DateOffset;
         /// <summary>Campos calculados que se agregan como columnas de datos.</summary>
         public readonly List<PivotCalculated> CalculatedFields = new List<PivotCalculated>();
         /// <summary>Ordena las filas por el total del primer campo de datos.</summary>
@@ -943,7 +945,7 @@ namespace MiniCell
             : this(defaultTitle, ChartKind.Column, true, true, false) { }
 
         public ChartInsertDialog(string defaultTitle, ChartKind kind, bool legend, bool axes,
-                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "", bool showGridlines = true, bool secondaryAxis = false)
+                                 bool stacked = false, bool showLabels = false, string axisX = "", string axisY = "", bool showGridlines = true, bool secondaryAxis = false, bool legendTop = false)
         {
             Text = "Insertar gráfico";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -984,7 +986,7 @@ namespace MiniCell
             };
             _stacked.Enabled = _type.SelectedIndex == 0 || _type.SelectedIndex == 1;
 
-            _legendTop = new CheckBox(); _legendTop.Text = "Leyenda arriba";
+            _legendTop = new CheckBox(); _legendTop.Text = "Leyenda arriba"; _legendTop.Checked = legendTop;
             _legendTop.SetBounds(90, 134, 140, 22); Controls.Add(_legendTop);
             Label lp = new Label(); lp.Text = "Colores:"; lp.SetBounds(14, 166, 70, 20); Controls.Add(lp);
             _palette = new ComboBox(); _palette.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -1017,6 +1019,13 @@ namespace MiniCell
                 ShowLegend = _legend.Checked;
                 ShowAxes = _axes.Checked;
                 Stacked = _stacked.Checked && (Kind == ChartKind.Column || Kind == ChartKind.Bar);
+                LegendTop = _legendTop.Checked;
+                PaletteIndex = _palette.SelectedIndex;
+                ShowDataLabels = _labels.Checked;
+                AxisTitleX = _axisX.Text ?? "";
+                AxisTitleY = _axisY.Text ?? "";
+                ShowGridlines = _gridlines.Checked;
+                SecondaryAxis = _secondary.Checked;
                 DialogResult = DialogResult.OK;
                 Close();
             };
@@ -1168,17 +1177,17 @@ namespace MiniCell
                 using (SolidBrush ab = new SolidBrush(Color.FromArgb(80, 80, 80)))
                 {
                     if (!string.IsNullOrEmpty(chart.AxisTitleX))
-                        g.DrawString(chart.AxisTitleX, af, ab,
-                            new RectangleF(plot.Left, bounds.Bottom - 12 * scale, plot.Width, 11 * scale),
-                            new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
+                        using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                            g.DrawString(chart.AxisTitleX, af, ab,
+                                new RectangleF(plot.Left, bounds.Bottom - 12 * scale, plot.Width, 11 * scale), sf);
                     if (!string.IsNullOrEmpty(chart.AxisTitleY))
                     {
                         GraphicsState axisState = g.Save();
                         g.TranslateTransform(bounds.Left + 8 * scale, plot.Top + plot.Height / 2);
                         g.RotateTransform(-90);
-                        g.DrawString(chart.AxisTitleY, af, ab,
-                            new RectangleF(-plot.Height / 2, 0, plot.Height, 11 * scale),
-                            new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
+                        using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                            g.DrawString(chart.AxisTitleY, af, ab,
+                                new RectangleF(-plot.Height / 2, 0, plot.Height, 11 * scale), sf);
                         g.Restore(axisState);
                     }
                 }
@@ -1186,9 +1195,9 @@ namespace MiniCell
                 using (Font tf = new Font("Segoe UI", Math.Max(7f, 10f * scale), FontStyle.Bold))
                 using (SolidBrush tb = new SolidBrush(Color.FromArgb(35, 35, 35)))
                     if (!string.IsNullOrEmpty(chart.Title))
-                        g.DrawString(chart.Title, tf, tb,
-                            new RectangleF(bounds.X + pad, bounds.Y + 2 * scale, bounds.Width - pad * 2, titleH),
-                            new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter });
+                        using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter })
+                            g.DrawString(chart.Title, tf, tb,
+                                new RectangleF(bounds.X + pad, bounds.Y + 2 * scale, bounds.Width - pad * 2, titleH), sf);
 
                 List<double[]> values = new List<double[]>();
                 List<double[]> secondaryData = new List<double[]>();
@@ -1239,7 +1248,8 @@ namespace MiniCell
                 {
                     using (Font f = new Font("Segoe UI", Math.Max(7f, 9f * scale)))
                     using (SolidBrush b = new SolidBrush(Color.Gray))
-                        g.DrawString("Sin datos", f, b, plot, new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
+                    using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                        g.DrawString("Sin datos", f, b, plot, sf);
                     return;
                 }
 
@@ -1317,7 +1327,8 @@ namespace MiniCell
                             float y = plot.Bottom - (float)((values[k] - min) / span * plot.Height);
                             PointF point = new PointF(x, y);
                             if (previous.HasValue) g.DrawLine(pen, previous.Value, point);
-                            g.FillEllipse(new SolidBrush(pen.Color), x - 2f * scale, y - 2f * scale, 4f * scale, 4f * scale);
+                            using (SolidBrush dot = new SolidBrush(pen.Color))
+                                g.FillEllipse(dot, x - 2f * scale, y - 2f * scale, 4f * scale, 4f * scale);
                             previous = point;
                         }
                     }
@@ -1436,6 +1447,8 @@ namespace MiniCell
                 float bw = Math.Max(1f, group / Math.Max(1, series.Count));
                 bool combo = chart.Kind == ChartKind.Combo;
                 bool drawBars = chart.Kind == ChartKind.Column || chart.Kind == ChartKind.Bar || combo;
+                float zeroX = area.Left + (float)((0 - min) / span * area.Width);
+                float zeroY = area.Bottom - (float)((0 - min) / span * area.Height);
                 for (int i = 0; i < n; i++)
                 {
                     float x = area.Left + (bar ? 0 : i * slot);
@@ -1454,8 +1467,8 @@ namespace MiniCell
                                 {
                                     if (bar)
                                     {
-                                        float xx = v >= 0 ? area.Left + (float)(positive / span * area.Width)
-                                                          : area.Left + (float)(negative / span * area.Width) - h;
+                                        float xx = v >= 0 ? zeroX + (float)(positive / span * area.Width)
+                                                          : zeroX + (float)(negative / span * area.Width) - h;
                                         float yy = y + (group - bw) / 2;
                                         g.FillRectangle(b, xx, yy, h, Math.Max(1, bw - 1));
                                     }
@@ -1464,12 +1477,12 @@ namespace MiniCell
                                         float yy;
                                         if (v >= 0)
                                         {
-                                            yy = area.Bottom - (float)(positive / span * area.Height) - h;
+                                            yy = zeroY - (float)(positive / span * area.Height) - h;
                                             positive += v;
                                         }
                                         else
                                         {
-                                            yy = area.Bottom - (float)(negative / span * area.Height);
+                                            yy = zeroY - (float)(negative / span * area.Height);
                                             negative += v;
                                         }
                                         g.FillRectangle(b, x + (group - bw) / 2, yy,
@@ -1490,14 +1503,14 @@ namespace MiniCell
                                 if (bar)
                                 {
                                     float yy = y + (group - bw * series.Count) / 2 + s * bw;
-                                    float xx = v >= 0 ? area.Left : area.Left - h;
+                                    float xx = v >= 0 ? zeroX : zeroX - h;
                                     using (SolidBrush b = new SolidBrush(SeriesColor(chart, s)))
                                         g.FillRectangle(b, xx, yy, h, Math.Max(1, bw - 1));
                                 }
                                 else
                                 {
                                     float xx = x + (group - bw * series.Count) / 2 + s * bw;
-                                    float yy = v >= 0 ? area.Bottom - h : area.Bottom;
+                                    float yy = v >= 0 ? zeroY - h : zeroY;
                                     using (SolidBrush b = new SolidBrush(SeriesColor(chart, s)))
                                         g.FillRectangle(b, xx, yy, Math.Max(1, bw - 1), h);
                                     if (chart.ShowDataLabels && n <= 20)
