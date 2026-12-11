@@ -6,9 +6,10 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyProduct("Mini Cell")]
 [assembly: AssemblyCompany("Mini Cell")]
 [assembly: AssemblyCopyright("Copyright © 2026 Mini Cell")]
-[assembly: AssemblyVersion("1.2.37.0")]
-[assembly: AssemblyFileVersion("1.2.37.0")]
+[assembly: AssemblyVersion("1.2.38.0")]
+[assembly: AssemblyFileVersion("1.2.38.0")]
 [assembly: ComVisible(false)]
+
 
 
 

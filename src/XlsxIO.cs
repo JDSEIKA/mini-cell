@@ -1282,6 +1282,7 @@ namespace MiniCell
                                        List<CellStyle> dxfs, ThemeColors theme,
                                        Dictionary<string, string> sheetRels, Dictionary<int, CellStyle> styleCache)
         {
+            ThrowIfCancelled();
             if (doc == null || doc.Root == null) return;
 
             // Anchos de columna
@@ -1324,6 +1325,7 @@ namespace MiniCell
             int rowIndex = 0;
             foreach (XElement rowEl in Descendants(doc.Root, "row"))
             {
+                ThrowIfCancelled();
                 int rAttr;
                 if (int.TryParse(Attr(rowEl, "r"), out rAttr) && rAttr > 0) rowIndex = rAttr - 1;
                 if (rowIndex < 0 || rowIndex >= Limits.MaxRows) { rowIndex++; continue; }

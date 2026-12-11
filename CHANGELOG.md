@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.38
+
+- **Cancelación en hojas con formato avanzado:** también se comprueba durante la carga DOM de hojas con hipervínculos, dibujos o tablas.
+- Cierre del diálogo de carga mediante temporizador y arranque en `OnLoad`.
+- 1362 comprobaciones.
+
 ## 1.2.37 — cargas concurrentes y cancelación
 
 - **Cargas y guardados de `.xlsx` serializados:** un candado compartido impide mezclar `_imageCache`, presupuesto ZIP y contadores entre dos cargas; un guardado ya no reinicia el presupuesto de lectura.
