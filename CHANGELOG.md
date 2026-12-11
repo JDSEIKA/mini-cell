@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.39
+
+- **Aviso de tamaño:** la confirmación de libros de más de 1M de celdas explica el límite de 2M por hoja antes de abrirlos.
+- **Límite XML documentado:** 256M caracteres XML para `.xlsx`.
+- 1362 comprobaciones.
+
 ## 1.2.38
 
 - **Cancelación en hojas con formato avanzado:** también se comprueba durante la carga DOM de hojas con hipervínculos, dibujos o tablas.

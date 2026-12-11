@@ -660,7 +660,8 @@ namespace MiniCell
                 {
                     question = "El libro tiene más de " +
                         XlsxIO.WarningCellCount.ToString("N0", CultureInfo.CurrentCulture) + " celdas.\n\n" +
-                        "Abrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria." +
+                        "Abrirlo puede tardar decenas de segundos y consumir más de 500 MB de memoria.\n\n" +
+                        "El límite por hoja es de 2.000.000 de celdas; si una sola hoja lo supera, no se abrirá." +
                         "\n\n¿Continuar?";
                 }
                 else if (estimate < 0)

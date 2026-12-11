@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.38.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.39.
 
 ## Modelo de amenaza
 
@@ -146,7 +146,7 @@ Los archivos de prueba no forman parte del paquete distribuible.
 ## Libros grandes
 
 - Límites de lectura:
-  - `.xlsx`: 120 MB de archivo, 128 MB por entrada, 384 MB descomprimidos, 10.000 entradas.
+  - `.xlsx`: 120 MB de archivo, 128 MB por entrada, 384 MB descomprimidos, 10.000 entradas y 256 M caracteres XML.
   - `.ods`: 120 MB de archivo, 60 MB por entrada, 384 MB descomprimidos, 10.000 entradas.
   - 4.000.000 de celdas en total y 2.000.000 por hoja (`.xlsx`); `.ods` limita a 2.000.000.
 - Medido con hojas densas de números: 500.000 celdas ≈ 280 MB y 2,7 s;
