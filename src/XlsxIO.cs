@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -77,6 +77,14 @@ namespace MiniCell
 
         private static readonly object LoadSaveGate = new object();
         private static Func<bool> _cancelCheck;
+
+        private static bool EnterSaveGate()
+        {
+            if (System.Threading.Monitor.IsEntered(LoadSaveGate)) return false;
+            if (!System.Threading.Monitor.TryEnter(LoadSaveGate, 0))
+                throw new InvalidOperationException("Hay una carga de libro en curso. Espera a que termine para guardar.");
+            return true;
+        }
 
         public static Workbook Load(string path, Func<bool> isCancelled = null)
         {
@@ -1660,6 +1668,7 @@ namespace MiniCell
             if (doc == null || doc.Root == null) return;
             foreach (XElement cfEl in Descendants(doc.Root, "conditionalFormatting"))
             {
+                if (sheet.ConditionalFormats.Count >= 1000) break;
                 string sqref = Attr(cfEl, "sqref") ?? "";
                 if (sqref.Length == 0) continue;
                 List<ConditionalRule> rules = new List<ConditionalRule>();
@@ -2607,16 +2616,26 @@ namespace MiniCell
         {
             StringBuilder sb = new StringBuilder(formula.Length);
             bool quoted = false;
+            bool sheetQuoted = false;
+            int brackets = 0;
             for (int i = 0; i < formula.Length; i++)
             {
                 char ch = formula[i];
-                if (ch == '"')
+                if (ch == '"' && !sheetQuoted)
                 {
                     sb.Append(ch);
                     if (quoted && i + 1 < formula.Length && formula[i + 1] == '"') { sb.Append('"'); i++; }
                     else quoted = !quoted;
                 }
-                else if (ch == ',' && !quoted) sb.Append(';');
+                else if (ch == '\'' && !quoted)
+                {
+                    sb.Append(ch);
+                    if (sheetQuoted && i + 1 < formula.Length && formula[i + 1] == '\'') { sb.Append('\''); i++; }
+                    else sheetQuoted = !sheetQuoted;
+                }
+                else if (ch == '[' && !quoted && !sheetQuoted) { brackets++; sb.Append(ch); }
+                else if (ch == ']' && !quoted && !sheetQuoted && brackets > 0) { brackets--; sb.Append(ch); }
+                else if (ch == ',' && !quoted && !sheetQuoted && brackets == 0) sb.Append(';');
                 else sb.Append(ch);
             }
             return sb.ToString();
@@ -2669,7 +2688,8 @@ namespace MiniCell
 
         public static void Save(Workbook wb, string path)
         {
-            lock (LoadSaveGate)
+            bool ownsGate = EnterSaveGate();
+            try
             {
             _readBudgetRemaining = -1;
             _readBudgetActive = false;
@@ -2700,6 +2720,10 @@ namespace MiniCell
                 SaveNew(wb, path);
             }
             RefreshSourceInfo(wb, path);
+            }
+            finally
+            {
+                if (ownsGate) System.Threading.Monitor.Exit(LoadSaveGate);
             }
         }
 

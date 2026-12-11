@@ -1,5 +1,16 @@
 ﻿# Historial de cambios
 
+## 1.2.44 — cierre de pendientes conscientes
+
+- **Guardado durante una carga:** `Save` no espera al candado; devuelve un error claro en vez de congelar la UI.
+- **MCP:** `ControlServer` usa `BeginInvoke` con espera máxima de 15 s y no borra el `control.json` de otra instancia.
+- **Fórmulas:** `ConvertExcelSeparators` respeta nombres de hoja entre comillas simples y referencias estructuradas con comas.
+- **XLS:** si se alcanza el millón de registros y quedan datos, se rechaza con un mensaje en vez de truncar.
+- **Formato condicional:** máximo de 1.000 bloques por hoja.
+- **Firma:** `signtool` usa `/tr` y `/td SHA256`.
+- **CSV y ODS:** límites de lectura/escritura alineados.
+- 1367 comprobaciones.
+
 ## 1.2.43 — segunda pasada de errores ocultos
 
 - **ODS:** el lector acepta 192 MB por `content.xml`, alineado con el escritor de 1M–2M de celdas.

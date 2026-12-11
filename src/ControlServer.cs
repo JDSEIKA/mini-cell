@@ -182,10 +182,13 @@ namespace MiniCell
                                 string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
                                 Dictionary<string, object> args = null;
                                 if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
-                                object result = _form.Invoke(new Func<object>(delegate
+                                IAsyncResult pending = _form.BeginInvoke(new Func<object>(delegate
                                 {
                                     return _form.ControlCommand(command, args);
                                 }));
+                                if (!pending.AsyncWaitHandle.WaitOne(15000))
+                                    throw new TimeoutException("La interfaz no respondió a la orden MCP en 15 segundos.");
+                                object result = _form.EndInvoke(pending);
                                 response["result"] = result;
                             }
                             writer.WriteLine(json.Serialize(response));
@@ -239,11 +242,27 @@ namespace MiniCell
             return diff == 0;
         }
 
+        private static bool OwnsConfig()
+        {
+            try
+            {
+                if (!File.Exists(ConfigPath)) return false;
+                JavaScriptSerializer json = new JavaScriptSerializer();
+                Dictionary<string, object> data =
+                    json.Deserialize<Dictionary<string, object>>(File.ReadAllText(ConfigPath));
+                object pid;
+                return data != null && data.TryGetValue("pid", out pid) &&
+                    Convert.ToInt32(pid, System.Globalization.CultureInfo.InvariantCulture) ==
+                    Process.GetCurrentProcess().Id;
+            }
+            catch (Exception) { return false; }
+        }
+
         public void Dispose()
         {
             _stopping = true;
             try { _listener.Stop(); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
-            try { if (File.Exists(ConfigPath)) File.Delete(ConfigPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
+            try { if (OwnsConfig()) File.Delete(ConfigPath); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
         }
     }
 }

@@ -557,6 +557,8 @@ namespace MiniCell
                     throw new FileFormatException("La hoja .xls contiene demasiadas celdas.");
                 p += 4 + len;
             }
+            if (guard >= 1000000 && p + 4 <= data.Length)
+                throw new FileFormatException("La hoja .xls contiene demasiados registros para cargarla completa.");
         }
 
         private static bool ValidCell(int row, int col)
