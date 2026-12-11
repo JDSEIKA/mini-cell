@@ -4062,6 +4062,12 @@ namespace MiniCell
             {
                 XlsxIO.Save(wb, path);
                 Check("estimación de celdas al abrir", "2000", XlsxIO.EstimateCells(path).ToString());
+                long otherThread = -2;
+                System.Threading.Thread thread = new System.Threading.Thread(
+                    new System.Threading.ThreadStart(delegate { otherThread = XlsxIO.EstimateCells(path); }));
+                thread.Start();
+                thread.Join();
+                Check("estimación de celdas en otro hilo", "2000", otherThread.ToString());
             }
             finally
             {

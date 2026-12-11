@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.41
+
+- **Aviso de libros grandes:** `EstimateCells` inicializa el presupuesto de lectura a `-1` antes de leer. El campo `[ThreadStatic]` vale 0 en el hilo de `SizeCheck`, lo que hacía que la estimación devolviera siempre `-1` y nunca apareciera el aviso de celdas.
+- Prueba nueva: la estimación se ejecuta en un hilo distinto y devuelve el número real de celdas.
+- 1364 comprobaciones.
+
 ## 1.2.40
 
 - **Otros formatos:** cancelación cooperativa en `.ods`, `.xls`, `.csv` y `.crb`; cada uno comprueba la cancelación durante su carga.

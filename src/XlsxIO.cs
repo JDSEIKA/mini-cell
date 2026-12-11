@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -271,6 +271,11 @@ namespace MiniCell
         /// </summary>
         public static long EstimateCells(string path)
         {
+            // EstimateCells se ejecuta en el hilo de SizeCheck. El campo es
+            // [ThreadStatic] y en un hilo nuevo vale 0, no -1; sin esto
+            // ReadEntryBytes rechazaba la primera lectura y la estimación
+            // devolvía siempre -1.
+            _readBudgetRemaining = -1;
             try
             {
                 using (ZipArchive zip = ZipFile.OpenRead(path))
