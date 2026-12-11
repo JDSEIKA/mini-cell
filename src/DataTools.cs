@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -38,8 +38,11 @@ namespace MiniCell
             }
             catch
             {
-                try { undo.Undo(sheet.Workbook); }
-                catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                if (pushed)
+                {
+                    try { undo.Undo(sheet.Workbook); }
+                    catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                }
                 throw;
             }
         }
@@ -57,8 +60,11 @@ namespace MiniCell
             }
             catch
             {
-                try { undo.Undo(sheet.Workbook); }
-                catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                if (pushed)
+                {
+                    try { undo.Undo(sheet.Workbook); }
+                    catch (Exception rollbackError) { Diagnostics.NoteOnce("rollback DataTools", rollbackError); }
+                }
                 throw;
             }
         }

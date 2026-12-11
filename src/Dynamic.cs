@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Matrix = MiniCell.Builtins.Matrix;
 
@@ -168,8 +168,8 @@ namespace MiniCell
                 int pos = i;
                 if (rows)
                 {
-                    int rr = pos % lines;
-                    int cc = pos / lines;
+                    int rr = pos / wrap;
+                    int cc = pos % wrap;
                     result.Cells[rr * result.Cols + cc] = flat.At(r0, c0);
                 }
                 else

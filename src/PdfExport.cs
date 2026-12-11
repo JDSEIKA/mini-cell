@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -50,7 +50,7 @@ namespace MiniCell
             doc.Title = "Mini Cell";
             _skippedGraphics = 0;
             int pages = 0;
-            foreach (Sheet sheet in sheets) pages += Render(doc, sheet, options, ref pages);
+            foreach (Sheet sheet in sheets) Render(doc, sheet, options, ref pages);
             if (pages == 0)
             {
                 doc.AddPage(options.Width, options.Height);
@@ -73,7 +73,12 @@ namespace MiniCell
             if (!string.IsNullOrEmpty(sheet.PrintArea))
             {
                 int ar1, ac1, ar2, ac2;
-                if (AddressUtil.TryParseRange(sheet.PrintArea, out ar1, out ac1, out ar2, out ac2))
+                string printArea = sheet.PrintArea;
+                int comma = printArea.IndexOf(",");
+                if (comma > 0) printArea = printArea.Substring(0, comma);
+                int bang = printArea.LastIndexOf("!");
+                if (bang >= 0) printArea = printArea.Substring(bang + 1);
+                if (AddressUtil.TryParseRange(printArea, out ar1, out ac1, out ar2, out ac2))
                 { r1 = ar1; c1 = ac1; r2 = ar2; c2 = ac2; }
             }
             if (options.RangeRow1 >= 0 && options.RangeRow2 >= options.RangeRow1)
@@ -110,7 +115,7 @@ namespace MiniCell
                     int length = NumberFormatter.Format(probe.Value, probe.EffectiveStyle, DateOffset(sheet)).Length;
                     if (length > longest) longest = length;
                 }
-                widths.Add(Math.Max(36, Math.Min(240, 10 + longest * 5.2)));
+                widths.Add(Math.Max(36, Math.Min(240, Math.Max(10 + longest * 5.2, sheet.GetColWidth(c)))));
             }
             List<double> rowHeights = new List<double>();
             for (int r = 0; r <= r2; r++)
@@ -308,6 +313,7 @@ namespace MiniCell
             {
                 int col = chunk.Columns[i];
                 {
+                    if (sheet.Images != null)
                     foreach (SheetImage image in sheet.Images)
                     {
                         if (image == null || image.Image == null || image.FromRow != row || image.FromCol != col) continue;

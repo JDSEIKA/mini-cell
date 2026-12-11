@@ -1109,16 +1109,16 @@ namespace MiniCell
                             int min = ParseInt(reader.GetAttribute("min")) - 1;
                             int max = ParseInt(reader.GetAttribute("max")) - 1;
                             float width;
-                            if (float.TryParse(reader.GetAttribute("width"), NumberStyles.Float,
-                                CultureInfo.InvariantCulture, out width))
+                            bool hasWidth = float.TryParse(reader.GetAttribute("width"), NumberStyles.Float,
+                                CultureInfo.InvariantCulture, out width);
+                            if (hasWidth)
                             {
-                                int w = Math.Max(28, Math.Min(800, (int)Math.Round(width * 7.0f) + 5));
+                                int w = Math.Max(28, Math.Min(800, (int)Math.Round(width * 7.5f)));
                                 for (int c = Math.Max(0, min); c <= max && c < Limits.MaxCols; c++)
-                                {
                                     sheet.SetColWidthImported(c, w);
-                                    sheet.SetColumnHiddenImported(c, IsTrue(reader.GetAttribute("hidden")));
-                                }
                             }
+                            for (int c = Math.Max(0, min); c <= max && c < Limits.MaxCols; c++)
+                                sheet.SetColumnHiddenImported(c, IsTrue(reader.GetAttribute("hidden")));
                         }
                         else if (local == "row")
                         {
@@ -1282,6 +1282,11 @@ namespace MiniCell
                             throw new NotSupportedException("elemento avanzado");
                         }
                     }
+                    foreach (XlsxCell deferred in deferredShared)
+                    {
+                        XlsxCell deferredCopy = deferred;
+                        ApplyCellRecord(sheet, ref deferredCopy, shared, styles, styleCache);
+                    }
                 }
                 sheet.RebuildMergeLookup();
                 sheet.RecalculateUsedRange();
@@ -1311,15 +1316,16 @@ namespace MiniCell
                     int min = ParseInt(Attr(col, "min")) - 1;
                     int max = ParseInt(Attr(col, "max")) - 1;
                     float width;
-                    if (!float.TryParse(Attr(col, "width"), NumberStyles.Float, CultureInfo.InvariantCulture, out width)) continue;
+                    bool hasWidth = float.TryParse(Attr(col, "width"), NumberStyles.Float, CultureInfo.InvariantCulture, out width);
                     if (min < 0) min = 0;
                     if (max < min) max = min;
-                    int w = (int)Math.Round(width * 7.0f) + 5;
+                    int w = 64;
+                    if (hasWidth) w = (int)Math.Round(width * 7.5f);
                     w = Math.Max(28, Math.Min(800, w));
                     bool hidden = IsTrue(Attr(col, "hidden"));
                     for (int c = min; c <= max && c < Limits.MaxCols; c++)
                     {
-                        sheet.SetColWidthImported(c, w);
+                        if (hasWidth) sheet.SetColWidthImported(c, w);
                         sheet.SetColumnHiddenImported(c, hidden);
                     }
                 }
@@ -2618,6 +2624,7 @@ namespace MiniCell
             bool quoted = false;
             bool sheetQuoted = false;
             int brackets = 0;
+            int braces = 0;
             for (int i = 0; i < formula.Length; i++)
             {
                 char ch = formula[i];
@@ -2635,7 +2642,9 @@ namespace MiniCell
                 }
                 else if (ch == '[' && !quoted && !sheetQuoted) { brackets++; sb.Append(ch); }
                 else if (ch == ']' && !quoted && !sheetQuoted && brackets > 0) { brackets--; sb.Append(ch); }
-                else if (ch == ',' && !quoted && !sheetQuoted && brackets == 0) sb.Append(';');
+                else if (ch == '{' && !quoted && !sheetQuoted) { braces++; sb.Append(ch); }
+                else if (ch == '}' && !quoted && !sheetQuoted && braces > 0) { braces--; sb.Append(ch); }
+                else if (ch == ',' && !quoted && !sheetQuoted && brackets == 0 && braces == 0) sb.Append(';');
                 else sb.Append(ch);
             }
             return sb.ToString();
@@ -3536,7 +3545,8 @@ namespace MiniCell
                         sourceRows[r - 1] = rowEl;
                         bool hasProperties = false;
                         foreach (XAttribute a in rowEl.Attributes())
-                            if (!string.Equals(a.Name.LocalName, "r", StringComparison.OrdinalIgnoreCase))
+                            if (!string.Equals(a.Name.LocalName, "r", StringComparison.OrdinalIgnoreCase) &&
+                                !string.Equals(a.Name.LocalName, "spans", StringComparison.OrdinalIgnoreCase))
                             { hasProperties = true; break; }
                         if (hasProperties && !byRow.ContainsKey(r - 1))
                             byRow[r - 1] = new List<KeyValuePair<int, Cell>>();
@@ -3566,16 +3576,22 @@ namespace MiniCell
                     }
                     if (sheet.HiddenRows.Contains(r)) row.SetAttributeValue("hidden", "1");
                 }
-                if (srcRow != null)
-                {
-                    float currentHeight;
-                    if (sheet.RowHeights.TryGetValue(r, out currentHeight))
+                    if (srcRow != null)
                     {
-                        row.SetAttributeValue("ht", currentHeight.ToString("0.##", CultureInfo.InvariantCulture));
-                        row.SetAttributeValue("customHeight", "1");
+                        float currentHeight;
+                        if (sheet.RowHeights.TryGetValue(r, out currentHeight))
+                        {
+                            row.SetAttributeValue("ht", currentHeight.ToString("0.##", CultureInfo.InvariantCulture));
+                            row.SetAttributeValue("customHeight", "1");
+                        }
+                        if (sheet.HiddenRows.Contains(r)) row.SetAttributeValue("hidden", "1");
+                        else if (sheet.RowsDirty) row.SetAttributeValue("hidden", null);
+                        if (sheet.RowsDirty && !sheet.RowHeights.ContainsKey(r))
+                        {
+                            row.SetAttributeValue("ht", null);
+                            row.SetAttributeValue("customHeight", null);
+                        }
                     }
-                    if (sheet.HiddenRows.Contains(r)) row.SetAttributeValue("hidden", "1");
-                }
                 List<KeyValuePair<int, Cell>> cells = byRow[r];
                 cells.Sort(delegate(KeyValuePair<int, Cell> a, KeyValuePair<int, Cell> b) { return a.Key.CompareTo(b.Key); });
                 foreach (KeyValuePair<int, Cell> pair in cells)

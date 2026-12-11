@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -165,12 +165,14 @@ namespace MiniCell
                     while ((line = ReadBoundedLine(reader)) != null)
                     {
                         Dictionary<string, object> response = new Dictionary<string, object>();
+                        object requestId = null;
                         try
                         {
                             Dictionary<string, object> request =
                                 json.Deserialize<Dictionary<string, object>>(line);
                             if (request == null) throw new InvalidOperationException("Petición vacía.");
                             object id = request.ContainsKey("id") ? request["id"] : null;
+                            requestId = id;
                             response["id"] = id;
                             string token = request.ContainsKey("token") ? Convert.ToString(request["token"]) : "";
                             if (!ConstantEquals(token, _token))
@@ -182,12 +184,17 @@ namespace MiniCell
                                 string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
                                 Dictionary<string, object> args = null;
                                 if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
+                                bool abandoned = false;
                                 IAsyncResult pending = _form.BeginInvoke(new Func<object>(delegate
                                 {
+                                    if (abandoned) return null;
                                     return _form.ControlCommand(command, args);
                                 }));
                                 if (!pending.AsyncWaitHandle.WaitOne(15000))
-                                    throw new TimeoutException("La interfaz no respondió a la orden MCP en 15 segundos.");
+                                {
+                                    abandoned = true;
+                                    throw new TimeoutException("La interfaz no respondio a la orden MCP en 15 segundos.");
+                                }
                                 object result = _form.EndInvoke(pending);
                                 response["result"] = result;
                             }
@@ -200,7 +207,7 @@ namespace MiniCell
                             try
                             {
                                 Dictionary<string, object> errorResponse = new Dictionary<string, object>();
-                                errorResponse["id"] = null;
+                                errorResponse["id"] = requestId;
                                 errorResponse["error"] = actual.Message;
                                 writer.WriteLine(json.Serialize(errorResponse));
                             }

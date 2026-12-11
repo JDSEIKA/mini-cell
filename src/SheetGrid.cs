@@ -330,6 +330,7 @@ namespace MiniCell
             DataValidationRule rule = ValidationAt(_activeRow, _activeCol);
             if (rule == null) return;
             ContextMenuStrip m = new ContextMenuStrip();
+            m.Closed += delegate { m.Dispose(); };
             foreach (string item in rule.ResolveItems(Sheet))
             {
                 string value = item;
@@ -458,6 +459,7 @@ namespace MiniCell
             int r1, c1, r2, c2;
             if (!TryFilterRangeForColumn(col, out r1, out c1, out r2, out c2)) return;
             ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Closed += delegate { menu.Dispose(); };
             menu.Items.Add("(Todo)", null, delegate { ApplyFilterAt(col, null, true); });
             menu.Items.Add(new ToolStripSeparator());
             HashSet<string> seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);

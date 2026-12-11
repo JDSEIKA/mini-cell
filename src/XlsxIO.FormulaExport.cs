@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -14,7 +14,14 @@ namespace MiniCell
             "UNICHAR","UNICODE","TEXTBEFORE","TEXTAFTER","TEXTSPLIT","VSTACK","HSTACK","TOCOL","TOROW",
             "WRAPROWS","WRAPCOLS","TAKE","DROP","CHOOSEROWS","CHOOSECOLS","EXPAND","BYROW","BYCOL",
             "MAP","REDUCE","SCAN","MAKEARRAY","ISOMITTED","ARRAYTOTEXT","VALUETOTEXT","PERCENTOF",
-            "TRIMRANGE","REGEXTEST","REGEXEXTRACT","REGEXREPLACE"
+            "TRIMRANGE","REGEXTEST","REGEXEXTRACT","REGEXREPLACE",
+            "NORM.DIST","NORM.INV","NORM.S.DIST","NORM.S.INV","T.DIST","T.DIST.2T","T.DIST.RT","T.INV","T.INV.2T",
+            "CHISQ.DIST","CHISQ.DIST.RT","CHISQ.INV","CHISQ.INV.RT","CHISQ.TEST","F.DIST","F.DIST.RT","F.INV",
+            "F.INV.RT","F.TEST","BETA.DIST","BETA.INV","GAMMA.DIST","GAMMA.INV","BINOM.DIST","BINOM.INV",
+            "POISSON.DIST","EXPON.DIST","WEIBULL.DIST","COVARIANCE.P","COVARIANCE.S","STDEV.S","STDEV.P",
+            "VAR.S","VAR.P","MODE.SNGL","MODE.MULT","RANK.EQ","RANK.AVG","PERCENTILE.INC","PERCENTILE.EXC",
+            "QUARTILE.INC","QUARTILE.EXC","PERCENTRANK.INC","PERCENTRANK.EXC","CEILING.MATH","FLOOR.MATH",
+            "CEILING.PRECISE","FLOOR.PRECISE","ISO.CEILING","FORECAST.LINEAR","TRIMMEAN","ERF.PRECISE","GAMMALN.PRECISE"
         };
 
         public static string ToExcel(string formula)
@@ -53,6 +60,7 @@ namespace MiniCell
                     else if (t.Kind == TokenKind.Text) sb.Append('"').Append((t.Text ?? "").Replace("\"", "\"\"")).Append('"');
                     else if (t.Kind == TokenKind.QuotedSheet) sb.Append('\'').Append((t.Text ?? "").Replace("'", "''")).Append('\'');
                     else if (t.Kind == TokenKind.ErrorValue) sb.Append(ToEnglishError(t.Text));
+                    else if (t.Kind == TokenKind.Array) sb.Append('{').Append(t.Text ?? "").Append('}');
                     else if (t.Kind == TokenKind.Number) sb.Append(t.Text);
                     else sb.Append(t.Text);
                 }

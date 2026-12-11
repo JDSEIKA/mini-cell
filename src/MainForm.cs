@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -321,11 +321,24 @@ namespace MiniCell
             _formulaBox.Width = Math.Max(80, w);
         }
 
+        private void ClearEncryptedSession()
+        {
+            if (_plainTemp != null)
+            {
+                try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); }
+                _plainTemp = null;
+            }
+            _encryptedPath = null;
+            _encryptedPassword = null;
+        }
+
         private void NewBook(bool confirm)
         {
             AbortCalculation();
             if (confirm && !ConfirmSave()) return;
             if (confirm) ClearRecovery();
+            ClearEncryptedSession();
+            _actions.Clear();
             _workbook = new Workbook();
             _workbook.Recalculate();
             _filePath = null;
@@ -585,6 +598,8 @@ namespace MiniCell
             try
             {
                 Workbook recovered = RecoveryManager.LoadSnapshot(info);
+                ClearEncryptedSession();
+                _actions.Clear();
                 _workbook = recovered;
                 _filePath = string.IsNullOrEmpty(info.OriginalPath) ? null : info.OriginalPath;
                 _displayName = string.IsNullOrEmpty(info.DisplayName) ? "Libro recuperado" : info.DisplayName;
@@ -877,6 +892,7 @@ namespace MiniCell
 
         private bool SaveBook()
         {
+            if (_grid != null && _grid.IsEditing && !_grid.CommitEdit()) return false;
             AbortCalculation();
             if (_encryptedPath != null) return SaveEncryptedBook();
             if (string.IsNullOrEmpty(_filePath)) return SaveBookAs();
@@ -960,11 +976,14 @@ namespace MiniCell
                 }
                 string oldPath = _filePath;
                 string oldName = _displayName;
+                string oldEncrypted = _encryptedPath;
                 _filePath = dlg.FileName;
                 _displayName = Path.GetFileNameWithoutExtension(dlg.FileName);
+                if (_encryptedPath != null) _encryptedPath = dlg.FileName;
                 if (SaveBook()) return true;
                 _filePath = oldPath;
                 _displayName = oldName;
+                _encryptedPath = oldEncrypted;
                 UpdateTitle();
                 return false;
             }
@@ -1633,7 +1652,6 @@ namespace MiniCell
 
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
-            if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
             AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
@@ -1642,6 +1660,7 @@ namespace MiniCell
                 return;
             }
             _closing = true;
+            if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
             // La copia descifrada se necesita hasta que ConfirmSave termine:
             // SaveEncryptedBook escribe sobre _plainTemp.
             if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } _plainTemp = null; }
@@ -2087,7 +2106,7 @@ namespace MiniCell
         private void SelectSheet(int index)
         {
             if (_workbook == null || index < 0 || index >= _workbook.Sheets.Count) return;
-            if (_grid.IsEditing) _grid.CommitEdit();
+            if (_grid.IsEditing && !_grid.CommitEdit()) return;
             _workbook.ActiveSheetIndex = index;
             _grid.SetSheet(_workbook.Sheets[index]);
             _tabs.ActiveIndex = index;
@@ -2116,7 +2135,7 @@ namespace MiniCell
         private void AddSheet()
         {
             if (!EnsureStructureUnlocked()) return;
-            if (_grid.IsEditing) _grid.CommitEdit();
+            if (_grid.IsEditing && !_grid.CommitEdit()) return;
             PushUndo();
             Sheet s = _workbook.AddSheet(null);
             _workbook.ActiveSheetIndex = _workbook.Sheets.Count - 1;
@@ -2187,8 +2206,10 @@ namespace MiniCell
             AbortCalculation();
             PushUndo();
             _workbook.Sheets.RemoveAt(index);
+            if (_workbook.ActiveSheetIndex > index) _workbook.ActiveSheetIndex--;
             if (_workbook.ActiveSheetIndex >= _workbook.Sheets.Count)
                 _workbook.ActiveSheetIndex = _workbook.Sheets.Count - 1;
+            _workbook.Recalculate();
             _grid.SetSheet(_workbook.Sheets[_workbook.ActiveSheetIndex]);
             _tabs.Workbook = _workbook;
             _tabs.ActiveIndex = _workbook.ActiveSheetIndex;
@@ -2397,7 +2418,10 @@ namespace MiniCell
                     return;
                 }
             }
+            PushUndo();
             sheet.IsProtected = false;
+            _dirty = true;
+            UpdateTitle();
             _statusLabel.Text = "Protección de hoja quitada";
             _grid.Invalidate();
         }
@@ -2494,7 +2518,7 @@ namespace MiniCell
             if (cmd == null) return;
             switch (cmd)
             {
-                case "get_format":
+                case "get_format": ShowFormatCells(); break;
                 case "new": NewBook(true); break;
                 case "print": ShowPrintDialog(); break;
                 case "insertchart": InsertChart(); break;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -122,7 +122,7 @@ namespace MiniCell
         private static XDocument ReadXml(ZipArchiveEntry entry)
         {
             using (Stream input = entry.Open())
-                return SafeXml.Load(input, 16L * 1024 * 1024);
+                return SafeXml.Load(input, MaxEntryBytes);
         }
 
         private static int Repeat(XAttribute attribute, int fallback)
@@ -406,7 +406,8 @@ namespace MiniCell
         {
             if (value.Kind == ValueKind.Number)
             {
-                if (style != null && style.Format == NumberFormatKind.Date)
+                if (style != null && style.Format == NumberFormatKind.Date &&
+                    value.Number + dateOffset >= 0 && value.Number + dateOffset <= 2958465)
                 {
                     element.SetAttributeValue(Office + "value-type", "date");
                     DateTime date = DateTime.FromOADate(value.Number + dateOffset);
@@ -415,7 +416,8 @@ namespace MiniCell
                             ? date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                             : date.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture));
                 }
-                else if (style != null && style.Format == NumberFormatKind.Time)
+                else if (style != null && style.Format == NumberFormatKind.Time &&
+                    value.Number >= 0 && value.Number < 2)
                 {
                     element.SetAttributeValue(Office + "value-type", "time");
                     TimeSpan duration = TimeSpan.FromDays(value.Number);

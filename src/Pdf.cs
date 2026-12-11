@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -364,15 +364,15 @@ namespace MiniCell
                         " >>\nstream\n");
                     output.Write(subset, 0, subset.Length);
                     put("\nendstream\nendobj\n");
+                    string cmap = BuildToUnicode(ef, newToOld);
+                    offsets.Add(output.Position);
+                    put((baseObj + 4) + " 0 obj\n<< /Length " + Encoding.ASCII.GetByteCount(cmap) +
+                        " >>\nstream\n" + cmap + "\nendstream\nendobj\n");
                     byte[] cidMap = BuildCidToGid(ef, newToOld);
                     offsets.Add(output.Position);
                     put((baseObj + 5) + " 0 obj\n<< /Length " + cidMap.Length + " >>\nstream\n");
                     output.Write(cidMap, 0, cidMap.Length);
                     put("\nendstream\nendobj\n");
-                    string cmap = BuildToUnicode(ef, newToOld);
-                    offsets.Add(output.Position);
-                    put((baseObj + 4) + " 0 obj\n<< /Length " + Encoding.ASCII.GetByteCount(cmap) +
-                        " >>\nstream\n" + cmap + "\nendstream\nendobj\n");
                 }
 
 

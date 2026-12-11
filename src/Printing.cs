@@ -766,6 +766,7 @@ namespace MiniCell
                                     g.DrawString(text, fitted ?? font, brush,
                                         new RectangleF(rect.X + pad, rect.Y, textW, rect.Height), sf);
                                     g.Clip = savedClip;
+                                    savedClip.Dispose();
                                 }
                                 if (fitted != null) fitted.Dispose();
                             }

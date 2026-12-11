@@ -59,6 +59,10 @@ namespace MiniCell
 
         public static void SaveNative(Workbook wb, string path)
         {
+            long totalCells = 0;
+            foreach (Sheet s in wb.Sheets) totalCells += s.Cells.Count;
+            if (totalCells > MaxCellsTotal)
+                throw new FileFormatException("El libro supera el máximo de celdas del formato .crb.");
             string dir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(dir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string temp = Path.Combine(dir, "~calcrapido_" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -549,8 +553,8 @@ namespace MiniCell
             int maxCol = s.UsedMaxCol;
             if (maxRow < 0) maxRow = 0;
             if (maxCol < 0) maxCol = 0;
-            if (maxRow > 200000 || maxCol > 1000)
-                throw new FileFormatException("La hoja supera el límite de exportación CSV (200.001 filas o 1.001 columnas).");
+            if (maxRow > 200000 || maxCol > 4000)
+                throw new FileFormatException("La hoja supera el límite de exportación CSV (200.001 filas o 4.001 columnas).");
             if ((long)(maxRow + 1) * (maxCol + 1) > 2000000)
                 throw new FileFormatException("La hoja es demasiado grande para exportarla a CSV.");
             string listSeparator = CultureInfo.CurrentCulture.TextInfo.ListSeparator;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -78,19 +78,19 @@ namespace MiniCell
             tools.Add(Tool("minicell_state", "Estado del libro abierto (archivo, hojas, selección, cambios sin guardar).", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_list_sheets", "Lista las hojas del libro.", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_get_range", "Lee un rango, por ejemplo Hoja1!A1:C10 o A1:C10 de la hoja activa.",
-                Props(new[] { "sheet", "range" }, new[] { "range" })));
+                Props(new[] { "sheet", "range" }), new[] { "range" }));
             tools.Add(Tool("minicell_set_cell", "Escribe un valor en una celda. Pide confirmación al usuario y permite deshacer.",
-                Props(new[] { "sheet", "cell", "value" }, new[] { "cell", "value" })));
+                Props(new[] { "sheet", "cell", "value" }), new[] { "cell", "value" }));
             tools.Add(Tool("minicell_set_formula", "Escribe una fórmula en una celda. Pide confirmación al usuario y permite deshacer.",
-                Props(new[] { "sheet", "cell", "formula" }, new[] { "cell", "formula" })));
+                Props(new[] { "sheet", "cell", "formula" }), new[] { "cell", "formula" }));
             tools.Add(Tool("minicell_recalculate", "Recalcula el libro.", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_new", "Crea un libro nuevo; pide guardar si hay cambios.", new Dictionary<string, object>()));
             tools.Add(Tool("minicell_open", "Abre un libro local con extensión soportada; no permite rutas UNC.",
-                Props(new[] { "path" }, new[] { "path" })));
+                Props(new[] { "path" }), new[] { "path" }));
             tools.Add(Tool("minicell_get_format", "Consulta el formato de una celda.",
-                Props(new[] { "sheet", "cell" }, new[] { "cell" })));
+                Props(new[] { "sheet", "cell" }), new[] { "cell" }));
             tools.Add(Tool("minicell_export_pdf", "Exporta a un PDF nuevo en una ruta local; no sobrescribe archivos.",
-                Props(new[] { "path", "sheet" }, new[] { "path" })));
+                Props(new[] { "path", "sheet" }), new[] { "path" }));
             tools.Add(Tool("minicell_save", "Guarda el libro. La interfaz pide confirmación al usuario.", new Dictionary<string, object>()));
             Dictionary<string, object> result = new Dictionary<string, object> { { "tools", tools } };
             return result;
@@ -113,7 +113,7 @@ namespace MiniCell
             };
         }
 
-        private static Dictionary<string, object> Props(string[] names, string[] required)
+        private static Dictionary<string, object> Props(string[] names)
         {
             Dictionary<string, object> properties = new Dictionary<string, object>();
             foreach (string name in names)

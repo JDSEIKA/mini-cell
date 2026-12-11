@@ -1,5 +1,20 @@
 ﻿# Historial de cambios
 
+## 1.2.47 — revisión integral y compatibilidad
+
+- **Gráficos:** XML válido para pastel/anillo (sin ejes), eje secundario completo, dispersión con dos ejes de valores, categorías de texto y unidades automáticas.
+- **Gráficos:** recorte al área, anillo con agujero, colores de leyenda coherentes, área negativa desde cero.
+- **Tablas dinámicas:** caché numérica con ítems, nombres de campo según agregación, fechas 1900/1904 y orden cronológico.
+- **Fórmulas:** SUMPRODUCT con matrices, fechas anteriores a 1900, WRAPROWS, XLOOKUP aproximado, ROUND decimal, MROUND(0), DATEDIF MD y matrices literales al exportar.
+- **XLSX:** fórmulas compartidas diferidas, constantes matriciales, filas ocultas/altura al desocultar, anchos de columna estables y columnas ocultas sin ancho.
+- **PDF:** páginas contadas una vez, área de impresión con prefijo de hoja, anchos de columna reales, imágenes nulas y xref de fuentes en orden.
+- **Impresión:** títulos alineados y sin páginas en blanco por columnas ocultas.
+- **UI:** Ctrl+S confirma la edición, Nuevo limpia el estado cifrado, Guardar como actualiza la ruta cifrada, borrar hoja ajusta el índice activo, desproteger es undoable y las acciones recalculan.
+- **MCP:** timeout que no ejecuta la orden abandonada, `id` preservado, campos `required`, protección de hoja y rangos invertidos.
+- **Datos:** rollback de DataTools solo si se apiló, CSV 4.000 columnas, .crb rechaza más de 4M celdas y ODS acepta su propio límite.
+- **GDI+:** menús contextuales, región de impresión, pinceles y fuentes.
+- 1377 comprobaciones.
+
 ## 1.2.46 — tablas y gráficos
 
 - **Gráficos:** las barras y columnas usan el cero real como línea base; los valores negativos ya no salen del área.

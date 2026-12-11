@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -1816,6 +1816,18 @@ namespace MiniCell
             else if (kind == "ROUNDUP") r = scaled >= 0 ? Math.Ceiling(scaled) : Math.Floor(scaled);
             else r = scaled >= 0 ? Math.Floor(scaled) : Math.Ceiling(scaled);
             double result = r / factor;
+            // Corrige la representación binaria: 1,005*100 no es exactamente 100,5.
+            try
+            {
+                decimal decimalFactor = (decimal)factor;
+                decimal decimalScaled = (decimal)d * decimalFactor;
+                decimal decimalRounded;
+                if (kind == "ROUND") decimalRounded = Math.Round(decimalScaled, 0, MidpointRounding.AwayFromZero);
+                else if (kind == "ROUNDUP") decimalRounded = decimalScaled >= 0 ? Math.Ceiling(decimalScaled) : Math.Floor(decimalScaled);
+                else decimalRounded = decimalScaled >= 0 ? Math.Floor(decimalScaled) : Math.Ceiling(decimalScaled);
+                result = (double)(decimalRounded / decimalFactor);
+            }
+            catch (OverflowException) { }
             if (double.IsNaN(result) || double.IsInfinity(result)) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(result);
         }
@@ -1826,6 +1838,7 @@ namespace MiniCell
             if (WrongArgs(n, 2, 2) || !GetNumber(n, 0, ctx, out d, out err) || !GetNumber(n, 1, ctx, out multiple, out err))
                 return err.IsError ? err : CellValue.FromError(Errors.Value);
             if (multiple == 0) return CellValue.FromError(Errors.Div0);
+            if (d == 0) return CellValue.FromNumber(0);
             if ((d > 0) != (multiple > 0)) return CellValue.FromError(Errors.Num);
             return CellValue.FromNumber(Math.Round(d / multiple, 0, MidpointRounding.AwayFromZero) * multiple);
         }
@@ -1982,18 +1995,22 @@ namespace MiniCell
             if (n.Args.Count == 0) return CellValue.FromError(Errors.Value);
             List<CellValue> vals = new List<CellValue>();
             foreach (FormulaNode node in n.Args) vals.Add(node.Eval(ctx));
-            bool hasRange = false;
             int rows = 1, cols = 1;
+            bool hasArray = false;
             foreach (CellValue v in vals)
             {
                 if (v.IsError) return v;
                 if (v.Kind == ValueKind.Range)
                 {
                     RangeRef rr = ClampRange(v.Range);
-                    hasRange = true; rows = rr.Rows; cols = rr.Cols; break;
+                    rows = rr.Rows; cols = rr.Cols; hasArray = true; break;
+                }
+                if (v.Kind == ValueKind.Array)
+                {
+                    rows = Math.Max(1, v.ArrayRows); cols = Math.Max(1, v.ArrayCols); hasArray = true; break;
                 }
             }
-            if (!hasRange)
+            if (!hasArray)
             {
                 double product = 1;
                 foreach (CellValue v in vals)
@@ -2010,7 +2027,6 @@ namespace MiniCell
                 for (int col = 0; col < cols; col++)
                 {
                     double product = 1;
-                    bool bad = false;
                     foreach (CellValue v in vals)
                     {
                         double d = 0;
@@ -2022,6 +2038,13 @@ namespace MiniCell
                             if (cv.IsError) return cv;
                             if (cv.Kind == ValueKind.Number) d = cv.Number;
                         }
+                        else if (v.Kind == ValueKind.Array)
+                        {
+                            int index = row * cols + col;
+                            if (index < v.Values.Count && v.Values[index].Kind == ValueKind.Number)
+                                d = v.Values[index].Number;
+                            else if (index < v.Values.Count && v.Values[index].IsError) return v.Values[index];
+                        }
                         else
                         {
                             CellValue err = CellValue.Empty;
@@ -2029,7 +2052,7 @@ namespace MiniCell
                         }
                         product *= d;
                     }
-                    if (!bad) sum += product;
+                    sum += product;
                 }
             }
             return CellValue.FromNumber(sum);
@@ -2809,7 +2832,7 @@ namespace MiniCell
         /// <summary>Fecha → serial del libro (revierte el desplazamiento 1904).</summary>
         internal static double ToSerial(EvalContext ctx, DateTime dt)
         {
-            return (dt < new DateTime(1900, 3, 1) ? dt.ToOADate() + 1 : dt.ToOADate()) - EvalUtil.DateOffset(ctx);
+            return (dt < new DateTime(1900, 3, 1) ? dt.ToOADate() - 1 : dt.ToOADate()) - EvalUtil.DateOffset(ctx);
         }
 
         private static CellValue FnDate(FunctionNode n, EvalContext ctx)
@@ -2892,7 +2915,8 @@ namespace MiniCell
                 if (d < 0)
                 {
                     DateTime prev = b.AddMonths(-1);
-                    d = (b.Date - new DateTime(prev.Year, prev.Month, a.Day)).Days;
+                    int day = Math.Min(a.Day, DateTime.DaysInMonth(prev.Year, prev.Month));
+                    d = (b.Date - new DateTime(prev.Year, prev.Month, day)).Days;
                 }
                 return CellValue.FromNumber(d);
             }
@@ -3908,8 +3932,8 @@ namespace MiniCell
                 if (key.IsError) continue;
                 int cmp = EvalUtil.Compare(key, lookup);
                 if (cmp == 0) { best = i; exact = true; break; }
-                if (matchMode == -1 && cmp < 0 && (best < 0 || cmp >= 0)) best = i;
-                else if (matchMode == 1 && cmp > 0 && (best < 0 || cmp <= 0)) best = i;
+                if (matchMode == -1 && cmp < 0 && (searchMode < 0 ? best < 0 : true)) { best = i; }
+                else if (matchMode == 1 && cmp > 0 && (searchMode > 0 ? best < 0 : true)) { best = i; }
             }
             if (best < 0)
             {

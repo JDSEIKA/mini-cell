@@ -739,14 +739,27 @@ namespace MiniCell
                 {
                     if (!string.IsNullOrEmpty(s.CategoriesFormula))
                         ser.Add(new XElement(C + "cat",
-                            new XElement(C + "numRef", new XElement(C + "f", s.CategoriesFormula))));
+                            new XElement(C + "strRef", new XElement(C + "f", s.CategoriesFormula))));
                     if (!string.IsNullOrEmpty(s.ValuesFormula))
                         ser.Add(new XElement(C + "val", NumRef(s.ValuesFormula)));
                 }
                 if (chart.SecondaryAxis && chart.Series.Count > 1 && i > 0)
                 {
                     if (secondaryEl == null)
+                    {
                         secondaryEl = new XElement(typeEl.Name);
+                        if (kind == ChartKind.Bar || kind == ChartKind.Column)
+                        {
+                            secondaryEl.Add(new XElement(C + "barDir", new XAttribute("val",
+                                kind == ChartKind.Bar ? "bar" : "col")));
+                            secondaryEl.Add(new XElement(C + "grouping", new XAttribute("val", "clustered")));
+                            secondaryEl.Add(new XElement(C + "varyColors", new XAttribute("val", "0")));
+                        }
+                        else if (kind == ChartKind.Scatter)
+                            secondaryEl.Add(new XElement(C + "scatterStyle", new XAttribute("val", "lineMarker")));
+                        secondaryEl.Add(new XElement(C + "axId", new XAttribute("val", "200")));
+                        secondaryEl.Add(new XElement(C + "axId", new XAttribute("val", "300")));
+                    }
                     secondaryEl.Add(ser);
                 }
                 else
@@ -761,16 +774,31 @@ namespace MiniCell
                     new XElement(C + "showVal", new XAttribute("val", "1")),
                     new XElement(C + "showCatName", new XAttribute("val", "0")),
                     new XElement(C + "showSerName", new XAttribute("val", "0"))));
-            typeEl.Add(new XElement(C + "axId", new XAttribute("val", "10")));
-            typeEl.Add(new XElement(C + "axId", new XAttribute("val", "100")));
             plot.Add(typeEl);
             if (secondaryEl != null) plot.Add(secondaryEl);
             if (kind != ChartKind.Pie && kind != ChartKind.Doughnut)
             {
+                typeEl.Add(new XElement(C + "axId", new XAttribute("val", "10")));
+                typeEl.Add(new XElement(C + "axId", new XAttribute("val", "100")));
                 if (!string.IsNullOrEmpty(chart.AxisTitleX))
                     catTitle = AxisTitle(chart.AxisTitleX, false);
                 if (!string.IsNullOrEmpty(chart.AxisTitleY))
                     valTitle = AxisTitle(chart.AxisTitleY, true);
+                if (kind == ChartKind.Scatter)
+                {
+                    plot.Add(new XElement(C + "valAx",
+                        new XElement(C + "axId", new XAttribute("val", "10")),
+                        new XElement(C + "scaling", new XElement(C + "orientation", new XAttribute("val", "minMax"))),
+                        new XElement(C + "delete", new XAttribute("val", chart.ShowAxes ? "0" : "1")),
+                        new XElement(C + "axPos", new XAttribute("val", "b")),
+                        new XElement(C + "majorTickMark", new XAttribute("val", "none")),
+                        new XElement(C + "minorTickMark", new XAttribute("val", "none")),
+                        new XElement(C + "tickLblPos", new XAttribute("val", "nextTo")),
+                        new XElement(C + "crossAx", new XAttribute("val", "100")),
+                        new XElement(C + "crosses", new XAttribute("val", "autoZero"))));
+                }
+                else
+                {
                 plot.Add(new XElement(C + "catAx",
                     catTitle,
                     new XElement(C + "axId", new XAttribute("val", "10")),
@@ -786,6 +814,7 @@ namespace MiniCell
                     new XElement(C + "lblAlgn", new XAttribute("val", "ctr")),
                     new XElement(C + "lblOffset", new XAttribute("val", "100")),
                     new XElement(C + "noMultiLvlLbl", new XAttribute("val", "0"))));
+                }
                 plot.Add(new XElement(C + "valAx",
                     valTitle,
                     new XElement(C + "axId", new XAttribute("val", "100")),
@@ -798,9 +827,7 @@ namespace MiniCell
                     new XElement(C + "tickLblPos", new XAttribute("val", "nextTo")),
                     new XElement(C + "crossAx", new XAttribute("val", "10")),
                     new XElement(C + "crosses", new XAttribute("val", "autoZero")),
-                    new XElement(C + "crossBetween", new XAttribute("val", "between")),
-                    new XElement(C + "majorUnit", new XAttribute("val", "1")),
-                    new XElement(C + "minorUnit", new XAttribute("val", "1"))));
+                    new XElement(C + "crossBetween", new XAttribute("val", "between"))));
             }
             if (secondaryEl != null)
             {
@@ -1159,6 +1186,7 @@ namespace MiniCell
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                g.SetClip(bounds);
                 float scale = Math.Max(0.25f, bounds.Width / Math.Max(1, chart.WidthPx));
                 using (SolidBrush bg = new SolidBrush(Color.White)) g.FillRectangle(bg, bounds);
                 using (Pen border = new Pen(Color.FromArgb(190, 190, 190), 1f))

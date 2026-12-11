@@ -120,11 +120,22 @@ namespace MiniCell
                     foreach (string text in texts) shared.Add(new XElement(Ns + "s", new XAttribute("v", text)));
                 }
                 else if (numeric)
+                {
+                    List<double> numbers = new List<double>();
+                    foreach (List<CellValue> row in cache.Rows)
+                    {
+                        if (i >= row.Count || row[i].Kind != ValueKind.Number) continue;
+                        if (!numbers.Contains(row[i].Number)) numbers.Add(row[i].Number);
+                    }
                     shared = new XElement(Ns + "sharedItems",
+                        new XAttribute("count", numbers.Count.ToString(CultureInfo.InvariantCulture)),
                         new XAttribute("containsSemiMixedTypes", "0"), new XAttribute("containsString", "0"),
                         new XAttribute("containsNumber", "1"),
                         new XAttribute("minValue", min.ToString("R", CultureInfo.InvariantCulture)),
                         new XAttribute("maxValue", max.ToString("R", CultureInfo.InvariantCulture)));
+                    foreach (double nv in numbers)
+                        shared.Add(new XElement(Ns + "n", new XAttribute("v", nv.ToString("R", CultureInfo.InvariantCulture))));
+                }
                 else shared = new XElement(Ns + "sharedItems");
                 fields.Add(new XElement(Ns + "cacheField", new XAttribute("name", cache.FieldNames[i]),
                     new XAttribute("numFmtId", "0"), shared));
@@ -265,7 +276,7 @@ namespace MiniCell
                     string name = di < p.DataNames.Count ? p.DataNames[di] : cache.FieldNames[fld];
                     string subtotal = Subtotal(PivotCalc.AggregateAt(p, di));
                     dataFields.Add(new XElement(Ns + "dataField",
-                        new XAttribute("name", "Suma de " + name),
+                        new XAttribute("name", AggregateName(PivotCalc.AggregateAt(p, di)) + " de " + name + (p.DataFields.Count > 1 ? " " + (di + 1).ToString(CultureInfo.InvariantCulture) : "")),
                         new XAttribute("fld", fld), new XAttribute("baseField", "0"),
                         new XAttribute("baseItem", "0"), new XAttribute("subtotal", subtotal)));
                 }
@@ -275,6 +286,18 @@ namespace MiniCell
                 new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
                 new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
             return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), table);
+        }
+
+        private static string AggregateName(int aggregate)
+        {
+            switch (aggregate)
+            {
+                case 1: return "Cuenta";
+                case 2: return "Promedio";
+                case 3: return "Mín";
+                case 4: return "Máx";
+                default: return "Suma";
+            }
         }
 
         private static string Subtotal(int aggregate)

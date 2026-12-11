@@ -2482,6 +2482,10 @@ namespace MiniCell
             Check("xml grafico: eje Y", "si", xml.Contains("Total") ? "si" : "no");
             Check("xml grafico: paleta", "si", xml.Contains("010203") ? "si" : "no");
             SheetChart two = new SheetChart();             two.Kind = ChartKind.Column;             two.SecondaryAxis = true;             two.Series.Add(new ChartSeries { Name = "A", ValuesFormula = "Hoja!$B$1:$B$3" });             two.Series.Add(new ChartSeries { Name = "B", ValuesFormula = "Hoja!$C$1:$C$3" });             string secondaryXml = ChartWriter.ChartXml(two).ToString();             Check("xml grafico: eje secundario", "si", secondaryXml.Contains("300") ? "si" : "no");             Check("xml grafico: dos grupos", "si", secondaryXml.Split(new string[] { "Chart>" }, StringSplitOptions.None).Length > 2 ? "si" : "no");
+            SheetChart pie = new SheetChart(); pie.Kind = ChartKind.Pie;
+            pie.Series.Add(new ChartSeries { Name = "A", ValuesFormula = "Hoja!$B$1:$B$3" });
+            string pieXml = ChartWriter.ChartXml(pie).ToString();
+            Check("xml grafico: pastel sin ejes", "si", !pieXml.Contains("axId") ? "si" : "no");
         }
 
         /// <summary>El catalogo de ayuda lista todas las funciones.</summary>
@@ -2573,6 +2577,15 @@ namespace MiniCell
             Check("romano forma 2", "XDIX", s.GetCell(25, 0).Value.ToDisplayString());
             Check("romano forma 3", "VDIV", s.GetCell(26, 0).Value.ToDisplayString());
             Check("romano forma 4", "ID", s.GetCell(27, 0).Value.ToDisplayString());
+            CheckNum("round decimal 1,005", 1.01, Calc(wb, "=ROUND(1,005;2)"));
+            CheckNum("mround cero", 0, Calc(wb, "=MROUND(0;5)"));
+            CheckNum("date 1900", 1, Calc(wb, "=DATE(1900;1;1)"));
+            CheckNum("sumproduct matriz", 20, Calc(wb, "=SUMPRODUCT({1;2;3}*{2;3;4})"));
+            s.SetNumber(30, 0, 1); s.SetNumber(31, 0, 2); s.SetNumber(32, 0, 3);
+            s.SetNumber(33, 0, 4); s.SetNumber(34, 0, 5);
+            s.SetNumber(30, 1, 10); s.SetNumber(31, 1, 20); s.SetNumber(32, 1, 30);
+            s.SetNumber(33, 1, 40); s.SetNumber(34, 1, 50);
+            CheckNum("xlookup menor o igual", 30, Calc(wb, "=XLOOKUP(3,5;A31:A35;B31:B35;0;-1)"));
         }
 
         /// <summary>Un anillo largo de referencias da #¡CIRC!, no #¡VALOR!.</summary>

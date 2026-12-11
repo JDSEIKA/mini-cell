@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -2151,7 +2151,9 @@ namespace MiniCell
 
             public string Build()
             {
-                return (AbsCol ? "$" : "") + AddressUtil.ColumnName(Col) +
+                string prefix = string.IsNullOrEmpty(SheetName)
+                    ? "" : "'" + SheetName.Replace("'", "''") + "'!";
+                return prefix + (AbsCol ? "$" : "") + AddressUtil.ColumnName(Col) +
                        (AbsRow ? "$" : "") + (Row + 1).ToString(CultureInfo.InvariantCulture);
             }
         }

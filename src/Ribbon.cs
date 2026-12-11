@@ -13,6 +13,7 @@ namespace MiniCell
         public static ContextMenuStrip CreateMenu()
         {
             ContextMenuStrip m = new ContextMenuStrip();
+                m.Closed += delegate { m.Dispose(); };
             m.Renderer = new ToolStripProfessionalRenderer(new OfficeColorTable());
             m.ShowImageMargin = false;
             m.ShowCheckMargin = false;

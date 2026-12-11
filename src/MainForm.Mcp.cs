@@ -138,6 +138,8 @@ namespace MiniCell
             r2 = r1; c2 = c1;
             if (parts.Length > 1 && !AddressUtil.TryParseCell(parts[1], out r2, out c2, out ar, out ac))
                 throw new InvalidOperationException("Rango no válido: " + reference);
+            if (r1 > r2) { int swap = r1; r1 = r2; r2 = swap; }
+            if (c1 > c2) { int swap = c1; c1 = c2; c2 = swap; }
             long area = (long)(r2 - r1 + 1) * (c2 - c1 + 1);
             if (area > 50000)
                 throw new InvalidOperationException("El rango supera el límite de 50.000 celdas.");
@@ -170,6 +172,11 @@ namespace MiniCell
         private object WriteCell(Dictionary<string, object> args, bool formula)
         {
             Sheet sheet = ControlSheet(args);
+            if (sheet == null) throw new InvalidOperationException("No hay hoja activa.");
+            if (sheet.IsProtected || !string.IsNullOrEmpty(_workbook.StructureProtectionHash))
+                throw new InvalidOperationException("La hoja o el libro están protegidos.");
+            if (_grid.IsEditing && !_grid.CommitEdit())
+                throw new InvalidOperationException("No se pudo confirmar la edición activa.");
             string address = args.ContainsKey("cell") ? Convert.ToString(args["cell"]) : "";
             int row, col; bool ar, ac;
             if (!AddressUtil.TryParseCell(address.Replace("$", ""), out row, out col, out ar, out ac))
@@ -196,7 +203,7 @@ namespace MiniCell
             }
             _workbook.Recalculate();
             _dirty = true;
-            _grid.Invalidate();
+            if (ReferenceEquals(_grid.Sheet, sheet)) _grid.Invalidate();
             UpdateTitle();
             return new Dictionary<string, object> { { "cell", address }, { "ok", true } };
         }
