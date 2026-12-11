@@ -20,12 +20,13 @@ namespace MiniCell
         private const int MaxCellsPerSheet = 5000000;
         private const int MaxCellsTotal = 4000000;
 
-        public static Workbook Open(string path)
+        public static Workbook Open(string path, Func<bool> isCancelled = null)
         {
+            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             string ext = Path.GetExtension(path).ToLowerInvariant();
             Workbook wb;
             if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path);
-            else if (ext == ".xlsx" || ext == ".xlsm") wb = XlsxIO.Load(path);
+            else if (ext == ".xlsx" || ext == ".xlsm") wb = XlsxIO.Load(path, isCancelled);
             else if (ext == ".ods") wb = OdsIO.Load(path);
             else if (ext == ".xls")
             {
@@ -38,6 +39,7 @@ namespace MiniCell
             }
             else if (ext == ".crb") wb = LoadNative(path);
             else throw new FileFormatException("Extensión no soportada. Use .xlsx, .xls, .ods, .csv, .tsv, .txt o .crb.");
+            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             CompatibilityScanner.ScanFormulas(wb);
             return wb;
         }

@@ -1,5 +1,15 @@
 ﻿# Historial de cambios
 
+## 1.2.37 — cargas concurrentes y cancelación
+
+- **Cargas y guardados de `.xlsx` serializados:** un candado compartido impide mezclar `_imageCache`, presupuesto ZIP y contadores entre dos cargas; un guardado ya no reinicia el presupuesto de lectura.
+- **Cancelación cooperativa:** la carga comprueba la cancelación durante el parseo; cancelar ya no deja el hilo trabajando hasta el final.
+- **Diálogo de carga robusto:** inicia el hilo en `OnLoad` y se cierra con un temporizador de interfaz, sin depender de `Shown` ni `BeginInvoke`.
+- **Límite XML alineado:** `MaxCharactersInDocument` se elevó a 256 M para que el límite real sea el de 2 M de celdas por hoja, no un error XML prematuro.
+- **BenchLarge fuera del ejecutable de producción:** queda bajo `#if DEBUG` y con tope de 10 M de celdas.
+- **Errores XML:** se restaura el mensaje "XML dañado dentro del .xlsx" para `XmlException`.
+- 1362 comprobaciones.
+
 ## 1.2.36 — libros grandes
 
 - **Carga más rápida y ligera:** `sharedStrings.xml` con `XmlReader`, `XlsxCell` como struct y setters de carga que no formatean números ni disparan undo por celda.

@@ -1,7 +1,7 @@
 ﻿# Seguridad al abrir archivos
 
 Fecha: 2026-12-08
-Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.36.
+Alcance: lectores `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.crb` y CSV de Mini Cell 1.2.37.
 
 ## Modelo de amenaza
 
@@ -166,6 +166,11 @@ Los archivos de prueba no forman parte del paquete distribuible.
 - Máximo 64 flujos, 192 MB acumulados y 4.096 entradas de directorio; al detectar cifrado solo se extraen `EncryptionInfo` y `EncryptedPackage`.
 - La tabla FAT se limita a 8 millones de entradas antes de reservar memoria.
 
+### Cargas y guardados simultáneos
+
+- Las cargas y guardados de `.xlsx` se serializan con un candado compartido; dos cargas no comparten `_imageCache`, presupuesto ZIP ni contadores de celdas omitidas.
+- La cancelación de una carga es cooperativa: se comprueba durante el parseo y no se espera a que termine el archivo.
+- El diálogo de carga arranca su hilo en `OnLoad` y se cierra mediante un temporizador de interfaz, sin depender de `Shown` ni de `BeginInvoke`.
 ### Servidor MCP
 
 - Cada petición se limita a 4 MB y 30 segundos de lectura; una línea excesiva o lenta cierra la conexión.

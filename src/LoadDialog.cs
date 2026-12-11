@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
@@ -15,7 +15,9 @@ namespace MiniCell
         private readonly ProgressBar _progress;
         private readonly Button _cancel;
         private Thread _worker;
+        private readonly System.Windows.Forms.Timer _timer;
         private volatile bool _finished;
+        private bool _started;
 
         public Workbook Result;
         public Exception Error;
@@ -62,11 +64,32 @@ namespace MiniCell
             Controls.Add(_cancel);
             CancelButton = _cancel;
 
-            Shown += delegate { StartWorker(); };
+            _timer = new System.Windows.Forms.Timer();
+            _timer.Interval = 50;
+            _timer.Tick += delegate
+            {
+                if (!_finished) return;
+                _timer.Stop();
+                if (!Cancelled)
+                {
+                    DialogResult = DialogResult.OK;
+                    Close();
+                }
+            };
+            FormClosed += delegate { _timer.Dispose(); };
             FormClosing += delegate
             {
                 if (!_finished) Cancelled = true;
             };
+        }
+
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            if (_started) return;
+            _started = true;
+            StartWorker();
+            _timer.Start();
         }
 
         private void StartWorker()
@@ -83,7 +106,7 @@ namespace MiniCell
             Exception failure = null;
             try
             {
-                loaded = FileIO.Open(_path);
+                loaded = FileIO.Open(_path, delegate { return Cancelled; });
                 if (loaded != null) loaded.Recalculate();
             }
             catch (Exception ex) { failure = ex; }
@@ -102,18 +125,6 @@ namespace MiniCell
             Result = loaded;
             Error = failure;
             _finished = true;
-            try
-            {
-                BeginInvoke(new MethodInvoker(delegate
-                {
-                    if (!Cancelled)
-                    {
-                        DialogResult = DialogResult.OK;
-                        Close();
-                    }
-                }));
-            }
-            catch (Exception caught) { Diagnostics.NoteOnce("carga en segundo plano", caught); }
         }
     }
 }

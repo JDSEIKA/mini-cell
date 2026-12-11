@@ -25,7 +25,7 @@ namespace MiniCell
         private const long MaxImageBytes = 20L * 1024 * 1024;
         private const long MaxImagePixels = 8000000;
         private const int MaxImageDimension = 12000;
-        private const int MaxXmlCharacters = 64 * 1024 * 1024;
+        private const int MaxXmlCharacters = 256 * 1024 * 1024;
         private const int MaxZipEntries = 10000;
         private const int MaxImages = 100;
         private const long MaxTotalImagePixels = 40000000;
@@ -73,7 +73,20 @@ namespace MiniCell
 
         // ---------------------------------------------------------------- LOAD
 
-        public static Workbook Load(string path)
+        private static readonly object LoadSaveGate = new object();
+        private static Func<bool> _cancelCheck;
+
+        public static Workbook Load(string path, Func<bool> isCancelled = null)
+        {
+            lock (LoadSaveGate)
+            {
+                _cancelCheck = isCancelled;
+                try { return LoadLocked(path); }
+                finally { _cancelCheck = null; }
+            }
+        }
+
+        private static Workbook LoadLocked(string path)
         {
             LastLoadUsedStreaming = false;
             _skippedCells = 0;
@@ -90,8 +103,15 @@ namespace MiniCell
             }
         }
 
+        private static void ThrowIfCancelled()
+        {
+            Func<bool> check = _cancelCheck;
+            if (check != null && check()) throw new OperationCanceledException();
+        }
+
         private static Workbook LoadCore(string path)
         {
+            ThrowIfCancelled();
             _imagePixelsUsed = 0;
             _imageCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
             FileInfo fi = new FileInfo(path);
@@ -231,6 +251,8 @@ namespace MiniCell
             }
             catch (FileFormatException) { throw; }
             catch (InvalidDataException) { throw new FileFormatException("El archivo .xlsx no es un paquete válido."); }
+            catch (OperationCanceledException) { throw; }
+            catch (XmlException ex) { throw new FileFormatException("XML dañado dentro del .xlsx: " + ex.Message); }
             catch (Exception ex) { throw new FileFormatException("No se pudo abrir el archivo .xlsx: " + ex.Message); }
         }
 
@@ -316,6 +338,7 @@ namespace MiniCell
                 {
                     while (reader.Read())
                     {
+                        ThrowIfCancelled();
                         if (reader.NodeType != XmlNodeType.Element) continue;
                         string local = reader.LocalName;
                         if (string.Equals(local, "sheetData", StringComparison.OrdinalIgnoreCase))
@@ -579,6 +602,7 @@ namespace MiniCell
             {
                 while (reader.Read())
                 {
+                    ThrowIfCancelled();
                     if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "si") continue;
                     if (list.Count >= MaxSharedStrings)
                         throw new FileFormatException("El archivo .xlsx contiene demasiadas cadenas.");
@@ -1053,12 +1077,14 @@ namespace MiniCell
                 using (Stream input = entry.Open())
                 using (XmlReader reader = SafeXml.CreateReader(input, MaxXmlCharacters))
                 {
+                    ThrowIfCancelled();
                     int rowIndex = 0;
                     int cells = 0;
                     Dictionary<string, SharedFormula> masters = new Dictionary<string, SharedFormula>();
                     List<XlsxCell> deferredShared = new List<XlsxCell>();
                     while (reader.Read())
                     {
+                        if ((cells & 0x3FF) == 0) ThrowIfCancelled();
                         if (reader.NodeType != XmlNodeType.Element) continue;
                         string local = reader.LocalName;
                         if (local == "col")
@@ -2616,11 +2642,10 @@ namespace MiniCell
 
         public static bool LastSavePreserved { get; private set; }
         public static string LastSaveError { get; private set; }
-        private static readonly object SaveGate = new object();
 
         public static void Save(Workbook wb, string path)
         {
-            lock (SaveGate)
+            lock (LoadSaveGate)
             {
             _readBudgetRemaining = -1;
             LastSavePreserved = false;
@@ -4199,7 +4224,7 @@ namespace MiniCell
         /// </summary>
         public static byte[] SaveToBytes(Workbook wb)
         {
-            lock (SaveGate)
+            lock (LoadSaveGate)
             {
                 _readBudgetRemaining = -1;
                 using (MemoryStream ms = new MemoryStream())

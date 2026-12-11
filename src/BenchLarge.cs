@@ -1,3 +1,4 @@
+﻿#if DEBUG
 using System;
 using System.Diagnostics;
 using System.Globalization;
@@ -18,7 +19,7 @@ namespace MiniCell
             if (args == null || args.Length < 2) return false;
             if (!string.Equals(args[0], "--bench-large", StringComparison.OrdinalIgnoreCase)) return false;
             int cells;
-            if (!int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out cells) || cells < 1000)
+            if (!int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out cells) || cells < 1000 || cells > 10000000)
                 return false;
             string output = null;
             string kind = "number";
@@ -129,3 +130,5 @@ namespace MiniCell
         }
     }
 }
+
+#endif
