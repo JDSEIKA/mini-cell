@@ -43,14 +43,14 @@ namespace MiniCell
     }
 
     /// <summary>
-    /// Almacén columnar con bloques de 256 filas. Cada columna solo asigna
+    /// Almacén columnar con bloques de 8 filas. Cada columna solo asigna
     /// bloques para las zonas que contienen celdas; las celdas vacías no
     /// consumen una entrada de diccionario ni un bloque.
     /// </summary>
     internal sealed class CellStore : ICellStore
     {
-        private const int BlockBits = 8;
-        private const int BlockSize = 1 << BlockBits; // 256
+        private const int BlockBits = 3;
+        private const int BlockSize = 1 << BlockBits; // 8
         private const int BlockMask = BlockSize - 1;
         private const int MaxColumns = 16384;
 

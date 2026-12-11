@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -475,6 +475,8 @@ ConditionalRule rule = new ConditionalRule();
             return RunEdit<SheetImage>(sheet, undo, delegate
             {
             if (sheet == null || string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
+            FileInfo imageInfo = new FileInfo(path);
+            if (imageInfo.Length <= 0 || imageInfo.Length > 40L * 1024 * 1024) return null;
             EnsureWritable(sheet);
             byte[] bytes = File.ReadAllBytes(path);
             if (bytes.Length > 40 * 1024 * 1024) return null;

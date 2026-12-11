@@ -839,7 +839,12 @@ namespace MiniCell
                 string target = dlg.FileName;
                 string extension = Path.GetExtension(target);
                 if (string.IsNullOrEmpty(extension)) extension = ".xlsx";
-                string temp = Path.Combine(Path.GetDirectoryName(target), "~minicell-" + Guid.NewGuid().ToString("N") + extension);
+                // No dejar el paquete en claro junto al destino (OneDrive,
+                // carpeta compartida, etc.). La copia de trabajo vive en
+                // LocalAppData y se borra al cerrar o al abrir otro libro.
+                string tempDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MiniCell", "Encrypted");
+                Directory.CreateDirectory(tempDir);
+                string temp = Path.Combine(tempDir, Guid.NewGuid().ToString("N") + extension);
                 try
                 {
                     _workbook.Recalculate();
@@ -1627,7 +1632,6 @@ namespace MiniCell
         private void MainFormClosing(object sender, FormClosingEventArgs e)
         {
             if (_controlServer != null) { _controlServer.Dispose(); _controlServer = null; }
-            if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } _plainTemp = null; }
             AbortCalculation();
             if (_closing) return;
             if (!ConfirmSave())
@@ -1636,6 +1640,9 @@ namespace MiniCell
                 return;
             }
             _closing = true;
+            // La copia descifrada se necesita hasta que ConfirmSave termine:
+            // SaveEncryptedBook escribe sobre _plainTemp.
+            if (_plainTemp != null) { try { File.Delete(_plainTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza temporal", caught); } _plainTemp = null; }
             if (_recoveryTimer != null) _recoveryTimer.Stop();
             ClearRecovery();
             if (_findDialog != null && !_findDialog.IsDisposed) _findDialog.Close();

@@ -108,7 +108,7 @@ namespace MiniCell
         {
             try
             {
-                foreach (string file in Directory.GetFiles(ConfigDirectory, "control.*.json"))
+                foreach (string file in Directory.GetFiles(ConfigDirectory, ".control.*.json"))
                     try { File.Delete(file); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
             catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }

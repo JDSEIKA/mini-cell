@@ -1,5 +1,21 @@
 ﻿# Historial de cambios
 
+## 1.2.42 — auditoría de errores ocultos
+
+- **Cifrado:** cerrar un libro cifrado ya no borra `_plainTemp` antes de `ConfirmSave`; guardar vuelve a funcionar.
+- **Cifrado:** al guardar con contraseña, la copia en claro se crea en `%LOCALAPPDATA%\MiniCell\Encrypted`, no junto al archivo de destino.
+- **Carga:** el presupuesto de lectura solo se aplica durante una carga activa; `RefreshSourceInfo` y `EstimateCells` ya no fallan por el valor 0 del `[ThreadStatic]` en hilos nuevos.
+- **XML:** un literal `_xHHHH_` se escapa como `_x005F_xHHHH_` y sobrevive al guardar/reabrir.
+- **Fechas:** una fecha válida con año < 100 ya no aborta la apertura; se conserva como texto.
+- **ODS:** se reconstruye el índice de combinaciones al cargar.
+- **XLS:** los hipervínculos con área enorme se limitan a 10.000 celdas.
+- **CSV:** exportar una hoja fuera de los límites ya no la trunca en silencio; se rechaza con un mensaje.
+- **Imágenes:** se comprueba el tamaño del archivo antes de leerlo para insertar una imagen.
+- **Celdas dispersas:** los bloques de `CellStore` bajan de 256 a 8 filas para reducir la amplificación de memoria.
+- **Acciones:** límite de 50.000 celdas al cargar un sidecar.
+- **Release:** `git tag` comprueba su código de salida; `release.ps1` firma el ejecutable antes de compilar el instalador.
+- 1366 comprobaciones.
+
 ## 1.2.41
 
 - **Aviso de libros grandes:** `EstimateCells` inicializa el presupuesto de lectura a `-1` antes de leer. El campo `[ThreadStatic]` vale 0 en el hilo de `SizeCheck`, lo que hacía que la estimación devolviera siempre `-1` y nunca apareciera el aviso de celdas.

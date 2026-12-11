@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -624,10 +624,12 @@ namespace MiniCell
             if (string.IsNullOrEmpty(target)) return;
             bool internalLink = location != null || target.StartsWith("#", StringComparison.Ordinal);
             if (row2 < row1 || col2 < col1 || row2 >= Limits.MaxRows || col2 >= Limits.MaxCols) return;
+            int linkedCells = 0;
             for (int r = row1; r <= row2 && r - row1 < 10000; r++)
             {
                 for (int c = col1; c <= col2 && c - col1 < 1000; c++)
                 {
+                    if (++linkedCells > 10000) return;
                     Cell cell = sheet.GetOrCreate(r, c);
                     cell.SetHyperlink(target);
                     cell.SetHyperlinkInternal(internalLink);

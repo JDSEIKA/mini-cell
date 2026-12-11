@@ -542,8 +542,8 @@ namespace MiniCell
             int maxCol = s.UsedMaxCol;
             if (maxRow < 0) maxRow = 0;
             if (maxCol < 0) maxCol = 0;
-            maxRow = Math.Min(maxRow, 200000);
-            maxCol = Math.Min(maxCol, 1000);
+            if (maxRow > 200000 || maxCol > 1000)
+                throw new FileFormatException("La hoja supera el límite de exportación CSV (200.001 filas o 1.001 columnas).");
             if ((long)(maxRow + 1) * (maxCol + 1) > 2000000)
                 throw new FileFormatException("La hoja es demasiado grande para exportarla a CSV.");
             string listSeparator = CultureInfo.CurrentCulture.TextInfo.ListSeparator;

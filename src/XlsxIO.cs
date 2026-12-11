@@ -44,6 +44,8 @@ namespace MiniCell
         internal static bool LastLoadUsedStreaming;
         [ThreadStatic]
         private static long _readBudgetRemaining = -1;
+        [ThreadStatic]
+        private static bool _readBudgetActive;
         private static int _skippedCells;   // celdas de texto sin cadena compartida
         [ThreadStatic]
         private static bool _encryptTemporaryFiles;
@@ -100,6 +102,7 @@ namespace MiniCell
             finally
             {
                 _readBudgetRemaining = -1;
+                _readBudgetActive = false;
             }
         }
 
@@ -117,6 +120,7 @@ namespace MiniCell
             FileInfo fi = new FileInfo(path);
             if (fi.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
             _readBudgetRemaining = MaxTotalUncompressedBytes;
+            _readBudgetActive = true;
             try
             {
                 using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -1575,13 +1579,17 @@ namespace MiniCell
                     if (DateTime.TryParse(text, CultureInfo.InvariantCulture,
                         DateTimeStyles.RoundtripKind, out dt))
                     {
-                        double serial = dt.ToOADate();
-                        if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
-                        sheet.SetNumberLoaded(rec.Row, rec.Col, serial);
-                        CellStyle dateStyle = new CellStyle();
-                        dateStyle.SetFormatValue(NumberFormatKind.Date);
-                        sheet.SetStyle(rec.Row, rec.Col, dateStyle);
-                        rec.ForceDateStyle = true;
+                        double serial;
+                        if (TryToOADate(dt, out serial))
+                        {
+                            if (sheet.Workbook != null && sheet.Workbook.Date1904) serial -= 1462;
+                            sheet.SetNumberLoaded(rec.Row, rec.Col, serial);
+                            CellStyle dateStyle = new CellStyle();
+                            dateStyle.SetFormatValue(NumberFormatKind.Date);
+                            sheet.SetStyle(rec.Row, rec.Col, dateStyle);
+                            rec.ForceDateStyle = true;
+                        }
+                        else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                     }
                     else if (!string.IsNullOrEmpty(text)) sheet.SetTextLiteralLoaded(rec.Row, rec.Col, text);
                 }
@@ -2542,9 +2550,15 @@ namespace MiniCell
                    (r1 == r2 && c1 == c2 ? "" : ":$" + AddressUtil.ColumnName(c2) + "$" + (r2 + 1));
         }
 
-        private static CellValue CachedValueOf(XlsxCell rec, List<string> shared, double dateOffset)
+        private static bool TryToOADate(DateTime value, out double serial)
         {
-            string t = rec.Type ?? "";
+            try { serial = value.ToOADate(); return true; }
+            catch (ArgumentException) { serial = 0; return false; }
+            catch (OverflowException) { serial = 0; return false; }
+        }
+
+        private static CellValue CachedValueOf(XlsxCell rec, List<string> shared, double dateOffset)
+        {            string t = rec.Type ?? "";
             string text = ValueToText(rec, shared);
             if (string.Equals(t, "e", StringComparison.OrdinalIgnoreCase))
                 return CellValue.FromError(string.IsNullOrEmpty(text) ? Errors.Error : text);
@@ -2558,8 +2572,11 @@ namespace MiniCell
             {
                 DateTime dt;
                 if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out dt))
-                    return CellValue.FromNumber(dt.ToOADate() - dateOffset);
-                return CellValue.Empty;
+                {
+                    double serial;
+                    if (TryToOADate(dt, out serial)) return CellValue.FromNumber(serial - dateOffset);
+                }
+                return CellValue.FromText(text);
             }
             if (string.IsNullOrEmpty(text)) return CellValue.Empty;
             double number;
@@ -2655,6 +2672,7 @@ namespace MiniCell
             lock (LoadSaveGate)
             {
             _readBudgetRemaining = -1;
+            _readBudgetActive = false;
             LastSavePreserved = false;
             LastSaveError = null;
             if (wb != null && wb.HasMacros &&
@@ -4051,7 +4069,7 @@ namespace MiniCell
                     total += n;
                     if (total > max)
                         throw new FileFormatException("Una parte interna del .xlsx se expande demasiado.");
-                    if (_readBudgetRemaining >= 0)
+                    if (_readBudgetActive && _readBudgetRemaining >= 0)
                     {
                         if (n > _readBudgetRemaining)
                             throw new FileFormatException("El paquete .xlsx consume demasiados datos descomprimidos.");
@@ -4187,7 +4205,13 @@ namespace MiniCell
 
         public static void SaveNew(Workbook wb, string path)
         {
+            lock (LoadSaveGate) SaveNewCore(wb, path);
+        }
+
+        private static void SaveNewCore(Workbook wb, string path)
+        {
             _readBudgetRemaining = -1;
+            _readBudgetActive = false;
             if (wb != null && wb.HasMacros)
             {
                 if (!string.Equals(Path.GetExtension(path), ".xlsm", StringComparison.OrdinalIgnoreCase))
@@ -4220,7 +4244,13 @@ namespace MiniCell
         /// <summary>Escribe el paquete en un flujo, sin tocar el disco.</summary>
         public static void SaveNewTo(Workbook wb, Stream output)
         {
+            lock (LoadSaveGate) SaveNewToCore(wb, output);
+        }
+
+        private static void SaveNewToCore(Workbook wb, Stream output)
+        {
             _readBudgetRemaining = -1;
+            _readBudgetActive = false;
             using (ZipArchive zip = new ZipArchive(output, ZipArchiveMode.Create, true))
                 WritePackage(zip, wb);
         }
@@ -4234,6 +4264,7 @@ namespace MiniCell
             lock (LoadSaveGate)
             {
                 _readBudgetRemaining = -1;
+                _readBudgetActive = false;
                 using (MemoryStream ms = new MemoryStream())
                 {
                     if (wb != null && wb.XlsxSource != null)
@@ -4253,6 +4284,8 @@ namespace MiniCell
         {
             if (sheet == null || sheet.Charts.Count > 0 || sheet.Images.Count > 0 ||
                 sheet.Shapes.Count > 0 || sheet.Slicers.Count > 0) return false;
+            if (sheet.HasPicturePlaceholders || sheet.HasChartPlaceholders || sheet.HasSlicerPlaceholders)
+                return false;
             if (sheet.Validations.Count > 0 || sheet.ConditionalFormats.Count > 0 ||
                 sheet.TableFormats.Count > 0 || sheet.PivotRanges.Count > 0) return false;
             if (sheet.IsProtected || !string.IsNullOrEmpty(sheet.AutoFilterRef) || sheet.FreezeRows > 0 || sheet.FreezeCols > 0)
@@ -4729,6 +4762,11 @@ namespace MiniCell
                     ? ((char)code).ToString() : m.Value;
             });
         }
+        private static bool IsHex(char c)
+        {
+            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+        }
+
         private static string XmlSafe(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -4736,6 +4774,15 @@ namespace MiniCell
             for (int i = 0; i < text.Length; i++)
             {
                 char c = text[i];
+                if (c == '_' && i + 6 < text.Length &&
+                    (text[i + 1] == 'x' || text[i + 1] == 'X') &&
+                    IsHex(text[i + 2]) && IsHex(text[i + 3]) && IsHex(text[i + 4]) && IsHex(text[i + 5]) &&
+                    text[i + 6] == '_')
+                {
+                    // Un literal _xHHHH_ se confundiría con un escape OOXML.
+                    sb.Append("_x005F_");
+                    continue;
+                }
                 if (XmlConvert.IsXmlChar(c)) { sb.Append(c); continue; }
                 if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
                 {

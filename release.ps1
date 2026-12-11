@@ -88,6 +88,7 @@ if ($LASTEXITCODE -ne 0) { throw 'git commit fallo' }
 
 $tag = if ($Stable) { "v$Version" } else { "v$Version-beta" }
 git tag $tag
+if ($LASTEXITCODE -ne 0) { throw "git tag fallo; la etiqueta $tag ya existe o no se pudo crear" }
 git push origin main
 if ($LASTEXITCODE -ne 0) { throw 'git push main fallo' }
 git push origin $tag

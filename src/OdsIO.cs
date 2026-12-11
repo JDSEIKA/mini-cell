@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -103,6 +103,7 @@ namespace MiniCell
                                 row++;
                             }
                         }
+                        sheet.RebuildMergeLookup();
                         sheet.RecalculateUsedRange();
                     }
                     if (wb.Sheets.Count == 0) wb.AddSheet("Hoja1");
@@ -203,7 +204,16 @@ namespace MiniCell
                 if (DateTime.TryParse((string)cell.Attribute(Office + "date-value"), CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out date))
                 {
-                    sheet.SetNumber(row, col, date.ToOADate() -
+                    double serial;
+                    try { serial = date.ToOADate(); }
+                    catch (ArgumentException) { serial = double.NaN; }
+                    catch (OverflowException) { serial = double.NaN; }
+                    if (double.IsNaN(serial))
+                    {
+                        sheet.SetTextLiteral(row, col, date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                        return;
+                    }
+                    sheet.SetNumber(row, col, serial -
                         (sheet.Workbook != null ? sheet.Workbook.DateOffset : 0.0));
                     Cell c = sheet.GetCell(row, col);
                     if (c != null)

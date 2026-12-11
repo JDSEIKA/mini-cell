@@ -3406,6 +3406,7 @@ namespace MiniCell
             Workbook wb = Book();
             string text = "a" + (char)0x0B + "b" + (char)0 + "c";
             wb.Sheets[0].SetTextLiteral(0, 0, text);
+            wb.Sheets[0].SetTextLiteral(1, 0, "_x0041_");
             string xlsx = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ctrl-" + Guid.NewGuid().ToString("N") + ".xlsx");
             string ods = Path.ChangeExtension(xlsx, ".ods");
             try
@@ -3413,6 +3414,7 @@ namespace MiniCell
                 XlsxIO.Save(wb, xlsx);
                 Workbook back = XlsxIO.Load(xlsx);
                 Check("control: xlsx conserva el texto", text, back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                Check("control: literal _xHHHH_", "_x0041_", back.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
                 bool odsOk = true;
                 try { OdsIO.Save(wb, ods); }
                 catch (Exception) { odsOk = false; }
@@ -4068,6 +4070,13 @@ namespace MiniCell
                 thread.Start();
                 thread.Join();
                 Check("estimación de celdas en otro hilo", "2000", otherThread.ToString());
+                Workbook loaded = null;
+                System.Threading.Thread loader = new System.Threading.Thread(
+                    new System.Threading.ThreadStart(delegate { loaded = XlsxIO.Load(path); }));
+                loader.Start();
+                loader.Join();
+                XlsxIO.RefreshSourceInfo(loaded, path);
+                Check("origen XLSX tras carga en otro hilo", "si", loaded != null && loaded.XlsxSource != null ? "si" : "no");
             }
             finally
             {
