@@ -28,8 +28,9 @@ namespace MiniCell
         private const int MaxCells = 2000000;
         private const long MaxExportCells = 2000000;
 
-        public static Workbook Load(string path)
+        public static Workbook Load(string path, Func<bool> isCancelled = null)
         {
+            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             try
             {
                 FileInfo fileInfo = new FileInfo(path);
@@ -60,11 +61,13 @@ namespace MiniCell
                     int cells = 0;
                     foreach (XElement table in spreadsheet.Elements(Table + "table"))
                     {
+                        if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
                         string name = (string)table.Attribute(Table + "name");
                         Sheet sheet = wb.AddSheet(string.IsNullOrEmpty(name) ? "Hoja" : name);
                         int row = 0;
                         foreach (XElement rowElement in table.Elements(Table + "table-row"))
                         {
+                            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
                             if (row >= Limits.MaxRows) break;
                             int rowRepeat = Repeat(rowElement.Attribute(Table + "number-rows-repeated"), 1);
                             // LibreOffice rellena el final de la hoja con miles de

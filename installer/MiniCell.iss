@@ -60,9 +60,6 @@ Name: "{autodesktop}\Mini Cell"; Filename: "{app}\{#MyAppExeName}"; Tasks: deskt
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Abrir Mini Cell"; Flags: nowait postinstall skipifsilent
 
-[UninstallDelete]
-Type: filesandordirs; Name: "{app}"
-
 [Code]
 procedure MigrateOldFolder();
 var

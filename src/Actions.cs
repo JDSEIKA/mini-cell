@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -445,6 +445,8 @@ namespace MiniCell
                 action.Row2 = Math.Max(0, Math.Min(Limits.MaxRows - 1, (int)element.Attribute("r2")));
                 action.Col2 = Math.Max(0, Math.Min(Limits.MaxCols - 1, (int)element.Attribute("c2")));
                 action.Payload = (string)element.Attribute("payload");
+                long area = (long)(action.Row2 - action.Row1 + 1) * (action.Col2 - action.Col1 + 1);
+                if (area <= 0 || area > MaxCellsPerStep) continue;
                 if (_steps.Count < MaxSteps) _steps.Add(action);
             }
         }

@@ -23,11 +23,25 @@ if ($LASTEXITCODE -ne 0) { throw 'La compilacion o las pruebas fallaron' }
 $exe = Join-Path $root 'dist\MiniCell.exe'
 if (-not (Test-Path $exe)) { throw 'No se genero dist\MiniCell.exe' }
 
+# 2b. Firma el ejecutable antes de empaquetarlo y de compilar el instalador.
+function Sign-IfConfigured([string]$file) {
+    if (-not $env:MCEX_SIGN_CERT) { Write-Host "Sin certificado: $file no se firma (MCEX_SIGN_CERT)."; return }
+    $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue)
+    if (-not $signtool) { throw 'MCEX_SIGN_CERT definido pero signtool.exe no esta en PATH.' }
+    $certArgs = @('sign','/fd','SHA256','/f',$env:MCEX_SIGN_CERT)
+    if ($env:MCEX_SIGN_PASSWORD) { $certArgs += @('/p',$env:MCEX_SIGN_PASSWORD) }
+    $certArgs += $file
+    & $signtool.Source @certArgs
+    if ($LASTEXITCODE -ne 0) { throw "signtool fallo para $file" }
+}
+Sign-IfConfigured $exe
+
 # 3. Instalador por usuario
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'installer\build-inno.ps1') -Version $Version
 if ($LASTEXITCODE -ne 0) { throw 'Fallo la compilacion del instalador' }
 $setup = Join-Path $root "dist\MiniCell-Setup-$Version.exe"
 if (-not (Test-Path $setup)) { throw "No se genero $setup" }
+Sign-IfConfigured $setup
 
 # 4. Solo la version actual
 Get-ChildItem (Join-Path $root 'dist') -Filter 'MiniCell-*.zip' | Where-Object { $_.Name -notlike "*$Version*" } | Remove-Item -Force
@@ -49,19 +63,7 @@ foreach ($name in @('LICENSE', 'README.md', 'ESTADO-COMPATIBILIDAD.md', 'INSTALA
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $stage -Recurse -Force
 
-# 5b. Firma opcional y hashes
-function Sign-IfConfigured([string]$file) {
-    if (-not $env:MCEX_SIGN_CERT) { Write-Host "Sin certificado: $file no se firma (MCEX_SIGN_CERT)."; return }
-    $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue)
-    if (-not $signtool) { throw 'MCEX_SIGN_CERT definido pero signtool.exe no esta en PATH.' }
-    $certArgs = @('sign','/fd','SHA256','/f',$env:MCEX_SIGN_CERT)
-    if ($env:MCEX_SIGN_PASSWORD) { $certArgs += @('/p',$env:MCEX_SIGN_PASSWORD) }
-    $certArgs += $file
-    & $signtool.Source @certArgs
-    if ($LASTEXITCODE -ne 0) { throw "signtool fallo para $file" }
-}
-Sign-IfConfigured $exe
-Sign-IfConfigured $setup
+# 5b. Hashes de los artefactos ya firmados
 $hashFile = Join-Path $root 'dist\SHA256SUMS.txt'
 $hashLines = @()
 foreach ($f in @($exe, $setup, $zip)) {

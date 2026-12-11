@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -3099,6 +3099,13 @@ namespace MiniCell
                 ActionRecorder reloaded = new ActionRecorder();
                 reloaded.Load(basePath);
                 Check("acciones: guardar y cargar", "3", reloaded.Steps.Count.ToString());
+                string limitPath = basePath + "-limit";
+                File.WriteAllText(limitPath + ".mxactions.xml",
+                    "<Actions><Action kind=\"Values\" sheet=\"Hoja1\" r1=\"0\" c1=\"0\" r2=\"100000\" c2=\"100000\" payload=\"x\" /></Actions>");
+                ActionRecorder limited = new ActionRecorder();
+                limited.Load(limitPath);
+                Check("acciones: límite de celdas al cargar", "0", limited.Steps.Count.ToString());
+                try { File.Delete(limitPath + ".mxactions.xml"); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); }
             }
             finally
             {

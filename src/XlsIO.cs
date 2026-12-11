@@ -19,8 +19,9 @@ namespace MiniCell
         private const int MaxMergeRows = 10000;
         private const int MaxMergeCols = 1000;
 
-        public static Workbook Load(string path)
+        public static Workbook Load(string path, Func<bool> isCancelled = null)
         {
+            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             byte[] stream = Ole2.ReadWorkbookStream(path);
             XlsContext ctx = ReadGlobals(stream);
             if (ctx.Encrypted) throw new FileFormatException("El archivo .xls está protegido con contraseña.");
@@ -31,6 +32,7 @@ namespace MiniCell
             long totalCells = 0;
             foreach (XlsSheetInfo si in ctx.Sheets)
             {
+                if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
                 Sheet sheet = new Sheet(wb, MakeUniqueName(wb, si.Name));
                 ParseSheet(stream, si.Offset, sheet, ctx);
                 totalCells += sheet.Cells.Count;

@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.40
+
+- **Otros formatos:** cancelación cooperativa en `.ods`, `.xls`, `.csv` y `.crb`; cada uno comprueba la cancelación durante su carga.
+- **Acciones:** el sidecar `.mxactions.xml` rechaza pasos con más de 50.000 celdas al cargar, igual que al grabar.
+- **Instalador:** se eliminó `UninstallDelete Type: filesandordirs; Name: "{app}"`.
+- **Instalador:** se eliminó `Setup.cs` y `build-setup.ps1`, que no se usaban.
+- **Release:** el ejecutable se firma antes de crear el instalador y el ZIP; el instalador se firma antes de los hashes y del release.
+- 1363 comprobaciones.
+
 ## 1.2.39
 
 - **Aviso de tamaño:** la confirmación de libros de más de 1M de celdas explica el límite de 2M por hoja antes de abrirlos.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -25,19 +25,19 @@ namespace MiniCell
             if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             string ext = Path.GetExtension(path).ToLowerInvariant();
             Workbook wb;
-            if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path);
+            if (ext == ".csv" || ext == ".txt" || ext == ".tsv") wb = LoadCsv(path, isCancelled);
             else if (ext == ".xlsx" || ext == ".xlsm") wb = XlsxIO.Load(path, isCancelled);
-            else if (ext == ".ods") wb = OdsIO.Load(path);
+            else if (ext == ".ods") wb = OdsIO.Load(path, isCancelled);
             else if (ext == ".xls")
             {
-                try { wb = XlsIO.Load(path); }
+                try { wb = XlsIO.Load(path, isCancelled); }
                 catch (FileFormatException) { throw; }
                 catch (Exception ex)
                 {
                     throw new FileFormatException("El archivo .xls está dañado o no es un libro válido: " + ex.Message);
                 }
             }
-            else if (ext == ".crb") wb = LoadNative(path);
+            else if (ext == ".crb") wb = LoadNative(path, isCancelled);
             else throw new FileFormatException("Extensión no soportada. Use .xlsx, .xls, .ods, .csv, .tsv, .txt o .crb.");
             if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
             CompatibilityScanner.ScanFormulas(wb);
@@ -276,8 +276,14 @@ namespace MiniCell
             return s;
         }
 
-        public static Workbook LoadNative(string path)
+        private static void ThrowIfCancelled(Func<bool> isCancelled)
         {
+            if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
+        }
+
+        public static Workbook LoadNative(string path, Func<bool> isCancelled = null)
+        {
+            ThrowIfCancelled(isCancelled);
             FileInfo fi = new FileInfo(path);
             if (fi.Length > 120L * 1024 * 1024) throw new FileFormatException("El archivo .crb es demasiado grande.");
             try
@@ -316,6 +322,7 @@ namespace MiniCell
                     }
                     for (int si = 0; si < sheetCount; si++)
                     {
+                        ThrowIfCancelled(isCancelled);
                         string name = ReadBoundedString(r, 255);
                         if (string.IsNullOrEmpty(name)) name = "Hoja" + (si + 1);
                         Sheet sheet = new Sheet(wb, name);
@@ -371,6 +378,7 @@ namespace MiniCell
                             throw new FileFormatException("El archivo contiene demasiadas celdas.");
                         for (int i = 0; i < cellCount; i++)
                         {
+                            ThrowIfCancelled(isCancelled);
                             int row = r.ReadInt32();
                             int col = r.ReadInt32();
                             if (row < 0 || row >= Limits.MaxRows || col < 0 || col >= Limits.MaxCols)
@@ -647,8 +655,9 @@ namespace MiniCell
             }
         }
 
-        public static Workbook LoadCsv(string path)
+        public static Workbook LoadCsv(string path, Func<bool> isCancelled = null)
         {
+            ThrowIfCancelled(isCancelled);
             FileInfo fi = new FileInfo(path);
             if (fi.Length > 50L * 1024 * 1024) throw new FileFormatException("El archivo CSV es demasiado grande.");
             bool usedFallback;
@@ -672,6 +681,7 @@ namespace MiniCell
                 // cadena decodificada y todas las filas en memoria.
                 foreach (List<string> fields in ReadRows(reader, delimiter))
                 {
+                    ThrowIfCancelled(isCancelled);
                     if (row >= Limits.MaxRows) break;
                     int maxCols = Math.Min(fields.Count, 4000);
                     for (int c = 0; c < maxCols; c++)
