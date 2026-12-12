@@ -2579,6 +2579,7 @@ namespace MiniCell
             Check("romano forma 4", "ID", s.GetCell(27, 0).Value.ToDisplayString());
             CheckNum("round decimal 1,005", 1.01, Calc(wb, "=ROUND(1,005;2)"));
             CheckNum("mround cero", 0, Calc(wb, "=MROUND(0;5)"));
+            CheckNum("weekday tipo 11", 1, Calc(wb, "=WEEKDAY(DATE(2024;1;1);11)"));
             CheckNum("date 1900", 1, Calc(wb, "=DATE(1900;1;1)"));
             CheckNum("sumproduct matriz", 20, Calc(wb, "=SUMPRODUCT({1;2;3}*{2;3;4})"));
             s.SetNumber(30, 0, 1); s.SetNumber(31, 0, 2); s.SetNumber(32, 0, 3);

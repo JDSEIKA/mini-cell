@@ -1,5 +1,18 @@
 ﻿# Historial de cambios
 
+## 1.2.48 — fórmulas modernas y compatibilidad
+
+- `SUMPRODUCT` acepta matrices y operaciones booleanas.
+- Fechas anteriores a 1900 corregidas en serial y `DATE`.
+- `ROUND`/`ROUNDUP`/`ROUNDDOWN` con corrección decimal; `MROUND(0;n)`.
+- `WRAPROWS` con orden por filas.
+- `XLOOKUP` con coincidencia aproximada `-1`/`1`.
+- `DATEDIF` MD sin excepción en meses cortos.
+- `WEEKDAY` tipos 11–17.
+- Constantes matriciales conservadas al exportar y al convertir separadores.
+- Fórmulas compartidas diferidas en carga por streaming.
+- 1378 comprobaciones.
+
 ## 1.2.47 — revisión integral y compatibilidad
 
 - **Gráficos:** XML válido para pastel/anillo (sin ejes), eje secundario completo, dispersión con dos ejes de valores, categorías de texto y unidades automáticas.

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -3276,7 +3276,14 @@ namespace MiniCell
                 case 1: return CellValue.FromNumber(dow + 1);
                 case 2: return CellValue.FromNumber(((dow + 6) % 7) + 1);
                 case 3: return CellValue.FromNumber((dow + 6) % 7);
-                default: return CellValue.FromError(Errors.Num);
+                default:
+                    int weekdayType = (int)Math.Truncate(type);
+                    if (weekdayType >= 11 && weekdayType <= 17)
+                    {
+                        int firstDay = (weekdayType - 10) % 7;
+                        return CellValue.FromNumber(((dow - firstDay + 7) % 7) + 1);
+                    }
+                    return CellValue.FromError(Errors.Num);
             }
         }
 
