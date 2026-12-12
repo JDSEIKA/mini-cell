@@ -2,7 +2,7 @@
 
 Hoja de cálculo nativa para Windows, en un solo ejecutable y sin dependencias externas.
 
-**Versión actual: 1.2.67**
+**Versión actual: 1.2.68**
 
 ## Funciones principales
 
@@ -16,7 +16,7 @@ Hoja de cálculo nativa para Windows, en un solo ejecutable y sin dependencias e
 
 ## Instalación
 
-Descarga `MiniCell-Setup-1.2.67.exe` desde
+Descarga `MiniCell-Setup-1.2.68.exe` desde
 [Releases](https://github.com/JDSEIKA/mini-cell/releases/latest).
 
 - Instalación para todos los usuarios en `Program Files` (requiere administrador).
@@ -72,11 +72,11 @@ Requisitos: Windows, .NET Framework 4.8 y, para el instalador, Inno Setup 6.
 Genera `dist\MiniCell.exe` y ejecuta la batería completa.
 
 ```powershell
-.\installer\build-inno.ps1 -Version 1.2.67
+.\installer\build-inno.ps1 -Version 1.2.68
 ```
 
 ```powershell
-.\release.ps1 -Version 1.2.67 -Stable -Notes "Notas"
+.\release.ps1 -Version 1.2.68 -Stable -Notes "Notas"
 ```
 
 El release compila, prueba, genera instalador, ZIP y `SHA256SUMS.txt`, y publica.

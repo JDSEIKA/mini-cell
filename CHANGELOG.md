@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.68 — auditoría de construcción
+
+- MCP: conexión al control local con límite de 5 s/30 s; ya no puede quedar bloqueada indefinidamente.
+- `.crb`: volcado durable antes del reemplazo.
+- Compilación estricta `/warnaserror+`: 0 errores y 0 avisos.
+- 1385 comprobaciones.
+
 ## 1.2.67 — auditoría de construcción
 
 - `.crb`: volcado durable (`Flush(true)`) antes de reemplazar el archivo nativo.

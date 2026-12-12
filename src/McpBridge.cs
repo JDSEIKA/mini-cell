@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -180,7 +180,12 @@ namespace MiniCell
             };
             using (TcpClient client = new TcpClient())
             {
-                client.Connect(IPAddress.Loopback, port);
+                client.ReceiveTimeout = 30000;
+                client.SendTimeout = 30000;
+                IAsyncResult connecting = client.BeginConnect(IPAddress.Loopback, port, null, null);
+                if (!connecting.AsyncWaitHandle.WaitOne(5000))
+                    throw new IOException("El control de Mini Cell no aceptó la conexión en 5 segundos.");
+                client.EndConnect(connecting);
                 using (NetworkStream stream = client.GetStream())
                 using (StreamReader reader = new StreamReader(stream, new UTF8Encoding(false)))
                 using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true })
