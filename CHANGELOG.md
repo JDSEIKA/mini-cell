@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.67 — auditoría de construcción
+
+- `.crb`: volcado durable (`Flush(true)`) antes de reemplazar el archivo nativo.
+- Revisión de compilación con `/warnaserror+`: 0 errores y 0 avisos.
+- 1385 comprobaciones.
+
 ## 1.2.66
 
 - Accesibilidad: descripción dinámica de celda/selección para lectores de pantalla.

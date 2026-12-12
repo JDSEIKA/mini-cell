@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -204,6 +204,8 @@ namespace MiniCell
                         }
                         w.Write(sheet.AutoFilterRef ?? "");
                     }
+                    w.Flush();
+                    fs.Flush(true);
                 }
                 if (File.Exists(path))
                 {
