@@ -596,12 +596,14 @@ namespace MiniCell
                 s.SetInput(3, 0, "=SUM(A1:A2)");
                 s.SetInput(3, 1, "=\"A1\"");
                 s.Merges.Add(new MergeRange(2, 0, 2, 1));
+                s.SetTextLiteral(2, 1, "BajoCombinacion");
                 wb.Recalculate();
                 OdsIO.Save(wb, path);
                 Workbook loaded = OdsIO.Load(path);
                 Check("ods: texto", "Hola", loaded.Sheets[0].GetCell(0, 0).Value.Text);
                 CheckNum("ods: fórmula", 20, loaded.Sheets[0].GetCell(0, 1).Value);
                 Check("ods: combinación", "1", loaded.Sheets[0].Merges.Count.ToString());
+                Check("ods: contenido bajo combinación", "BajoCombinacion", loaded.Sheets[0].GetCell(2, 1).Value.Text);
                 string odsXml;
                 using (ZipArchive z = ZipFile.OpenRead(path))
                 using (StreamReader reader = new StreamReader(z.GetEntry("content.xml").Open()))

@@ -84,6 +84,9 @@ namespace MiniCell
                             throw new InvalidOperationException("La ruta debe terminar en .pdf.");
                         if (File.Exists(pdfPath))
                             throw new InvalidOperationException("El PDF ya existe; elige otra ruta.");
+                        if (MessageBox.Show(this, "La IA solicita exportar a PDF:\n" + pdfPath + "\n\n¿Permitir?",
+                                "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                            throw new InvalidOperationException("El usuario rechazó la exportación.");
                         Sheet targetSheet = ControlSheet(args);
                         int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, new PdfExport.Options { Landscape = false, AllowOverwrite = false });
                         return new Dictionary<string, object> { { "pages", pages }, { "path", pdfPath } };

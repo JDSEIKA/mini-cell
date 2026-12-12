@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -96,7 +97,7 @@ namespace MiniCell
                                     for (int cc = 0; cc < colRepeat && col < Limits.MaxCols; cc++)
                                     {
                                         if (++cells > MaxCells) throw new FileFormatException("El ODS tiene demasiadas celdas.");
-                                        if (!covered) ReadCell(sheet, row, col, cell);
+                                        ReadCell(sheet, row, col, cell);
                                         col++;
                                     }
                                 }
@@ -242,7 +243,11 @@ namespace MiniCell
                     return;
                 }
             }
-            if (text.Length > 0) sheet.SetTextLiteral(row, col, text);
+            if (text.Length > 0)
+            {
+                if (text[0] == '#') sheet.SetError(row, col, text);
+                else sheet.SetTextLiteral(row, col, text);
+            }
         }
 
         private static bool TryParseOdfTime(string text, out TimeSpan time)
@@ -373,7 +378,12 @@ namespace MiniCell
                         {
                             if (row == r1 && col == c1) continue;
                             if (col >= cells.Count) continue;
-                            cells[col].ReplaceWith(new XElement(Table + "covered-table-cell"));
+                            XElement oldCell = cells[col];
+                            XElement coveredCell = new XElement(Table + "covered-table-cell",
+                                oldCell.Attributes().Where(a => !a.Name.LocalName.StartsWith("number-columns-spanned", StringComparison.Ordinal) &&
+                                    !a.Name.LocalName.StartsWith("number-rows-spanned", StringComparison.Ordinal)),
+                                oldCell.Nodes());
+                            oldCell.ReplaceWith(coveredCell);
                         }
                     }
                 }
@@ -444,6 +454,7 @@ namespace MiniCell
             }
             else if (value.Kind == ValueKind.Error)
             {
+                element.SetAttributeValue(Office + "value-type", "string");
                 element.Add(new XElement(Text + "p", value.Error));
             }
         }

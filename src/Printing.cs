@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -502,6 +502,20 @@ namespace MiniCell
                 float headerH = 16f * scale;
                 float headerW = 24f * scale;
                 float x = x0;
+                if (page.TitleCol1 >= 0)
+                {
+                    for (int c = page.TitleCol1; c <= page.TitleCol2; c++)
+                    {
+                        if (page.Sheet.HiddenCols.Contains(c)) continue;
+                        float w = ColPoints(page.Sheet, c) * scale;
+                        RectangleF r = new RectangleF(x, y0 - headerH + 2, w, Math.Max(8f, headerH - 2));
+                        string name = AddressUtil.ColumnName(c);
+                        SizeF sz = g.MeasureString(name, f);
+                        g.DrawString(name, f, b, new PointF(r.Left + (r.Width - sz.Width) / 2f, r.Top));
+                        g.DrawLine(p, x, y0 - 1, x + w, y0 - 1);
+                        x += w;
+                    }
+                }
                 for (int c = page.Col1; c <= page.Col2; c++)
                 {
                     if (page.Sheet.HiddenCols.Contains(c)) continue;
@@ -515,6 +529,18 @@ namespace MiniCell
                 }
                 float rowHeaderX = Math.Max(area.Left, x0 - headerW);
                 float y = y0;
+                if (page.TitleRow1 >= 0)
+                {
+                    for (int r = page.TitleRow1; r <= page.TitleRow2; r++)
+                    {
+                        if (page.Sheet.HiddenRows.Contains(r)) continue;
+                        float h = RowPoints(page.Sheet, r) * scale;
+                        g.DrawString((r + 1).ToString(CultureInfo.InvariantCulture), f, b,
+                            new PointF(rowHeaderX + 1, y + 1));
+                        g.DrawLine(p, rowHeaderX, y, x0, y);
+                        y += h;
+                    }
+                }
                 for (int r = page.Row1; r <= page.Row2; r++)
                 {
                     if (page.Sheet.HiddenRows.Contains(r)) continue;

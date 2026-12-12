@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace MiniCell
@@ -51,6 +51,12 @@ namespace MiniCell
             foreach (CellChange change in _changes)
             {
                 if (change.Before == null) continue;
+                if (change.Before.Value.Kind == ValueKind.Empty &&
+                    string.IsNullOrEmpty(change.Before.Raw) && change.Before.Style == null)
+                {
+                    change.Sheet.Store.Remove(change.Row, change.Col);
+                    continue;
+                }
                 change.Sheet.Store.Set(change.Row, change.Col, change.Before.Clone());
             }
             workbook.MarkFullRecalc();
@@ -61,6 +67,12 @@ namespace MiniCell
             foreach (CellChange change in _changes)
             {
                 if (change.After == null) continue;
+                if (change.After.Value.Kind == ValueKind.Empty &&
+                    string.IsNullOrEmpty(change.After.Raw) && change.After.Style == null)
+                {
+                    change.Sheet.Store.Remove(change.Row, change.Col);
+                    continue;
+                }
                 change.Sheet.Store.Set(change.Row, change.Col, change.After.Clone());
             }
             workbook.MarkFullRecalc();
@@ -212,6 +224,7 @@ namespace MiniCell
         private ChangeSet _pending;
         private Workbook _pendingWorkbook;
         public int Limit = 50;
+        public bool LastHistoryCleared { get; private set; }
 
         public bool CanUndo { get { return _undo.Count > 0 || (_pending != null && !_pending.IsEmpty); } }
         public bool CanRedo { get { return _redo.Count > 0; } }
@@ -221,6 +234,7 @@ namespace MiniCell
         public void Push(Workbook current, bool fullSnapshot)
         {
             if (current == null) return;
+            LastHistoryCleared = false;
             Commit(current);
             if (fullSnapshot)
             {
@@ -228,7 +242,7 @@ namespace MiniCell
                 foreach (Sheet s in current.Sheets) cells += s.Cells.Count;
                 if (cells > MaxHistoryCells)
                 {
-                    _undo.Clear(); _redo.Clear(); return;
+                    _undo.Clear(); _redo.Clear(); LastHistoryCleared = true; return;
                 }
                 _undo.Add(new UndoEntry { Before = current.Clone() });
                 Trim();
@@ -349,6 +363,7 @@ namespace MiniCell
             }
             entry.After = current.Clone();
             _redo.Add(entry);
+            Trim();
             return entry.Before;
         }
 

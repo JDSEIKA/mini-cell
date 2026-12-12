@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Drawing;
@@ -102,8 +102,11 @@ namespace MiniCell
 
     internal static class PivotEngine
     {
+        public static string LastError { get; private set; }
+
         public static bool Refresh(Sheet sheet, PivotRange pivot)
         {
+            LastError = null;
             if (pivot != null && sheet != null && sheet.Workbook != null)
                 pivot.DateOffset = sheet.Workbook.DateOffset;
             return RefreshGuarded(sheet, pivot, -1, null);
@@ -117,16 +120,12 @@ namespace MiniCell
         {
             ReloadCache(sheet, pivot);
             HealPivot(pivot);
-            List<CellValue> snapshot = Snapshot(sheet, pivot);
-            bool ok = RefreshCore(sheet, pivot, filterField, filterValue);
-            if (!ok) return false;
-
-            if (AllZero(sheet, pivot) && HasNumbers(snapshot))
+            if (pivot == null || pivot.Cache == null || pivot.Cache.Rows.Count == 0)
             {
-                Restore(sheet, pivot, snapshot);
+                LastError = "La tabla no tiene datos de origen.";
                 return false;
             }
-            return true;
+            return RefreshCore(sheet, pivot, filterField, filterValue);
         }
 
         /// <summary>Si el pivote llego sin campos de datos, se deduce el ultimo campo como valor.</summary>
@@ -286,6 +285,12 @@ namespace MiniCell
                     sums[i].Add(record[field].Number);
                 }
                 PivotCalc.AccumulateCalculated(pivot, record, sums);
+            }
+            int capacity = (pivot.Row2 - pivot.Row1 + 1) - (pivot.ShowColHeaders ? 1 : 0) - 1;
+            if (order.Count > capacity)
+            {
+                LastError = "La tabla dinámica necesita más filas de las disponibles en su rango.";
+                return false;
             }
             for (int r = pivot.Row1; r <= pivot.Row2; r++)
                 for (int c = pivot.Col1; c <= pivot.Col2; c++) sheet.ClearContents(r, c);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -301,24 +301,6 @@ namespace MiniCell
             foreach (DataValidationRule rule in Sheet.Validations)
             {
                 if (!rule.Contains(row, col)) continue;
-                if (rule.Items.Count == 0 && !string.IsNullOrEmpty(rule.SourceRange))
-                {
-                    int r1, c1, r2, c2;
-                    string range = rule.SourceRange;
-                    int bang = range.LastIndexOf('!');
-                    if (bang >= 0) range = range.Substring(bang + 1).Replace("$", "");
-                    if (AddressUtil.TryParseRange(range, out r1, out c1, out r2, out c2))
-                    {
-                        for (int r = Math.Min(r1, r2); r <= Math.Max(r1, r2) && rule.Items.Count < 1000; r++)
-                            for (int c = Math.Min(c1, c2); c <= Math.Max(c1, c2) && rule.Items.Count < 1000; c++)
-                            {
-                                Cell cell = Sheet.GetCell(r, c);
-                                if (cell == null || cell.Value.Kind == ValueKind.Empty) continue;
-                                string text = NumberFormatter.Format(cell.Value, cell.EffectiveStyle, Sheet.Workbook.DateOffset);
-                                if (!string.IsNullOrEmpty(text)) rule.Items.Add(text);
-                            }
-                    }
-                }
                 if (rule.Items.Count > 0 || !string.IsNullOrEmpty(rule.SourceRange)) return rule;
             }
             return null;
@@ -1298,7 +1280,6 @@ namespace MiniCell
                     if (ctrl) { FillRight(); e.Handled = true; }
                     break;
                 case Keys.Escape:
-                    _clipboard = null;
                     _blink.Stop();
                     Invalidate();
                     break;

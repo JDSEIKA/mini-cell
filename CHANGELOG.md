@@ -1,5 +1,20 @@
 ﻿# Historial de cambios
 
+## 1.2.49 — estabilización P0/P1 (primera tanda)
+
+- XLSX: dibujos e imágenes comparten una sola parte; no se duplican al guardar.
+- XLSX: si cambia el archivo de origen, se escribe un paquete nuevo en lugar de bloquear el guardado para siempre.
+- ODS: se conserva el contenido bajo celdas combinadas y los errores vuelven como errores.
+- Undo: se eliminan celdas fantasma, se recorta el redo y se avisa cuando el historial se reinicia por tamaño.
+- Cifrado: `Flush(true)` antes de reemplazar el archivo.
+- Recuperación: limpieza de temporales descifrados con más de un día.
+- Pivotes: no se truncan en silencio; los ceros legítimos ya no se revierten.
+- Impresión: encabezados de columnas/filas alineados con títulos repetidos.
+- Acciones: recalculan e invalidan la cuadrícula tras el replay.
+- UI: Escape ya no borra el portapapeles; la barra de fórmulas no selecciona todo al enfocar.
+- MCP: exportación PDF pide confirmación.
+- 1379 comprobaciones.
+
 ## 1.2.48 — fórmulas modernas y compatibilidad
 
 - `SUMPRODUCT` acepta matrices y operaciones booleanas.

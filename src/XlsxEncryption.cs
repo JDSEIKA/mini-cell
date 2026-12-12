@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -43,7 +43,11 @@ namespace MiniCell
             string temp = targetPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                File.WriteAllBytes(temp, container);
+                using (FileStream stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(container, 0, container.Length);
+                    stream.Flush(true);
+                }
                 if (File.Exists(targetPath)) File.Replace(temp, targetPath, null);
                 else File.Move(temp, targetPath);
             }

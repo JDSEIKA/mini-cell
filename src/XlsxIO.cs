@@ -2709,20 +2709,19 @@ namespace MiniCell
                 throw new FileFormatException("Este libro contiene macros VBA. Use la extensión .xlsm para conservarlas.");
             if (wb != null && wb.XlsxSource != null)
             {
-                if (!CanPreserve(wb))
-                    throw new FileFormatException(
-                        "El archivo original cambió desde que se abrió. No se sobrescribió; reabra el archivo original antes de guardar.");
-                bool preserved;
-                try { preserved = TrySavePreserving(wb, path); }
-                catch (Exception ex)
+                bool preserved = false;
+                if (CanPreserve(wb))
                 {
-                    throw new FileFormatException(
-                        "No se pudo guardar conservando el contenido avanzado del .xlsx: " + ex.Message);
+                    try { preserved = TrySavePreserving(wb, path); }
+                    catch (Exception ex) { LastSaveError = ex.Message; }
                 }
                 if (!preserved)
-                    throw new FileFormatException(
-                        "No se pudo guardar conservando el contenido avanzado del .xlsx. No se sobrescribió el original.");
-                LastSavePreserved = true;
+                {
+                    wb.AddLoadWarning("El archivo original cambió o no se pudo conservar su contenido avanzado; se guardó un paquete nuevo.");
+                    SaveNew(wb, path);
+                    LastSavePreserved = false;
+                }
+                else LastSavePreserved = true;
             }
             else
             {
@@ -2805,7 +2804,7 @@ namespace MiniCell
         private static void WriteChartPlan(ZipArchive source, ZipArchive destination,
                                            ChartSavePlan plan, string sheetPart, XDocument sheetDoc,
                                            Dictionary<string, string> srels,
-                                           ref XDocument srelsDoc)
+                                           ref XDocument srelsDoc, ImageSavePlan imagePlan)
         {
             if (plan == null || (plan.Charts.Count == 0 && plan.Rewrites.Count == 0)) return;
             foreach (SheetChart rewrite in plan.Rewrites)
@@ -2877,6 +2876,13 @@ namespace MiniCell
                     new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart"),
                     new XAttribute("Target", RelativePart(PartDirectory(plan.DrawingPart), chartPart))));
             }
+            if (imagePlan != null)
+            {
+                ApplyImagePlanToDrawing(drawingDoc, imagePlan);
+                WriteImageMedia(destination, imagePlan);
+                imagePlan.Sheet.ImagesDirty = false;
+                imagePlan.Sheet.DeletedImages.Clear();
+            }
             WriteXml(destination, plan.DrawingPart, drawingDoc);
             WriteXml(destination, plan.DrawingRelsPart, drawingRelsDoc);
 
@@ -2899,6 +2905,16 @@ namespace MiniCell
         {
             XDocument doc = ReadXmlIfExists(source, plan.DrawingPart);
             if (doc == null || doc.Root == null) return;
+            ApplyImagePlanToDrawing(doc, plan);
+            WriteXml(destination, plan.DrawingPart, doc);
+            WriteImageMedia(destination, plan);
+            plan.Sheet.ImagesDirty = false;
+            plan.Sheet.DeletedImages.Clear();
+        }
+
+        private static void ApplyImagePlanToDrawing(XDocument doc, ImageSavePlan plan)
+        {
+            if (doc == null || doc.Root == null || plan == null) return;
             HashSet<string> deleted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (SheetImage img in plan.Deleted)
                 if (!string.IsNullOrEmpty(img.SourceRelId)) deleted.Add(img.SourceRelId);
@@ -2929,11 +2945,15 @@ namespace MiniCell
                 }
                 img.Dirty = false;
             }
-            WriteXml(destination, plan.DrawingPart, doc);
+        }
 
+        private static void WriteImageMedia(ZipArchive destination, ImageSavePlan plan)
+        {
+            HashSet<string> written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (SheetImage img in plan.Images)
             {
                 if (string.IsNullOrEmpty(img.SourcePart) || img.Image == null) continue;
+                if (!written.Add(img.SourcePart)) continue;
                 ZipArchiveEntry entry = destination.CreateEntry(img.SourcePart, CompressionLevel.Optimal);
                 using (Stream s = entry.Open())
                 {
@@ -2945,8 +2965,6 @@ namespace MiniCell
                     using (Bitmap bmp = new Bitmap(img.Image)) bmp.Save(s, format);
                 }
             }
-            plan.Sheet.ImagesDirty = false;
-            plan.Sheet.DeletedImages.Clear();
         }
 
         private static void SetAnchorPoint(XElement point, int col, int row, long colOff, long rowOff)
@@ -3252,6 +3270,7 @@ namespace MiniCell
                                 copiedTotal += CopyStreamLimited(input, output, MaxTotalUncompressedBytes - copiedTotal);
                         }
 
+                        HashSet<ImageSavePlan> mergedImagePlans = new HashSet<ImageSavePlan>();
                         foreach (SheetSaveInfo info in infos)
                         {
                             XDocument sheetDoc;
@@ -3280,11 +3299,20 @@ namespace MiniCell
                             ChartSavePlan plan = null;
                             foreach (ChartSavePlan cp in chartPlans)
                                 if (ReferenceEquals(cp.Sheet, info.Sheet)) { plan = cp; break; }
+                            ImageSavePlan mergedImages = null;
+                            if (plan != null && plan.Charts.Count > 0)
+                            {
+                                foreach (ImageSavePlan imagePlan in imagePlans)
+                                    if (ReferenceEquals(imagePlan.Sheet, info.Sheet) &&
+                                        string.Equals(imagePlan.DrawingPart, plan.DrawingPart, StringComparison.OrdinalIgnoreCase))
+                                    { mergedImages = imagePlan; break; }
+                            }
+                            if (mergedImages != null) mergedImagePlans.Add(mergedImages);
                             if (plan != null)
                             {
                                 Dictionary<string, string> sheetRelMap =
                                     ParseRelationships(srels, true);
-                                WriteChartPlan(sz, dz, plan, info.Part, sheetDoc, sheetRelMap, ref srels);
+                                WriteChartPlan(sz, dz, plan, info.Part, sheetDoc, sheetRelMap, ref srels, mergedImages);
                             }
                             WriteXml(dz, info.Part, sheetDoc);
                             if (srels != null && srels.Root != null && srels.Root.HasElements)
@@ -3292,7 +3320,7 @@ namespace MiniCell
                         }
 
                         foreach (ImageSavePlan ip in imagePlans)
-                            WriteImagePlan(sz, dz, ip);
+                            if (!mergedImagePlans.Contains(ip)) WriteImagePlan(sz, dz, ip);
 
                         if (stylesPart != null && appender != null)
                         {

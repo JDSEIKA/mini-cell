@@ -73,6 +73,7 @@ namespace MiniCell
             MinimumSize = new Size(940, 560);
             BackColor = Color.White;
             Font = Theme.Font(9f);
+            CleanupEncryptedTemps();
             KeyPreview = true;
             AutoScaleMode = AutoScaleMode.Dpi;
             // El registro OLE de DragDrop puede fallar en algunas sesiones
@@ -287,7 +288,6 @@ namespace MiniCell
             _formulaBox.Font = Theme.Font(10f);
             _formulaBox.KeyDown += FormulaBoxKeyDown;
             _formulaBox.Leave += FormulaBoxLeave;
-            _formulaBox.GotFocus += delegate { _formulaBox.SelectAll(); };
             _formulaPanel.Controls.Add(_formulaBox);
             _formulaPanel.Resize += delegate { LayoutFormulaBar(); };
 
@@ -319,6 +319,24 @@ namespace MiniCell
             if (_formulaPanel == null || _formulaBox == null) return;
             int w = _formulaPanel.ClientSize.Width - _formulaBox.Left - 8;
             _formulaBox.Width = Math.Max(80, w);
+        }
+
+        private static void CleanupEncryptedTemps()
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "MiniCell", "Encrypted");
+                if (!Directory.Exists(dir)) return;
+                DateTime cutoff = DateTime.UtcNow.AddDays(-1);
+                foreach (string file in Directory.GetFiles(dir))
+                    try
+                    {
+                        if (File.GetLastWriteTimeUtc(file) < cutoff) File.Delete(file);
+                    }
+                    catch (Exception caught) { Diagnostics.NoteOnce("limpieza de cifrado temporal", caught); }
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("limpieza de cifrado temporal", caught); }
         }
 
         private void ClearEncryptedSession()
@@ -930,7 +948,7 @@ namespace MiniCell
         {
             using (ActionDialog dlg = new ActionDialog(_actions, _workbook,
                 delegate { return _filePath; },
-                delegate { _dirty = true; UpdateTitle(); },
+                delegate { _workbook.Recalculate(); _grid.Invalidate(); _dirty = true; UpdateTitle(); },
                 delegate { return new int[] { _grid.ActiveRow, _grid.ActiveCol }; },
                 delegate { _undo.Push(_workbook); }))
             {
@@ -1959,6 +1977,8 @@ namespace MiniCell
         {
             if (_workbook == null) return;
             _undo.Push(_workbook, fullSnapshot);
+            if (_undo.LastHistoryCleared)
+                _statusLabel.Text = "El libro es demasiado grande: se reinició el historial de deshacer.";
             UpdateQuickState();
         }
 
@@ -2058,11 +2078,6 @@ namespace MiniCell
                 {
                     MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    BeginInvoke(new MethodInvoker(delegate
-                    {
-                        _formulaBox.Focus();
-                        _formulaBox.SelectAll();
-                    }));
                     return;
                 }
                 _statusLabel.Text = "Listo";
@@ -2438,7 +2453,9 @@ namespace MiniCell
             _grid.BeginExternalEdit();
             if (!PivotEngine.Refresh(_grid.Sheet, pivot))
             {
-                MessageBox.Show(this, "No hay datos de caché suficientes para actualizar esta tabla dinámica.",
+                MessageBox.Show(this, string.IsNullOrEmpty(PivotEngine.LastError)
+                    ? "No hay datos de caché suficientes para actualizar esta tabla dinámica."
+                    : PivotEngine.LastError,
                     "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
