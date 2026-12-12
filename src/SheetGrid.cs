@@ -1577,7 +1577,7 @@ namespace MiniCell
                 {
                     MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    if (_editor != null) _editor.Focus();
+                    CancelEdit();
                     return false;
                 }
             }
@@ -1592,7 +1592,7 @@ namespace MiniCell
                 {
                     MessageBox.Show(this, rule.Message, "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    if (_editor != null) _editor.Focus();
+                    CancelEdit();
                     return false;
                 }
             }

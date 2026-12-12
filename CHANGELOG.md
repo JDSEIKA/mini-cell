@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.53
+
+- Validación/editor: una edición inválida cancela la edición y cierra el bucle de foco en vez de repetir el aviso.
+- 1380 comprobaciones.
+
 ## 1.2.52 — estabilización P0/P1 (cuarta tanda)
 
 - ODS: condiciones de validación completas preservadas, no solo listas.
