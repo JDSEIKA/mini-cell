@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -159,7 +159,14 @@ namespace MiniCell
             }
         }
 
+        private static readonly object Gate = new object();
+
         public static void Save(Workbook workbook, string originalPath, string displayName)
+        {
+            lock (Gate) SaveCore(workbook, originalPath, displayName);
+        }
+
+        private static void SaveCore(Workbook workbook, string originalPath, string displayName)
         {
             LastError = null;
             if (workbook == null) return;
@@ -262,14 +269,20 @@ namespace MiniCell
         public static void Clear(RecoveryInfo info)
         {
             if (info == null) return;
-            try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch (Exception ex) { Diagnostics.Note("borrar instantanea de recuperacion", ex); }
-            try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
+            lock (Gate)
+            {
+                try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch (Exception ex) { Diagnostics.Note("borrar instantanea de recuperacion", ex); }
+                try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
+            }
         }
 
         public static void Clear()
         {
-            try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch (Exception ex) { Diagnostics.Note("limpiar recuperacion", ex); }
-            try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
+            lock (Gate)
+            {
+                try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch (Exception ex) { Diagnostics.Note("limpiar recuperacion", ex); }
+                try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
+            }
         }
 
         private static string Encode(string value)

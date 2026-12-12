@@ -1,5 +1,16 @@
 ﻿# Historial de cambios
 
+## 1.2.50 — estabilización P0/P1 (segunda tanda)
+
+- Recuperación serializada con el guardado para evitar snapshots obsoletos.
+- XLS: aridades corregidas de DATEDIF, LOOKUP, INDEX y DOLLAR.
+- Impresión: imágenes y gráficos desplazados por los títulos repetidos.
+- ODS: contenido bajo combinaciones y errores preservados.
+- Undo: sin celdas fantasma ni redo fuera de límite.
+- Cifrado con volcado durable y limpieza de temporales.
+- Pivotes: sin truncamiento silencioso ni ceros revertidos.
+- 1379 comprobaciones.
+
 ## 1.2.49 — estabilización P0/P1 (primera tanda)
 
 - XLSX: dibujos e imágenes comparten una sola parte; no se duplican al guardar.

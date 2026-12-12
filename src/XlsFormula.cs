@@ -406,14 +406,14 @@ namespace MiniCell
                 220, 276, 285, 288, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312,
                 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326,
                 327, 328, 329, 330, 331, 337, 345, 346 };
-            int[] three = new int[] { 14, 31, 120, 124, 348 };
-            int[] four = new int[] { 13, 28, 29, 119, 349 };
+            int[] three = new int[] { 13, 14, 28, 29, 31, 120, 124, 348, 349 };
+            int[] four = new int[] { 119 };
             foreach (int i in zero) d[i] = 0;
             foreach (int i in one) d[i] = 1;
             foreach (int i in two) d[i] = 2;
             foreach (int i in three) d[i] = 3;
             foreach (int i in four) d[i] = 4;
-            d[4] = 1; d[5] = 1; d[0] = 1; d[1] = 3; d[65] = 3; d[66] = 3;
+            d[4] = 1; d[5] = 1; d[0] = 1; d[1] = 3; d[13] = 2; d[65] = 3; d[66] = 3;
             d[78] = 3; d[101] = 4; d[102] = 4; d[12] = 1; d[6] = 1; d[7] = 1;
             return d;
         }

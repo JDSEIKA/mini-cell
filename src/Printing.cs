@@ -482,8 +482,15 @@ namespace MiniCell
                 if (_options.PrintHeadings)
                     DrawHeaders(g, page, area, x0, y0, scale);
                 DrawCells(g, page, cols, colW, rows, rowH, x0, y0, scale, area);
-                DrawImages(g, page, x0, y0, scale, area);
-                DrawCharts(g, page, cols, colW, rows, rowH, x0, y0, scale, area);
+                float dataX0 = x0, dataY0 = y0;
+                if (page.TitleCol1 >= 0)
+                    for (int tc = page.TitleCol1; tc <= page.TitleCol2; tc++)
+                        if (!page.Sheet.HiddenCols.Contains(tc)) dataX0 += ColPoints(page.Sheet, tc) * scale;
+                if (page.TitleRow1 >= 0)
+                    for (int tr = page.TitleRow1; tr <= page.TitleRow2; tr++)
+                        if (!page.Sheet.HiddenRows.Contains(tr)) dataY0 += RowPoints(page.Sheet, tr) * scale;
+                DrawImages(g, page, dataX0, dataY0, scale, area);
+                DrawCharts(g, page, cols, colW, rows, rowH, dataX0, dataY0, scale, area);
             }
             finally
             {
