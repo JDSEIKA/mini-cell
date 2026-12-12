@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -597,6 +597,10 @@ namespace MiniCell
                 s.SetInput(3, 1, "=\"A1\"");
                 s.Merges.Add(new MergeRange(2, 0, 2, 1));
                 s.SetTextLiteral(2, 1, "BajoCombinacion");
+                DataValidationRule validation = new DataValidationRule();
+                validation.Row1 = validation.Row2 = 0; validation.Col1 = validation.Col2 = 0;
+                validation.Items.Add("A"); validation.Items.Add("B");
+                s.Validations.Add(validation);
                 wb.Recalculate();
                 OdsIO.Save(wb, path);
                 Workbook loaded = OdsIO.Load(path);
@@ -604,6 +608,7 @@ namespace MiniCell
                 CheckNum("ods: fórmula", 20, loaded.Sheets[0].GetCell(0, 1).Value);
                 Check("ods: combinación", "1", loaded.Sheets[0].Merges.Count.ToString());
                 Check("ods: contenido bajo combinación", "BajoCombinacion", loaded.Sheets[0].GetCell(2, 1).Value.Text);
+                Check("ods: validación lista", "2", loaded.Sheets[0].Validations.Count > 0 && loaded.Sheets[0].Validations[0].Items.Count == 2 ? "2" : "0");
                 string odsXml;
                 using (ZipArchive z = ZipFile.OpenRead(path))
                 using (StreamReader reader = new StreamReader(z.GetEntry("content.xml").Open()))

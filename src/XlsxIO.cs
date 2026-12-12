@@ -1863,6 +1863,10 @@ namespace MiniCell
                     rule.Row2 = Math.Max(r1, r2); rule.Col2 = Math.Max(c1, c2);
                     rule.AllowBlank = string.Equals(Attr(dv, "allowBlank"), "1", StringComparison.OrdinalIgnoreCase);
                     rule.Message = Attr(dv, "error") ?? "El valor no está en la lista.";
+                    rule.Type = Attr(dv, "type") ?? "list";
+                    rule.Operator = Attr(dv, "operator") ?? "";
+                    XElement formula2 = FirstDescendant(dv, "formula2");
+                    if (formula2 != null) rule.Formula2 = formula2.Value ?? "";
                     if (!literalList) rule.SourceRange = listText;
                     foreach (string item in items) if (item.Trim().Length > 0) rule.Items.Add(item.Trim());
                     if (rule.Items.Count > 0 || !string.IsNullOrEmpty(rule.SourceRange))
@@ -4776,13 +4780,17 @@ namespace MiniCell
                     formula = "\"" + list.Replace("\"", "\"\"") + "\"";
                 }
                 XElement dv = new XElement(Ns + "dataValidation",
-                    new XAttribute("type", "list"),
+                    new XAttribute("type", string.IsNullOrEmpty(rule.Type) ? "list" : rule.Type),
                     new XAttribute("allowBlank", rule.AllowBlank ? "1" : "0"),
                     new XAttribute("showErrorMessage", "1"),
                     new XAttribute("errorTitle", "Mini Cell"),
                     new XAttribute("error", rule.Message ?? "Valor no válido."),
                     new XAttribute("sqref", sqref),
                     new XElement(Ns + "formula1", formula));
+                if (!string.IsNullOrEmpty(rule.Operator))
+                    dv.SetAttributeValue("operator", rule.Operator);
+                if (!string.IsNullOrEmpty(rule.Formula2))
+                    dv.Add(new XElement(Ns + "formula2", rule.Formula2));
                 box.Add(dv);
             }
             return box;

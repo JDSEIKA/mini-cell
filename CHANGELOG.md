@@ -1,5 +1,15 @@
 ﻿# Historial de cambios
 
+## 1.2.51 — estabilización P0/P1 (tercera tanda)
+
+- ODS: validaciones de lista con round-trip y contenido bajo combinaciones.
+- XLSX: validaciones conservan tipo, operador y fórmula2.
+- XLS: aridades de DATEDIF/LOOKUP/INDEX/DOLLAR y SHRFMLA protegido.
+- Recuperación: generación de snapshot para no resucitar un estado anterior a Clear.
+- MCP: exportación PDF con confirmación.
+- GDI+: fuentes de la paleta liberadas.
+- 1380 comprobaciones.
+
 ## 1.2.50 — estabilización P0/P1 (segunda tanda)
 
 - Recuperación serializada con el guardado para evitar snapshots obsoletos.

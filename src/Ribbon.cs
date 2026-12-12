@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -971,10 +971,12 @@ m.Items.Add(UiFactory.Item("Acerca de Mini Cell...", delegate { ShowAbout(); }))
             using (SolidBrush b = new SolidBrush(Color.FromArgb(248, 248, 248))) g.FillRectangle(b, _emptyRect);
             using (Pen p = new Pen(Color.FromArgb(200, 200, 200))) g.DrawRectangle(p, _emptyRect);
             string emptyText = _allowEmpty ? "Sin relleno" : "Automático";
-            TextRenderer.DrawText(g, emptyText, Theme.Font(8.5f), _emptyRect, Theme.FontDefault,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-            TextRenderer.DrawText(g, "Más colores...", Theme.Font(8.5f), _moreRect, Theme.Green,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            using (Font emptyFont = Theme.Font(8.5f))
+                TextRenderer.DrawText(g, emptyText, emptyFont, _emptyRect, Theme.FontDefault,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            using (Font moreFont = Theme.Font(8.5f))
+                TextRenderer.DrawText(g, "Más colores...", moreFont, _moreRect, Theme.Green,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
         protected override void OnMouseClick(MouseEventArgs e)

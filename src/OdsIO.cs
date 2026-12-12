@@ -65,6 +65,7 @@ namespace MiniCell
                         if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
                         string name = (string)table.Attribute(Table + "name");
                         Sheet sheet = wb.AddSheet(string.IsNullOrEmpty(name) ? "Hoja" : name);
+                        Dictionary<string, DataValidationRule> validations = ReadValidations(table);
                         int row = 0;
                         foreach (XElement rowElement in table.Elements(Table + "table-row"))
                         {
@@ -98,6 +99,15 @@ namespace MiniCell
                                     {
                                         if (++cells > MaxCells) throw new FileFormatException("El ODS tiene demasiadas celdas.");
                                         ReadCell(sheet, row, col, cell);
+                                        string validationName = (string)cell.Attribute(Table + "content-validation-name");
+                                        DataValidationRule validation;
+                                        if (!string.IsNullOrEmpty(validationName) && validations.TryGetValue(validationName, out validation))
+                                        {
+                                            DataValidationRule cellRule = validation.Clone();
+                                            cellRule.Row1 = cellRule.Row2 = row;
+                                            cellRule.Col1 = cellRule.Col2 = col;
+                                            sheet.Validations.Add(cellRule);
+                                        }
                                         col++;
                                     }
                                 }
@@ -162,6 +172,43 @@ namespace MiniCell
             }
             return false;
         }
+
+        private static Dictionary<string, DataValidationRule> ReadValidations(XElement table)
+        {
+            Dictionary<string, DataValidationRule> result =
+                new Dictionary<string, DataValidationRule>(StringComparer.OrdinalIgnoreCase);
+            if (table == null) return result;
+            foreach (XElement validation in table.Elements(Table + "content-validation"))
+            {
+                string name = (string)validation.Attribute(Table + "name");
+                if (string.IsNullOrEmpty(name)) continue;
+                DataValidationRule rule = new DataValidationRule();
+                rule.AllowBlank = !string.Equals((string)validation.Attribute(Table + "allow-empty-cell"),
+                    "false", StringComparison.OrdinalIgnoreCase);
+                string condition = (string)validation.Attribute(Table + "condition") ?? "";
+                int start = condition.IndexOf("cell-content-is-in-list", StringComparison.OrdinalIgnoreCase);
+                if (start >= 0)
+                {
+                    int open = condition.IndexOf('(', start);
+                    int close = condition.LastIndexOf(')');
+                    if (open >= 0 && close > open)
+                    {
+                        string body = condition.Substring(open + 1, close - open - 1);
+                        MatchCollection quoted = Regex.Matches(body, "\"([^\"]*)\"");
+                        foreach (Match match in quoted) rule.Items.Add(match.Groups[1].Value);
+                        if (rule.Items.Count == 0)
+                        {
+                            string range = body.Replace("[", "").Replace("]", "").Replace(".", "").Trim();
+                            if (range.Length > 0) rule.SourceRange = range.Replace(";", ":");
+                        }
+                    }
+                }
+                rule.Type = "list";
+                result[name] = rule;
+            }
+            return result;
+        }
+
 
         private static void ReadCell(Sheet sheet, int row, int col, XElement cell)
         {
@@ -387,6 +434,7 @@ namespace MiniCell
                         }
                     }
                 }
+                WriteValidations(table, rows, sheet, lastRow, lastCol);
                 spreadsheet.Add(table);
             }
             return new XDocument(new XElement(Office + "document-content",
@@ -512,6 +560,51 @@ namespace MiniCell
             return false;
         }
 
+        private static void WriteValidations(XElement table, List<XElement> rows, Sheet sheet, int lastRow, int lastCol)
+        {
+            if (sheet == null || sheet.Validations.Count == 0) return;
+            int index = 0;
+            foreach (DataValidationRule rule in sheet.Validations)
+            {
+                if (rule.Items.Count == 0 && string.IsNullOrEmpty(rule.SourceRange)) continue;
+                string name = "Val" + (++index).ToString(CultureInfo.InvariantCulture);
+                string condition;
+                if (rule.Items.Count > 0)
+                {
+                    StringBuilder list = new StringBuilder("of:cell-content-is-in-list(");
+                    for (int i = 0; i < rule.Items.Count; i++)
+                    {
+                        if (i > 0) list.Append(';');
+                        list.Append('"').Append((rule.Items[i] ?? "").Replace("\"", "\"\"")).Append('"');
+                    }
+                    condition = list.Append(')').ToString();
+                }
+                else
+                {
+                    string range = rule.SourceRange.Replace("$", "");
+                    int bang = range.LastIndexOf('!');
+                    if (bang >= 0) range = range.Substring(bang + 1);
+                    string[] parts = range.Split(':');
+                    condition = "of:cell-content-is-in-list([." + parts[0] + (parts.Length > 1 ? ":." + parts[1] : "") + "])";
+                }
+                XElement validation = new XElement(Table + "content-validation",
+                    new XAttribute(Table + "name", name),
+                    new XAttribute(Table + "condition", condition),
+                    new XAttribute(Table + "allow-empty-cell", rule.AllowBlank ? "true" : "false"));
+                table.AddFirst(validation);
+                int r1 = Math.Max(0, Math.Min(rule.Row1, rule.Row2));
+                int r2 = Math.Min(lastRow, Math.Max(rule.Row1, rule.Row2));
+                int c1 = Math.Max(0, Math.Min(rule.Col1, rule.Col2));
+                int c2 = Math.Min(lastCol, Math.Max(rule.Col1, rule.Col2));
+                for (int r = r1; r <= r2 && r < rows.Count; r++)
+                {
+                    List<XElement> cells = rows[r].Elements().Where(e =>
+                        e.Name == Table + "table-cell" || e.Name == Table + "covered-table-cell").ToList();
+                    for (int c = c1; c <= c2 && c < cells.Count; c++)
+                        cells[c].SetAttributeValue(Table + "content-validation-name", name);
+                }
+            }
+        }
         private static XDocument BuildStyles()
         {
             return new XDocument(new XElement(Office + "document-styles",

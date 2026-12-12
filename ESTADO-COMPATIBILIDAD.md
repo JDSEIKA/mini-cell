@@ -10,7 +10,7 @@ Artefacto: `dist/MiniCell.exe`
 |---|---|
 | Fase | 1.0.2 |
 | Compilación | Correcta, sin errores ni warnings |
-| Pruebas automatizadas | 633 correctas, 0 fallidas |
+| Pruebas automatizadas | 1380 correctas, 0 fallidas |
 | Tamaño del proyecto | 79 archivos, ~4,5 MB |
 | Código fuente | 55 archivos `.cs`, 43.535 líneas |
 | Dependencias de ejecución | .NET Framework 4.8, WinForms, GDI+ |

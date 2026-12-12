@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -557,6 +557,7 @@ namespace MiniCell
             if (_workbook == null || _recoveryBusy || _closing) return;
             _recoveryBusy = true;
             _lastRecoveryAttempt = DateTime.UtcNow;
+            int generation = RecoveryManager.Generation;
             Workbook snapshot;
             try
             {
@@ -573,7 +574,7 @@ namespace MiniCell
             {
                 try
                 {
-                    if (!_closing) RecoveryManager.Save(snapshot, path, name);
+                    if (!_closing) RecoveryManager.Save(snapshot, path, name, generation);
                 }
                 catch (Exception ex)
                 {

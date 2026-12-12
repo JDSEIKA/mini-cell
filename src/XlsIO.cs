@@ -394,8 +394,13 @@ namespace MiniCell
                             int c1 = data[d + 4], c2 = data[d + 5];
                             int cce = U16(data, d + 8);
                             if (cce < 0 || cce > len - 10) break;
-                            string sharedFormula = XlsFormula.Read(data, d + 10, cce,
-                                ctx.FormulaSheetNames, ctx.DefinedNameNames, r1, c1);
+                            string sharedFormula = null;
+                            try
+                            {
+                                sharedFormula = XlsFormula.Read(data, d + 10, cce,
+                                    ctx.FormulaSheetNames, ctx.DefinedNameNames, r1, c1);
+                            }
+                            catch { sharedFormula = null; }
                             if (string.IsNullOrEmpty(sharedFormula)) break;
                             if (!PlausibleSharedFormula(sharedFormula, sheet)) break;
                             CellValue cached = lastFormulaCell.HasCachedValue

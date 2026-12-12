@@ -1442,6 +1442,9 @@ namespace MiniCell
         public int Col2;
         public readonly List<string> Items = new List<string>();
         public string SourceRange;
+        public string Type = "list";
+        public string Operator = "";
+        public string Formula2 = "";
         public string Message = "El valor no está en la lista.";
         public bool AllowBlank = true;
 
@@ -1498,7 +1501,8 @@ namespace MiniCell
             DataValidationRule r = new DataValidationRule
             {
                 Row1 = Row1, Col1 = Col1, Row2 = Row2, Col2 = Col2,
-                SourceRange = SourceRange, Message = Message, AllowBlank = AllowBlank
+                SourceRange = SourceRange, Type = Type, Operator = Operator,
+                Formula2 = Formula2, Message = Message, AllowBlank = AllowBlank
             };
             r.Items.AddRange(Items);
             return r;

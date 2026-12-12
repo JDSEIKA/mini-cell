@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -160,10 +160,21 @@ namespace MiniCell
         }
 
         private static readonly object Gate = new object();
+        private static int _generation;
+        public static int Generation { get { lock (Gate) return _generation; } }
 
         public static void Save(Workbook workbook, string originalPath, string displayName)
         {
             lock (Gate) SaveCore(workbook, originalPath, displayName);
+        }
+
+        public static void Save(Workbook workbook, string originalPath, string displayName, int expectedGeneration)
+        {
+            lock (Gate)
+            {
+                if (expectedGeneration != _generation) return;
+                SaveCore(workbook, originalPath, displayName);
+            }
         }
 
         private static void SaveCore(Workbook workbook, string originalPath, string displayName)
@@ -271,6 +282,7 @@ namespace MiniCell
             if (info == null) return;
             lock (Gate)
             {
+                _generation++;
                 try { if (File.Exists(info.SnapshotPath)) File.Delete(info.SnapshotPath); } catch (Exception ex) { Diagnostics.Note("borrar instantanea de recuperacion", ex); }
                 try { if (File.Exists(info.MetadataPath)) File.Delete(info.MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
             }
@@ -280,6 +292,7 @@ namespace MiniCell
         {
             lock (Gate)
             {
+                _generation++;
                 try { if (File.Exists(SnapshotPath)) File.Delete(SnapshotPath); } catch (Exception ex) { Diagnostics.Note("limpiar recuperacion", ex); }
                 try { if (File.Exists(MetadataPath)) File.Delete(MetadataPath); } catch (Exception caught) { Diagnostics.NoteOnce("borrar metadatos de recuperación", caught); }
             }

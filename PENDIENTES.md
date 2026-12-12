@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-08 · Versión base: **1.2.50**
+Actualizado: 2026-12-08 · Versión base: **1.2.51**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -42,7 +42,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ## Verificación de esta entrega
 
-- `build.ps1`: **1352 comprobaciones, 0 fallidas**.
+- `build.ps1`: **1380 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
 - CI de GitHub: verde en 1.2.27.
 - Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.
