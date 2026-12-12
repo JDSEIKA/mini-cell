@@ -4,6 +4,8 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using System.Diagnostics;
 using System.Threading;
@@ -91,6 +93,7 @@ namespace MiniCell
                 try
                 {
                     AtomicIO.Save(ConfigPath, delegate(string temp) { File.WriteAllText(temp, text, new UTF8Encoding(false)); });
+                ProtectConfigFile(ConfigPath);
                     return;
                 }
                 catch (Exception ex) { last = ex; Thread.Sleep(150); }
@@ -247,6 +250,19 @@ namespace MiniCell
             int diff = 0;
             for (int i = 0; i < a.Length; i++) diff |= a[i] ^ b[i];
             return diff == 0;
+        }
+
+        private static void ProtectConfigFile(string path)
+        {
+            try
+            {
+                FileSecurity security = File.GetAccessControl(path);
+                security.SetAccessRuleProtection(true, false);
+                security.AddAccessRule(new FileSystemAccessRule(
+                    WindowsIdentity.GetCurrent().User, FileSystemRights.FullControl, AccessControlType.Allow));
+                File.SetAccessControl(path, security);
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("permisos control MCP", caught); }
         }
 
         private static bool OwnsConfig()

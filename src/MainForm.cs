@@ -233,6 +233,7 @@ namespace MiniCell
                 using (Pen p = new Pen(Theme.Border)) e.Graphics.DrawLine(p, 0, _formulaPanel.Height - 1, _formulaPanel.Width, _formulaPanel.Height - 1);
             };
             _nameBox = new TextBox();
+            _nameBox.AccessibleName = "Cuadro de nombre";
             _nameBox.SetBounds(5, 5, 120, 24);
             _nameBox.BorderStyle = BorderStyle.FixedSingle;
             _nameBox.Font = Theme.Font(9f);
@@ -283,6 +284,7 @@ namespace MiniCell
             _formulaPanel.Controls.Add(fx);
 
             _formulaBox = new TextBox();
+            _formulaBox.AccessibleName = "Barra de fórmulas";
             _formulaBox.SetBounds(208, 5, 800, 24);
             _formulaBox.BorderStyle = BorderStyle.FixedSingle;
             _formulaBox.Font = Theme.Font(10f);

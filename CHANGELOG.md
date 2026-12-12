@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.54
+
+- MCP: `control.json` queda con permisos solo para el usuario actual.
+- Accesibilidad: nombres descriptivos para hoja, barra de fórmulas y cuadro de nombre.
+- 1380 comprobaciones.
+
 ## 1.2.53
 
 - Validación/editor: una edición inválida cancela la edición y cierra el bucle de foco en vez de repetir el aviso.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -165,6 +165,7 @@ namespace MiniCell
         public SheetGrid()
         {
             AccessibleName = "Hoja de cálculo";
+            AccessibleDescription = "Cuadrícula editable con celdas, filas y columnas.";
             AccessibleRole = AccessibleRole.Table;
             _commentTip.InitialDelay = 250;
             _commentTip.ReshowDelay = 100;
