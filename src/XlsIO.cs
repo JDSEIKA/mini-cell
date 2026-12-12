@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -86,6 +86,7 @@ namespace MiniCell
             public List<XlsDefinedName> DefinedNames = new List<XlsDefinedName>();
             public List<int[]> ExternalSheets = new List<int[]>();
             public List<string> FormulaSheetNames = new List<string>();
+            public List<string> FormulaSheetEndNames = new List<string>();
         }
 
         private sealed class XlsNameRecord
@@ -287,12 +288,19 @@ namespace MiniCell
             }
             if (ctx.FormulaSheetNames.Count == 0)
                 foreach (XlsSheetInfo si in ctx.Sheets) ctx.FormulaSheetNames.Add(si.Name);
+            for (int xi = 0; xi < ctx.ExternalSheets.Count; xi++)
+            {
+                int[] xti = ctx.ExternalSheets[xi];
+                int lastTab = xti.Length >= 3 ? xti[2] : xti[1];
+                ctx.FormulaSheetEndNames.Add(xti[0] == 0 && lastTab >= 0 && lastTab < ctx.Sheets.Count && lastTab != 0xFFFF
+                    ? ctx.Sheets[lastTab].Name : (xi < ctx.FormulaSheetNames.Count ? ctx.FormulaSheetNames[xi] : null));
+            }
 
             foreach (XlsNameRecord nr in ctx.NameRecords)
             {
                 if (nr.Builtin || string.IsNullOrEmpty(nr.Name)) continue;
                 string formula = XlsFormula.Read(nr.Formula, 0, nr.Formula.Length,
-                    ctx.FormulaSheetNames, ctx.DefinedNameNames);
+                    ctx.FormulaSheetNames, ctx.DefinedNameNames, 0, 0, ctx.FormulaSheetEndNames);
                 if (string.IsNullOrEmpty(formula)) continue;
                 int local = nr.SheetIndex > 0 ? nr.SheetIndex - 1 : -1;
                 ctx.DefinedNames.Add(new XlsDefinedName
@@ -404,7 +412,7 @@ namespace MiniCell
                             try
                             {
                                 sharedFormula = XlsFormula.Read(data, d + 10, cce,
-                                    ctx.FormulaSheetNames, ctx.DefinedNameNames, r1, c1);
+                                    ctx.FormulaSheetNames, ctx.DefinedNameNames, r1, c1, ctx.FormulaSheetEndNames);
                             }
                             catch { sharedFormula = null; }
                             if (string.IsNullOrEmpty(sharedFormula))
@@ -454,7 +462,7 @@ namespace MiniCell
                                 }
                                 if (formula == null)
                                     formula = XlsFormula.Read(data, d + 22, cce,
-                                        ctx.FormulaSheetNames, ctx.DefinedNameNames, row, col);
+                                        ctx.FormulaSheetNames, ctx.DefinedNameNames, row, col, ctx.FormulaSheetEndNames);
                             }
                             catch { formula = null; }
                             Cell cell;

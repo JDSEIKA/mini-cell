@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -21,11 +21,12 @@ namespace MiniCell
         public static string Read(byte[] data, int pos, int length, List<string> sheetNames,
                                   List<string> definedNames)
         {
-            return Read(data, pos, length, sheetNames, definedNames, 0, 0);
+            return Read(data, pos, length, sheetNames, definedNames, 0, 0, null);
         }
 
         public static string Read(byte[] data, int pos, int length, List<string> sheetNames,
-                                  List<string> definedNames, int baseRow, int baseCol)
+                                  List<string> definedNames, int baseRow, int baseCol,
+                                  List<string> sheetEndNames = null)
         {
             if (length <= 0) return null;
             List<string> stack = new List<string>();
@@ -236,7 +237,7 @@ namespace MiniCell
                             int ixti = U16(data, p); p += 2;
                             string r = ReadRef(data, ref p, sheetNames, false, baseRow, baseCol);
                             if (r == null) return null;
-                            stack.Add(Qualify(sheetNames, ixti, r));
+                            stack.Add(Qualify(sheetNames, sheetEndNames, ixti, r));
                         }
                         else if (baseId == 0x1B) // area3d
                         {
@@ -244,7 +245,7 @@ namespace MiniCell
                             int ixti = U16(data, p); p += 2;
                             string r = ReadArea(data, ref p, sheetNames, false, baseRow, baseCol);
                             if (r == null) return null;
-                            stack.Add(Qualify(sheetNames, ixti, r));
+                            stack.Add(Qualify(sheetNames, sheetEndNames, ixti, r));
                         }
                         else return null;
                         break;
@@ -254,11 +255,14 @@ namespace MiniCell
             return stack[stack.Count - 1];
         }
 
-        private static string Qualify(List<string> names, int ixti, string reference)
+        private static string Qualify(List<string> names, List<string> endNames, int ixti, string reference)
         {
             int idx = ixti;
             if (idx < 0 || idx >= names.Count || names[idx] == null) return reference;
             string name = names[idx].Replace("'", "''");
+            string end = endNames != null && idx < endNames.Count ? endNames[idx] : null;
+            if (!string.IsNullOrEmpty(end) && !string.Equals(end, names[idx], StringComparison.OrdinalIgnoreCase))
+                return "'" + name + ":" + end.Replace("'", "''") + "'!" + reference;
             return "'" + name + "'!" + reference;
         }
 

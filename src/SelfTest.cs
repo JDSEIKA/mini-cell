@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -547,6 +547,10 @@ namespace MiniCell
                 catch (Exception ex) { crashes++; if (crashes == 1) _failures.Add("fuzz: " + ex.GetType().Name + ": " + ex.Message); }
             }
             Check("xls: fuzz de fórmulas sin excepción", "0", crashes.ToString());
+            byte[] ref3d = new byte[] { 0x1A, 0, 0, 0, 0, 0, 0 };
+            string threeD = XlsFormula.Read(ref3d, 0, ref3d.Length, sheets, names, 0, 0,
+                new List<string> { "Hoja2" });
+            Check("xls: referencia 3D", "'Hoja1:Hoja2'!$A$1", threeD);
         }
 
         private static void TestParsing()
