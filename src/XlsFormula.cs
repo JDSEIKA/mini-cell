@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -223,7 +223,9 @@ namespace MiniCell
                         else if (baseId == 0x0B) { stack.Add("#REF!"); p += 8; }
                         else if (baseId == 0x0C) { string r = ReadRef(data, ref p, sheetNames, true, baseRow, baseCol); if (r == null) return null; stack.Add(r); }
                         else if (baseId == 0x0D) { string r = ReadArea(data, ref p, sheetNames, true, baseRow, baseCol); if (r == null) return null; stack.Add(r); }
-                        else if (baseId == 0x1A || baseId == 0x1C) // ref3d / refErr3d
+                        else if (baseId == 0x1C) { p += 2; if (p + 6 > end) return null; p += 6; stack.Add("#REF!"); }
+                        else if (baseId == 0x1D) { p += 2; if (p + 8 > end) return null; p += 8; stack.Add("#REF!"); }
+                        else if (baseId == 0x1A) // ref3d
                         {
                             if (p + 2 > end) return null;
                             int ixti = U16(data, p); p += 2;
@@ -231,7 +233,7 @@ namespace MiniCell
                             if (r == null) return null;
                             stack.Add(Qualify(sheetNames, ixti, r));
                         }
-                        else if (baseId == 0x1B || baseId == 0x1D) // area3d / areaErr3d
+                        else if (baseId == 0x1B) // area3d
                         {
                             if (p + 2 > end) return null;
                             int ixti = U16(data, p); p += 2;

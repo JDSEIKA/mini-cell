@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.52 — estabilización P0/P1 (cuarta tanda)
+
+- ODS: condiciones de validación completas preservadas, no solo listas.
+- XLS: `refErr3d`/`areaErr3d` ya no se interpretan como referencias válidas.
+- Formato condicional: juegos de 4 y 5 iconos con escalas propias.
+- Búsqueda: índice de claves cacheado por versión de hoja.
+- 1380 comprobaciones.
+
 ## 1.2.51 — estabilización P0/P1 (tercera tanda)
 
 - ODS: validaciones de lista con round-trip y contenido bajo combinaciones.

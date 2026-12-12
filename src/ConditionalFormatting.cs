@@ -331,9 +331,15 @@ namespace MiniCell
             if (name.StartsWith("3", StringComparison.Ordinal) || name.StartsWith("4", StringComparison.Ordinal) ||
                 name.StartsWith("5", StringComparison.Ordinal))
             {
-                string[] arrows = new string[] { "▼", "●", "▲" };
-                string[] colors = new string[] { "#C00000", "#ED7D31", "#548235" };
-                glyph = index < arrows.Length ? arrows[index] : "●";
+                string[] arrows = count >= 5
+                    ? new string[] { "\u25BC", "\u25BC", "\u25CF", "\u25B2", "\u25B2" }
+                    : count == 4 ? new string[] { "\u25BC", "\u25CF", "\u25B2", "\u25B2" }
+                    : new string[] { "\u25BC", "\u25CF", "\u25B2" };
+                string[] colors = count >= 5
+                    ? new string[] { "#C00000", "#ED7D31", "#FFC000", "#A9D08E", "#548235" }
+                    : count == 4 ? new string[] { "#C00000", "#ED7D31", "#A9D08E", "#548235" }
+                    : new string[] { "#C00000", "#ED7D31", "#548235" };
+                glyph = index < arrows.Length ? arrows[index] : "\u25CF";
                 color = ParseHex(index < colors.Length ? colors[index] : "#548235");
             }
             else

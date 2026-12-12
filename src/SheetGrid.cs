@@ -107,6 +107,9 @@ namespace MiniCell
         private bool _fillVertical;
 
         private ClipboardBlock _clipboard;
+        private List<long> _findKeys;
+        private int _findVersion = -1;
+        private Sheet _findSheet;
         private CellStyle _painterStyle;
         private Timer _blink;
         private bool _blinkOn;
@@ -3956,11 +3959,20 @@ namespace MiniCell
         {
             foundRow = -1; foundCol = -1;
             if (Sheet == null || text == null || text.Length == 0) return false;
-            List<long> keys = new List<long>();
-            foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
-                if (kv.Value.Value.Kind != ValueKind.Empty) keys.Add(kv.Key);
+            List<long> keys;
+            if (ReferenceEquals(_findSheet, Sheet) && _findVersion == Sheet.DataVersion && _findKeys != null)
+                keys = _findKeys;
+            else
+            {
+                keys = new List<long>();
+                foreach (KeyValuePair<long, Cell> kv in Sheet.Cells)
+                    if (kv.Value.Value.Kind != ValueKind.Empty) keys.Add(kv.Key);
+                keys.Sort();
+                _findSheet = Sheet;
+                _findVersion = Sheet.DataVersion;
+                _findKeys = keys;
+            }
             if (keys.Count == 0) return false;
-            keys.Sort();
             long startKey = Sheet.Key(Math.Max(0, startRow), Math.Max(0, startCol));
             int startIndex = 0;
             while (startIndex < keys.Count && keys[startIndex] <= startKey) startIndex++;

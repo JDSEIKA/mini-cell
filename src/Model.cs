@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -1445,6 +1445,7 @@ namespace MiniCell
         public string Type = "list";
         public string Operator = "";
         public string Formula2 = "";
+        public string Condition = "";
         public string Message = "El valor no está en la lista.";
         public bool AllowBlank = true;
 
@@ -1502,7 +1503,7 @@ namespace MiniCell
             {
                 Row1 = Row1, Col1 = Col1, Row2 = Row2, Col2 = Col2,
                 SourceRange = SourceRange, Type = Type, Operator = Operator,
-                Formula2 = Formula2, Message = Message, AllowBlank = AllowBlank
+                Formula2 = Formula2, Condition = Condition, Message = Message, AllowBlank = AllowBlank
             };
             r.Items.AddRange(Items);
             return r;

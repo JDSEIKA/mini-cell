@@ -186,6 +186,7 @@ namespace MiniCell
                 rule.AllowBlank = !string.Equals((string)validation.Attribute(Table + "allow-empty-cell"),
                     "false", StringComparison.OrdinalIgnoreCase);
                 string condition = (string)validation.Attribute(Table + "condition") ?? "";
+                rule.Condition = condition;
                 int start = condition.IndexOf("cell-content-is-in-list", StringComparison.OrdinalIgnoreCase);
                 if (start >= 0)
                 {
@@ -566,10 +567,12 @@ namespace MiniCell
             int index = 0;
             foreach (DataValidationRule rule in sheet.Validations)
             {
-                if (rule.Items.Count == 0 && string.IsNullOrEmpty(rule.SourceRange)) continue;
+                if (rule.Items.Count == 0 && string.IsNullOrEmpty(rule.SourceRange) && string.IsNullOrEmpty(rule.Condition)) continue;
                 string name = "Val" + (++index).ToString(CultureInfo.InvariantCulture);
                 string condition;
-                if (rule.Items.Count > 0)
+                if (!string.IsNullOrEmpty(rule.Condition))
+                    condition = rule.Condition;
+                else if (rule.Items.Count > 0)
                 {
                     StringBuilder list = new StringBuilder("of:cell-content-is-in-list(");
                     for (int i = 0; i < rule.Items.Count; i++)
