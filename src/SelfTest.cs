@@ -1849,6 +1849,7 @@ namespace MiniCell
             p.Row1 = 6; p.Col1 = 0; p.Row2 = 9; p.Col2 = 2;
             p.Cache = cache; p.RowFields.Add(0); p.ColField = -1;
             p.DataFields.Add(1); p.DataNames.Add("Ventas"); p.FirstDataCol = 1;
+            p.StyleName = "PivotStyleMedium9"; p.ShowRowStripes = true;
             s.PivotRanges.Add(p);
             PivotEngine.Refresh(s, p);
             string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pivot-native-" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -1860,6 +1861,11 @@ namespace MiniCell
                     Check("pivote nativo: tabla", "si", zip.GetEntry("xl/pivotTables/pivotTable1.xml") != null ? "si" : "no");
                     Check("pivote nativo: cache", "si", zip.GetEntry("xl/pivotCache/pivotCacheDefinition1.xml") != null ? "si" : "no");
                     Check("pivote nativo: registros", "si", zip.GetEntry("xl/pivotCache/pivotCacheRecords1.xml") != null ? "si" : "no");
+                    using (StreamReader styleReader = new StreamReader(zip.GetEntry("xl/pivotTables/pivotTable1.xml").Open()))
+                    {
+                        string styleXml = styleReader.ReadToEnd();
+                        Check("pivote nativo: estilo", "si", styleXml.Contains("PivotStyleMedium9") && styleXml.Contains("showRowStripes") ? "si" : "no");
+                    }
                 }
                 Workbook reopened = FileIO.Open(path);
                 Check("pivote nativo: relee", "si", reopened.Sheets[0].PivotRanges.Count > 0 ? "si" : "no");

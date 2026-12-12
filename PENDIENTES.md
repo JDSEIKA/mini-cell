@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-11 · Versión base: **1.2.58**
+Actualizado: 2026-12-11 · Versión base: **1.2.59**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 

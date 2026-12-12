@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.59
+
+- Prueba de round-trip del estilo de tabla dinámica (`PivotStyleMedium9`, rayas).
+- 1381 comprobaciones.
+
 ## 1.2.58
 
 - MCP: límite de 32 órdenes pendientes para no acumular trabajo si la UI está bloqueada.
