@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
@@ -416,6 +416,7 @@ namespace MiniCell
             foreach (int i in three) d[i] = 3;
             foreach (int i in four) d[i] = 4;
             d[4] = 1; d[5] = 1; d[0] = 1; d[1] = 3; d[13] = 2; d[65] = 3; d[66] = 3;
+            d[247] = 4; d[252] = 2; d[331] = 2; d[354] = 2; d[355] = 1;
             d[78] = 3; d[101] = 4; d[102] = 4; d[12] = 1; d[6] = 1; d[7] = 1;
             return d;
         }

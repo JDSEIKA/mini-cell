@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -314,8 +314,8 @@ namespace MiniCell
                             if (!string.IsNullOrEmpty(content))
                             {
                                 g.SetClip(cell);
-                                g.DrawString(content, font, text, cell,
-                                    new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
+                                using (StringFormat sf = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+                                    g.DrawString(content, font, text, cell, sf);
                                 g.ResetClip();
                             }
                         }

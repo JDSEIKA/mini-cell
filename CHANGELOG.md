@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.56
+
+- XLS: más aridades fijas (DB, FREQUENCY, TRIMMEAN, HYPERLINK, PHONETIC) para recuperar fórmulas.
+- PDF: StringFormat del previsualizador liberado.
+- 1380 comprobaciones.
+
 ## 1.2.55
 
 - XLS: si una fórmula compartida o normal no se puede reconstruir, se avisa al abrir en vez de perderla en silencio.

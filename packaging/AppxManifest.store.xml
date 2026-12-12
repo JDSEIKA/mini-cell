@@ -7,7 +7,7 @@
   <Identity
     Name="MiniSoftware.MiniCell"
     Publisher="CN=3AB2BA9C-6EC2-4793-BF38-EEE0CB3E504E"
-    Version="1.2.54.0"
+    Version="1.2.55.0"
     ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Mini Cell</DisplayName>
