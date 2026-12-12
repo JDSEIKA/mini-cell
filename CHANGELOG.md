@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.60
+
+- XLSX: escritura de formato condicional de iconos, escalas de color y barras de datos; orden de hijos de hoja corregido en paquetes nuevos.
+- 1381 comprobaciones.
+
 ## 1.2.59
 
 - Prueba de round-trip del estilo de tabla dinámica (`PivotStyleMedium9`, rayas).

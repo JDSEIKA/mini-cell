@@ -3849,12 +3849,14 @@ namespace MiniCell
             XElement cols = BuildCols(sheet);
             if (cols != null) root.Add(cols);
             root.Add(BuildSheetData(sheet, styles, null, date1904, strings));
-            XElement validations = BuildDataValidations(sheet);
-            if (validations != null) root.Add(validations);
             XElement autoFilter = BuildAutoFilter(sheet);
             if (autoFilter != null) root.Add(autoFilter);
             XElement merges = BuildMerges(sheet);
             if (merges != null) root.Add(merges);
+            foreach (XElement conditional in BuildConditionalFormats(sheet))
+                root.Add(conditional);
+            XElement validations = BuildDataValidations(sheet);
+            if (validations != null) root.Add(validations);
             if (hyperlinks != null) root.Add(hyperlinks);
             string marginInches = (sheet.PrintMarginMm / 25.4f).ToString("0.###", CultureInfo.InvariantCulture);
             if (sheet.PrintGridLines || sheet.PrintHeadings)
@@ -3922,8 +3924,7 @@ namespace MiniCell
                 if (fmt != null) fmt.AddAfterSelf(newData); else root.AddFirst(newData);
             }
             XElement oldValidations = ChildByLocalName(root, "dataValidations");
-            XElement newValidations = BuildDataValidations(sheet);
-            if (strict && newValidations != null) ConvertNamespace(newValidations, targetNs);
+            XElement newValidations = BuildDataValidations(sheet);            if (strict && newValidations != null) ConvertNamespace(newValidations, targetNs);
             if (newValidations != null)
             {
                 if (oldValidations != null) oldValidations.ReplaceWith(newValidations);
@@ -4758,6 +4759,71 @@ namespace MiniCell
                 new XAttribute("Id", rid),
                 new XAttribute("Type", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing"),
                 new XAttribute("Target", target)));
+        }
+
+        private static IEnumerable<XElement> BuildConditionalFormats(Sheet sheet)
+        {
+            if (sheet == null || sheet.ConditionalFormats.Count == 0) yield break;
+            int priority = 1;
+            foreach (ConditionalFormat cf in sheet.ConditionalFormats)
+            {
+                string sqref = AddressUtil.CellName(cf.Row1, cf.Col1);
+                if (cf.Row2 != cf.Row1 || cf.Col2 != cf.Col1)
+                    sqref += ":" + AddressUtil.CellName(cf.Row2, cf.Col2);
+                XElement group = new XElement(Ns + "conditionalFormatting", new XAttribute("sqref", sqref));
+                foreach (ConditionalRule rule in cf.Rules)
+                {
+                    string kind = rule.Kind ?? "expression";
+                    XElement element = new XElement(Ns + "cfRule",
+                        new XAttribute("type", kind), new XAttribute("priority", priority++));
+                    bool supported = true;
+                    if (kind == "iconSet")
+                    {
+                        XElement iconSet = new XElement(Ns + "iconSet",
+                            new XAttribute("iconSet", string.IsNullOrEmpty(rule.IconSetName) ? "3TrafficLights1" : rule.IconSetName));
+                        AddThresholds(iconSet, rule);
+                        element.Add(iconSet);
+                    }
+                    else if (kind == "colorScale")
+                    {
+                        XElement scale = new XElement(Ns + "colorScale");
+                        AddThresholds(scale, rule);
+                        foreach (Color color in rule.ScaleColors)
+                            scale.Add(new XElement(Ns + "color", new XAttribute("rgb", ColorHex(color))));
+                        element.Add(scale);
+                    }
+                    else if (kind == "dataBar")
+                    {
+                        element.Add(new XElement(Ns + "dataBar",
+                            new XElement(Ns + "cfvo", new XAttribute("type", "min")),
+                            new XElement(Ns + "cfvo", new XAttribute("type", "max")),
+                            new XElement(Ns + "color", new XAttribute("rgb", ColorHex(rule.DataBarColor)))));
+                    }
+                    else supported = false;
+                    if (!supported) continue;
+                    if (rule.StopIfTrue) element.SetAttributeValue("stopIfTrue", "1");
+                    group.Add(element);
+                }
+                if (group.HasElements) yield return group;
+            }
+        }
+
+        private static void AddThresholds(XElement parent, ConditionalRule rule)
+        {
+            for (int i = 0; i < rule.Thresholds.Count; i++)
+            {
+                string type = i < rule.ThresholdTypes.Count ? rule.ThresholdTypes[i] : "percent";
+                XElement cfvo = new XElement(Ns + "cfvo", new XAttribute("type", type));
+                if (!string.Equals(type, "min", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(type, "max", StringComparison.OrdinalIgnoreCase))
+                    cfvo.SetAttributeValue("val", rule.Thresholds[i].ToString("R", CultureInfo.InvariantCulture));
+                parent.Add(cfvo);
+            }
+        }
+
+        private static string ColorHex(Color color)
+        {
+            return "FF" + color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
         }
 
         private static XElement BuildDataValidations(Sheet sheet)
