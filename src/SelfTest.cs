@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -39,7 +39,7 @@ namespace MiniCell
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
-                TestRefsAndTranslation, TestFormatting, TestParsing, TestIo, TestOdsIo,
+                TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
@@ -499,6 +499,38 @@ namespace MiniCell
                 FormulaEngine.RenameSheetReferences("=Hoja2!A1+SUMA(Hoja2!A2:A3)", "Hoja2", "HojaNueva"));
             Check("renombrar hoja con espacios", "='Otra Hoja'!A1",
                 FormulaEngine.RenameSheetReferences("='Mi Hoja'!A1", "Mi Hoja", "Otra Hoja"));
+        }
+
+        private static void TestConditionalWrite()
+        {
+            Workbook wb = Book();
+            Sheet s = wb.Sheets[0];
+            for (int r = 0; r < 5; r++) s.SetNumber(r, 0, r);
+            ConditionalFormat cf = new ConditionalFormat { Row1 = 0, Col1 = 0, Row2 = 4, Col2 = 0 };
+            ConditionalRule rule = new ConditionalRule();
+            rule.Kind = "iconSet";
+            rule.IconSetName = "3TrafficLights1";
+            rule.ThresholdTypes.Add("percent"); rule.Thresholds.Add(0);
+            rule.ThresholdTypes.Add("percent"); rule.Thresholds.Add(33);
+            rule.ThresholdTypes.Add("percent"); rule.Thresholds.Add(67);
+            cf.Rules.Add(rule);
+            s.ConditionalFormats.Add(cf);
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+                "cf-write-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, path);
+                using (ZipArchive zip = ZipFile.OpenRead(path))
+                using (StreamReader reader = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml").Open()))
+                {
+                    string xml = reader.ReadToEnd();
+                    Check("formato condicional: XML iconos", "si",
+                        xml.Contains("conditionalFormatting") && xml.Contains("iconSet") ? "si" : "no");
+                }
+                Workbook loaded = XlsxIO.Load(path);
+                Check("formato condicional: relee", "1", loaded.Sheets[0].ConditionalFormats.Count.ToString());
+            }
+            finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }
 
         private static void TestParsing()

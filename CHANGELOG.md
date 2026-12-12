@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.61
+
+- Prueba de ida y vuelta para formato condicional de iconos; confirma el XML y la relectura.
+- 1383 comprobaciones.
+
 ## 1.2.60
 
 - XLSX: escritura de formato condicional de iconos, escalas de color y barras de datos; orden de hijos de hoja corregido en paquetes nuevos.
