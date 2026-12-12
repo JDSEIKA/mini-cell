@@ -60,6 +60,12 @@ namespace MiniCell
         public static void SaveNative(Workbook wb, string path)
         {
             if (wb == null) throw new ArgumentNullException("wb");
+            foreach (Sheet nativeSheet in wb.Sheets)
+            {
+                if (nativeSheet.Shapes.Count > 0 || nativeSheet.Slicers.Count > 0 ||
+                    nativeSheet.HasSlicerPlaceholders)
+                    throw new FileFormatException("El formato .crb no puede conservar formas o segmentadores; guarde como .xlsx.");
+            }
             string packageDir = Path.GetDirectoryName(Path.GetFullPath(path));
             if (!Directory.Exists(packageDir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
             string packageTemp = Path.Combine(packageDir, "~minicell-crb-" + Guid.NewGuid().ToString("N") + ".xlsx");

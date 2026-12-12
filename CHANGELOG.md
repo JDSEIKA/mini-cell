@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.70 — correctivos de auditoría
+
+- `.crb`: sin pérdida silenciosa de formas/segmentadores; se rechaza con un mensaje claro y se sugiere `.xlsx`.
+- `.crb`: lectura desde carpetas de solo lectura con temporal alternativo.
+- 1388 comprobaciones.
+
 ## 1.2.69 — correctivos de auditoría
 
 - `.crb` v8: paquete XLSX interno; conserva formatos condicionales, comentarios, validaciones avanzadas y estructuras compatibles con XLSX.
