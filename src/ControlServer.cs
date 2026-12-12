@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -25,6 +25,8 @@ namespace MiniCell
         private readonly string _token;
         private readonly Thread _thread;
         private volatile bool _stopping;
+        private int _pendingCommands;
+        private const int MaxPendingCommands = 32;
         private int _activeClients;
         private const int MaxConnections = 16;
 
@@ -187,7 +189,14 @@ namespace MiniCell
                                 string command = request.ContainsKey("command") ? Convert.ToString(request["command"]) : "";
                                 Dictionary<string, object> args = null;
                                 if (request.ContainsKey("args")) args = request["args"] as Dictionary<string, object>;
+                                if (System.Threading.Interlocked.Increment(ref _pendingCommands) > MaxPendingCommands)
+                                {
+                                    System.Threading.Interlocked.Decrement(ref _pendingCommands);
+                                    throw new InvalidOperationException("El servidor MCP tiene demasiadas órdenes pendientes.");
+                                }
                                 bool abandoned = false;
+                                try
+                                {
                                 IAsyncResult pending = _form.BeginInvoke(new Func<object>(delegate
                                 {
                                     if (abandoned) return null;
@@ -200,6 +209,8 @@ namespace MiniCell
                                 }
                                 object result = _form.EndInvoke(pending);
                                 response["result"] = result;
+                                }
+                                finally { System.Threading.Interlocked.Decrement(ref _pendingCommands); }
                             }
                             writer.WriteLine(json.Serialize(response));
                         }

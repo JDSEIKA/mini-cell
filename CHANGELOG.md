@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.58
+
+- MCP: límite de 32 órdenes pendientes para no acumular trabajo si la UI está bloqueada.
+- 1380 comprobaciones.
+
 ## 1.2.57
 
 - Pivotes: `pivotTableStyleInfo` conserva nombre de estilo, encabezados y rayas del modelo.
