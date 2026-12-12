@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -401,7 +401,11 @@ namespace MiniCell
                                     ctx.FormulaSheetNames, ctx.DefinedNameNames, r1, c1);
                             }
                             catch { sharedFormula = null; }
-                            if (string.IsNullOrEmpty(sharedFormula)) break;
+                            if (string.IsNullOrEmpty(sharedFormula))
+                            {
+                                if (sheet.Workbook != null) sheet.Workbook.AddLoadWarning("Se conservó el valor de una o más fórmulas .xls compartidas no reconocidas.");
+                                break;
+                            }
                             if (!PlausibleSharedFormula(sharedFormula, sheet)) break;
                             CellValue cached = lastFormulaCell.HasCachedValue
                                 ? lastFormulaCell.CachedValue : lastFormulaCell.Value;
@@ -461,6 +465,7 @@ namespace MiniCell
                             }
                             else
                             {
+                                if (sheet.Workbook != null) sheet.Workbook.AddLoadWarning("Se conservó el valor de una o más fórmulas .xls no reconocidas.");
                                 cell = sheet.GetOrCreate(row, col);
                                 if (cached.Kind == ValueKind.Number) cell.SetInput(cached.Number.ToString(CultureInfo.InvariantCulture));
                                 else if (cached.Kind == ValueKind.Text) cell.SetInput(cached.Text);

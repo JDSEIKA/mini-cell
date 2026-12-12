@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.55
+
+- XLS: si una fórmula compartida o normal no se puede reconstruir, se avisa al abrir en vez de perderla en silencio.
+- 1380 comprobaciones.
+
 ## 1.2.54
 
 - MCP: `control.json` queda con permisos solo para el usuario actual.
