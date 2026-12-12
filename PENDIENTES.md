@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-11 · Versión base: **1.2.65**
+Actualizado: 2026-12-11 · Versión base: **1.2.66**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -56,3 +56,9 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 4. Contraseña para formatos propios.
 5. Refactor y limpieza de avisos.
 6. Firma y beta.
+
+## Estado de cierre 1.2.66
+
+- P0-1 a P0-10: cerrados.
+- P1-11 a P1-19: cerrados en el alcance de estabilización (accesibilidad básica y formato cultural; la interfaz sigue en español).
+- Pruebas: 1385.

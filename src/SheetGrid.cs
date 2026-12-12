@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -1064,6 +1064,16 @@ namespace MiniCell
 
         private void RaiseSelectionChanged()
         {
+            if (Sheet != null)
+            {
+                string value = "";
+                Cell cell = Sheet.GetCell(_activeRow, _activeCol);
+                if (cell != null) value = cell.Value.ToDisplayString();
+                if (value.Length > 120) value = value.Substring(0, 120);
+                AccessibleDescription = "Celda " + AddressUtil.CellName(_activeRow, _activeCol) +
+                    (SelectionName != ActiveCellName ? ", selección " + SelectionName : "") +
+                    (string.IsNullOrEmpty(value) ? "" : ": " + value);
+            }
             if (SelectionChanged != null) SelectionChanged(this, EventArgs.Empty);
         }
 

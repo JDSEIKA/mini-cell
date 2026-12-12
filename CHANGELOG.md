@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.66
+
+- Accesibilidad: descripción dinámica de celda/selección para lectores de pantalla.
+- Cierre de la matriz P0/P1; 1385 comprobaciones.
+
 ## 1.2.65
 
 - XLS: referencias 3D conservadas como `'Hoja1:Hoja3'!A1` en lugar de degradarse a una sola hoja.
