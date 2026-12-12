@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.64
+
+- XLS: aviso explícito cuando el libro usa referencias 3D, en vez de conservarlas como si fueran de una sola hoja.
+- 1384 comprobaciones.
+
 ## 1.2.63
 
 - Fuzz de fórmulas XLS ampliado a 5.000 casos; sin excepciones.

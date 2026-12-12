@@ -43,6 +43,12 @@ namespace MiniCell
                 index++;
             }
             if (wb.Sheets.Count == 0) wb.AddSheet("Hoja1");
+            foreach (int[] xti in ctx.ExternalSheets)
+                if (xti.Length >= 3 && xti[1] != xti[2])
+                {
+                    wb.AddLoadWarning("El .xls usa referencias 3D; se conserva el valor y se avisa de la limitación.");
+                    break;
+                }
             foreach (XlsDefinedName xn in ctx.DefinedNames)
             {
                 int local = xn.LocalSheetId;
