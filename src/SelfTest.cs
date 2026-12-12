@@ -539,7 +539,7 @@ namespace MiniCell
             List<string> sheets = new List<string> { "Hoja1", "Hoja2" };
             List<string> names = new List<string> { "Nombre1" };
             int crashes = 0;
-            for (int i = 0; i < 800; i++)
+            for (int i = 0; i < 5000; i++)
             {
                 byte[] data = new byte[random.Next(1, 48)];
                 random.NextBytes(data);

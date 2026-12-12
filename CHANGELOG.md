@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.63
+
+- Fuzz de fórmulas XLS ampliado a 5.000 casos; sin excepciones.
+- 1384 comprobaciones.
+
 ## 1.2.62
 
 - XLS: límites en tokens de cadena, error, booleano, entero y número; un `.xls` corrupto ya no puede lanzar `IndexOutOfRangeException`.
