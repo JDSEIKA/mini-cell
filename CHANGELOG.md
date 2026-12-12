@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.57
+
+- Pivotes: `pivotTableStyleInfo` conserva nombre de estilo, encabezados y rayas del modelo.
+- XLS: aridad de INFO y más funciones fijas.
+- Documentación de compatibilidad actualizada.
+- 1380 comprobaciones.
+
 ## 1.2.56
 
 - XLS: más aridades fijas (DB, FREQUENCY, TRIMMEAN, HYPERLINK, PHONETIC) para recuperar fórmulas.

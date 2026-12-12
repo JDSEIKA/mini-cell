@@ -1,7 +1,7 @@
 ﻿# Estado de desarrollo y compatibilidad con Excel
 
 Fecha: 2026-12-11  
-Versión: Mini Cell 1.2.56  
+Versión: Mini Cell 1.2.57  
 Artefacto: `dist/MiniCell.exe`
 
 ## Estado de desarrollo

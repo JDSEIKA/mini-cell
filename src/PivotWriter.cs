@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -282,9 +282,12 @@ namespace MiniCell
                 }
                 table.Add(dataFields);
             }
-            table.Add(new XElement(Ns + "pivotTableStyleInfo", new XAttribute("name", "PivotStyleLight16"),
-                new XAttribute("showRowHeaders", "1"), new XAttribute("showColHeaders", "1"),
-                new XAttribute("showRowStripes", "0"), new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
+            table.Add(new XElement(Ns + "pivotTableStyleInfo",
+                new XAttribute("name", string.IsNullOrEmpty(p.StyleName) ? "PivotStyleLight16" : p.StyleName),
+                new XAttribute("showRowHeaders", p.ShowRowHeaders ? "1" : "0"),
+                new XAttribute("showColHeaders", p.ShowColHeaders ? "1" : "0"),
+                new XAttribute("showRowStripes", p.ShowRowStripes ? "1" : "0"),
+                new XAttribute("showColStripes", "0"), new XAttribute("showLastColumn", "1")));
             return new XDocument(new XDeclaration("1.0", "UTF-8", "yes"), table);
         }
 
