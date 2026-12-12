@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.62
+
+- XLS: límites en tokens de cadena, error, booleano, entero y número; un `.xls` corrupto ya no puede lanzar `IndexOutOfRangeException`.
+- Prueba de fuzz de 800 fórmulas aleatorias.
+- 1384 comprobaciones.
+
 ## 1.2.61
 
 - Prueba de ida y vuelta para formato condicional de iconos; confirma el XML y la relectura.

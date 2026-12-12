@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -39,7 +39,7 @@ namespace MiniCell
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
-                TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestParsing, TestIo, TestOdsIo,
+                TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
@@ -531,6 +531,22 @@ namespace MiniCell
                 Check("formato condicional: relee", "1", loaded.Sheets[0].ConditionalFormats.Count.ToString());
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
+        }
+
+        private static void TestXlsFormulaFuzz()
+        {
+            Random random = new Random(12345);
+            List<string> sheets = new List<string> { "Hoja1", "Hoja2" };
+            List<string> names = new List<string> { "Nombre1" };
+            int crashes = 0;
+            for (int i = 0; i < 800; i++)
+            {
+                byte[] data = new byte[random.Next(1, 48)];
+                random.NextBytes(data);
+                try { XlsFormula.Read(data, 0, data.Length, sheets, names, 0, 0); }
+                catch (Exception ex) { crashes++; if (crashes == 1) _failures.Add("fuzz: " + ex.GetType().Name + ": " + ex.Message); }
+            }
+            Check("xls: fuzz de fórmulas sin excepción", "0", crashes.ToString());
         }
 
         private static void TestParsing()

@@ -91,6 +91,7 @@ namespace MiniCell
                         break;
                     case 0x17: // string
                         {
+                            if (p + 2 > end) return null;
                             int cch = data[p++];
                             int flags = data[p++];
                             bool high = (flags & 1) != 0;
@@ -115,16 +116,20 @@ namespace MiniCell
                             break;
                         }
                     case 0x1C: // error
+                        if (p + 1 > end) return null;
                         stack.Add(ErrorText(data[p++]));
                         break;
                     case 0x1D: // bool
+                        if (p + 1 > end) return null;
                         stack.Add(data[p++] != 0 ? "VERDADERO" : "FALSO");
                         break;
                     case 0x1E: // int
+                        if (p + 2 > end) return null;
                         stack.Add(U16(data, p).ToString(CultureInfo.InvariantCulture));
                         p += 2;
                         break;
                     case 0x1F: // num
+                        if (p + 8 > end) return null;
                         stack.Add(BitConverter.ToDouble(data, p).ToString("G17", CultureInfo.InvariantCulture));
                         p += 8;
                         break;
