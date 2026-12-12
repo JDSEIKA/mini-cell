@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -329,6 +329,7 @@ namespace MiniCell
 
         private static void TestStylePersistence()
         {
+
             string dir = AppDomain.CurrentDomain.BaseDirectory;
             string crb = Path.Combine(dir, "style-" + Guid.NewGuid().ToString("N") + ".crb");
             string xlsx = Path.Combine(dir, "style-" + Guid.NewGuid().ToString("N") + ".xlsx");
@@ -341,6 +342,14 @@ namespace MiniCell
                 style.SetFormatValue(NumberFormatKind.Date);
                 s.SetInput(0, 0, "15/03/2020");
                 s.SetStyle(0, 0, style);
+                s.GetOrCreate(0, 0).SetComment("nota nativa");
+                ConditionalFormat cf = new ConditionalFormat { Row1 = 0, Col1 = 0, Row2 = 0, Col2 = 0 };
+                ConditionalRule cr = new ConditionalRule { Kind = "iconSet", IconSetName = "3TrafficLights1" };
+                cr.ThresholdTypes.Add("percent"); cr.Thresholds.Add(0);
+                cr.ThresholdTypes.Add("percent"); cr.Thresholds.Add(50);
+                cf.Rules.Add(cr); s.ConditionalFormats.Add(cf);
+                DataValidationRule vr = new DataValidationRule { Row1 = 0, Col1 = 1, Row2 = 0, Col2 = 1, Type = "whole", Operator = "between", SourceRange = "1", Formula2 = "10" };
+                s.Validations.Add(vr);
                 FileIO.SaveNative(wb, crb);
                 Workbook native = FileIO.Open(crb);
                 FileIO.Save(native, xlsx);
@@ -349,6 +358,9 @@ namespace MiniCell
                 Check("estilo .crb->xlsx: negrita", "True", (c != null && c.EffectiveStyle.Bold).ToString());
                 Check("estilo .crb->xlsx: fecha", "Date",
                     c == null ? "null" : c.EffectiveStyle.Format.ToString());
+                Check("estilo .crb->xlsx: comentario", "nota nativa", native.Sheets[0].GetCell(0, 0).Comment);
+                Check("estilo .crb->xlsx: formato condicional", "1", native.Sheets[0].ConditionalFormats.Count.ToString());
+                Check("estilo .crb->xlsx: validación avanzada", "whole/between/10", native.Sheets[0].Validations.Count > 0 ? native.Sheets[0].Validations[0].Type + "/" + native.Sheets[0].Validations[0].Operator + "/" + native.Sheets[0].Validations[0].Formula2 : "");
                 Check("estilo .crb->xlsx: valor fecha", "True",
                     (c != null && c.Value.Kind == ValueKind.Number).ToString());
             }
@@ -3365,7 +3377,7 @@ namespace MiniCell
             Check("limite pixeles por imagen", "8000000", XlsxIO.ImagePixelLimit.ToString());
             Check("limite imagenes por hoja", "100", XlsxIO.ImagesPerSheetLimit.ToString());
             Check("limite pixeles totales", "40000000", XlsxIO.TotalImagePixelLimit.ToString());
-            Check("formato nativo v7", "7", FileIO.NativeFormatVersion.ToString());
+            Check("formato nativo v8", "8", FileIO.NativeFormatVersion.ToString());
             Uri uri;
             Check("update: https github", "si", UpdateService.IsAllowedReleaseUrl("https://github.com/JDSEIKA/mini-cell/releases/tag/v1.0.0", out uri) ? "si" : "no");
             Check("update: rechaza file", "no", UpdateService.IsAllowedReleaseUrl("file:///C:/Windows/System32/calc.exe", out uri) ? "si" : "no");

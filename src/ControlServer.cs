@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -29,6 +29,7 @@ namespace MiniCell
         private const int MaxPendingCommands = 32;
         private int _activeClients;
         private const int MaxConnections = 16;
+        internal static readonly byte[] TokenEntropy = Encoding.UTF8.GetBytes("MiniCell.ControlServer.v1");
 
         public static string ConfigDirectory
         {
@@ -76,7 +77,7 @@ namespace MiniCell
             string text = json.Serialize(new Dictionary<string, object>
             {
                 { "port", port },
-                { "token", token },
+                { "tokenProtected", ProtectToken(token) },
                 { "pid", System.Diagnostics.Process.GetCurrentProcess().Id },
                 { "startedUtc", DateTime.UtcNow.ToString("o") }
             });
@@ -253,6 +254,13 @@ namespace MiniCell
                     throw new InvalidDataException("La petición MCP supera el límite de 4 MB.");
                 line.Append((char)ch);
             }
+        }
+
+        private static string ProtectToken(string token)
+        {
+            byte[] raw = Encoding.UTF8.GetBytes(token ?? "");
+            byte[] sealedToken = ProtectedData.Protect(raw, TokenEntropy, DataProtectionScope.CurrentUser);
+            return Convert.ToBase64String(sealedToken);
         }
 
         private static bool ConstantEquals(string a, string b)

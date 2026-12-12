@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.69 — correctivos de auditoría
+
+- `.crb` v8: paquete XLSX interno; conserva formatos condicionales, comentarios, validaciones avanzadas y estructuras compatibles con XLSX.
+- MCP: token protegido con DPAPI, no en texto plano; fallback de compatibilidad para configuraciones antiguas.
+- Firma: contraseña PFX importada temporalmente, nunca en la línea de comandos.
+- Manifiesto Win32: identidad `MiniCell.app`.
+- 1388 comprobaciones y compilación estricta sin avisos.
+
 ## 1.2.68 — auditoría de construcción
 
 - MCP: conexión al control local con límite de 5 s/30 s; ya no puede quedar bloqueada indefinidamente.

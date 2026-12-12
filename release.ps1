@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes = '',
     [switch]$DryRun,
@@ -28,11 +28,34 @@ function Sign-IfConfigured([string]$file) {
     if (-not $env:MCEX_SIGN_CERT) { Write-Host "Sin certificado: $file no se firma (MCEX_SIGN_CERT)."; return }
     $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue)
     if (-not $signtool) { throw 'MCEX_SIGN_CERT definido pero signtool.exe no esta en PATH.' }
-    $certArgs = @('sign','/fd','SHA256','/tr','http://timestamp.digicert.com','/td','SHA256','/f',$env:MCEX_SIGN_CERT)
-    if ($env:MCEX_SIGN_PASSWORD) { $certArgs += @('/p',$env:MCEX_SIGN_PASSWORD) }
-    $certArgs += $file
-    & $signtool.Source @certArgs
-    if ($LASTEXITCODE -ne 0) { throw "signtool fallo para $file" }
+    $thumbprint = $null
+    $imported = $false
+    try {
+        if ($env:MCEX_SIGN_PASSWORD) {
+            # Nunca pasar la contraseña por la línea de comandos: se importa
+            # temporalmente el PFX en el almacén del usuario y se firma por huella.
+            $secure = ConvertTo-SecureString $env:MCEX_SIGN_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $env:MCEX_SIGN_CERT `
+                -CertStoreLocation Cert:\CurrentUser\My -Password $secure -ErrorAction Stop
+            if ($null -eq $cert -or [string]::IsNullOrWhiteSpace($cert.Thumbprint)) {
+                throw 'No se pudo importar el certificado PFX para firmar.'
+            }
+            $thumbprint = $cert.Thumbprint
+            $imported = $true
+            $certArgs = @('sign','/fd','SHA256','/tr','http://timestamp.digicert.com','/td','SHA256','/sha1',$thumbprint)
+        }
+        else {
+            $certArgs = @('sign','/fd','SHA256','/tr','http://timestamp.digicert.com','/td','SHA256','/f',$env:MCEX_SIGN_CERT)
+        }
+        $certArgs += $file
+        & $signtool.Source @certArgs
+        if ($LASTEXITCODE -ne 0) { throw "signtool fallo para $file" }
+    }
+    finally {
+        if ($imported -and $thumbprint) {
+            Remove-Item ("Cert:\CurrentUser\My\" + $thumbprint) -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 Sign-IfConfigured $exe
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -15,8 +15,8 @@ namespace MiniCell
     public static class FileIO
     {
         private const string Magic = "CRB1";
-        private const int Version = 7;
-        internal const int NativeFormatVersion = 7;
+        private const int Version = 8;
+        internal const int NativeFormatVersion = 8;
         private const int MaxCellsPerSheet = 5000000;
         private const int MaxCellsTotal = 4000000;
 
@@ -58,6 +58,49 @@ namespace MiniCell
         }
 
         public static void SaveNative(Workbook wb, string path)
+        {
+            if (wb == null) throw new ArgumentNullException("wb");
+            string packageDir = Path.GetDirectoryName(Path.GetFullPath(path));
+            if (!Directory.Exists(packageDir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
+            string packageTemp = Path.Combine(packageDir, "~minicell-crb-" + Guid.NewGuid().ToString("N") + ".xlsx");
+            try
+            {
+                XlsxIO.Save(wb, packageTemp);
+                byte[] package = File.ReadAllBytes(packageTemp);
+                if (package.Length > 256 * 1024 * 1024) throw new FileFormatException("El libro es demasiado grande para el formato .crb.");
+                AtomicIO.Save(path, delegate(string temp)
+                {
+                    using (FileStream fs = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                    using (BinaryWriter w = new BinaryWriter(fs, new UTF8Encoding(false)))
+                    {
+                        w.Write(Encoding.ASCII.GetBytes(Magic));
+                        w.Write(8);
+                        w.Write(package.Length);
+                        w.Write(package);
+                        int commentCount = 0;
+                        for (int si = 0; si < wb.Sheets.Count; si++) foreach (CellEntry entry in wb.Sheets[si].Cells.Entries) if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment)) commentCount++;
+                        if (commentCount > 100000) throw new FileFormatException("El libro tiene demasiados comentarios para .crb.");
+                        w.Write(commentCount);
+                        for (int si = 0; si < wb.Sheets.Count; si++)
+                            foreach (CellEntry entry in wb.Sheets[si].Cells.Entries)
+                                if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment))
+                                {
+                                    w.Write(si); w.Write(entry.Row); w.Write(entry.Col); w.Write(entry.Cell.Comment);
+                                }
+                        w.Flush();
+                        fs.Flush(true);
+                    }
+                });
+                wb.XlsxSource = null;
+                return;
+            }
+            finally
+            {
+                try { if (File.Exists(packageTemp)) File.Delete(packageTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza paquete nativo", caught); }
+            }
+        }
+
+        private static void SaveNativeLegacy(Workbook wb, string path)
         {
             long totalCells = 0;
             foreach (Sheet s in wb.Sheets) totalCells += s.Cells.Count;
@@ -309,6 +352,48 @@ namespace MiniCell
                     int version = r.ReadInt32();
                     if (version < 1 || version > Version)
                         throw new FileFormatException("Versión de archivo no compatible.");
+                    if (version == 8)
+                    {
+                        int packageLength = r.ReadInt32();
+                        long available = r.BaseStream.Length - r.BaseStream.Position;
+                        if (packageLength <= 0 || packageLength > 256 * 1024 * 1024 || packageLength > available)
+                            throw new FileFormatException("El paquete nativo .crb está incompleto o es demasiado grande.");
+                        byte[] package = r.ReadBytes(packageLength);
+                        if (package.Length != packageLength) throw new EndOfStreamException();
+                        string packageDir = Path.GetDirectoryName(Path.GetFullPath(path));
+                        string packagePath = Path.Combine(packageDir, "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                        try
+                        {
+                            try { File.WriteAllBytes(packagePath, package); }
+                            catch (UnauthorizedAccessException)
+                            {
+                                packagePath = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                                File.WriteAllBytes(packagePath, package);
+                            }
+                            catch (IOException)
+                            {
+                                packagePath = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                                File.WriteAllBytes(packagePath, package);
+                            }
+                            Workbook loaded = XlsxIO.Load(packagePath, isCancelled);
+                            int commentCount = r.ReadInt32();
+                            if (commentCount < 0 || commentCount > 100000) throw new FileFormatException("Comentarios no válidos en el archivo .crb.");
+                            for (int ci = 0; ci < commentCount; ci++)
+                            {
+                                int si = r.ReadInt32(); int cr = r.ReadInt32(); int cc = r.ReadInt32();
+                                string text = ReadBoundedString(r, 32767);
+                                if (si >= 0 && si < loaded.Sheets.Count && cr >= 0 && cr < Limits.MaxRows && cc >= 0 && cc < Limits.MaxCols)
+                                    loaded.Sheets[si].GetOrCreate(cr, cc).SetComment(text);
+                            }
+                            loaded.XlsxSource = null;
+                            loaded.LegacyXlsPath = null;
+                            return loaded;
+                        }
+                        finally
+                        {
+                            try { if (File.Exists(packagePath)) File.Delete(packagePath); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza paquete nativo", caught); }
+                        }
+                    }
                     int sheetCount = r.ReadInt32();
                     if (sheetCount < 1 || sheetCount > 1000)
                         throw new FileFormatException("Número de hojas no válido.");
