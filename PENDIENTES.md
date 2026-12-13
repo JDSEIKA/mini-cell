@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-11 · Versión base: **1.2.71**
+Actualizado: 2026-12-13 · Versión base: **1.2.71**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -15,8 +15,9 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Unificar los límites de `SEGURIDAD.md` con el código.
 - [x] Actualizar `README.md` a la versión real y retirar el historial Beta 0.0.x.
 - [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; renombra la carpeta antigua a `MiniExcel.pre-migracion`; falta probarlo en una instalación real con permisos de administrador.
-- [ ] Firma Authenticode (certificado externo).
+- [x] Firma Authenticode: la realiza la Store de Microsoft al publicar el MSIX.
 - [ ] Beta real con 20–30 usuarios.
+- [x] Probar menús contextuales en la GUI instalada (1.2.71): sin cierre de aplicación.
 
 ### P1 — pérdida de datos y compatibilidad
 
@@ -42,9 +43,9 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ## Verificación de esta entrega
 
-- `build.ps1`: **1380 comprobaciones, 0 fallidas**.
+- `build.ps1`: **1388 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
-- CI de GitHub: verde en 1.2.27.
+- CI de GitHub: verde en 1.2.71 (runs 49110565306 y anteriores).
 - Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.
 - MCP verificado con `initialize`, `tools/list`, `minicell_state`, `minicell_new` y `minicell_get_format`.
 
@@ -61,4 +62,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 - P0-1 a P0-10: cerrados.
 - P1-11 a P1-19: cerrados en el alcance de estabilización (accesibilidad básica y formato cultural; la interfaz sigue en español).
-- Pruebas: 1385.
+- Pruebas: 1388.
+- Menús contextuales probados en 1.2.71 sin `ObjectDisposedException`.
+- Firma delegada a la Store; no se requiere certificado local para el MSIX de Store.
+- `.crb` v8 aceptado; no hay usuarios anteriores que requieran compatibilidad hacia atrás.
