@@ -39,7 +39,7 @@ namespace MiniCell
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
-                TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
+                TestFunctionAritySmoke, TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
@@ -3282,6 +3282,32 @@ namespace MiniCell
         }
 
         /// <summary>Comparativa automática: la cobertura por categoría no puede bajar.</summary>
+        private static void TestFunctionAritySmoke()
+        {
+            Workbook wb = Book();
+            Sheet sheet = wb.Sheets[0];
+            int crashes = 0;
+            foreach (string line in Builtins.CatalogLines())
+            {
+                string name = line;
+                int cut = line.IndexOf("   (", StringComparison.Ordinal);
+                if (cut > 0) name = line.Substring(0, cut);
+                foreach (string formula in new string[] { "=" + name + "()", "=" + name + "(1;2)" })
+                {
+                    try
+                    {
+                        sheet.SetInput(0, 0, formula);
+                        wb.Recalculate();
+                    }
+                    catch (Exception ex)
+                    {
+                        crashes++;
+                        if (crashes <= 5) _failures.Add("función " + name + ": " + ex.GetType().Name + ": " + ex.Message);
+                    }
+                }
+            }
+            Check("funciones: aridad 0/2 sin excepción", "0", crashes.ToString());
+        }
         private static void TestFunctionCoverage()
         {
             Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);

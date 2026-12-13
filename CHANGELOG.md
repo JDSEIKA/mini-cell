@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.73 — auditoría función por función
+
+- Añadida prueba de aridad para las 457 funciones del catálogo (0 y 2 argumentos, sin excepciones).
+- Corregida la matriz de comparación con LibreOffice: alineación de filas y separador decimal.
+- Resultado de la matriz: 312 OK, 4 diferencias explicadas, 82 errores de argumentos de prueba, 52 funciones no soportadas por LibreOffice.
+- 1389 comprobaciones.
+
 ## 1.2.72 — aviso de compatibilidad
 
 - El aviso ya no describe Mini Cell como una hoja «básica» ni dice que las fórmulas son básicas.

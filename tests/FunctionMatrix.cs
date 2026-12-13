@@ -72,7 +72,7 @@ namespace MiniCell
             for (int i = 0; i < formulas.Count; i++)
             {
                 string mine = mini[i];
-                string theirs = office != null && i * 6 < office.Count ? office[i * 6].Trim() : "";
+                string theirs = office != null && i < office.Count ? office[i].Trim() : "";
                 string state;
                 if (Array.IndexOf(Volatile, names[i]) >= 0) { state = "VOLATIL"; skipped++; }
                 else if (IsError(mine) && IsError(theirs)) { state = "AMBOS-ERROR"; bothError++; }
@@ -166,7 +166,8 @@ namespace MiniCell
                 bool optional = arg.StartsWith("[", StringComparison.Ordinal);
                 if (optional) continue;
                 string special = SampleFor(function, arg, result.Count);
-                result.Add(special ?? Sample(arg));
+                string sample = special ?? Sample(arg);
+                result.Add(sample.Replace(",", "."));
             }
             return string.Join(";", result.ToArray());
         }
