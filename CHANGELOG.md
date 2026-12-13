@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.72 — aviso de compatibilidad
+
+- El aviso ya no describe Mini Cell como una hoja «básica» ni dice que las fórmulas son básicas.
+- Aclara que solo se listan las funciones no soportadas y que los objetos avanzados no soportados pueden perderse; los gráficos e imágenes compatibles no se incluyen en esa advertencia.
+- Título: «Avisos de compatibilidad».
+- 1388 comprobaciones.
+
 ## 1.2.71 — corrección del error ContextMenuStrip
 
 - Los menús contextuales ya no se desechan dentro de `Closed`: el dispose se aplaza al siguiente mensaje de la UI. Evita `ObjectDisposedException` al pulsar una opción del menú.

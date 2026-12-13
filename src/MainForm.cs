@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -760,11 +760,11 @@ namespace MiniCell
         {
             if (wb == null || IsDisposed) return;
             StringBuilder message = new StringBuilder();
-            message.AppendLine("Mini Cell abrió este documento en modo de compatibilidad limitada.");
+            message.AppendLine("Mini Cell abrió este documento con avisos de compatibilidad.");
             message.AppendLine();
-            message.AppendLine("Esta versión es una hoja de cálculo básica y ultraligera. " +
-                "Puede abrir, editar y guardar datos, fórmulas básicas y parte del formato, " +
-                "y visualizar algunos formatos simples. No es un reemplazo completo de Excel.");
+            message.AppendLine("Se detectaron diferencias que pueden afectar algunos datos o fórmulas. " +
+                "Mini Cell abre, edita y guarda libros de Excel, pero no implementa todas las " +
+                "funciones ni todos los objetos de Excel.");
             message.AppendLine();
             message.AppendLine("Se detectó:");
             int lines = 0;
@@ -784,13 +784,13 @@ namespace MiniCell
                     if (n >= 12) { list.Append(", …"); break; }
                 }
                 message.AppendLine("• Funciones no calculadas por esta versión: " + list + ".");
-                message.AppendLine("  Si existen valores guardados por Excel, se muestran esos valores; " +
-                    "al editar una fórmula no soportada puede aparecer un error.");
+                message.AppendLine("  Se conserva el valor guardado cuando existe; al editar una " +
+                    "fórmula no soportada puede aparecer un error.");
             }
             message.AppendLine();
-            message.AppendLine("Los gráficos, imágenes y objetos avanzados pueden no mostrarse o perderse " +
-                "al guardar. Guarda una copia antes de editar este archivo.");
-            MessageBox.Show(this, message.ToString(), "Compatibilidad limitada",
+            message.AppendLine("Los objetos avanzados no soportados, como formas o segmentadores, " +
+                "pueden no mostrarse o perderse al guardar. Guarda una copia antes de editar este archivo.");
+            MessageBox.Show(this, message.ToString(), "Avisos de compatibilidad",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
