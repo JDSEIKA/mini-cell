@@ -13,7 +13,7 @@ namespace MiniCell
         public static ContextMenuStrip CreateMenu()
         {
             ContextMenuStrip m = new ContextMenuStrip();
-                m.Closed += delegate { m.Dispose(); };
+            DisposeWhenClosed(m);
             m.Renderer = new ToolStripProfessionalRenderer(new OfficeColorTable());
             m.ShowImageMargin = false;
             m.ShowCheckMargin = false;
@@ -21,6 +21,32 @@ namespace MiniCell
             m.BackColor = Color.White;
             m.Padding = new Padding(2);
             return m;
+        }
+
+        /// <summary>
+        /// WinForms dispara Closed mientras todavía está procesando el clic que
+        /// cerró el menú. Desecharlo de forma síncrona deja el objeto a medio
+        /// cerrar y provoca ObjectDisposedException en OnItemClicked; se aplaza
+        /// al siguiente mensaje de la interfaz.
+        /// </summary>
+        public static void DisposeWhenClosed(ContextMenuStrip menu)
+        {
+            if (menu == null) return;
+            menu.Closed += delegate
+            {
+                if (menu.IsDisposed) return;
+                try
+                {
+                    menu.BeginInvoke(new MethodInvoker(delegate
+                    {
+                        if (!menu.IsDisposed) menu.Dispose();
+                    }));
+                }
+                catch (InvalidOperationException)
+                {
+                    if (!menu.IsDisposed) menu.Dispose();
+                }
+            };
         }
 
         public static ToolStripMenuItem Item(string text, Keys shortcut, EventHandler click)

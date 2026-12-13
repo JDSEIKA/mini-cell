@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -310,13 +310,33 @@ namespace MiniCell
             return null;
         }
 
+        private static void DisposeMenuWhenClosed(ContextMenuStrip menu)
+        {
+            if (menu == null) return;
+            menu.Closed += delegate
+            {
+                if (menu.IsDisposed) return;
+                try
+                {
+                    menu.BeginInvoke(new MethodInvoker(delegate
+                    {
+                        if (!menu.IsDisposed) menu.Dispose();
+                    }));
+                }
+                catch (InvalidOperationException)
+                {
+                    if (!menu.IsDisposed) menu.Dispose();
+                }
+            };
+        }
+
         public void ShowValidationList()
         {
             if (ReadOnly) return;
             DataValidationRule rule = ValidationAt(_activeRow, _activeCol);
             if (rule == null) return;
             ContextMenuStrip m = new ContextMenuStrip();
-            m.Closed += delegate { m.Dispose(); };
+            DisposeMenuWhenClosed(m);
             foreach (string item in rule.ResolveItems(Sheet))
             {
                 string value = item;
@@ -445,7 +465,7 @@ namespace MiniCell
             int r1, c1, r2, c2;
             if (!TryFilterRangeForColumn(col, out r1, out c1, out r2, out c2)) return;
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Closed += delegate { menu.Dispose(); };
+            DisposeMenuWhenClosed(menu);
             menu.Items.Add("(Todo)", null, delegate { ApplyFilterAt(col, null, true); });
             menu.Items.Add(new ToolStripSeparator());
             HashSet<string> seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);

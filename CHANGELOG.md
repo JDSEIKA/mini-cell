@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.71 — corrección del error ContextMenuStrip
+
+- Los menús contextuales ya no se desechan dentro de `Closed`: el dispose se aplaza al siguiente mensaje de la UI. Evita `ObjectDisposedException` al pulsar una opción del menú.
+- 1388 comprobaciones.
+
 ## 1.2.70 — correctivos de auditoría
 
 - `.crb`: sin pérdida silenciosa de formas/segmentadores; se rechaza con un mensaje claro y se sugiere `.xlsx`.
