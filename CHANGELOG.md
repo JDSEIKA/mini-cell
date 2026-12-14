@@ -3,7 +3,7 @@
 ## 1.2.79 — cobertura de idioma en la interfaz
 
 - Añadidas las claves que faltaban en el menú Archivo; antes caían a español.
-- Árabe traducido en las 128 claves: pestañas, cinta, menú, título y hoja nueva.
+- Árabe traducido en las 129 claves: pestañas, cinta, menú, título y hoja nueva.
 - Título inicial y nombre de hoja nueva/localizada; “Libro1” y “Hoja1” ya no quedan en español al cambiar de idioma.
 - Pruebas de inglés completo y árabe en pestaña, cinta y hoja.
 - 1401 comprobaciones.
