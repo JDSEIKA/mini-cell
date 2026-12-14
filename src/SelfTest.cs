@@ -3308,6 +3308,11 @@ namespace MiniCell
             Check("idiomas: inglés", "File", Loc.T("Archivo"));
             Check("idiomas: inglés inicio", "Home", Loc.T("Inicio"));
             Check("idiomas: fallback de clave", "clave-inexistente", Loc.T("clave-inexistente"));
+            Check("idiomas: inglés menú completo", "Save with password...", Loc.T("Guardar con contraseña..."));
+            Loc.SetLanguage("ar", false);
+            Check("idiomas: árabe pestaña", "ملف", Loc.T("Archivo"));
+            Check("idiomas: árabe ribbon", "لصق", Loc.T("Pegar"));
+            Check("idiomas: árabe hoja", "ورقة1", Loc.T("Hoja1"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

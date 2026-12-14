@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.79 — cobertura de idioma en la interfaz
+
+- Añadidas las claves que faltaban en el menú Archivo; antes caían a español.
+- Árabe traducido en las 128 claves: pestañas, cinta, menú, título y hoja nueva.
+- Título inicial y nombre de hoja nueva/localizada; “Libro1” y “Hoja1” ya no quedan en español al cambiar de idioma.
+- Pruebas de inglés completo y árabe en pestaña, cinta y hoja.
+- 1401 comprobaciones.
+
 ## 1.2.78 — catálogos de idioma completos
 
 - Los 20 catálogos contienen las 116 claves; los idiomas distintos de español/inglés conservan su núcleo nativo y usan inglés como respaldo.

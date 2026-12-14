@@ -67,7 +67,7 @@ namespace MiniCell
 
         public MainForm(string initialPath)
         {
-            Text = "Libro1 - Mini Cell";
+            Text = Loc.T("Libro1") + " - Mini Cell";
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1280, 800);
             MinimumSize = new Size(940, 560);
@@ -360,9 +360,11 @@ namespace MiniCell
             ClearEncryptedSession();
             _actions.Clear();
             _workbook = new Workbook();
+            if (_workbook.Sheets.Count > 0 && string.Equals(_workbook.Sheets[0].Name, "Hoja1", StringComparison.OrdinalIgnoreCase))
+                _workbook.Sheets[0].Name = Loc.T("Hoja1");
             _workbook.Recalculate();
             _filePath = null;
-            _displayName = "Libro1";
+            _displayName = Loc.T("Libro1");
             _dirty = false;
             _undo.Clear();
             BindWorkbook();
@@ -414,7 +416,7 @@ namespace MiniCell
         private void BindWorkbook()
         {
             ConditionalEvaluator.Reset();
-            if (_workbook.Sheets.Count == 0) _workbook.AddSheet("Hoja1");
+            if (_workbook.Sheets.Count == 0) _workbook.AddSheet(Loc.T("Hoja1"));
             if (_workbook.ActiveSheetIndex < 0 || _workbook.ActiveSheetIndex >= _workbook.Sheets.Count)
                 _workbook.ActiveSheetIndex = 0;
             _grid.Attach(_workbook, _workbook.ActiveSheetIndex);
@@ -2163,12 +2165,25 @@ namespace MiniCell
             return false;
         }
 
+        private string NextLocalizedSheetName()
+        {
+            string baseName = Loc.T("Hoja");
+            for (int n = 1; n < 100000; n++)
+            {
+                string candidate = baseName + n.ToString(CultureInfo.InvariantCulture);
+                bool used = false;
+                foreach (Sheet existing in _workbook.Sheets)
+                    if (string.Equals(existing.Name, candidate, StringComparison.OrdinalIgnoreCase)) { used = true; break; }
+                if (!used) return candidate;
+            }
+            return baseName;
+        }
         private void AddSheet()
         {
             if (!EnsureStructureUnlocked()) return;
             if (_grid.IsEditing && !_grid.CommitEdit()) return;
             PushUndo();
-            Sheet s = _workbook.AddSheet(null);
+            Sheet s = _workbook.AddSheet(NextLocalizedSheetName());
             _workbook.ActiveSheetIndex = _workbook.Sheets.Count - 1;
             _grid.SetSheet(s);
             _tabs.Workbook = _workbook;
