@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.75
+
+- Release reproducible: la prueba E2E del puente MCP queda versionada y el CI del tag vuelve a compilar.
+- 1390 comprobaciones.
+
 ## 1.2.74 — cierre de hallazgos MCP y robustez
 
 - MCP: el puente lee `tokenProtected` con DPAPI y conserva `token` como respaldo; prueba E2E real contra un servidor local.
