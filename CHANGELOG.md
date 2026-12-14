@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.77 — idiomas: catálogos completos y release reproducible
+
+- Catálogos de los 20 idiomas versionados en `Languages/`.
+- Español e inglés con 116 claves; el resto usa el núcleo traducido y fallback inglés.
+- Selector `Idioma...` en Archivo; pestañas y cinta localizadas.
+- `settings.json` guarda `uiLanguage`.
+- Catálogos incluidos en build, instalador y MSIX.
+- 1396 comprobaciones.
+
 ## 1.2.76 — integración de idiomas
 
 - 20 catálogos JSON en `Languages/`.
