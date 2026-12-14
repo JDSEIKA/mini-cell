@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'tests\bin') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist\Languages') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'tests\bin\Languages') | Out-Null
-$languageSource = Join-Path $root 'languages'
+$languageSource = Join-Path $root 'Languages'
 if (Test-Path $languageSource) {
     Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'dist\Languages') -Force
     Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'tests\bin\Languages') -Force
