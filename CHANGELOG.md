@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.80 — traducción nativa de los 20 idiomas
+
+- Los 20 catálogos tienen las 129 claves traducidas a su idioma; ya no quedan textos del menú, cinta, título u hojas en inglés como respaldo.
+- Completadas las traducciones de zh-CN, hi, pt, bn, ru, ja, de, fr, ko, tr, vi, it, id, nl, pl, uk y fa.
+- Pruebas de coreano, inglés y árabe en pestaña, cinta, menú y hoja.
+- 1405 comprobaciones.
+
 ## 1.2.79 — cobertura de idioma en la interfaz
 
 - Añadidas las claves que faltaban en el menú Archivo; antes caían a español.

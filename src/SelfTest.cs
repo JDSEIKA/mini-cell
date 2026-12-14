@@ -3313,6 +3313,11 @@ namespace MiniCell
             Check("idiomas: árabe pestaña", "ملف", Loc.T("Archivo"));
             Check("idiomas: árabe ribbon", "لصق", Loc.T("Pegar"));
             Check("idiomas: árabe hoja", "ورقة1", Loc.T("Hoja1"));
+            Loc.SetLanguage("ko", false);
+            Check("idiomas: coreano pestaña", "파일", Loc.T("Archivo"));
+            Check("idiomas: coreano cinta", "붙여넣기", Loc.T("Pegar"));
+            Check("idiomas: coreano menú", "암호를 사용하여 저장...", Loc.T("Guardar con contraseña..."));
+            Check("idiomas: coreano hoja", "시트1", Loc.T("Hoja1"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {
