@@ -3293,6 +3293,17 @@ namespace MiniCell
             foreach (LanguageInfo info in Loc.Languages)
                 if (!File.Exists(Path.Combine(Loc.LanguagesDirectory, info.Code + ".json"))) missingFiles++;
             Check("idiomas: archivos de catálogo", "0", missingFiles.ToString());
+            JavaScriptSerializer languageJson = new JavaScriptSerializer();
+            Dictionary<string, string> baseCatalog = languageJson.Deserialize<Dictionary<string, string>>(
+                File.ReadAllText(Path.Combine(Loc.LanguagesDirectory, "en.json"), Encoding.UTF8));
+            int missingKeys = 0;
+            foreach (LanguageInfo info in Loc.Languages)
+            {
+                Dictionary<string, string> catalog = languageJson.Deserialize<Dictionary<string, string>>(
+                    File.ReadAllText(Path.Combine(Loc.LanguagesDirectory, info.Code + ".json"), Encoding.UTF8));
+                foreach (string key in baseCatalog.Keys) if (!catalog.ContainsKey(key)) missingKeys++;
+            }
+            Check("idiomas: catálogos completos", "0", missingKeys.ToString());
             Loc.SetLanguage("en", false);
             Check("idiomas: inglés", "File", Loc.T("Archivo"));
             Check("idiomas: inglés inicio", "Home", Loc.T("Inicio"));

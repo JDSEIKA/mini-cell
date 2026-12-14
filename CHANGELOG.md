@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.78 — catálogos de idioma completos
+
+- Los 20 catálogos contienen las 116 claves; los idiomas distintos de español/inglés conservan su núcleo nativo y usan inglés como respaldo.
+- Prueba de paridad de claves de los 20 catálogos.
+- 1397 comprobaciones.
+
 ## 1.2.77 — idiomas: catálogos completos y release reproducible
 
 - Catálogos de los 20 idiomas versionados en `Languages/`.
