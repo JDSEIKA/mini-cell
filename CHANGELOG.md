@@ -1,5 +1,15 @@
 ﻿# Historial de cambios
 
+## 1.2.76 — integración de idiomas
+
+- 20 catálogos JSON en `Languages/`.
+- `Loc` con español fuente, inglés completo y fallback por idioma.
+- Selector “Idioma...” en el menú Archivo; se aplica al reiniciar.
+- Persistencia en `%APPDATA%\MiniCell\settings.json`.
+- Pestañas, menú Archivo, grupos/botones comunes y diálogo de idioma localizados.
+- Catálogos incluidos en ZIP, instalador y MSIX.
+- 1396 comprobaciones.
+
 ## 1.2.75
 
 - Release reproducible: la prueba E2E del puente MCP queda versionada y el CI del tag vuelve a compilar.

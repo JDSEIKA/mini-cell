@@ -51,7 +51,7 @@ namespace MiniCell
 
         public static ToolStripMenuItem Item(string text, Keys shortcut, EventHandler click)
         {
-            ToolStripMenuItem item = new ToolStripMenuItem(text);
+            ToolStripMenuItem item = new ToolStripMenuItem(Loc.T(text));
             item.ShortcutKeys = shortcut;
             item.ShowShortcutKeys = shortcut != Keys.None;
             item.Font = Theme.Font(9f);
@@ -285,7 +285,7 @@ namespace MiniCell
 
     public sealed class RibbonTabStrip : Control
     {
-        public string[] TabNames = new string[] { "Inicio", "Insertar", "Fórmulas", "Datos", "Vista" };
+        public string[] TabNames = new string[] { Loc.T("Inicio"), Loc.T("Insertar"), Loc.T("Fórmulas"), Loc.T("Datos"), Loc.T("Vista") };
         public int ActiveIndex;
         public bool SaveEnabled = true;
         public bool UndoEnabled;
@@ -405,7 +405,7 @@ namespace MiniCell
             using (SolidBrush b = new SolidBrush(_hoverFile ? Color.FromArgb(46, 139, 87) : Theme.Green)) g.FillRectangle(b, _fileRect);
             using (Font fileFont = Theme.Font(9f))
             {
-                TextRenderer.DrawText(g, "Archivo", fileFont, _fileRect, Color.White,
+                TextRenderer.DrawText(g, Loc.T("Archivo"), fileFont, _fileRect, Color.White,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
             }
 
@@ -505,7 +505,7 @@ namespace MiniCell
 
         private RibbonGroup NewGroup(List<RibbonGroup> list, string caption)
         {
-            RibbonGroup g = new RibbonGroup(caption);
+            RibbonGroup g = new RibbonGroup(Loc.T(caption));
             list.Add(g);
             _content.Controls.Add(g);
             return g;
@@ -515,7 +515,7 @@ namespace MiniCell
                                        int col, int row, int colSpan, int rowSpan, bool checkable = false,
                                        bool dropDown = false, string textIcon = null, bool labelBeside = false)
         {
-            RibbonButton b = new RibbonButton(cmd, label, icon, large);
+            RibbonButton b = new RibbonButton(cmd, Loc.T(label), icon, large);
             b.Checkable = checkable;
             b.DropDown = dropDown;
             b.TextIcon = textIcon;
@@ -854,11 +854,11 @@ namespace MiniCell
             ContextMenuStrip m = UiFactory.CreateMenu();
             m.Items.Add(UiFactory.Item("Nuevo", Keys.Control | Keys.N, delegate { Raise("new"); }));
             m.Items.Add(UiFactory.Item("Abrir...", Keys.Control | Keys.O, delegate { Raise("open"); }));
-            ToolStripMenuItem recent = new ToolStripMenuItem("Archivos recientes");
+            ToolStripMenuItem recent = new ToolStripMenuItem(Loc.T("Archivos recientes"));
             recent.Font = Theme.Font(9f);
             if (_recentFiles.Count == 0)
             {
-                ToolStripMenuItem empty = new ToolStripMenuItem("(Sin archivos recientes)");
+                ToolStripMenuItem empty = new ToolStripMenuItem(Loc.T("(Sin archivos recientes)"));
                 empty.Enabled = false;
                 recent.DropDownItems.Add(empty);
             }
@@ -890,6 +890,7 @@ m.Items.Add(UiFactory.Item("Exportar a PDF...", Keys.Control | Keys.Alt | Keys.P
             m.Items.Add(UiFactory.Item("Atajos y funciones...", Keys.F1, delegate { Raise("help"); }));
 m.Items.Add(UiFactory.Item("Buscar actualizaciones...", delegate { Raise("update"); }));
 m.Items.Add(UiFactory.Item("Acerca de Mini Cell...", delegate { ShowAbout(); }));
+m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
             m.Items.Add(UiFactory.Item("Salir", delegate { Raise("exit"); }));
             Rectangle r = _tabs.RectangleToScreen(_tabs.ClientRectangle);
             m.Show(new Point(r.Left + 2, r.Bottom));

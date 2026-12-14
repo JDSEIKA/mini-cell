@@ -11,6 +11,13 @@ if (-not (Test-Path $csc)) { throw 'No se encontró csc.exe de .NET Framework 4.
 
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'tests\bin') | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist\Languages') | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $root 'tests\bin\Languages') | Out-Null
+$languageSource = Join-Path $root 'languages'
+if (Test-Path $languageSource) {
+    Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'dist\Languages') -Force
+    Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'tests\bin\Languages') -Force
+}
 
 $common = @(
     '/nologo', '/codepage:65001', '/optimize+', ('/platform:' + $Platform), '/debug-',
@@ -33,7 +40,7 @@ Write-Host 'Compilando MiniCell.exe...'
 & $csc $args
 if ($LASTEXITCODE -ne 0) { throw "La compilación falló (código $LASTEXITCODE)." }
 
-$testFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'XlsxIO.Metadata.cs', 'XlsxIO.FormulaExport.cs', 'ImageWriter.cs', 'PasswordProtection.cs', 'XlsxEncryption.cs', 'CfbReader.cs', 'OdsEncryption.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs', 'SelfTest.cs') |
+$testFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'XlsxIO.Metadata.cs', 'XlsxIO.FormulaExport.cs', 'ImageWriter.cs', 'PasswordProtection.cs', 'XlsxEncryption.cs', 'CfbReader.cs', 'OdsEncryption.cs', 'Compatibility.cs', 'Charts.cs', 'Localization.cs', 'DataTools.cs', 'SelfTest.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $testMain = Join-Path $root 'tests\TestMain.cs'
 $testExe = Join-Path $root 'tests\bin\MiniCell.Tests.exe'

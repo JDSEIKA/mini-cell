@@ -43,7 +43,7 @@ namespace MiniCell
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
-                TestFunctionAritySmoke, TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
+                TestLocalization, TestFunctionAritySmoke, TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
@@ -3286,6 +3286,26 @@ namespace MiniCell
         }
 
         /// <summary>Comparativa automática: la cobertura por categoría no puede bajar.</summary>
+        private static void TestLocalization()
+        {
+            Check("idiomas: catálogo de 20", "20", Loc.Languages.Length.ToString());
+            int missingFiles = 0;
+            foreach (LanguageInfo info in Loc.Languages)
+                if (!File.Exists(Path.Combine(Loc.LanguagesDirectory, info.Code + ".json"))) missingFiles++;
+            Check("idiomas: archivos de catálogo", "0", missingFiles.ToString());
+            Loc.SetLanguage("en", false);
+            Check("idiomas: inglés", "File", Loc.T("Archivo"));
+            Check("idiomas: inglés inicio", "Home", Loc.T("Inicio"));
+            Check("idiomas: fallback de clave", "clave-inexistente", Loc.T("clave-inexistente"));
+            int untranslatedCore = 0;
+            foreach (LanguageInfo info in Loc.Languages)
+            {
+                Loc.SetLanguage(info.Code, false);
+                if (string.IsNullOrEmpty(Loc.T("Aceptar"))) untranslatedCore++;
+            }
+            Check("idiomas: núcleo traducido", "0", untranslatedCore.ToString());
+            Loc.SetLanguage("es", false);
+        }
         private static void TestFunctionAritySmoke()
         {
             Workbook wb = Book();

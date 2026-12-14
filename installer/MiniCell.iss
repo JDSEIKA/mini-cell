@@ -1,4 +1,4 @@
-; Instalador completo de Mini Cell (todos los usuarios, requiere administrador).
+﻿; Instalador completo de Mini Cell (todos los usuarios, requiere administrador).
 #ifndef MyAppVersion
 #define MyAppVersion "1.0.1"
 #endif
@@ -47,6 +47,7 @@ Name: "desktopicon"; Description: "Crear un acceso directo en el escritorio"; Gr
 
 [Files]
 Source: "..\dist\MiniCell.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\Languages\*"; DestDir: "{app}\Languages"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\dist\MiniCell.exe.config"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion

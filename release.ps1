@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Notes = '',
     [switch]$DryRun,
@@ -81,6 +81,7 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item $exe $stage
 if (Test-Path ($exe + '.config')) { Copy-Item ($exe + '.config') $stage }
+if (Test-Path (Join-Path $root 'dist\Languages')) { Copy-Item (Join-Path $root 'dist\Languages') (Join-Path $stage 'Languages') -Recurse }
 foreach ($name in @('LICENSE', 'README.md', 'ESTADO-COMPATIBILIDAD.md', 'INSTALADOR-README.md', 'PRIVACIDAD.md', 'SIGNING.md', 'CHANGELOG.md', 'PENDIENTES-1.0.md')) {
     $path = Join-Path $root $name
     if (Test-Path $path) { Copy-Item $path $stage }
@@ -104,7 +105,7 @@ if ($DryRun) {
 if (-not $Notes) { $Notes = "Mini Cell $Version" }
 
 # 6. Git
-git add src README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md FUNCIONES-AUDITORIA.md FUNCIONES-AUDITORIA.tsv MCP.md PENDIENTES.md AUDITORIA-FUNCIONES.md SEGURIDAD.md packaging tests/FunctionMatrix.cs tests/MakeFilterFile.cs tests/CheckFilterLoad.cs tests/ImageProbe.cs release.ps1 build.ps1 .gitignore installer
+git add src languages PLAN-IDIOMAS.md README.md ESTADO-COMPATIBILIDAD.md INSTALADOR-README.md CHANGELOG.md PRIVACIDAD.md SIGNING.md PENDIENTES-1.0.md FUNCIONES-AUDITORIA.md FUNCIONES-AUDITORIA.tsv MCP.md PENDIENTES.md AUDITORIA-FUNCIONES.md SEGURIDAD.md packaging tests/FunctionMatrix.cs tests/MakeFilterFile.cs tests/CheckFilterLoad.cs tests/ImageProbe.cs tests/McpBridgeProbe.cs release.ps1 build.ps1 .gitignore installer
 git add dist/MiniCell.exe
 git add -u dist
 git add $zip $setup $hashFile

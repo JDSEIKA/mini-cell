@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -169,7 +169,7 @@ namespace MiniCell
             status.Controls.Add(statusLayout);
 
             _statusLabel = new Label();
-            _statusLabel.Text = "Listo";
+            _statusLabel.Text = Loc.T("Listo");
             _statusLabel.Dock = DockStyle.Fill;
             _statusLabel.TextAlign = ContentAlignment.MiddleLeft;
             _statusLabel.Padding = new Padding(8, 0, 0, 0);
@@ -366,7 +366,7 @@ namespace MiniCell
             _dirty = false;
             _undo.Clear();
             BindWorkbook();
-            _statusLabel.Text = "Listo";
+            _statusLabel.Text = Loc.T("Listo");
         }
 
         private GridViewState CaptureView()
@@ -740,7 +740,7 @@ namespace MiniCell
                 BindWorkbook();
                 if (_startupComplete) ClearRecovery();
                 AddRecentFile(originalPath);
-                _statusLabel.Text = "Listo";
+                _statusLabel.Text = Loc.T("Listo");
                 if (wb.LoadWarnings.Count > 0 || wb.UnsupportedFunctions.Count > 0)
                 {
                     if (IsHandleCreated && Visible)
@@ -1625,6 +1625,19 @@ namespace MiniCell
             ShowMcpInstructions();
         }
 
+        private void ChooseLanguage()
+        {
+            using (LanguageDialog dlg = new LanguageDialog())
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                if (string.IsNullOrEmpty(dlg.SelectedCode) ||
+                    string.Equals(dlg.SelectedCode, Loc.CurrentCode, StringComparison.OrdinalIgnoreCase)) return;
+                Loc.SetLanguage(dlg.SelectedCode, true);
+                MessageBox.Show(this, Loc.T("El idioma se aplicará al reiniciar Mini Cell."),
+                    Loc.T("Idioma"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
         private void ShowMcpInstructions()
         {
             string exe = Application.ExecutablePath.Replace("\\", "\\\\");
@@ -1887,7 +1900,7 @@ namespace MiniCell
             {
                 if (!_nameBox.Focused) _nameBox.Text = _grid.ActiveCellName;
                 if (!_formulaBox.Focused && !_grid.IsEditing) SetFormulaText(GetActiveRaw());
-                if (!_grid.IsEditing) _statusLabel.Text = "Listo";
+                if (!_grid.IsEditing) _statusLabel.Text = Loc.T("Listo");
             }
             finally { _syncing = false; }
             UpdateStats();
@@ -1904,7 +1917,7 @@ namespace MiniCell
             }
             else
             {
-                _statusLabel.Text = "Listo";
+                _statusLabel.Text = Loc.T("Listo");
                 if (!_formulaBox.Focused) SetFormulaText(GetActiveRaw());
             }
         }
@@ -2083,7 +2096,7 @@ namespace MiniCell
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                _statusLabel.Text = "Listo";
+                _statusLabel.Text = Loc.T("Listo");
                 SetFormulaText(GetActiveRaw());
                 if (!fromLeave)
                 {
@@ -2560,6 +2573,7 @@ namespace MiniCell
                 case "savestrict": SaveStrictAs(); break;
                 case "saveencrypted": SaveEncryptedAs(); break;
                 case "mcpcontrol": ToggleMcpControl(); break;
+                case "language": ChooseLanguage(); break;
                 case "protectstructure": ProtectStructure(); break;
                 case "unprotectstructure": UnprotectStructure(); break;
                 case "exportcsv": ExportCsv(); break;
