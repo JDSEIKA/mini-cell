@@ -41,11 +41,10 @@ namespace MiniCell
                         if (!IsSupportedOpenPath(openPath))
                             throw new InvalidOperationException("Extensión no permitida para abrir por MCP.");
                         if (!File.Exists(openPath)) throw new InvalidOperationException("Archivo no encontrado.");
-                        if (MessageBox.Show(this, "La IA solicita abrir:\n\n" + openPath +
-                                "\n\n¿Permitir la apertura?", "Control MCP",
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                        if (ControlConfirm("La IA solicita abrir:\n\n" + openPath +
+                                "\n\n¿Permitir la apertura?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                             throw new InvalidOperationException("El usuario rechazó la apertura.");
-                        OpenPath(openPath);
+                        using (ControlServer.UserPrompt()) OpenPath(openPath);
                         return new Dictionary<string, object> { { "opened", openPath } };
                     }
                 case "get_format":
@@ -72,7 +71,7 @@ namespace MiniCell
                         };
                     }
                 case "new":
-                    NewBook(true);
+                    using (ControlServer.UserPrompt()) NewBook(true);
                     return new Dictionary<string, object> { { "created", true } };
                 case "export_pdf":
                     {
@@ -84,8 +83,8 @@ namespace MiniCell
                             throw new InvalidOperationException("La ruta debe terminar en .pdf.");
                         if (File.Exists(pdfPath))
                             throw new InvalidOperationException("El PDF ya existe; elige otra ruta.");
-                        if (MessageBox.Show(this, "La IA solicita exportar a PDF:\n" + pdfPath + "\n\n¿Permitir?",
-                                "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                        if (ControlConfirm("La IA solicita exportar a PDF:\n" + pdfPath + "\n\n¿Permitir?",
+                                MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                             throw new InvalidOperationException("El usuario rechazó la exportación.");
                         Sheet targetSheet = ControlSheet(args);
                         int pages = PdfExport.Export(_workbook, new List<Sheet> { targetSheet }, pdfPath, new PdfExport.Options { Landscape = false, AllowOverwrite = false });
@@ -97,14 +96,21 @@ namespace MiniCell
                     return new Dictionary<string, object> { { "recalculated", true } };
                 case "save":
                     if (!_dirty) return new Dictionary<string, object> { { "saved", true }, { "note", "sin cambios" } };
-                    if (MessageBox.Show(this, "La IA solicita guardar el libro. ¿Permitir?", "Control MCP",
+                    if (ControlConfirm("La IA solicita guardar el libro. ¿Permitir?",
                             MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                         throw new InvalidOperationException("El usuario rechazó el guardado.");
-                    bool saved = SaveBook();
+                    bool saved;
+                    using (ControlServer.UserPrompt()) saved = SaveBook();
                     return new Dictionary<string, object> { { "saved", saved } };
                 default:
                     throw new InvalidOperationException("Comando no soportado: " + command);
             }
+        }
+
+        private DialogResult ControlConfirm(string text, MessageBoxButtons buttons, MessageBoxIcon icon)
+        {
+            using (ControlServer.UserPrompt())
+                return MessageBox.Show(this, text, "Control MCP", buttons, icon);
         }
 
         private object SheetNames()
@@ -184,8 +190,8 @@ namespace MiniCell
             int row, col; bool ar, ac;
             if (!AddressUtil.TryParseCell(address.Replace("$", ""), out row, out col, out ar, out ac))
                 throw new InvalidOperationException("Celda no válida: " + address);
-            if (MessageBox.Show(this, "La IA solicita escribir en " + address + ".\n\n¿Permitir el cambio?",
-                    "Control MCP", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            if (ControlConfirm("La IA solicita escribir en " + address + ".\n\n¿Permitir el cambio?",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 throw new InvalidOperationException("El usuario rechazó el cambio.");
             PushUndo(false);
             if (formula)

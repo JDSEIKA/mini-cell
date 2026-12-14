@@ -5,6 +5,10 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using System.Web.Script.Serialization;
 
 namespace MiniCell
 {
@@ -3545,14 +3549,16 @@ namespace MiniCell
             string ods = Path.ChangeExtension(xlsx, ".ods");
             try
             {
-                XlsxIO.Save(wb, xlsx);
-                Workbook back = XlsxIO.Load(xlsx);
-                Check("control: xlsx conserva el texto", text, back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
-                Check("control: literal _xHHHH_", "_x0041_", back.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
                 bool odsOk = true;
                 try { OdsIO.Save(wb, ods); }
                 catch (Exception) { odsOk = false; }
                 Check("control: ods guarda sin excepcion", "si", odsOk ? "si" : "no");
+                wb.Sheets[0].SetInput(2, 0, "=A1" + (char)0 + "+1");
+                XlsxIO.Save(wb, xlsx);
+                Workbook back = XlsxIO.Load(xlsx);
+                Check("control: xlsx conserva el texto", text, back.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                Check("control: literal _xHHHH_", "_x0041_", back.Sheets[0].GetCell(1, 0).Value.ToDisplayString());
+                Check("control: fórmula con NUL", "=A1+1", back.Sheets[0].GetCell(2, 0).Formula ?? "");
             }
             finally
             {

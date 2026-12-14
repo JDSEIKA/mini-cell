@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -66,44 +66,44 @@ namespace MiniCell
                     nativeSheet.HasSlicerPlaceholders)
                     throw new FileFormatException("El formato .crb no puede conservar formas o segmentadores; guarde como .xlsx.");
             }
-            string packageDir = Path.GetDirectoryName(Path.GetFullPath(path));
-            if (!Directory.Exists(packageDir)) throw new DirectoryNotFoundException("No existe la carpeta de destino.");
-            string packageTemp = Path.Combine(packageDir, "~minicell-crb-" + Guid.NewGuid().ToString("N") + ".xlsx");
-            try
+            byte[] package = XlsxIO.SaveToBytes(wb);
+            if (package == null)
             {
-                XlsxIO.Save(wb, packageTemp);
-                byte[] package = File.ReadAllBytes(packageTemp);
-                if (package.Length > 256 * 1024 * 1024) throw new FileFormatException("El libro es demasiado grande para el formato .crb.");
-                AtomicIO.Save(path, delegate(string temp)
+                // Si no se puede conservar el paquete original, se construye
+                // desde una copia sin XlsxSource. Se hace todo en memoria para
+                // no dejar un .xlsx en claro junto al destino.
+                Workbook clean = wb.Clone();
+                clean.XlsxSource = null;
+                package = XlsxIO.SaveToBytes(clean);
+            }
+            if (package == null)
+                throw new FileFormatException("No se pudo construir el paquete interno del archivo .crb.");
+            if (package.Length > 256 * 1024 * 1024)
+                throw new FileFormatException("El libro es demasiado grande para el formato .crb.");
+            AtomicIO.Save(path, delegate(string temp)
+            {
+                using (FileStream fs = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (BinaryWriter w = new BinaryWriter(fs, new UTF8Encoding(false)))
                 {
-                    using (FileStream fs = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-                    using (BinaryWriter w = new BinaryWriter(fs, new UTF8Encoding(false)))
-                    {
-                        w.Write(Encoding.ASCII.GetBytes(Magic));
-                        w.Write(8);
-                        w.Write(package.Length);
-                        w.Write(package);
-                        int commentCount = 0;
-                        for (int si = 0; si < wb.Sheets.Count; si++) foreach (CellEntry entry in wb.Sheets[si].Cells.Entries) if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment)) commentCount++;
-                        if (commentCount > 100000) throw new FileFormatException("El libro tiene demasiados comentarios para .crb.");
-                        w.Write(commentCount);
-                        for (int si = 0; si < wb.Sheets.Count; si++)
-                            foreach (CellEntry entry in wb.Sheets[si].Cells.Entries)
-                                if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment))
-                                {
-                                    w.Write(si); w.Write(entry.Row); w.Write(entry.Col); w.Write(entry.Cell.Comment);
-                                }
-                        w.Flush();
-                        fs.Flush(true);
-                    }
-                });
-                wb.XlsxSource = null;
-                return;
-            }
-            finally
-            {
-                try { if (File.Exists(packageTemp)) File.Delete(packageTemp); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza paquete nativo", caught); }
-            }
+                    w.Write(Encoding.ASCII.GetBytes(Magic));
+                    w.Write(8);
+                    w.Write(package.Length);
+                    w.Write(package);
+                    int commentCount = 0;
+                    for (int si = 0; si < wb.Sheets.Count; si++) foreach (CellEntry entry in wb.Sheets[si].Cells.Entries) if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment)) commentCount++;
+                    if (commentCount > 100000) throw new FileFormatException("El libro tiene demasiados comentarios para .crb.");
+                    w.Write(commentCount);
+                    for (int si = 0; si < wb.Sheets.Count; si++)
+                        foreach (CellEntry entry in wb.Sheets[si].Cells.Entries)
+                            if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment))
+                            {
+                                w.Write(si); w.Write(entry.Row); w.Write(entry.Col); w.Write(entry.Cell.Comment);
+                            }
+                    w.Flush();
+                    fs.Flush(true);
+                }
+            });
+            wb.XlsxSource = null;
         }
 
         private static void SaveNativeLegacy(Workbook wb, string path)
@@ -342,6 +342,45 @@ namespace MiniCell
             if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
         }
 
+        private static string WritePackageTemp(string preferredPath, byte[] package)
+        {
+            try
+            {
+                WritePackageTempCore(preferredPath, package);
+                return preferredPath;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                string fallback = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                WritePackageTempCore(fallback, package);
+                return fallback;
+            }
+            catch (IOException)
+            {
+                string fallback = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
+                WritePackageTempCore(fallback, package);
+                return fallback;
+            }
+        }
+
+        private static void WritePackageTempCore(string path, byte[] package)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 4096,
+                    FileOptions.Encrypted))
+                {
+                    fs.Write(package, 0, package.Length);
+                    fs.Flush(true);
+                }
+            }
+            catch
+            {
+                // EFS puede no estar disponible en todos los volúmenes.
+                File.WriteAllBytes(path, package);
+            }
+        }
+
         public static Workbook LoadNative(string path, Func<bool> isCancelled = null)
         {
             ThrowIfCancelled(isCancelled);
@@ -370,17 +409,7 @@ namespace MiniCell
                         string packagePath = Path.Combine(packageDir, "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
                         try
                         {
-                            try { File.WriteAllBytes(packagePath, package); }
-                            catch (UnauthorizedAccessException)
-                            {
-                                packagePath = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                                File.WriteAllBytes(packagePath, package);
-                            }
-                            catch (IOException)
-                            {
-                                packagePath = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                                File.WriteAllBytes(packagePath, package);
-                            }
+                            packagePath = WritePackageTemp(packagePath, package);
                             Workbook loaded = XlsxIO.Load(packagePath, isCancelled);
                             int commentCount = r.ReadInt32();
                             if (commentCount < 0 || commentCount > 100000) throw new FileFormatException("Comentarios no válidos en el archivo .crb.");

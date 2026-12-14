@@ -1,11 +1,19 @@
 ﻿# Historial de cambios
 
-## 1.2.73 — auditoría función por función
+## 1.2.74 — cierre de hallazgos MCP y robustez
+
+- MCP: el puente lee `tokenProtected` con DPAPI y conserva `token` como respaldo; prueba E2E real contra un servidor local.
+- MCP: el plazo de 15 s se pausa mientras hay un diálogo de confirmación abierto.
+- XLSX: las fórmulas con caracteres de control se sanean antes de escribir XML; un `.xls` dañado ya no impide guardar como `.xlsx`.
+- `.crb`: el paquete interno se construye en memoria al guardar; al abrir, el temporal intenta EFS y se elimina siempre.
+- 1390 comprobaciones.
+
+## 1.2.74 — auditoría función por función
 
 - Añadida prueba de aridad para las 457 funciones del catálogo (0 y 2 argumentos, sin excepciones).
 - Corregida la matriz de comparación con LibreOffice: alineación de filas y separador decimal.
 - Resultado de la matriz: 312 OK, 4 diferencias explicadas, 82 errores de argumentos de prueba, 52 funciones no soportadas por LibreOffice.
-- 1389 comprobaciones.
+- 1390 comprobaciones.
 
 ## 1.2.72 — aviso de compatibilidad
 

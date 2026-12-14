@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -163,16 +163,47 @@ namespace MiniCell
             }
         }
 
+        internal static string ReadConfigToken(Dictionary<string, object> config)
+        {
+            if (config == null) throw new InvalidOperationException("La configuración MCP está vacía.");
+            object value;
+            if (config.TryGetValue("tokenProtected", out value) && value != null)
+            {
+                try
+                {
+                    byte[] sealedToken = Convert.FromBase64String(Convert.ToString(value));
+                    byte[] raw = ProtectedData.Unprotect(sealedToken,
+                        ControlServer.TokenEntropy, DataProtectionScope.CurrentUser);
+                    return Encoding.UTF8.GetString(raw);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        "No se pudo descifrar el token MCP; vuelve a activar el control desde Mini Cell.", ex);
+                }
+            }
+            // Compatibilidad con control.json de versiones anteriores.
+            if (config.TryGetValue("token", out value) && value != null)
+                return Convert.ToString(value);
+            throw new InvalidOperationException(
+                "La configuración MCP no contiene un token; vuelve a activar el control desde Mini Cell.");
+        }
+
         private static string Forward(string command, Dictionary<string, object> args)
         {
-            if (!File.Exists(ControlServer.ConfigPath))
+            return Forward(command, args, ControlServer.ConfigPath);
+        }
+
+        internal static string Forward(string command, Dictionary<string, object> args, string configPath)
+        {
+            if (!File.Exists(configPath))
                 throw new InvalidOperationException("Mini Cell no está abierto con --control. Ábrelo con: MiniCell.exe --control");
             JavaScriptSerializer json = new JavaScriptSerializer();
             json.MaxJsonLength = 4 * 1024 * 1024;
             Dictionary<string, object> config =
-                json.Deserialize<Dictionary<string, object>>(File.ReadAllText(ControlServer.ConfigPath));
+                json.Deserialize<Dictionary<string, object>>(File.ReadAllText(configPath));
             int port = Convert.ToInt32(config["port"]);
-            string token = Convert.ToString(config["token"]);
+            string token = ReadConfigToken(config);
             Dictionary<string, object> request = new Dictionary<string, object>
             {
                 { "token", token },

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -3668,7 +3668,7 @@ namespace MiniCell
                 if (!cell.FormulaDirty && !string.IsNullOrEmpty(cell.SourceFormulaText)) f = cell.SourceFormulaText;
                 if (string.IsNullOrEmpty(f)) f = FormulaExport.ToExcel(cell.Formula);
                 if (f.StartsWith("=", StringComparison.Ordinal)) f = f.Substring(1);
-                XElement fe = new XElement(Ns + "f", f);
+                XElement fe = new XElement(Ns + "f", FormulaSafe(f));
                 if (!cell.FormulaDirty)
                 {
                     if (!string.IsNullOrEmpty(cell.SourceFormulaType))
@@ -4942,6 +4942,15 @@ namespace MiniCell
             return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
         }
 
+        private static string FormulaSafe(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            StringBuilder sb = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+                if (System.Xml.XmlConvert.IsXmlChar(text[i])) sb.Append(text[i]);
+            return sb.ToString();
+        }
+
         private static string XmlSafe(string text)
         {
             if (string.IsNullOrEmpty(text)) return "";
@@ -5003,7 +5012,7 @@ namespace MiniCell
                     writer.WriteAttributeString("ref", AddressUtil.CellName(row, col) + ":" +
                         AddressUtil.CellName(row + cell.SpillRows - 1, col + cell.SpillCols - 1));
                 }
-                writer.WriteString(formula);
+                writer.WriteString(FormulaSafe(formula));
                 writer.WriteEndElement();
                 WriteCachedValue(writer, cell.Value);
             }

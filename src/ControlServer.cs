@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -27,6 +27,29 @@ namespace MiniCell
         private volatile bool _stopping;
         private int _pendingCommands;
         private const int MaxPendingCommands = 32;
+        private static int _userPromptDepth;
+
+        internal static bool IsUserPromptOpen
+        {
+            get { return System.Threading.Volatile.Read(ref _userPromptDepth) > 0; }
+        }
+
+        internal static IDisposable UserPrompt()
+        {
+            System.Threading.Interlocked.Increment(ref _userPromptDepth);
+            return new UserPromptScope();
+        }
+
+        private sealed class UserPromptScope : IDisposable
+        {
+            private bool _disposed;
+            public void Dispose()
+            {
+                if (_disposed) return;
+                _disposed = true;
+                System.Threading.Interlocked.Decrement(ref _userPromptDepth);
+            }
+        }
         private int _activeClients;
         private const int MaxConnections = 16;
         internal static readonly byte[] TokenEntropy = Encoding.UTF8.GetBytes("MiniCell.ControlServer.v1");
@@ -203,10 +226,30 @@ namespace MiniCell
                                     if (abandoned) return null;
                                     return _form.ControlCommand(command, args);
                                 }));
-                                if (!pending.AsyncWaitHandle.WaitOne(15000))
+                                if (!pending.AsyncWaitHandle.WaitOne(100))
                                 {
-                                    abandoned = true;
-                                    throw new TimeoutException("La interfaz no respondio a la orden MCP en 15 segundos.");
+                                    long deadline = 15000;
+                                    long promptStarted = 0;
+                                    System.Diagnostics.Stopwatch waitClock = System.Diagnostics.Stopwatch.StartNew();
+                                    while (!pending.AsyncWaitHandle.WaitOne(100))
+                                    {
+                                        long elapsed = waitClock.ElapsedMilliseconds;
+                                        if (IsUserPromptOpen)
+                                        {
+                                            if (promptStarted == 0) promptStarted = elapsed;
+                                            continue;
+                                        }
+                                        if (promptStarted != 0)
+                                        {
+                                            deadline += elapsed - promptStarted;
+                                            promptStarted = 0;
+                                        }
+                                        if (elapsed > deadline)
+                                        {
+                                            abandoned = true;
+                                            throw new TimeoutException("La interfaz no respondió a la orden MCP en 15 segundos.");
+                                        }
+                                    }
                                 }
                                 object result = _form.EndInvoke(pending);
                                 response["result"] = result;

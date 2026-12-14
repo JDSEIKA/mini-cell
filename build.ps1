@@ -74,6 +74,14 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas .xls no compilaron (código $LASTE
 & $xlsCompatExe (Join-Path $root 'tests\corpus\shared_formulas.xls') (Join-Path $root 'tests\corpus\StringContinueRecords.xls')
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas .xls (código $LASTEXITCODE)." }
 
+$mcpExe = Join-Path $root 'tests\bin\McpBridgeProbe.exe'
+$mcpArgs = @('/target:exe', ('/out:' + $mcpExe), '/main:McpBridgeProbe') + $common +
+    $src + @($testCulture, (Join-Path $root 'tests\McpBridgeProbe.cs'))
+Write-Host 'Compilando y ejecutando prueba E2E del puente MCP...'
+& $csc $mcpArgs
+if ($LASTEXITCODE -ne 0) { throw 'La prueba MCP no compiló (código $LASTEXITCODE).' }
+& $mcpExe
+if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba E2E del puente MCP (código $LASTEXITCODE).' }
 $warningExe = Join-Path $root 'tests\bin\WarningProbe.exe'
 $warningArgs = @('/target:exe', ('/out:' + $warningExe), '/main:WarningProbe') + $common +
     $src + @($testCulture, (Join-Path $root 'tests\WarningProbe.cs'))
