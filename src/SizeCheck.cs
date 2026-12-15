@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
@@ -57,6 +57,7 @@ namespace MiniCell
             {
                 if (!_finished) Cancelled = true;
             };
+            Loc.Apply(this);
         }
 
         private void StartWorker()

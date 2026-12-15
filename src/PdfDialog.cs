@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -123,6 +123,7 @@ namespace MiniCell
             CancelButton = cancel;
 
             UpdateEnabled();
+            Loc.Apply(this);
         }
 
         private PdfExport.Options CurrentOptions()

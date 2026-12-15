@@ -1,5 +1,15 @@
 ﻿# Historial de cambios
 
+## 1.2.96 — Fase 2: PDF, Acerca de y avisos de compatibilidad
+
+- `PdfDialog` ahora aplica `Loc.Apply`; el diálogo de exportación a PDF se traduce en los 20 idiomas.
+- Diálogo “Acerca de Mini Cell” localizado: descripción, formatos, tamaño, atajos y botón.
+- Marco del diálogo de avisos de compatibilidad localizado: título, introducción, detección y nota de objetos avanzados.
+- Tamaño de ejecutable desconocido localizado.
+- `SizeCheck` ahora aplica `Loc.Apply`.
+- 418 claves de catálogo.
+- 1437 comprobaciones.
+
 ## 1.2.95 — CRB v8: apertura en memoria sin temporales
 
 - `XlsxIO.LoadFromBytes` carga el paquete XLSX interno directamente desde memoria.

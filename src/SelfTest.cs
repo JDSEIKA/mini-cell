@@ -3370,6 +3370,8 @@ namespace MiniCell
             Check("idiomas: francés impresión", "Imprimer", Loc.T("Imprimir"));
             Check("idiomas: francés vista previa", "Aperçu avant impression - Mini Cell", Loc.T("Vista previa de impresión - Mini Cell"));
             Check("idiomas: francés renombrar hoja", "Renommer...", Loc.T("Cambiar nombre..."));
+            Check("idiomas: francés acerca de", "À propos de Mini Cell", Loc.T("Acerca de Mini Cell"));
+            Check("idiomas: francés compatibilidad UI", "Avertissements de compatibilité", Loc.T("Avisos de compatibilidad"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

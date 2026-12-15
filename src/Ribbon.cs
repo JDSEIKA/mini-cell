@@ -905,23 +905,23 @@ m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
             string versionText = assemblyVersion == null ? "0.0.0" : assemblyVersion.ToString(3);
             string sizeText = executableBytes > 0
                 ? Math.Round(executableBytes / 1024.0).ToString("0", CultureInfo.CurrentCulture) + " KB"
-                : "tamaño desconocido";
+                : Loc.T("tamaño desconocido");
             string text =
                 "Mini Cell · " + versionText + "\r\n" +
-                "Hoja de cálculo para Windows\r\n\r\n" +
-                "Ejecutable: " + sizeText + " · sin dependencias externas\r\n" +
-                "Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)\r\n\r\n" +
-                "Atajos principales\r\n" +
-                "Ctrl+S  Guardar          Ctrl+O  Abrir\r\n" +
-                "Ctrl+Z  Deshacer         Ctrl+Y  Rehacer\r\n" +
-                "Ctrl+B / I / U  Negrita, cursiva, subrayado\r\n" +
-                "Ctrl+1 / Ctrl+Shift+P  Formato de celdas\r\n" +
-                "Ctrl+C / X / V  Copiar, cortar, pegar\r\n" +
-                "Alt+=  Autosuma          F9  Recalcular\r\n" +
-                "Ctrl+F  Buscar           Ctrl+G  Ir a una celda\r\n" +
-                "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF\r\n" +
-                "F2  Editar celda         Supr  Borrar contenido";
-            MessageBox.Show(FindForm(), text, "Acerca de Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Loc.T("Hoja de cálculo para Windows") + "\r\n\r\n" +
+                Loc.F("Ejecutable: {0} · sin dependencias externas", sizeText) + "\r\n" +
+                Loc.T("Formatos: .crb (nativo), .xlsx/.xlsm (Excel), .ods (lectura), .csv y .xls (lectura con hipervínculos)") + "\r\n\r\n" +
+                Loc.T("Atajos principales") + "\r\n" +
+                Loc.T("Ctrl+S  Guardar          Ctrl+O  Abrir") + "\r\n" +
+                Loc.T("Ctrl+Z  Deshacer         Ctrl+Y  Rehacer") + "\r\n" +
+                Loc.T("Ctrl+B / I / U  Negrita, cursiva, subrayado") + "\r\n" +
+                Loc.T("Ctrl+1 / Ctrl+Shift+P  Formato de celdas") + "\r\n" +
+                Loc.T("Ctrl+C / X / V  Copiar, cortar, pegar") + "\r\n" +
+                Loc.T("Alt+=  Autosuma          F9  Recalcular") + "\r\n" +
+                Loc.T("Ctrl+F  Buscar           Ctrl+G  Ir a una celda") + "\r\n" +
+                Loc.T("Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF") + "\r\n" +
+                Loc.T("F2  Editar celda         Supr  Borrar contenido");
+            MessageBox.Show(FindForm(), text, Loc.T("Acerca de Mini Cell"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 
