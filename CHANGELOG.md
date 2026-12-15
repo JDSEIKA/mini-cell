@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.108 — Fase 3: ayuda en árabe y persa
+
+- Traducidos atajos y guía del grabador al árabe (`Help/ar.json`) y al persa (`Help/fa.json`).
+- Sin espejo RTL, según el alcance de la fase.
+- Pruebas de contenido de ayuda para ambos idiomas.
+- 1457 comprobaciones.
+
 ## 1.2.107 — Fase 3: ayuda en ucraniano y bengalí
 
 - Traducidos atajos y guía del grabador al ucraniano (`Help/uk.json`) y al bengalí (`Help/bn.json`).

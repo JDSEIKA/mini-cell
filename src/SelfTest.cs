@@ -3404,6 +3404,10 @@ namespace MiniCell
             Check("idiomas: довідка UK", "True", HelpContent.Shortcuts().StartsWith("ФАЙЛ").ToString());
             Loc.SetLanguage("bn", false);
             Check("idiomas: সহায়তা BN", "True", HelpContent.Shortcuts().StartsWith("ফাইল").ToString());
+            Loc.SetLanguage("ar", false);
+            Check("idiomas: مساعدة AR", "True", HelpContent.Shortcuts().StartsWith("ملف").ToString());
+            Loc.SetLanguage("fa", false);
+            Check("idiomas: راهنما FA", "True", HelpContent.Shortcuts().StartsWith("فایل").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             Loc.SetLanguage("en", false);
