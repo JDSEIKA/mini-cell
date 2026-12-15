@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.112 — Fase 3: avisos de carga localizados
+
+- Nuevo `LoadWarningText` que traduce en tiempo de presentación los avisos dinámicos de XLSX/XLS/ODS/CSV.
+- El motor conserva los textos internos en español para validaciones y detección de duplicados; la interfaz los muestra en el idioma activo.
+- Añadidos 24 mensajes de aviso a los 20 catálogos.
+- Prueba de aviso de carga en francés.
+- 1461 comprobaciones.
+
 ## 1.2.111 — Fase 3: fichas de funciones en los 20 idiomas
 
 - Traducidas las descripciones de las 504 fichas únicas de funciones a los 19 idiomas no españoles.

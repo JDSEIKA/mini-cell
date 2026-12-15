@@ -3436,6 +3436,10 @@ namespace MiniCell
                 if (!FunctionHelp.TryGet("SUM", out s, out d, out c) || string.IsNullOrWhiteSpace(d) || !s.StartsWith("SUM(")) missingFichas++;
             }
             Check("idiomas: fichas en 20 idiomas", "0", missingFichas.ToString());
+            string originalWarning = "Hoja «Hoja1» celda C2 tiene un valor numérico no válido; se conservó como texto.";
+            Loc.SetLanguage("fr", false);
+            string translatedWarning = LoadWarningText.Translate(originalWarning);
+            Check("idiomas: aviso de carga", "True", (translatedWarning != originalWarning && translatedWarning.Contains("C2")).ToString());
             Loc.SetLanguage("es", false);
         }
         private static void TestFunctionAritySmoke()

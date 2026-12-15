@@ -771,7 +771,7 @@ namespace MiniCell
             foreach (string warning in wb.LoadWarnings)
             {
                 if (lines++ >= 10) break;
-                message.AppendLine("• " + warning);
+                message.AppendLine("• " + LoadWarningText.Translate(warning));
             }
             if (wb.UnsupportedFunctions.Count > 0)
             {

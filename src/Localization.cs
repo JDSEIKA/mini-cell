@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace MiniCell
@@ -239,6 +240,57 @@ namespace MiniCell
                 File.WriteAllText(path, json, new UTF8Encoding(false));
             }
             catch (Exception caught) { Diagnostics.NoteOnce("guardar idioma", caught); }
+        }
+    }
+
+    internal static class LoadWarningText
+    {
+        public static string Translate(string warning)
+        {
+            if (string.IsNullOrEmpty(warning)) return warning;
+            Match m;
+            m = Regex.Match(warning, @"^Se descartaron (\d+) acciones inválidas o fuera de los límites\.$");
+            if (m.Success) return Loc.F("Se descartaron {0} acciones inválidas o fuera de los límites.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^Se omitieron (\d+) celdas con texto ilegible\.$");
+            if (m.Success) return Loc.F("Se omitieron {0} celdas con texto ilegible.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^Libro muy grande: ([^\s]+) celdas\. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria\.$");
+            if (m.Success) return Loc.F("Libro muy grande: {0} celdas. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^Libro grande: ([^\s]+) celdas\. La carga puede usar varios cientos de MB y tardar unos segundos\.$");
+            if (m.Success) return Loc.F("Libro grande: {0} celdas. La carga puede usar varios cientos de MB y tardar unos segundos.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^El libro contiene (\d+) gráfico\(s\)\. Se muestran los tipos básicos; los gráficos no compatibles se conservan al guardar\.$");
+            if (m.Success) return Loc.F("El libro contiene {0} gráfico(s). Se muestran los tipos básicos; los gráficos no compatibles se conservan al guardar.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^El libro contiene (\d+) imagen\(es\)\. Se muestran y se pueden mover, recortar o eliminar\.$");
+            if (m.Success) return Loc.F("El libro contiene {0} imagen(es). Se muestran y se pueden mover, recortar o eliminar.", m.Groups[1].Value);
+            m = Regex.Match(warning, @"^La hoja «(.+)» declara ([^\s]+) celdas; se cargarán solo las presentes\.$");
+            if (m.Success) return Loc.F("La hoja «{0}» declara {1} celdas; se cargarán solo las presentes.", m.Groups[1].Value, m.Groups[2].Value);
+            m = Regex.Match(warning, @"^Hoja «(.+)»: referencia de celda no válida «(.+)»\.$");
+            if (m.Success) return Loc.F("Hoja «{0}»: referencia de celda no válida «{1}».", m.Groups[1].Value, m.Groups[2].Value);
+            m = Regex.Match(warning, @"^Hoja «(.+)»: celda duplicada ([A-Za-z]+\d+)\.$");
+            if (m.Success) return Loc.F("Hoja «{0}»: celda duplicada {1}.", m.Groups[1].Value, m.Groups[2].Value);
+            m = Regex.Match(warning, @"^Hoja «(.+)» celda ([A-Za-z]+\d+) tiene un valor numérico no válido; se conservó como texto\.$");
+            if (m.Success) return Loc.F("Hoja «{0}» celda {1} tiene un valor numérico no válido; se conservó como texto.", m.Groups[1].Value, m.Groups[2].Value);
+            m = Regex.Match(warning, @"^Hoja «(.+)» celda ([A-Za-z]+\d+) tiene un tipo de celda desconocido; se leyó como texto\.$");
+            if (m.Success) return Loc.F("Hoja «{0}» celda {1} tiene un tipo de celda desconocido; se leyó como texto.", m.Groups[1].Value, m.Groups[2].Value);
+            m = Regex.Match(warning, @"^Hoja «(.+)» celda ([A-Za-z]+\d+) usa un estilo inexistente \((\d+)\)\.$");
+            if (m.Success) return Loc.F("Hoja «{0}» celda {1} usa un estilo inexistente ({2}).", m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value);
+            string[] exact = new string[]
+            {
+                "El libro contiene tablas. Se conservan al guardar, pero no se editan como tabla.",
+                "El libro contiene tablas dinámicas. Se muestran y se actualizan, con agrupaciones, campos calculados y segmentadores; otras opciones avanzadas de Excel pueden no conservarse.",
+                "El libro contiene macros (VBA). Mini Cell no las ejecuta ni las edita; se conservan en el .xlsm al guardar.",
+                "El libro contiene vínculos externos. Se conservan, pero no se actualizan.",
+                "El archivo original cambió o no se pudo conservar su contenido avanzado; se guardó un paquete nuevo.",
+                "El .xls usa referencias 3D; se conserva el valor y se avisa de la limitación.",
+                "Libro Excel 97-2003 (.xls): se abre en modo compatible de solo lectura. Macros, imágenes, gráficos, comentarios y formatos condicionales no se conservan al convertir. Los hipervínculos sí se leen.",
+                "Se conservó el valor de una o más fórmulas .xls compartidas no reconocidas.",
+                "Se conservó el valor de una o más fórmulas .xls no reconocidas.",
+                "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.",
+                "Fórmula ODS no traducida; se conservó el valor almacenado.",
+                "CSV sin UTF-8 válido: se interpretó como Windows-1252."
+            };
+            foreach (string text in exact)
+                if (string.Equals(warning, text, StringComparison.Ordinal)) return Loc.T(text);
+            return warning;
         }
     }
 }
