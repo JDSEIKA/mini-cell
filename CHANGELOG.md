@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.87 — Fase 2: diálogos de tabla dinámica localizados
+
+- Traducidas en los 20 idiomas 22 cadenas de Tabla dinámica y Campo calculado.
+- Campos de fila/columna/valor, agregación, agrupación, intervalos, notas y botones.
+- 316 claves de catálogo.
+- 1420 comprobaciones.
+
 ## 1.2.86 — Fase 2: diálogo de actualizaciones localizado
 
 - Traducidas en los 20 idiomas 21 cadenas de Actualizaciones: título, enlace, intervalos, estados y errores.

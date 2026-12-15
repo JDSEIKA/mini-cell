@@ -38,7 +38,7 @@ namespace MiniCell
             Font = new Font("Segoe UI", 9f);
 
             Label source = new Label();
-            source.Text = "Datos: " + range;
+            source.Text = Loc.T("Datos: ") + range;
             source.SetBounds(14, 12, 390, 18);
             Controls.Add(source);
 
@@ -95,6 +95,7 @@ namespace MiniCell
             Controls.Add(cancel);
             AcceptButton = ok;
             CancelButton = cancel;
+            Loc.Apply(this);
         }
 
         private void AddLabel(string text, int x, int y)
@@ -174,6 +175,7 @@ namespace MiniCell
             Controls.Add(cancel);
             AcceptButton = ok;
             CancelButton = cancel;
+            Loc.Apply(this);
         }
     }
 }
