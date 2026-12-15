@@ -342,45 +342,6 @@ namespace MiniCell
             if (isCancelled != null && isCancelled()) throw new OperationCanceledException();
         }
 
-        private static string WritePackageTemp(string preferredPath, byte[] package)
-        {
-            try
-            {
-                WritePackageTempCore(preferredPath, package);
-                return preferredPath;
-            }
-            catch (UnauthorizedAccessException)
-            {
-                string fallback = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                WritePackageTempCore(fallback, package);
-                return fallback;
-            }
-            catch (IOException)
-            {
-                string fallback = Path.Combine(Path.GetTempPath(), "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                WritePackageTempCore(fallback, package);
-                return fallback;
-            }
-        }
-
-        private static void WritePackageTempCore(string path, byte[] package)
-        {
-            try
-            {
-                using (FileStream fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 4096,
-                    FileOptions.Encrypted))
-                {
-                    fs.Write(package, 0, package.Length);
-                    fs.Flush(true);
-                }
-            }
-            catch
-            {
-                // EFS puede no estar disponible en todos los volúmenes.
-                File.WriteAllBytes(path, package);
-            }
-        }
-
         public static Workbook LoadNative(string path, Func<bool> isCancelled = null)
         {
             ThrowIfCancelled(isCancelled);
@@ -405,29 +366,19 @@ namespace MiniCell
                             throw new FileFormatException("El paquete nativo .crb está incompleto o es demasiado grande.");
                         byte[] package = r.ReadBytes(packageLength);
                         if (package.Length != packageLength) throw new EndOfStreamException();
-                        string packageDir = Path.GetDirectoryName(Path.GetFullPath(path));
-                        string packagePath = Path.Combine(packageDir, "~minicell-crb-load-" + Guid.NewGuid().ToString("N") + ".xlsx");
-                        try
+                        Workbook loaded = XlsxIO.LoadFromBytes(package, isCancelled);
+                        int commentCount = r.ReadInt32();
+                        if (commentCount < 0 || commentCount > 100000) throw new FileFormatException("Comentarios no válidos en el archivo .crb.");
+                        for (int ci = 0; ci < commentCount; ci++)
                         {
-                            packagePath = WritePackageTemp(packagePath, package);
-                            Workbook loaded = XlsxIO.Load(packagePath, isCancelled);
-                            int commentCount = r.ReadInt32();
-                            if (commentCount < 0 || commentCount > 100000) throw new FileFormatException("Comentarios no válidos en el archivo .crb.");
-                            for (int ci = 0; ci < commentCount; ci++)
-                            {
-                                int si = r.ReadInt32(); int cr = r.ReadInt32(); int cc = r.ReadInt32();
-                                string text = ReadBoundedString(r, 32767);
-                                if (si >= 0 && si < loaded.Sheets.Count && cr >= 0 && cr < Limits.MaxRows && cc >= 0 && cc < Limits.MaxCols)
-                                    loaded.Sheets[si].GetOrCreate(cr, cc).SetComment(text);
-                            }
-                            loaded.XlsxSource = null;
-                            loaded.LegacyXlsPath = null;
-                            return loaded;
+                            int si = r.ReadInt32(); int cr = r.ReadInt32(); int cc = r.ReadInt32();
+                            string text = ReadBoundedString(r, 32767);
+                            if (si >= 0 && si < loaded.Sheets.Count && cr >= 0 && cr < Limits.MaxRows && cc >= 0 && cc < Limits.MaxCols)
+                                loaded.Sheets[si].GetOrCreate(cr, cc).SetComment(text);
                         }
-                        finally
-                        {
-                            try { if (File.Exists(packagePath)) File.Delete(packagePath); } catch (Exception caught) { Diagnostics.NoteOnce("limpieza paquete nativo", caught); }
-                        }
+                        loaded.XlsxSource = null;
+                        loaded.LegacyXlsPath = null;
+                        return loaded;
                     }
                     int sheetCount = r.ReadInt32();
                     if (sheetCount < 1 || sheetCount > 1000)

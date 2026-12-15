@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -91,18 +91,52 @@ namespace MiniCell
             lock (LoadSaveGate)
             {
                 _cancelCheck = isCancelled;
-                try { return LoadLocked(path); }
+                try { return LoadFileLocked(path); }
                 finally { _cancelCheck = null; }
             }
         }
 
-        private static Workbook LoadLocked(string path)
+        /// <summary>
+        /// Carga un paquete XLSX ya descomprimido en memoria, sin crear un
+        /// archivo temporal en disco. Lo usa el contenedor .crb v8.
+        /// </summary>
+        public static Workbook LoadFromBytes(byte[] package, Func<bool> isCancelled = null)
+        {
+            if (package == null) throw new ArgumentNullException("package");
+            if (package.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
+            lock (LoadSaveGate)
+            {
+                _cancelCheck = isCancelled;
+                try { return LoadBytesLocked(package); }
+                finally { _cancelCheck = null; }
+            }
+        }
+
+        private static Workbook LoadFileLocked(string path)
         {
             LastLoadUsedStreaming = false;
             _skippedCells = 0;
             try
             {
-                Workbook wb = LoadCore(path);
+                Workbook wb = LoadCore(path, null);
+                if (_skippedCells > 0)
+                    wb.AddLoadWarning("Se omitieron " + _skippedCells + " celdas con texto ilegible.");
+                return wb;
+            }
+            finally
+            {
+                _readBudgetRemaining = -1;
+                _readBudgetActive = false;
+            }
+        }
+
+        private static Workbook LoadBytesLocked(byte[] package)
+        {
+            LastLoadUsedStreaming = false;
+            _skippedCells = 0;
+            try
+            {
+                Workbook wb = LoadCore(null, package);
                 if (_skippedCells > 0)
                     wb.AddLoadWarning("Se omitieron " + _skippedCells + " celdas con texto ilegible.");
                 return wb;
@@ -120,19 +154,30 @@ namespace MiniCell
             if (check != null && check()) throw new OperationCanceledException();
         }
 
-        private static Workbook LoadCore(string path)
+        private static Workbook LoadCore(string path, byte[] package)
         {
             ThrowIfCancelled();
             _imagePixelsUsed = 0;
             _imageCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
-            FileInfo fi = new FileInfo(path);
-            if (fi.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
+            FileInfo fi = null;
+            if (package != null)
+            {
+                if (package.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
+            }
+            else
+            {
+                fi = new FileInfo(path);
+                if (fi.Length > MaxFileBytes) throw new FileFormatException("El archivo .xlsx es demasiado grande.");
+            }
             _readBudgetRemaining = MaxTotalUncompressedBytes;
             _readBudgetActive = true;
             try
             {
-                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Read))
+                Stream source = package != null
+                    ? (Stream)new MemoryStream(package, false)
+                    : new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using (source)
+                using (ZipArchive zip = new ZipArchive(source, ZipArchiveMode.Read))
                 {
                     CheckZipBudget(zip);
                     if (zip.GetEntry("[Content_Types].xml") == null)
@@ -219,15 +264,19 @@ namespace MiniCell
                     }
                     if (wb.Sheets.Count == 0) wb.AddSheet("Hoja1");
                     wb.ActiveSheetIndex = Math.Max(0, Math.Min(wb.Sheets.Count - 1, activeTab));
-                    wb.XlsxSource = new XlsxSourceInfo();
-                    wb.XlsxSource.Path = Path.GetFullPath(path);
-                    wb.XlsxSource.Length = fi.Length;
-                    wb.XlsxSource.LastWriteUtc = fi.LastWriteTimeUtc;
-                    wb.XlsxSource.WorkbookPart = workbookPath;
-                    wb.XlsxSource.StylesPart = stylesPath;
-                    wb.XlsxSource.ThemePart = themePath;
-                    wb.XlsxSource.SharedStringsPart = sharedPath;
-                    wb.XlsxSource.Date1904 = wb.Date1904;
+                    wb.XlsxSource = null;
+                    if (path != null)
+                    {
+                        wb.XlsxSource = new XlsxSourceInfo();
+                        wb.XlsxSource.Path = Path.GetFullPath(path);
+                        wb.XlsxSource.Length = fi.Length;
+                        wb.XlsxSource.LastWriteUtc = fi.LastWriteTimeUtc;
+                        wb.XlsxSource.WorkbookPart = workbookPath;
+                        wb.XlsxSource.StylesPart = stylesPath;
+                        wb.XlsxSource.ThemePart = themePath;
+                        wb.XlsxSource.SharedStringsPart = sharedPath;
+                        wb.XlsxSource.Date1904 = wb.Date1904;
+                    }
                     TranslateStructuredFormulas(wb, tables);
                     foreach (DefinedName dn in wb.DefinedNames)
                     {

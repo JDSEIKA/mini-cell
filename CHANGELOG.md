@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.95 — CRB v8: apertura en memoria sin temporales
+
+- `XlsxIO.LoadFromBytes` carga el paquete XLSX interno directamente desde memoria.
+- `.crb` v8 ya no crea `~minicell-crb-load-*.xlsx` al abrir; no depende de EFS ni de NTFS.
+- Eliminados los ayudantes de temporal cifrado/plano de la apertura CRB.
+- Prueba de regresión que verifica 0 temporales al guardar y al abrir.
+- 1435 comprobaciones.
+
 ## 1.2.94 — Fase 2: menú contextual de hojas completo
 
 - Traducida la entrada “Cambiar nombre...” del menú de hojas en los 20 idiomas.

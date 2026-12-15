@@ -43,7 +43,7 @@ namespace MiniCell
                 TestHeaderDetection, TestPhase1Functions, TestPhase2Functions, TestPhase3Functions, TestPhase4Functions, TestPhase5Functions, TestDataTools, TestCsvDate1904, TestCsvInjection,
                 TestCsvRoundTrip, TestCsvMultiline, TestLargeBookEstimate, TestSparseEstimate, TestChartSheetEstimate,
                 TestDate1904, TestDeltaUndo, TestStructuralUndo, TestErrorsAndCycles,
-                TestLocalization, TestFunctionAritySmoke, TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
+                TestLocalization, TestCrbV8NoTemp, TestFunctionAritySmoke, TestRefsAndTranslation, TestFormatting, TestConditionalWrite, TestXlsFormulaFuzz, TestParsing, TestIo, TestOdsIo,
                 TestCellStoreApi, TestAuditFixes, TestStylePersistence, TestDataToolsUndo
             };
             int executed = 0;
@@ -3286,6 +3286,29 @@ namespace MiniCell
         }
 
         /// <summary>Comparativa automática: la cobertura por categoría no puede bajar.</summary>
+        private static void TestCrbV8NoTemp()
+        {
+            string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crb-mem-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            string crb = Path.Combine(dir, "mem.crb");
+            try
+            {
+                Workbook wb = Book();
+                wb.Sheets[0].SetNumber(0, 0, 42);
+                FileIO.SaveNative(wb, crb);
+                Check("crb v8: sin temporal al guardar", "0",
+                    Directory.GetFiles(dir, "~minicell-crb-*.xlsx").Length.ToString());
+                Workbook loaded = FileIO.LoadNative(crb);
+                Check("crb v8: carga en memoria", "42", loaded.Sheets[0].GetCell(0, 0).Value.ToDisplayString());
+                Check("crb v8: sin temporal al abrir", "0",
+                    Directory.GetFiles(dir, "~minicell-crb-load-*.xlsx").Length.ToString());
+            }
+            finally
+            {
+                try { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+                catch (Exception caught) { Diagnostics.NoteOnce("limpieza de prueba crb", caught); }
+            }
+        }
         private static void TestLocalization()
         {
             Check("idiomas: catálogo de 20", "20", Loc.Languages.Length.ToString());
