@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.94 — Fase 2: menú contextual de hojas completo
+
+- Traducida la entrada “Cambiar nombre...” del menú de hojas en los 20 idiomas.
+- 396 claves de catálogo.
+- 1432 comprobaciones.
+
 ## 1.2.93 — Fase 2: diálogo y vista previa de impresión localizados
 
 - Traducidas en los 20 idiomas 22 cadenas de impresión: vista previa, zoom, preparación, opciones, papel, márgenes, ajuste, cuadrícula, encabezados y avisos.

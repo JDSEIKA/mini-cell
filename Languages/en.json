@@ -385,5 +385,6 @@
   "Imprimir líneas de cuadrícula": "Print gridlines",
   "Imprimir encabezados de fila y columna": "Print row and column headings",
   "Se imprimen valores, formato, tablas, gráficos e imágenes compatibles.": "Compatible values, formatting, tables, charts and images are printed.",
-  "Selecciona al menos una hoja.": "Select at least one sheet."
+  "Selecciona al menos una hoja.": "Select at least one sheet.",
+  "Cambiar nombre...": "Rename..."
 }

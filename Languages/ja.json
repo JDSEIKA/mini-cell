@@ -385,5 +385,6 @@
   "Imprimir líneas de cuadrícula": "目盛線を印刷",
   "Imprimir encabezados de fila y columna": "行と列の見出しを印刷",
   "Se imprimen valores, formato, tablas, gráficos e imágenes compatibles.": "互換性のある値、書式、テーブル、グラフ、画像が印刷されます。",
-  "Selecciona al menos una hoja.": "シートを 1 つ以上選択してください。"
+  "Selecciona al menos una hoja.": "シートを 1 つ以上選択してください。",
+  "Cambiar nombre...": "名前の変更..."
 }
