@@ -3335,6 +3335,8 @@ namespace MiniCell
             Check("idiomas: francés buscar ahora", "Vérifier maintenant", Loc.T("Buscar ahora"));
             Check("idiomas: francés campo calculado", "Champ calculé", Loc.T("Campo calculado"));
             Check("idiomas: francés tabla dinámica", "Champ de ligne", Loc.T("Campo de fila"));
+            Check("idiomas: francés acciones", "Enregistreur d'actions", Loc.T("Grabador de acciones"));
+            Check("idiomas: francés ejecutar", "Exécuter", Loc.T("Ejecutar"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

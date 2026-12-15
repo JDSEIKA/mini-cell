@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.88 — Fase 2: grabador de acciones localizado
+
+- Traducidas en los 20 idiomas 19 cadenas del Grabador de acciones.
+- Botones Grabar, Detener, Ejecutar, Borrar paso, Limpiar, Cargar, Guía y Cerrar.
+- Estados de grabación, ejecución, guardado/carga y mensajes de error.
+- 335 claves de catálogo.
+- 1422 comprobaciones.
+
 ## 1.2.87 — Fase 2: diálogos de tabla dinámica localizados
 
 - Traducidas en los 20 idiomas 22 cadenas de Tabla dinámica y Campo calculado.

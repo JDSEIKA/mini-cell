@@ -92,12 +92,12 @@ namespace MiniCell
                 try
                 {
                     _recorder.Save(_path());
-                    MessageBox.Show(this, "Acciones guardadas junto al libro.", "Acciones",
+                    MessageBox.Show(this, Loc.T("Acciones guardadas junto al libro."), Loc.T("Acciones"),
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudieron guardar: " + ex.Message, "Acciones",
+                    MessageBox.Show(this, Loc.F("No se pudieron guardar: {0}", ex.Message), Loc.T("Acciones"),
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
@@ -111,7 +111,7 @@ namespace MiniCell
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudieron cargar: " + ex.Message, "Acciones",
+                    MessageBox.Show(this, Loc.F("No se pudieron cargar: {0}", ex.Message), Loc.T("Acciones"),
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             };
@@ -124,6 +124,7 @@ namespace MiniCell
             CancelButton = close;
 
             RefreshList();
+            Loc.Apply(this);
         }
 
         private Button MakeButton(string text, int x, int y, int width)
@@ -142,21 +143,21 @@ namespace MiniCell
             foreach (RecordedAction action in _recorder.Steps) _list.Items.Add(action.Describe());
             _list.EndUpdate();
             _state.Text = _recorder.Recording
-                ? "Grabando… los cambios de valores, formato, orden y relleno se añaden a la lista."
-                : "Detenido. " + _recorder.Steps.Count + " paso(s).";
+                ? Loc.T("Grabando… los cambios de valores, formato, orden y relleno se añaden a la lista.")
+                : Loc.F("Detenido. {0} paso(s).", _recorder.Steps.Count);
         }
 
         private void RunSteps()
         {
             if (_recorder.Steps.Count == 0)
             {
-                MessageBox.Show(this, "No hay acciones que ejecutar.", "Acciones",
+                MessageBox.Show(this, Loc.T("No hay acciones que ejecutar."), Loc.T("Acciones"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             if (_workbook == null)
             {
-                MessageBox.Show(this, "No hay libro abierto.", "Acciones",
+                MessageBox.Show(this, Loc.T("No hay libro abierto."), Loc.T("Acciones"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -174,8 +175,8 @@ namespace MiniCell
             int applied = _recorder.Run(_workbook, out error);
             if (_changed != null) _changed();
             MessageBox.Show(this,
-                applied + " acción(es) aplicadas." + (string.IsNullOrEmpty(error) ? "" : "\n\n" + error),
-                "Acciones", MessageBoxButtons.OK,
+                Loc.F("{0} acción(es) aplicadas.", applied) + (string.IsNullOrEmpty(error) ? "" : "\n\n" + error),
+                Loc.T("Acciones"), MessageBoxButtons.OK,
                 string.IsNullOrEmpty(error) ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
     }
