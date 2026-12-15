@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.82 — Fase 2: diálogos de edición localizados
+
+- Traducidas en los 20 idiomas las 39 cadenas de Validación de datos, Recortar imagen, Autofiltro, Formato de celdas e Insertar función.
+- `Loc.Apply` traduce también los elementos de listas desplegables.
+- Etiqueta dinámica “Columna:” localizada.
+- 184 claves de catálogo.
+- 1410 comprobaciones.
+
 ## 1.2.81 — Fase 2: primeros diálogos localizados
 
 - Nuevo `Loc.Apply` para traducir textos estáticos de formularios y controles.

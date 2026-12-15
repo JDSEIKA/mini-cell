@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -177,6 +177,16 @@ namespace MiniCell
                     string translated = T(text);
                     if (!string.Equals(translated, text, StringComparison.Ordinal)) root.Text = translated;
                 }
+            }
+            if (root is ComboBox)
+            {
+                ComboBox combo = (ComboBox)root;
+                if (combo.DropDownStyle == ComboBoxStyle.DropDownList)
+                    for (int i = 0; i < combo.Items.Count; i++)
+                    {
+                        string item = combo.Items[i] as string;
+                        if (item != null) combo.Items[i] = T(item);
+                    }
             }
             foreach (Control child in root.Controls) Apply(child);
         }

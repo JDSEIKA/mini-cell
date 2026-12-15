@@ -321,7 +321,7 @@ namespace MiniCell
             ClientSize = new Size(360, 170);
             BackColor = Color.White;
             Font = new Font("Segoe UI", 9f);
-            Label lc = new Label(); lc.Text = "Columna: " + columnName;
+            Label lc = new Label(); lc.Text = Loc.T("Columna: ") + columnName;
             lc.SetBounds(14, 14, 330, 20); Controls.Add(lc);
             Label lo = new Label(); lo.Text = "Condición:";
             lo.SetBounds(14, 46, 78, 20); Controls.Add(lo);
