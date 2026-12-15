@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -330,12 +330,12 @@ namespace MiniCell
                 {
                     using (Font hint = new Font("Segoe UI", 6.5f))
                     using (SolidBrush brush = new SolidBrush(Color.FromArgb(140, 80, 80)))
-                        g.DrawString("El contenido continúa en más páginas", hint, brush, 8, _preview.Height - 16);
+                        g.DrawString(Loc.T("El contenido continúa en más páginas"), hint, brush, 8, _preview.Height - 16);
                 }
             }
             using (Font caption = new Font("Segoe UI", 7f))
             using (SolidBrush captionBrush = new SolidBrush(Color.FromArgb(110, 110, 110)))
-                g.DrawString("Vista aproximada de la primera página", caption, captionBrush, 8, 6);
+                g.DrawString(Loc.T("Vista aproximada de la primera página"), caption, captionBrush, 8, 6);
         }
     }
 }

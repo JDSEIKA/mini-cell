@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.85 — Fase 2: diálogo de exportación a PDF localizado
+
+- Traducidas en los 20 idiomas 30 cadenas de Exportar a PDF.
+- Hojas, selección, márgenes, ajuste, orientación, tamaño, encabezados, centrado, vista previa y botón Crear PDF.
+- Textos de la vista previa dibujada y aviso de páginas adicionales localizados.
+- 273 claves de catálogo.
+- 1416 comprobaciones.
+
 ## 1.2.84 — Fase 2: diálogos de gráficos localizados
 
 - Traducidas en los 20 idiomas 35 cadenas de Insertar gráfico y Series del gráfico.
