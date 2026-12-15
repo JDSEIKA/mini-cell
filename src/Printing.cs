@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -417,7 +417,7 @@ namespace MiniCell
                             area.Left, area.Right, area.Top);
                     if (string.IsNullOrEmpty(page.Sheet.PrintFooter))
                     {
-                        string pageText = "Página " + page.PageNumber + " de " + page.PageCount;
+                        string pageText = Loc.F("Página {0} de {1}", page.PageNumber, page.PageCount);
                         SizeF ps = g.MeasureString(pageText, normalFont);
                         g.DrawString(pageText, normalFont, grayBrush,
                             new PointF(area.Right - ps.Width, area.Bottom - ps.Height));
@@ -1142,6 +1142,7 @@ namespace MiniCell
             _scroll.Scroll += delegate { _canvas.Invalidate(); };
 
             Shown += delegate { RenderPages(); };
+            Loc.Apply(this);
         }
 
         private void RenderPages()
@@ -1156,12 +1157,12 @@ namespace MiniCell
                 finally { _document.PrintController = previous; }
                 _pages.AddRange(controller.Pages);
                 controller.Pages.Clear();
-                _pageLabel.Text = _pages.Count + (_pages.Count == 1 ? " página" : " páginas");
+                _pageLabel.Text = Loc.F("{0} página(s)", _pages.Count);
                 LayoutPages();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo preparar la vista previa:\n\n" + ex.Message,
+                MessageBox.Show(this, Loc.F("No se pudo preparar la vista previa:\n\n{0}", ex.Message),
                     "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Close();
             }
@@ -1204,7 +1205,7 @@ namespace MiniCell
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message, "Mini Cell",
+                MessageBox.Show(this, Loc.F("No se pudo imprimir:\n\n{0}", ex.Message), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { _document.PrintController = previous; }
@@ -1298,7 +1299,7 @@ namespace MiniCell
             _all.CheckedChanged += delegate { UpdateSheetList(); };
 
             Label selectionLabel = new Label();
-            selectionLabel.Text = "Rango seleccionado: " + (string.IsNullOrEmpty(selectionRange) ? "(ninguno)" : selectionRange);
+            selectionLabel.Text = Loc.T("Rango seleccionado: ") + (string.IsNullOrEmpty(selectionRange) ? Loc.T("(ninguno)") : selectionRange);
             selectionLabel.SetBounds(12, 120, 300, 18);
             selectionLabel.ForeColor = Color.FromArgb(110, 110, 110);
             what.Controls.Add(selectionLabel);
@@ -1373,6 +1374,7 @@ namespace MiniCell
                 else if (ps.PrintFitToHeight) _fit.SelectedIndex = 2;
             }
             UpdateSheetList();
+            Loc.Apply(this);
         }
 
         private RadioButton Radio(string text, int x, int y, Control parent)
@@ -1403,7 +1405,7 @@ namespace MiniCell
                     if (_sheets.GetItemChecked(i)) o.SheetIndices.Add(i);
                 if (o.SheetIndices.Count == 0)
                 {
-                    MessageBox.Show(this, "Selecciona al menos una hoja.", "Imprimir",
+                    MessageBox.Show(this, Loc.T("Selecciona al menos una hoja."), Loc.T("Imprimir"),
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return false;
                 }

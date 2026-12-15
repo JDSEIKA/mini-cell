@@ -3344,6 +3344,8 @@ namespace MiniCell
             Check("idiomas: francés archivo no encontrado", "Fichier introuvable :\n{0}", Loc.T("No se encontró el archivo:\n{0}"));
             Check("idiomas: francés contraseña vacía", "Le mot de passe ne peut pas être vide.", Loc.T("La contraseña no puede estar vacía."));
             Check("idiomas: francés compatibilidad", "formule non reconnue", Loc.T("fórmula no reconocida"));
+            Check("idiomas: francés impresión", "Imprimer", Loc.T("Imprimir"));
+            Check("idiomas: francés vista previa", "Aperçu avant impression - Mini Cell", Loc.T("Vista previa de impresión - Mini Cell"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

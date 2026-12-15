@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.93 — Fase 2: diálogo y vista previa de impresión localizados
+
+- Traducidas en los 20 idiomas 22 cadenas de impresión: vista previa, zoom, preparación, opciones, papel, márgenes, ajuste, cuadrícula, encabezados y avisos.
+- Pie de página y contador de páginas localizados.
+- 395 claves de catálogo.
+- 1431 comprobaciones.
+
 ## 1.2.92 — Fase 2: avisos de compatibilidad localizados
 
 - Traducidos en los 20 idiomas el aviso de funciones no calculadas y la etiqueta de fórmula no reconocida.
