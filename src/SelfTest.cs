@@ -3408,6 +3408,8 @@ namespace MiniCell
             Check("idiomas: مساعدة AR", "True", HelpContent.Shortcuts().StartsWith("ملف").ToString());
             Loc.SetLanguage("fa", false);
             Check("idiomas: راهنما FA", "True", HelpContent.Shortcuts().StartsWith("فایل").ToString());
+            Loc.SetLanguage("hi", false);
+            Check("idiomas: सहायता HI", "True", HelpContent.Shortcuts().StartsWith("फ़ाइल").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             Loc.SetLanguage("en", false);

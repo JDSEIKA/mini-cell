@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.109 — Fase 3: ayuda completa en los 20 idiomas
+
+- Traducidos atajos y guía del grabador al hindi (`Help/hi.json`).
+- Cobertura completa: los 20 idiomas tienen `Languages/Help/<idioma>.json`.
+- Pruebas de contenido de ayuda para hindi.
+- 1458 comprobaciones.
+
 ## 1.2.108 — Fase 3: ayuda en árabe y persa
 
 - Traducidos atajos y guía del grabador al árabe (`Help/ar.json`) y al persa (`Help/fa.json`).
