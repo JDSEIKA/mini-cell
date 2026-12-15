@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.106 — Fase 3: ayuda en turco y vietnamita
+
+- Traducidos atajos y guía del grabador al turco (`Help/tr.json`) y al vietnamita (`Help/vi.json`).
+- Pruebas de contenido de ayuda para ambos idiomas.
+- 1453 comprobaciones.
+
 ## 1.2.105 — Fase 3: ayuda en coreano y ruso
 
 - Traducidos atajos y guía del grabador al coreano (`Help/ko.json`) y al ruso (`Help/ru.json`).
