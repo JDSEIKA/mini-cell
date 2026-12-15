@@ -43,7 +43,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 ## Verificación de esta entrega
 
-- `build.ps1`: **1390 comprobaciones, 0 fallidas**.
+- `build.ps1`: **1461 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
 - CI de GitHub: verde en 1.2.112 (runs 49110565306 y anteriores).
 - Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.

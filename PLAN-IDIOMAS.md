@@ -1,4 +1,4 @@
-# Plan de integración de idiomas
+﻿# Plan de integración de idiomas
 
 ## Objetivo
 
@@ -62,7 +62,9 @@ Integrar 20 idiomas en Mini Cell con:
 - Revisar layout de diálogos con textos largos.
 
 ### Fase 3 — Ayuda y funciones
-- Traducir las 457 fichas de `FunctionHelp`.
+- Traducción de las fichas de `FunctionHelp` completada en los 20 idiomas (504 claves únicas; las traducciones son automáticas y requieren revisión nativa).
+- Atajos, guía del grabador, categorías, firmas y descripciones cargados desde `Languages/Help`.
+- Avisos dinámicos de carga localizados en tiempo de presentación.
 - Mantener las fórmulas guardadas en nombres canónicos de Excel.
 - No traducir los tokens `#VALUE!`, `#REF!`, `#N/A`.
 - Traducir solo alias de entrada y descripciones de interfaz.
