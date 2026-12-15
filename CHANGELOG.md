@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.84 — Fase 2: diálogos de gráficos localizados
+
+- Traducidas en los 20 idiomas 35 cadenas de Insertar gráfico y Series del gráfico.
+- Tipos de gráfico, paletas, título, ejes, leyenda, etiquetas, referencias y botones.
+- Series nuevas y “(sin nombre)” localizados.
+- 243 claves de catálogo.
+- 1414 comprobaciones.
+
 ## 1.2.83 — Fase 2: diálogos de datos localizados
 
 - Traducidas en los 20 idiomas las 24 cadenas de Quitar duplicados, Texto en columnas, Ordenar por niveles y Formato condicional.

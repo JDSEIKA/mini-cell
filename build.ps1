@@ -52,7 +52,7 @@ Write-Host 'Ejecutando pruebas del motor...'
 & $testExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas del motor (código $LASTEXITCODE)." }
 
-$basicTestFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs') |
+$basicTestFiles = @('Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'Localization.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $basicTestExe = Join-Path $root 'tests\bin\BasicCompatProbe.exe'
 $bargs = @('/target:exe', ('/out:' + $basicTestExe), '/main:BasicCompatProbe') + $common +
@@ -134,7 +134,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de validación/strict no compilaro
 & $featureExe
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de validación/strict (código $LASTEXITCODE)." }
 
-$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'SheetGrid.Paint.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'DataTools.cs') |
+$gridTestFiles = @('Theme.cs', 'SheetGrid.cs', 'SheetGrid.Paint.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs', 'Charts.cs', 'Localization.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $gridTestExe = Join-Path $root 'tests\bin\GridLogicTest.exe'
 $gargs = @('/target:exe', ('/out:' + $gridTestExe), '/r:System.Windows.Forms.dll') + $common + $gridTestFiles + @($testCulture, (Join-Path $root 'tests\GridLogicTest.cs'))
@@ -145,7 +145,7 @@ if ($LASTEXITCODE -ne 0) { throw "Las pruebas de cuadrícula no compilaron (cód
 if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas de cuadrícula (código $LASTEXITCODE)." }
 
 $auditFiles = @('Theme.cs', 'SheetGrid.cs', 'SheetGrid.Paint.cs', 'Model.cs', 'Diagnostics.cs', 'DateInput.cs', 'CellStore.cs', 'Calculation.cs', 'FormulaEngine.cs', 'Undo.cs', 'OdsIO.cs', 'Functions.cs', 'Functions.Lookup.cs', 'Stats.cs', 'Dynamic.cs', 'Extra.cs', 'Db.cs', 'Eng.cs', 'More3.cs', 'More4.cs', 'More5.cs', 'More6.cs', 'Pdf.cs', 'PdfExport.cs', 'PdfDialog.cs', 'Help.cs', 'More7.cs', 'More8.cs', 'More9.cs', 'More10.cs', 'TrueType.cs', 'Arabic.cs', 'Actions.cs',  'ActionDialog.cs',  'FunctionHelp.cs', 'Trig.cs', 'Complex.cs', 'Pivot.cs', 'PivotCalc.cs', 'PivotWriter.cs', 'UpdateService.cs', 'ConditionalFormatting.cs', 'TableFormatting.cs',
-    'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'XlsxIO.Metadata.cs', 'XlsxIO.FormulaExport.cs', 'ImageWriter.cs', 'PasswordProtection.cs', 'XlsxEncryption.cs', 'CfbReader.cs', 'OdsEncryption.cs', 'Compatibility.cs', 'Charts.cs', 'DataTools.cs') |
+    'FileIO.cs', 'AtomicIO.cs', 'SafeXml.cs', 'ByteReader.cs', 'Ole2.cs', 'XlsIO.cs', 'XlsFormula.cs', 'XlsxIO.cs', 'XlsxIO.Metadata.cs', 'XlsxIO.FormulaExport.cs', 'ImageWriter.cs', 'PasswordProtection.cs', 'XlsxEncryption.cs', 'CfbReader.cs', 'OdsEncryption.cs', 'Compatibility.cs', 'Charts.cs', 'Localization.cs', 'DataTools.cs') |
     ForEach-Object { Join-Path $root ('src\' + $_) }
 $auditExe = Join-Path $root 'tests\bin\AuditRegressionTest.exe'
 $aargs = @('/target:exe', ('/out:' + $auditExe), '/main:AuditRegressionTest') + $common +

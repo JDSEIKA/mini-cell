@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -998,7 +998,7 @@ namespace MiniCell
             _type.SetBounds(90, 15, 270, 24); Controls.Add(_type);
 
             Label ln = new Label(); ln.Text = "Título:"; ln.SetBounds(14, 52, 70, 20); Controls.Add(ln);
-            _title = new TextBox(); _title.Text = defaultTitle ?? "Gráfico";
+            _title = new TextBox(); _title.Text = defaultTitle ?? Loc.T("Gráfico");
             _title.SetBounds(90, 49, 270, 24); Controls.Add(_title);
 
             _legend = new CheckBox(); _legend.Text = "Mostrar leyenda"; _legend.Checked = legend;
@@ -1060,6 +1060,7 @@ namespace MiniCell
             Button cancel = new Button(); cancel.Text = "Cancelar"; cancel.SetBounds(278, 145, 90, 30);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
+            Loc.Apply(this);
         }
     }
 
@@ -1111,7 +1112,7 @@ namespace MiniCell
             {
                 SaveCurrent();
                 ChartSeries s = new ChartSeries();
-                s.Name = "Serie " + (_series.Count + 1);
+                s.Name = Loc.T("Serie ") + (_series.Count + 1);
                 _series.Add(s);
                 _list.Items.Add(SeriesLabel(s));
                 _list.SelectedIndex = _series.Count - 1;
@@ -1135,12 +1136,13 @@ namespace MiniCell
             Button cancel = new Button(); cancel.Text = "Cancelar"; cancel.SetBounds(420, 246, 84, 30);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
+            Loc.Apply(this);
             Shown += delegate { if (_list.Items.Count > 0) _list.SelectedIndex = 0; };
         }
 
         private static string SeriesLabel(ChartSeries s)
         {
-            return string.IsNullOrEmpty(s.Name) ? "(sin nombre)" : s.Name;
+            return string.IsNullOrEmpty(s.Name) ? Loc.T("(sin nombre)") : s.Name;
         }
 
         private void SaveCurrent()
