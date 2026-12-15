@@ -3331,6 +3331,8 @@ namespace MiniCell
             Check("idiomas: francés tipo gráfico", "Type :", Loc.T("Tipo:"));
             Check("idiomas: francés PDF", "Exporter au format PDF", Loc.T("Exportar a PDF"));
             Check("idiomas: francés hoja activa", "Feuille active", Loc.T("Hoja activa"));
+            Check("idiomas: francés actualización", "Mises à jour de Mini Cell", Loc.T("Actualizaciones de Mini Cell"));
+            Check("idiomas: francés buscar ahora", "Vérifier maintenant", Loc.T("Buscar ahora"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

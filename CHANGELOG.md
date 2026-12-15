@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.86 — Fase 2: diálogo de actualizaciones localizado
+
+- Traducidas en los 20 idiomas 21 cadenas de Actualizaciones: título, enlace, intervalos, estados y errores.
+- Mensajes de error de contacto con GitHub localizados.
+- El enlace de descarga recalcula su zona activa tras traducirse.
+- 294 claves de catálogo.
+- 1418 comprobaciones.
+
 ## 1.2.85 — Fase 2: diálogo de exportación a PDF localizado
 
 - Traducidas en los 20 idiomas 30 cadenas de Exportar a PDF.

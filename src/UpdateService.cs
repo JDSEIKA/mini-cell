@@ -79,11 +79,11 @@ namespace MiniCell
                         if (first.Success) json = "{\"tag_name\":\"" + first.Groups[1].Value + "\",\"html_url\":\"" + ReleaseUrlFrom(json) + "\"}";
                     }
                 }
-                if (json == null) { result.Error = "No se pudo contactar con GitHub."; return result; }
+                if (json == null) { result.Error = Loc.T("No se pudo contactar con GitHub."); return result; }
                 Match tag = Regex.Match(json, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
                 Match url = Regex.Match(json, "\"html_url\"\\s*:\\s*\"([^\"]+)\"");
                 Match published = Regex.Match(json, "\"published_at\"\\s*:\\s*\"([^\"]+)\"");
-                if (!tag.Success) { result.Error = "La respuesta de GitHub no contiene una versión."; return result; }
+                if (!tag.Success) { result.Error = Loc.T("La respuesta de GitHub no contiene una versión."); return result; }
                 result.LatestVersion = Normalize(tag.Groups[1].Value);
                 result.ReleaseUrl = url.Success ? url.Groups[1].Value.Replace("\\/", "/") : "https://github.com/JDSEIKA/mini-cell/releases";
                 if (published.Success) result.PublishedAt = published.Groups[1].Value;
@@ -92,7 +92,7 @@ namespace MiniCell
             }
             catch (Exception ex)
             {
-                result.Error = ex is WebException ? "No se pudo contactar con GitHub." : ex.Message;
+                result.Error = ex is WebException ? Loc.T("No se pudo contactar con GitHub.") : ex.Message;
                 return result;
             }
         }
@@ -272,10 +272,12 @@ namespace MiniCell
             UpdateSettings settings = UpdateService.LoadSettings();
             _auto.Checked = settings.AutoCheck;
             _interval.SelectedIndex = settings.IntervalDays == 1 ? 1 : settings.IntervalDays == 30 ? 3 : 2;
-            _current.Text = "Versión instalada: " + UpdateService.CurrentDisplayVersion;
-            _latest.Text = "Última versión: sin comprobar";
-            _status.Text = "Puedes comprobar manualmente o activar la búsqueda periódica.";
+            _current.Text = Loc.T("Versión instalada: ") + UpdateService.CurrentDisplayVersion;
+            _latest.Text = Loc.T("Última versión: sin comprobar");
+            _status.Text = Loc.T("Puedes comprobar manualmente o activar la búsqueda periódica.");
             if (initial != null) ShowResult(initial);
+            Loc.Apply(this);
+            _link.LinkArea = new LinkArea(0, _link.Text.Length);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -290,7 +292,7 @@ namespace MiniCell
         private void CheckNow()
         {
             _check.Enabled = false;
-            _status.Text = "Comprobando…";
+            _status.Text = Loc.T("Comprobando…");
             Cursor = Cursors.WaitCursor;
             System.Threading.Tasks.Task.Factory.StartNew(delegate
             {
@@ -315,14 +317,14 @@ namespace MiniCell
         {
             _result = result;
             if (result == null) return;
-            _latest.Text = "Última versión: " + (string.IsNullOrEmpty(result.LatestVersion) ? "no disponible" : result.LatestVersion);
+            _latest.Text = Loc.T("Última versión: ") + (string.IsNullOrEmpty(result.LatestVersion) ? Loc.T("no disponible") : result.LatestVersion);
             if (!result.Succeeded)
             {
-                _status.Text = result.Error ?? "No se pudo comprobar la actualización.";
+                _status.Text = result.Error ?? Loc.T("No se pudo comprobar la actualización.");
                 _link.Enabled = false;
                 return;
             }
-            _status.Text = result.IsNewer ? "Hay una versión nueva disponible." : "Estás usando la última versión.";
+            _status.Text = result.IsNewer ? Loc.T("Hay una versión nueva disponible.") : Loc.T("Estás usando la última versión.");
             _link.Enabled = !string.IsNullOrEmpty(result.ReleaseUrl);
         }
 
@@ -331,9 +333,9 @@ namespace MiniCell
         {
             if (_result == null || string.IsNullOrEmpty(_result.ReleaseUrl)) return;
             Uri uri;
-            if (!UpdateService.IsAllowedReleaseUrl(_result.ReleaseUrl, out uri)) { MessageBox.Show(this, "La direccion de descarga no es válida.", "Actualizaciones", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            if (!UpdateService.IsAllowedReleaseUrl(_result.ReleaseUrl, out uri)) { MessageBox.Show(this, Loc.T("La direccion de descarga no es válida."), Loc.T("Actualizaciones"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             try { Process.Start(uri.AbsoluteUri); }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Actualizaciones", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, Loc.T("Actualizaciones"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
     }
 }
