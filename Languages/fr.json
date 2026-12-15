@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Arrêté. {0} étape(s).",
   "No hay acciones que ejecutar.": "Aucune action à exécuter.",
   "No hay libro abierto.": "Aucun classeur ouvert.",
-  "{0} acción(es) aplicadas.": "{0} action(s) appliquée(s)."
+  "{0} acción(es) aplicadas.": "{0} action(s) appliquée(s).",
+  "Abriendo el libro…": "Ouverture du classeur…",
+  "Leyendo el archivo y calculando las fórmulas.": "Lecture du fichier et calcul des formules.",
+  "Comprobando el tamaño del libro…": "Vérification de la taille du classeur…",
+  "Contando celdas en segundo plano.": "Comptage des cellules en arrière-plan."
 }

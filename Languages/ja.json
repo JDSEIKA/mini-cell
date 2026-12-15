@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "停止しました。{0} 手順。",
   "No hay acciones que ejecutar.": "実行する操作がありません。",
   "No hay libro abierto.": "ブックが開かれていません。",
-  "{0} acción(es) aplicadas.": "{0} 個の操作を適用しました。"
+  "{0} acción(es) aplicadas.": "{0} 個の操作を適用しました。",
+  "Abriendo el libro…": "ブックを開いています…",
+  "Leyendo el archivo y calculando las fórmulas.": "ファイルを読み込み、数式を計算しています。",
+  "Comprobando el tamaño del libro…": "ブックのサイズを確認しています…",
+  "Contando celdas en segundo plano.": "バックグラウンドでセルを数えています。"
 }

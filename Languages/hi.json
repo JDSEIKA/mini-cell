@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "रुका। {0} चरण।",
   "No hay acciones que ejecutar.": "चलाने के लिए कोई क्रिया नहीं है।",
   "No hay libro abierto.": "कोई कार्यपुस्तिका खुली नहीं है।",
-  "{0} acción(es) aplicadas.": "{0} क्रिया लागू हुई।"
+  "{0} acción(es) aplicadas.": "{0} क्रिया लागू हुई।",
+  "Abriendo el libro…": "कार्यपुस्तिका खोली जा रही है…",
+  "Leyendo el archivo y calculando las fórmulas.": "फ़ाइल पढ़ी जा रही है और सूत्रों की गणना हो रही है।",
+  "Comprobando el tamaño del libro…": "कार्यपुस्तिका का आकार जाँचा जा रहा है…",
+  "Contando celdas en segundo plano.": "पृष्ठभूमि में कक्षों की गिनती हो रही है।"
 }

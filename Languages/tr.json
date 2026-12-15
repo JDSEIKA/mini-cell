@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Durduruldu. {0} adım.",
   "No hay acciones que ejecutar.": "Çalıştırılacak eylem yok.",
   "No hay libro abierto.": "Açık çalışma kitabı yok.",
-  "{0} acción(es) aplicadas.": "{0} eylem uygulandı."
+  "{0} acción(es) aplicadas.": "{0} eylem uygulandı.",
+  "Abriendo el libro…": "Çalışma kitabı açılıyor…",
+  "Leyendo el archivo y calculando las fórmulas.": "Dosya okunuyor ve formüller hesaplanıyor.",
+  "Comprobando el tamaño del libro…": "Çalışma kitabı boyutu denetleniyor…",
+  "Contando celdas en segundo plano.": "Hücreler arka planda sayılıyor."
 }

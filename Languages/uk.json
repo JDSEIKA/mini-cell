@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Зупинено. Кроків: {0}.",
   "No hay acciones que ejecutar.": "Немає дій для виконання.",
   "No hay libro abierto.": "Книга не відкрита.",
-  "{0} acción(es) aplicadas.": "Застосовано дій: {0}."
+  "{0} acción(es) aplicadas.": "Застосовано дій: {0}.",
+  "Abriendo el libro…": "Відкриття книги…",
+  "Leyendo el archivo y calculando las fórmulas.": "Читання файлу та обчислення формул.",
+  "Comprobando el tamaño del libro…": "Перевірка розміру книги…",
+  "Contando celdas en segundo plano.": "Підрахунок клітинок у фоновому режимі."
 }

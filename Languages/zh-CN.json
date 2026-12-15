@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "已停止。{0} 个步骤。",
   "No hay acciones que ejecutar.": "没有可运行的操作。",
   "No hay libro abierto.": "没有打开的工作簿。",
-  "{0} acción(es) aplicadas.": "已应用 {0} 个操作。"
+  "{0} acción(es) aplicadas.": "已应用 {0} 个操作。",
+  "Abriendo el libro…": "正在打开工作簿…",
+  "Leyendo el archivo y calculando las fórmulas.": "正在读取文件并计算公式。",
+  "Comprobando el tamaño del libro…": "正在检查工作簿大小…",
+  "Contando celdas en segundo plano.": "正在后台统计单元格。"
 }

@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "থেমেছে। {0} ধাপ।",
   "No hay acciones que ejecutar.": "চালানোর মতো কোনো ক্রিয়া নেই।",
   "No hay libro abierto.": "কোনো ওয়ার্কবুক খোলা নেই।",
-  "{0} acción(es) aplicadas.": "{0}টি ক্রিয়া প্রয়োগ হয়েছে।"
+  "{0} acción(es) aplicadas.": "{0}টি ক্রিয়া প্রয়োগ হয়েছে।",
+  "Abriendo el libro…": "ওয়ার্কবুক খোলা হচ্ছে…",
+  "Leyendo el archivo y calculando las fórmulas.": "ফাইল পড়া এবং সূত্র গণনা করা হচ্ছে।",
+  "Comprobando el tamaño del libro…": "ওয়ার্কবুকের আকার পরীক্ষা করা হচ্ছে…",
+  "Contando celdas en segundo plano.": "পটভূমিতে ঘর গণনা করা হচ্ছে।"
 }

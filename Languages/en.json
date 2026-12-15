@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Stopped. {0} step(s).",
   "No hay acciones que ejecutar.": "There are no actions to run.",
   "No hay libro abierto.": "No workbook is open.",
-  "{0} acción(es) aplicadas.": "{0} action(s) applied."
+  "{0} acción(es) aplicadas.": "{0} action(s) applied.",
+  "Abriendo el libro…": "Opening the workbook…",
+  "Leyendo el archivo y calculando las fórmulas.": "Reading the file and calculating formulas.",
+  "Comprobando el tamaño del libro…": "Checking workbook size…",
+  "Contando celdas en segundo plano.": "Counting cells in the background."
 }

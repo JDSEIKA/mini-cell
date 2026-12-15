@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "متوقف شد. {0} گام.",
   "No hay acciones que ejecutar.": "کنشی برای اجرا وجود ندارد.",
   "No hay libro abierto.": "هیچ کارپوشه‌ای باز نیست.",
-  "{0} acción(es) aplicadas.": "{0} کنش اعمال شد."
+  "{0} acción(es) aplicadas.": "{0} کنش اعمال شد.",
+  "Abriendo el libro…": "در حال باز کردن کارپوشه…",
+  "Leyendo el archivo y calculando las fórmulas.": "در حال خواندن فایل و محاسبه فرمول‌ها.",
+  "Comprobando el tamaño del libro…": "در حال بررسی اندازه کارپوشه…",
+  "Contando celdas en segundo plano.": "شمارش سلول‌ها در پس‌زمینه."
 }

@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Detenido. {0} paso(s).",
   "No hay acciones que ejecutar.": "No hay acciones que ejecutar.",
   "No hay libro abierto.": "No hay libro abierto.",
-  "{0} acción(es) aplicadas.": "{0} acción(es) aplicadas."
+  "{0} acción(es) aplicadas.": "{0} acción(es) aplicadas.",
+  "Abriendo el libro…": "Abriendo el libro…",
+  "Leyendo el archivo y calculando las fórmulas.": "Leyendo el archivo y calculando las fórmulas.",
+  "Comprobando el tamaño del libro…": "Comprobando el tamaño del libro…",
+  "Contando celdas en segundo plano.": "Contando celdas en segundo plano."
 }

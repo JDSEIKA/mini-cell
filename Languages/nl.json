@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Gestopt. {0} stap(pen).",
   "No hay acciones que ejecutar.": "Geen acties om uit te voeren.",
   "No hay libro abierto.": "Geen werkmap geopend.",
-  "{0} acción(es) aplicadas.": "{0} actie(s) toegepast."
+  "{0} acción(es) aplicadas.": "{0} actie(s) toegepast.",
+  "Abriendo el libro…": "Werkmap wordt geopend…",
+  "Leyendo el archivo y calculando las fórmulas.": "Bestand wordt gelezen en formules worden berekend.",
+  "Comprobando el tamaño del libro…": "Grootte van de werkmap wordt gecontroleerd…",
+  "Contando celdas en segundo plano.": "Cellen worden op de achtergrond geteld."
 }

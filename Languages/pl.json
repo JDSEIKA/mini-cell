@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Zatrzymano. Kroki: {0}.",
   "No hay acciones que ejecutar.": "Brak akcji do uruchomienia.",
   "No hay libro abierto.": "Brak otwartego skoroszytu.",
-  "{0} acción(es) aplicadas.": "Zastosowano akcje: {0}."
+  "{0} acción(es) aplicadas.": "Zastosowano akcje: {0}.",
+  "Abriendo el libro…": "Otwieranie skoroszytu…",
+  "Leyendo el archivo y calculando las fórmulas.": "Odczyt pliku i obliczanie formuł.",
+  "Comprobando el tamaño del libro…": "Sprawdzanie rozmiaru skoroszytu…",
+  "Contando celdas en segundo plano.": "Zliczanie komórek w tle."
 }

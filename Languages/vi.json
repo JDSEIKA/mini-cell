@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Đã dừng. {0} bước.",
   "No hay acciones que ejecutar.": "Không có hành động để chạy.",
   "No hay libro abierto.": "Không có sổ làm việc nào mở.",
-  "{0} acción(es) aplicadas.": "Đã áp dụng {0} hành động."
+  "{0} acción(es) aplicadas.": "Đã áp dụng {0} hành động.",
+  "Abriendo el libro…": "Đang mở sổ làm việc…",
+  "Leyendo el archivo y calculando las fórmulas.": "Đang đọc tệp và tính công thức.",
+  "Comprobando el tamaño del libro…": "Đang kiểm tra kích thước sổ làm việc…",
+  "Contando celdas en segundo plano.": "Đang đếm ô trong nền."
 }

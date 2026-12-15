@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Parado. {0} passo(s).",
   "No hay acciones que ejecutar.": "Não há ações para executar.",
   "No hay libro abierto.": "Nenhuma pasta de trabalho aberta.",
-  "{0} acción(es) aplicadas.": "{0} ação(ões) aplicada(s)."
+  "{0} acción(es) aplicadas.": "{0} ação(ões) aplicada(s).",
+  "Abriendo el libro…": "Abrindo a pasta de trabalho…",
+  "Leyendo el archivo y calculando las fórmulas.": "Lendo o arquivo e calculando as fórmulas.",
+  "Comprobando el tamaño del libro…": "Verificando o tamanho da pasta de trabalho…",
+  "Contando celdas en segundo plano.": "Contando células em segundo plano."
 }

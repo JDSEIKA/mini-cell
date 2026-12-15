@@ -81,6 +81,7 @@ namespace MiniCell
             {
                 if (!_finished) Cancelled = true;
             };
+            Loc.Apply(this);
         }
 
         protected override void OnLoad(EventArgs e)

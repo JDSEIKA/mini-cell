@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Остановлено. Шагов: {0}.",
   "No hay acciones que ejecutar.": "Нет действий для выполнения.",
   "No hay libro abierto.": "Книга не открыта.",
-  "{0} acción(es) aplicadas.": "Применено действий: {0}."
+  "{0} acción(es) aplicadas.": "Применено действий: {0}.",
+  "Abriendo el libro…": "Открытие книги…",
+  "Leyendo el archivo y calculando las fórmulas.": "Чтение файла и вычисление формул.",
+  "Comprobando el tamaño del libro…": "Проверка размера книги…",
+  "Contando celdas en segundo plano.": "Подсчёт ячеек в фоновом режиме."
 }

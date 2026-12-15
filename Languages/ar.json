@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "متوقف. {0} خطوة.",
   "No hay acciones que ejecutar.": "لا توجد إجراءات لتشغيلها.",
   "No hay libro abierto.": "لا يوجد مصنف مفتوح.",
-  "{0} acción(es) aplicadas.": "تم تطبيق {0} إجراء."
+  "{0} acción(es) aplicadas.": "تم تطبيق {0} إجراء.",
+  "Abriendo el libro…": "فتح المصنف…",
+  "Leyendo el archivo y calculando las fórmulas.": "قراءة الملف وحساب الصيغ.",
+  "Comprobando el tamaño del libro…": "التحقق من حجم المصنف…",
+  "Contando celdas en segundo plano.": "عد الخلايا في الخلفية."
 }

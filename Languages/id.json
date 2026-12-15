@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Berhenti. {0} langkah.",
   "No hay acciones que ejecutar.": "Tidak ada tindakan untuk dijalankan.",
   "No hay libro abierto.": "Tidak ada buku kerja yang dibuka.",
-  "{0} acción(es) aplicadas.": "{0} tindakan diterapkan."
+  "{0} acción(es) aplicadas.": "{0} tindakan diterapkan.",
+  "Abriendo el libro…": "Membuka buku kerja…",
+  "Leyendo el archivo y calculando las fórmulas.": "Membaca berkas dan menghitung rumus.",
+  "Comprobando el tamaño del libro…": "Memeriksa ukuran buku kerja…",
+  "Contando celdas en segundo plano.": "Menghitung sel di latar belakang."
 }

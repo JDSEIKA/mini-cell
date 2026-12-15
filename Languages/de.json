@@ -330,5 +330,9 @@
   "Detenido. {0} paso(s).": "Gestoppt. {0} Schritt(e).",
   "No hay acciones que ejecutar.": "Keine Aktionen zum Ausführen.",
   "No hay libro abierto.": "Keine Arbeitsmappe geöffnet.",
-  "{0} acción(es) aplicadas.": "{0} Aktion(en) angewendet."
+  "{0} acción(es) aplicadas.": "{0} Aktion(en) angewendet.",
+  "Abriendo el libro…": "Arbeitsmappe wird geöffnet…",
+  "Leyendo el archivo y calculando las fórmulas.": "Datei wird gelesen und Formeln werden berechnet.",
+  "Comprobando el tamaño del libro…": "Größe der Arbeitsmappe wird geprüft…",
+  "Contando celdas en segundo plano.": "Zellen werden im Hintergrund gezählt."
 }

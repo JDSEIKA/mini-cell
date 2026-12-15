@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.89 — Fase 2: carga y comprobación de tamaño localizadas
+
+- Traducidas en los 20 idiomas 4 cadenas de los diálogos de carga y comprobación de tamaño.
+- Apertura del libro, lectura/cálculo, comprobación de tamaño y conteo en segundo plano.
+- 339 claves de catálogo.
+- 1424 comprobaciones.
+
 ## 1.2.88 — Fase 2: grabador de acciones localizado
 
 - Traducidas en los 20 idiomas 19 cadenas del Grabador de acciones.
