@@ -1,5 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
 
 namespace MiniCell
 {
@@ -7,6 +10,9 @@ namespace MiniCell
     internal static class FunctionHelp
     {
         private static readonly Dictionary<string, string[]> Map = Build();
+        private static Dictionary<string, Dictionary<string, string>> _localized;
+        private static string _localizedCode;
+        private static readonly object LocalizedGate = new object();
 
         public static bool TryGet(string name, out string signature, out string description, out string category)
         {
@@ -15,7 +21,61 @@ namespace MiniCell
             string[] entry;
             if (!Map.TryGetValue(name.Trim(), out entry)) return false;
             signature = entry[0]; category = entry[1]; description = entry[2];
+            Dictionary<string, string> overrideEntry;
+            if (TryGetLocalized(name.Trim(), out overrideEntry))
+            {
+                string value;
+                if (overrideEntry.TryGetValue("signature", out value) && !string.IsNullOrEmpty(value)) signature = value;
+                if (overrideEntry.TryGetValue("category", out value) && !string.IsNullOrEmpty(value)) category = value;
+                if (overrideEntry.TryGetValue("description", out value) && !string.IsNullOrEmpty(value)) description = value;
+            }
             return true;
+        }
+
+        private static bool TryGetLocalized(string name, out Dictionary<string, string> entry)
+        {
+            entry = null;
+            string code = Loc.CurrentCode;
+            lock (LocalizedGate)
+            {
+                if (!string.Equals(_localizedCode, code, StringComparison.OrdinalIgnoreCase))
+                {
+                    _localized = LoadLocalized(code);
+                    _localizedCode = code;
+                }
+                if (_localized != null) _localized.TryGetValue(name, out entry);
+            }
+            return entry != null;
+        }
+
+        private static Dictionary<string, Dictionary<string, string>> LoadLocalized(string code)
+        {
+            try
+            {
+                string path = Path.Combine(Loc.LanguagesDirectory, "Help", code + ".json");
+                if (!File.Exists(path)) return null;
+                JavaScriptSerializer json = new JavaScriptSerializer();
+                json.MaxJsonLength = 2 * 1024 * 1024;
+                Dictionary<string, object> data =
+                    json.Deserialize<Dictionary<string, object>>(File.ReadAllText(path, Encoding.UTF8));
+                object functions;
+                if (data == null || !data.TryGetValue("functions", out functions)) return null;
+                Dictionary<string, object> raw = functions as Dictionary<string, object>;
+                if (raw == null) return null;
+                Dictionary<string, Dictionary<string, string>> result =
+                    new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+                foreach (KeyValuePair<string, object> pair in raw)
+                {
+                    Dictionary<string, object> item = pair.Value as Dictionary<string, object>;
+                    if (item == null) continue;
+                    Dictionary<string, string> fields = new Dictionary<string, string>();
+                    foreach (KeyValuePair<string, object> field in item)
+                        if (field.Value != null) fields[field.Key] = Convert.ToString(field.Value);
+                    result[pair.Key] = fields;
+                }
+                return result;
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("fichas de funciones " + code, caught); return null; }
         }
 
         private static void Add(Dictionary<string, string[]> d, string name, string signature, string category, string description)

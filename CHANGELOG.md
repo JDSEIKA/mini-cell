@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.99 — Fase 3: fichas de funciones localizables
+
+- `FunctionHelp` admite fichas por idioma en `Languages/Help/<idioma>.json` con la sección `functions`.
+- Fallback a las fichas españolas cuando no hay override.
+- Añadidas fichas inglesas de ejemplo para SUM, AVERAGE, COUNT, IF y VLOOKUP.
+- Corregido `HelpContent` para leer archivos que también contienen la sección `functions`.
+- 1440 comprobaciones.
+
 ## 1.2.98 — Fase 3: contenido de ayuda externalizado
 
 - Nuevo `HelpContent` que carga `Languages/Help/<idioma>.json` con fallback a español para español y a inglés para otros idiomas.

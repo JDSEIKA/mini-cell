@@ -3376,6 +3376,11 @@ namespace MiniCell
             Check("idiomas: ayuda EN", "True", HelpContent.Shortcuts().StartsWith("FILE").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
+            Loc.SetLanguage("en", false);
+            string fsig, fdesc, fcat;
+            FunctionHelp.TryGet("SUM", out fsig, out fdesc, out fcat);
+            Check("idiomas: ficha EN funct", "Sum of numbers.", fdesc ?? "");
+            Loc.SetLanguage("es", false);
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

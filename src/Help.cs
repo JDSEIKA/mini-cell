@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -283,11 +283,14 @@ namespace MiniCell
                 if (!File.Exists(path)) return null;
                 JavaScriptSerializer json = new JavaScriptSerializer();
                 json.MaxJsonLength = 2 * 1024 * 1024;
-                Dictionary<string, string> data =
-                    json.Deserialize<Dictionary<string, string>>(File.ReadAllText(path, Encoding.UTF8));
-                string value;
-                if (data != null && data.TryGetValue(section, out value) && !string.IsNullOrEmpty(value))
-                    return value;
+                Dictionary<string, object> data =
+                    json.Deserialize<Dictionary<string, object>>(File.ReadAllText(path, Encoding.UTF8));
+                object value;
+                if (data != null && data.TryGetValue(section, out value) && value != null)
+                {
+                    string text = Convert.ToString(value);
+                    if (!string.IsNullOrEmpty(text)) return text;
+                }
             }
             catch (Exception caught) { Diagnostics.NoteOnce("contenido de ayuda " + code, caught); }
             return null;
