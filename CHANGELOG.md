@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.101 — Fase 3: ayuda en francés y alemán
+
+- Traducidos atajos y guía del grabador al francés (`Help/fr.json`) y al alemán (`Help/de.json`).
+- Pruebas de contenido de ayuda en francés y alemán.
+- 1443 comprobaciones.
+
 ## 1.2.100 — Fase 3: ayuda en español y portugués
 
 - Extraído el contenido español a `Languages/Help/es.json`.
