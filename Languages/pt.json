@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Selecione um intervalo com dados para criar o gráfico.",
   "La estructura no está protegida.": "A estrutura não está protegida.",
   "Selecciona un rango con encabezados en la primera fila.": "Selecione um intervalo com cabeçalhos na primeira linha.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Não foi possível criar a tabela dinâmica com esses campos."
+  "No se pudo crear la tabla dinámica con esos campos.": "Não foi possível criar a tabela dinâmica com esses campos.",
+  "fórmula no reconocida": "fórmula não reconhecida",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Algumas fórmulas usam funções que esta versão não calcula. O valor salvo é mantido quando existe; editar a fórmula pode mostrar um erro."
 }

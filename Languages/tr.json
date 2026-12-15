@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Grafik oluşturmak için veri içeren aralık seçin.",
   "La estructura no está protegida.": "Yapı korumalı değil.",
   "Selecciona un rango con encabezados en la primera fila.": "İlk satırda başlıklar bulunan aralığı seçin.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Bu alanlarla pivot tablo oluşturulamadı."
+  "No se pudo crear la tabla dinámica con esos campos.": "Bu alanlarla pivot tablo oluşturulamadı.",
+  "fórmula no reconocida": "tanınmayan formül",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Bazı formüller bu sürümün hesaplamadığı işlevler kullanıyor. Kayıtlı değer varsa korunur; formül düzenlendiğinde hata görünebilir."
 }

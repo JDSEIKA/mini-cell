@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Выберите диапазон с данными для создания диаграммы.",
   "La estructura no está protegida.": "Структура не защищена.",
   "Selecciona un rango con encabezados en la primera fila.": "Выберите диапазон с заголовками в первой строке.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Не удалось создать сводную таблицу с этими полями."
+  "No se pudo crear la tabla dinámica con esos campos.": "Не удалось создать сводную таблицу с этими полями.",
+  "fórmula no reconocida": "неизвестная формула",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Некоторые формулы используют функции, которые эта версия не вычисляет. Сохранённое значение сохраняется, если оно есть; при редактировании формулы может появиться ошибка."
 }

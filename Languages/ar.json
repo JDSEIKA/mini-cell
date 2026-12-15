@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "حدد نطاقاً يحتوي على بيانات لإنشاء المخطط.",
   "La estructura no está protegida.": "البنية غير محمية.",
   "Selecciona un rango con encabezados en la primera fila.": "حدد نطاقاً يحتوي على رؤوس في الصف الأول.",
-  "No se pudo crear la tabla dinámica con esos campos.": "تعذر إنشاء الجدول المحوري بهذه الحقول."
+  "No se pudo crear la tabla dinámica con esos campos.": "تعذر إنشاء الجدول المحوري بهذه الحقول.",
+  "fórmula no reconocida": "صيغة غير معروفة",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "تستخدم بعض الصيغ دوالاً لا تحسبها هذه النسخة. تُحفظ القيمة المحفوظة عند توفرها؛ قد يظهر خطأ عند تحرير الصيغة."
 }

@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.92 — Fase 2: avisos de compatibilidad localizados
+
+- Traducidos en los 20 idiomas el aviso de funciones no calculadas y la etiqueta de fórmula no reconocida.
+- 373 claves de catálogo.
+- 1429 comprobaciones.
+
 ## 1.2.91 — Fase 2: mensajes principales de la ventana localizados
 
 - Traducidas en los 20 idiomas 22 cadenas de mensajes de MainForm: archivo no encontrado, errores de apertura/guardado, contraseña, fórmula, confirmaciones, hojas protegidas, PDF, impresión, gráficos y tablas dinámicas.

@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "برای ایجاد نمودار، بازه‌ای با داده انتخاب کنید.",
   "La estructura no está protegida.": "ساختار محافظت نشده است.",
   "Selecciona un rango con encabezados en la primera fila.": "بازه‌ای با سرستون در ردیف اول انتخاب کنید.",
-  "No se pudo crear la tabla dinámica con esos campos.": "ایجاد جدول محوری با این فیلدها ناموفق بود."
+  "No se pudo crear la tabla dinámica con esos campos.": "ایجاد جدول محوری با این فیلدها ناموفق بود.",
+  "fórmula no reconocida": "فرمول ناشناخته",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "برخی فرمول‌ها از توابعی استفاده می‌کنند که این نسخه محاسبه نمی‌کند. مقدار ذخیره‌شده در صورت وجود حفظ می‌شود؛ ویرایش فرمول ممکن است خطا نشان دهد."
 }

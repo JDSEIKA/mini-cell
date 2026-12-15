@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Pilih rentang berisi data untuk membuat bagan.",
   "La estructura no está protegida.": "Struktur tidak dilindungi.",
   "Selecciona un rango con encabezados en la primera fila.": "Pilih rentang dengan judul di baris pertama.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Tidak dapat membuat tabel pivot dengan bidang tersebut."
+  "No se pudo crear la tabla dinámica con esos campos.": "Tidak dapat membuat tabel pivot dengan bidang tersebut.",
+  "fórmula no reconocida": "rumus tidak dikenali",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Beberapa rumus menggunakan fungsi yang tidak dihitung oleh versi ini. Nilai tersimpan dipertahankan jika ada; mengedit rumus dapat menampilkan kesalahan."
 }

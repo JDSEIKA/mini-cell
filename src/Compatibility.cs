@@ -41,7 +41,7 @@ namespace MiniCell
                         // miran los nombres con el lexer para poder avisar de
                         // la función concreta.
                         try { CollectNamesFromText(cell.Formula, seen); }
-                        catch { seen.Add("fórmula no reconocida"); }
+                        catch { seen.Add(Loc.T("fórmula no reconocida")); }
                     }
                     catch
                     {
@@ -51,8 +51,7 @@ namespace MiniCell
             }
             foreach (string name in seen) wb.AddUnsupportedFunction(name);
             if (seen.Count > 0)
-                wb.AddLoadWarning("Algunas fórmulas usan funciones que esta versión no calcula. " +
-                                  "Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.");
+                wb.AddLoadWarning(Loc.T("Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error."));
         }
 
         /// <summary>Respaldo para fórmulas que no se pueden analizar.</summary>

@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Wybierz zakres z danymi, aby utworzyć wykres.",
   "La estructura no está protegida.": "Struktura nie jest chroniona.",
   "Selecciona un rango con encabezados en la primera fila.": "Wybierz zakres z nagłówkami w pierwszym wierszu.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Nie można utworzyć tabeli przestawnej z tymi polami."
+  "No se pudo crear la tabla dinámica con esos campos.": "Nie można utworzyć tabeli przestawnej z tymi polami.",
+  "fórmula no reconocida": "nierozpoznana formuła",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Niektóre formuły używają funkcji, których ta wersja nie oblicza. Zapisana wartość jest zachowywana, jeśli istnieje; edycja formuły może pokazać błąd."
 }

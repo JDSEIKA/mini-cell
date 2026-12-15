@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "चार्ट बनाने के लिए डेटा वाली श्रेणी चुनें।",
   "La estructura no está protegida.": "संरचना सुरक्षित नहीं है।",
   "Selecciona un rango con encabezados en la primera fila.": "पहली पंक्ति में हेडर वाली श्रेणी चुनें।",
-  "No se pudo crear la tabla dinámica con esos campos.": "उन फ़ील्ड के साथ पिवट तालिका नहीं बनाई जा सकी।"
+  "No se pudo crear la tabla dinámica con esos campos.": "उन फ़ील्ड के साथ पिवट तालिका नहीं बनाई जा सकी।",
+  "fórmula no reconocida": "अपरिचित सूत्र",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "कुछ सूत्र ऐसे फ़ंक्शन उपयोग करते हैं जिनकी गणना यह संस्करण नहीं करता। मौजूद होने पर सहेजा गया मान सुरक्षित रहता है; सूत्र संपादित करने पर त्रुटि दिख सकती है।"
 }

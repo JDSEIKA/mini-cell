@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "请选择包含数据的区域以创建图表。",
   "La estructura no está protegida.": "结构未受保护。",
   "Selecciona un rango con encabezados en la primera fila.": "请选择第一行包含标题的区域。",
-  "No se pudo crear la tabla dinámica con esos campos.": "无法使用这些字段创建数据透视表。"
+  "No se pudo crear la tabla dinámica con esos campos.": "无法使用这些字段创建数据透视表。",
+  "fórmula no reconocida": "无法识别的公式",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "某些公式使用了此版本不计算的函数。存在已保存值时会保留；编辑公式后可能显示错误。"
 }

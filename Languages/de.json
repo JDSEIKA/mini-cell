@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Wählen Sie einen Datenbereich aus, um ein Diagramm zu erstellen.",
   "La estructura no está protegida.": "Die Struktur ist nicht geschützt.",
   "Selecciona un rango con encabezados en la primera fila.": "Wählen Sie einen Bereich mit Überschriften in der ersten Zeile aus.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Die Pivot-Tabelle konnte mit diesen Feldern nicht erstellt werden."
+  "No se pudo crear la tabla dinámica con esos campos.": "Die Pivot-Tabelle konnte mit diesen Feldern nicht erstellt werden.",
+  "fórmula no reconocida": "unbekannte Formel",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Einige Formeln verwenden Funktionen, die diese Version nicht berechnet. Der gespeicherte Wert bleibt erhalten, falls vorhanden; beim Bearbeiten der Formel kann ein Fehler angezeigt werden."
 }

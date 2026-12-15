@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Seleziona un intervallo con dati per creare il grafico.",
   "La estructura no está protegida.": "La struttura non è protetta.",
   "Selecciona un rango con encabezados en la primera fila.": "Seleziona un intervallo con intestazioni nella prima riga.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Impossibile creare la tabella pivot con quei campi."
+  "No se pudo crear la tabla dinámica con esos campos.": "Impossibile creare la tabella pivot con quei campi.",
+  "fórmula no reconocida": "formula non riconosciuta",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Alcune formule usano funzioni che questa versione non calcola. Il valore salvato viene conservato quando disponibile; modificando la formula può comparire un errore."
 }

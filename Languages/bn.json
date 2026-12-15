@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "চার্ট তৈরি করতে ডেটাসহ পরিসর নির্বাচন করুন।",
   "La estructura no está protegida.": "কাঠামো সুরক্ষিত নয়।",
   "Selecciona un rango con encabezados en la primera fila.": "প্রথম সারিতে শিরোনামসহ পরিসর নির্বাচন করুন।",
-  "No se pudo crear la tabla dinámica con esos campos.": "সেসব ক্ষেত্র দিয়ে পিভট টেবিল তৈরি করা যায়নি।"
+  "No se pudo crear la tabla dinámica con esos campos.": "সেসব ক্ষেত্র দিয়ে পিভট টেবিল তৈরি করা যায়নি।",
+  "fórmula no reconocida": "অপরিচিত সূত্র",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "কিছু সূত্র এমন ফাংশন ব্যবহার করে যা এই সংস্করণ গণনা করে না। থাকলে সংরক্ষিত মান বজায় থাকে; সূত্র সম্পাদনা করলে ত্রুটি দেখা দিতে পারে।"
 }

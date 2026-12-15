@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Виберіть діапазон з даними для створення діаграми.",
   "La estructura no está protegida.": "Структура не захищена.",
   "Selecciona un rango con encabezados en la primera fila.": "Виберіть діапазон із заголовками в першому рядку.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Не вдалося створити зведену таблицю з цими полями."
+  "No se pudo crear la tabla dinámica con esos campos.": "Не вдалося створити зведену таблицю з цими полями.",
+  "fórmula no reconocida": "нерозпізнана формула",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Деякі формули використовують функції, які ця версія не обчислює. Збережене значення зберігається, якщо воно є; під час редагування формули може з'явитися помилка."
 }

@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Sélectionnez une plage avec des données pour créer le graphique.",
   "La estructura no está protegida.": "La structure n'est pas protégée.",
   "Selecciona un rango con encabezados en la primera fila.": "Sélectionnez une plage avec des en-têtes dans la première ligne.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Impossible de créer le tableau croisé dynamique avec ces champs."
+  "No se pudo crear la tabla dinámica con esos campos.": "Impossible de créer le tableau croisé dynamique avec ces champs.",
+  "fórmula no reconocida": "formule non reconnue",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Certaines formules utilisent des fonctions que cette version ne calcule pas. La valeur enregistrée est conservée lorsqu'elle existe ; la modification de la formule peut afficher une erreur."
 }

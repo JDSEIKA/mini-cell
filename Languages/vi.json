@@ -361,5 +361,7 @@
   "Selecciona un rango con datos para crear el gráfico.": "Chọn vùng có dữ liệu để tạo biểu đồ.",
   "La estructura no está protegida.": "Cấu trúc không được bảo vệ.",
   "Selecciona un rango con encabezados en la primera fila.": "Chọn vùng có tiêu đề ở hàng đầu tiên.",
-  "No se pudo crear la tabla dinámica con esos campos.": "Không thể tạo bảng tổng hợp với các trường đó."
+  "No se pudo crear la tabla dinámica con esos campos.": "Không thể tạo bảng tổng hợp với các trường đó.",
+  "fórmula no reconocida": "công thức không được nhận dạng",
+  "Algunas fórmulas usan funciones que esta versión no calcula. Se conserva el valor guardado cuando existe; si editas la fórmula puede aparecer un error.": "Một số công thức dùng hàm mà phiên bản này không tính. Giá trị đã lưu được giữ lại nếu có; chỉnh sửa công thức có thể hiện lỗi."
 }
