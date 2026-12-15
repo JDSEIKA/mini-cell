@@ -3384,6 +3384,10 @@ namespace MiniCell
             Check("idiomas: aiuto IT", "True", HelpContent.Shortcuts().StartsWith("FILE").ToString());
             Loc.SetLanguage("id", false);
             Check("idiomas: bantuan ID", "True", HelpContent.Shortcuts().StartsWith("BERKAS").ToString());
+            Loc.SetLanguage("nl", false);
+            Check("idiomas: hulp NL", "True", HelpContent.Shortcuts().StartsWith("BESTAND").ToString());
+            Loc.SetLanguage("pl", false);
+            Check("idiomas: pomoc PL", "True", HelpContent.Shortcuts().StartsWith("PLIK").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             Loc.SetLanguage("en", false);
