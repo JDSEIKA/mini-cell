@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.105 — Fase 3: ayuda en coreano y ruso
+
+- Traducidos atajos y guía del grabador al coreano (`Help/ko.json`) y al ruso (`Help/ru.json`).
+- Pruebas de contenido de ayuda para ambos idiomas.
+- 1451 comprobaciones.
+
 ## 1.2.104 — Fase 3: ayuda en chino y japonés
 
 - Traducidos atajos y guía del grabador al chino simplificado (`Help/zh-CN.json`) y al japonés (`Help/ja.json`).

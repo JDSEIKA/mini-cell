@@ -3392,6 +3392,10 @@ namespace MiniCell
             Check("idiomas: ayuda ZH", "True", HelpContent.Shortcuts().StartsWith("文件").ToString());
             Loc.SetLanguage("ja", false);
             Check("idiomas: ヘルプ JA", "True", HelpContent.Shortcuts().StartsWith("ファイル").ToString());
+            Loc.SetLanguage("ko", false);
+            Check("idiomas: 도움말 KO", "True", HelpContent.Shortcuts().StartsWith("파일").ToString());
+            Loc.SetLanguage("ru", false);
+            Check("idiomas: справка RU", "True", HelpContent.Shortcuts().StartsWith("ФАЙЛ").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             Loc.SetLanguage("en", false);
