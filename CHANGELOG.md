@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.98 — Fase 3: contenido de ayuda externalizado
+
+- Nuevo `HelpContent` que carga `Languages/Help/<idioma>.json` con fallback a español para español y a inglés para otros idiomas.
+- Ayuda de atajos y guía del grabador disponible en `Help/en.json`.
+- `HelpDialog` usa el contenido localizado; el resto de idiomas cae a inglés hasta traducir su archivo.
+- Help incluido en build/dist/MSIX.
+- 1439 comprobaciones.
+
 ## 1.2.97 — auditoría de localization: datos de usuario protegidos
 
 - Corregido `Loc.Apply`: ya no traduce automáticamente los elementos de listas desplegables que contienen datos del usuario.

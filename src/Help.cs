@@ -1,6 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 namespace MiniCell
@@ -35,7 +38,7 @@ namespace MiniCell
             keys.Dock = DockStyle.Fill;
             keys.BorderStyle = BorderStyle.None;
             keys.Font = new Font("Consolas", 9.5f);
-            keys.Text = Shortcuts();
+            keys.Text = HelpContent.Shortcuts();
             shortcuts.Controls.Add(keys);
             tabs.TabPages.Add(shortcuts);
 
@@ -76,7 +79,7 @@ namespace MiniCell
             guide.Dock = DockStyle.Fill;
             guide.BorderStyle = BorderStyle.None;
             guide.Font = new Font("Consolas", 9.5f);
-            guide.Text = RecorderGuide();
+            guide.Text = HelpContent.RecorderGuide();
             recorder.Controls.Add(guide);
             tabs.TabPages.Add(recorder);
             if (startTab >= 0 && startTab < tabs.TabPages.Count) tabs.SelectedIndex = startTab;
@@ -113,6 +116,8 @@ namespace MiniCell
             _count.Text = Loc.F("{0} de {1} funciones - {2} categorias", shown, _catalog.Count, categories.Count);
         }
 
+
+        internal static string RecorderGuideFallback() { return RecorderGuide(); }
 
         private static string RecorderGuide()
         {
@@ -171,6 +176,8 @@ namespace MiniCell
             if (category.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase)) return "Fecha y hora";
             return category;
         }
+
+        internal static string ShortcutsFallback() { return Shortcuts(); }
 
         private static string Shortcuts()
         {
@@ -247,6 +254,43 @@ namespace MiniCell
                 "El grabador de acciones esta en Vista > Automatizar > Acciones... (sin atajo)."
             };
             return string.Join(Environment.NewLine, lines);
+        }
+    }
+
+    internal static class HelpContent
+    {
+        public static string Shortcuts()
+        {
+            string text = ReadSection("shortcuts", Loc.CurrentCode);
+            if (text == null && !string.Equals(Loc.CurrentCode, "es", StringComparison.OrdinalIgnoreCase))
+                text = ReadSection("shortcuts", "en");
+            return text ?? HelpDialog.ShortcutsFallback();
+        }
+
+        public static string RecorderGuide()
+        {
+            string text = ReadSection("recorder", Loc.CurrentCode);
+            if (text == null && !string.Equals(Loc.CurrentCode, "es", StringComparison.OrdinalIgnoreCase))
+                text = ReadSection("recorder", "en");
+            return text ?? HelpDialog.RecorderGuideFallback();
+        }
+
+        private static string ReadSection(string section, string code)
+        {
+            try
+            {
+                string path = Path.Combine(Loc.LanguagesDirectory, "Help", code + ".json");
+                if (!File.Exists(path)) return null;
+                JavaScriptSerializer json = new JavaScriptSerializer();
+                json.MaxJsonLength = 2 * 1024 * 1024;
+                Dictionary<string, string> data =
+                    json.Deserialize<Dictionary<string, string>>(File.ReadAllText(path, Encoding.UTF8));
+                string value;
+                if (data != null && data.TryGetValue(section, out value) && !string.IsNullOrEmpty(value))
+                    return value;
+            }
+            catch (Exception caught) { Diagnostics.NoteOnce("contenido de ayuda " + code, caught); }
+            return null;
         }
     }
 }

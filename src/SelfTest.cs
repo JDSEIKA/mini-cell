@@ -3372,6 +3372,10 @@ namespace MiniCell
             Check("idiomas: francés renombrar hoja", "Renommer...", Loc.T("Cambiar nombre..."));
             Check("idiomas: francés acerca de", "À propos de Mini Cell", Loc.T("Acerca de Mini Cell"));
             Check("idiomas: francés compatibilidad UI", "Avertissements de compatibilité", Loc.T("Avisos de compatibilidad"));
+            Loc.SetLanguage("en", false);
+            Check("idiomas: ayuda EN", "True", HelpContent.Shortcuts().StartsWith("FILE").ToString());
+            Loc.SetLanguage("es", false);
+            Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

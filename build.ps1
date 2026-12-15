@@ -15,8 +15,8 @@ New-Item -ItemType Directory -Force -Path (Join-Path $root 'dist\Languages') | O
 New-Item -ItemType Directory -Force -Path (Join-Path $root 'tests\bin\Languages') | Out-Null
 $languageSource = Join-Path $root 'Languages'
 if (Test-Path $languageSource) {
-    Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'dist\Languages') -Force
-    Copy-Item (Join-Path $languageSource '*.json') (Join-Path $root 'tests\bin\Languages') -Force
+    Copy-Item (Join-Path $languageSource '*') (Join-Path $root 'dist\Languages') -Recurse -Force
+    Copy-Item (Join-Path $languageSource '*') (Join-Path $root 'tests\bin\Languages') -Recurse -Force
 }
 
 $common = @(
