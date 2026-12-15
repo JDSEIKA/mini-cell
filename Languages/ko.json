@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "통합 문서1 - Mini Cell",
   "Hoja1": "시트1",
   "Libro1": "통합 문서1",
-  "Hoja": "시트"
+  "Hoja": "시트",
+  "Buscar:": "찾기:",
+  "Reemplazar:": "바꾸기:",
+  "Coincidir mayúsculas y minúsculas": "대/소문자 구분",
+  "Solo celdas con el texto completo": "셀 전체 내용 일치",
+  "Buscar también en fórmulas": "수식에서도 찾기",
+  "Buscar siguiente": "다음 찾기",
+  "Reemplazar todo": "모두 바꾸기",
+  "Cerrar": "닫기",
+  "Escribe el texto que deseas buscar.": "찾을 텍스트를 입력하세요.",
+  "Coincidencia encontrada.": "일치하는 항목을 찾았습니다.",
+  "No se encontró el texto.": "텍스트를 찾을 수 없습니다.",
+  "Escribe el texto que deseas reemplazar.": "바꿀 텍스트를 입력하세요.",
+  "Reemplazar no está disponible.": "바꾸기를 사용할 수 없습니다.",
+  "Se reemplazó 1 celda.": "1개 셀을 바꿨습니다.",
+  "Se reemplazaron {0} celdas.": "{0}개 셀을 바꿨습니다.",
+  "Aplicar": "적용"
 }

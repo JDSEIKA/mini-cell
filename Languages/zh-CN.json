@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "工作簿1 - Mini Cell",
   "Hoja1": "工作表1",
   "Libro1": "工作簿1",
-  "Hoja": "工作表"
+  "Hoja": "工作表",
+  "Buscar:": "查找：",
+  "Reemplazar:": "替换：",
+  "Coincidir mayúsculas y minúsculas": "区分大小写",
+  "Solo celdas con el texto completo": "匹配整个单元格内容",
+  "Buscar también en fórmulas": "同时在公式中查找",
+  "Buscar siguiente": "查找下一个",
+  "Reemplazar todo": "全部替换",
+  "Cerrar": "关闭",
+  "Escribe el texto que deseas buscar.": "请输入要查找的文本。",
+  "Coincidencia encontrada.": "已找到匹配项。",
+  "No se encontró el texto.": "未找到文本。",
+  "Escribe el texto que deseas reemplazar.": "请输入要替换的文本。",
+  "Reemplazar no está disponible.": "替换功能不可用。",
+  "Se reemplazó 1 celda.": "已替换 1 个单元格。",
+  "Se reemplazaron {0} celdas.": "已替换 {0} 个单元格。",
+  "Aplicar": "应用"
 }

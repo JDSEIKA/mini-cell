@@ -3318,6 +3318,10 @@ namespace MiniCell
             Check("idiomas: coreano cinta", "붙여넣기", Loc.T("Pegar"));
             Check("idiomas: coreano menú", "암호를 사용하여 저장...", Loc.T("Guardar con contraseña..."));
             Check("idiomas: coreano hoja", "시트1", Loc.T("Hoja1"));
+            Check("idiomas: coreano buscar", "찾기:", Loc.T("Buscar:"));
+            Loc.SetLanguage("de", false);
+            Check("idiomas: alemán aplicar", "Anwenden", Loc.T("Aplicar"));
+            Check("idiomas: alemán buscar", "Suchen:", Loc.T("Buscar:"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

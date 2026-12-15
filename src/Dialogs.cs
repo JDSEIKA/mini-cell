@@ -51,6 +51,7 @@ namespace MiniCell
             AcceptButton = ok;
             CancelButton = cancel;
             Shown += delegate { _text.Focus(); _text.SelectAll(); };
+            Loc.Apply(this);
         }
 
         public static string Show(IWin32Window owner, string title, string prompt, string initial)
@@ -165,6 +166,7 @@ namespace MiniCell
                 if (e.KeyCode == Keys.Escape) Close();
             };
             Shown += delegate { _text.Focus(); _text.SelectAll(); };
+            Loc.Apply(this);
         }
 
         public void FocusSearch()
@@ -177,13 +179,13 @@ namespace MiniCell
         {
             if (string.IsNullOrEmpty(_text.Text))
             {
-                _status.Text = "Escribe el texto que deseas buscar.";
+                _status.Text = Loc.T("Escribe el texto que deseas buscar.");
                 return;
             }
             bool found = false;
             if (SearchHandler != null)
                 found = SearchHandler(_text.Text, _matchCase.Checked, _whole.Checked, _formulas.Checked);
-            _status.Text = found ? "Coincidencia encontrada." : "No se encontró el texto.";
+            _status.Text = found ? Loc.T("Coincidencia encontrada.") : Loc.T("No se encontró el texto.");
             _status.ForeColor = found ? Theme.Green : Color.FromArgb(160, 0, 0);
         }
 
@@ -191,18 +193,18 @@ namespace MiniCell
         {
             if (string.IsNullOrEmpty(_text.Text))
             {
-                _status.Text = "Escribe el texto que deseas reemplazar.";
+                _status.Text = Loc.T("Escribe el texto que deseas reemplazar.");
                 return;
             }
             if (ReplaceHandler == null)
             {
-                _status.Text = "Reemplazar no está disponible.";
+                _status.Text = Loc.T("Reemplazar no está disponible.");
                 return;
             }
             int count = ReplaceHandler(_text.Text, _replace.Text ?? "",
                 _matchCase.Checked, _whole.Checked, _formulas.Checked);
-            _status.Text = count == 1 ? "Se reemplazó 1 celda." :
-                count > 0 ? "Se reemplazaron " + count + " celdas." : "No se encontró el texto.";
+            _status.Text = count == 1 ? Loc.T("Se reemplazó 1 celda.") :
+                count > 0 ? Loc.F("Se reemplazaron {0} celdas.", count) : Loc.T("No se encontró el texto.");
             _status.ForeColor = count > 0 ? Theme.Green : Color.FromArgb(160, 0, 0);
         }
     }
@@ -255,6 +257,7 @@ namespace MiniCell
             Button cancel = new Button(); cancel.Text = "Cancelar"; cancel.SetBounds(282, 250, 80, 28);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
+            Loc.Apply(this);
         }
     }
 
@@ -286,6 +289,7 @@ namespace MiniCell
             Button cancel = new Button(); cancel.Text = "Cancelar"; cancel.SetBounds(196, 170, 80, 28);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             AcceptButton = ok; CancelButton = cancel;
+            Loc.Apply(this);
         }
 
         private NumericUpDown AddPercent(string text, int y)
@@ -338,6 +342,7 @@ namespace MiniCell
             Button cancel = new Button(); cancel.Text = "Cancelar"; cancel.SetBounds(96, 126, 74, 28);
             cancel.DialogResult = DialogResult.Cancel; Controls.Add(cancel);
             AcceptButton = apply; CancelButton = cancel;
+            Loc.Apply(this);
         }
     }
 
@@ -526,6 +531,7 @@ namespace MiniCell
             CancelButton = cancel;
             UpdateControls();
             UpdateColorButtons();
+            Loc.Apply(this);
         }
 
         private void UpdateControls()
@@ -680,6 +686,7 @@ namespace MiniCell
 
             AcceptButton = insert;
             CancelButton = cancel;
+            Loc.Apply(this);
             if (_list.Items.Count > 0) _list.SelectedIndex = 0;
         }
 

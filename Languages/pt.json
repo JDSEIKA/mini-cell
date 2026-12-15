@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Pasta1 - Mini Cell",
   "Hoja1": "Planilha1",
   "Libro1": "Pasta1",
-  "Hoja": "Planilha"
+  "Hoja": "Planilha",
+  "Buscar:": "Localizar:",
+  "Reemplazar:": "Substituir:",
+  "Coincidir mayúsculas y minúsculas": "Diferenciar maiúsculas e minúsculas",
+  "Solo celdas con el texto completo": "Corresponder ao conteúdo inteiro da célula",
+  "Buscar también en fórmulas": "Localizar também em fórmulas",
+  "Buscar siguiente": "Localizar próxima",
+  "Reemplazar todo": "Substituir tudo",
+  "Cerrar": "Fechar",
+  "Escribe el texto que deseas buscar.": "Digite o texto que deseja localizar.",
+  "Coincidencia encontrada.": "Correspondência encontrada.",
+  "No se encontró el texto.": "Texto não encontrado.",
+  "Escribe el texto que deseas reemplazar.": "Digite o texto que deseja substituir.",
+  "Reemplazar no está disponible.": "Substituição não está disponível.",
+  "Se reemplazó 1 celda.": "1 célula substituída.",
+  "Se reemplazaron {0} celdas.": "{0} células substituídas.",
+  "Aplicar": "Aplicar"
 }

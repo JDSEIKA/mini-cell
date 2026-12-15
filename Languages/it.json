@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Cartella1 - Mini Cell",
   "Hoja1": "Foglio1",
   "Libro1": "Cartella1",
-  "Hoja": "Foglio"
+  "Hoja": "Foglio",
+  "Buscar:": "Trova:",
+  "Reemplazar:": "Sostituisci:",
+  "Coincidir mayúsculas y minúsculas": "Maiuscole/minuscole",
+  "Solo celdas con el texto completo": "Corrispondenza con tutto il contenuto della cella",
+  "Buscar también en fórmulas": "Cerca anche nelle formule",
+  "Buscar siguiente": "Trova successivo",
+  "Reemplazar todo": "Sostituisci tutto",
+  "Cerrar": "Chiudi",
+  "Escribe el texto que deseas buscar.": "Digita il testo da cercare.",
+  "Coincidencia encontrada.": "Corrispondenza trovata.",
+  "No se encontró el texto.": "Testo non trovato.",
+  "Escribe el texto que deseas reemplazar.": "Digita il testo da sostituire.",
+  "Reemplazar no está disponible.": "La sostituzione non è disponibile.",
+  "Se reemplazó 1 celda.": "1 cella sostituita.",
+  "Se reemplazaron {0} celdas.": "{0} celle sostituite.",
+  "Aplicar": "Applica"
 }

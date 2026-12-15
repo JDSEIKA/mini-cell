@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Книга1 - Mini Cell",
   "Hoja1": "Аркуш1",
   "Libro1": "Книга1",
-  "Hoja": "Аркуш"
+  "Hoja": "Аркуш",
+  "Buscar:": "Знайти:",
+  "Reemplazar:": "Замінити:",
+  "Coincidir mayúsculas y minúsculas": "Враховувати регістр",
+  "Solo celdas con el texto completo": "Збіг з усім вмістом клітинки",
+  "Buscar también en fórmulas": "Шукати також у формулах",
+  "Buscar siguiente": "Знайти далі",
+  "Reemplazar todo": "Замінити все",
+  "Cerrar": "Закрити",
+  "Escribe el texto que deseas buscar.": "Введіть текст для пошуку.",
+  "Coincidencia encontrada.": "Збіг знайдено.",
+  "No se encontró el texto.": "Текст не знайдено.",
+  "Escribe el texto que deseas reemplazar.": "Введіть текст для заміни.",
+  "Reemplazar no está disponible.": "Заміна недоступна.",
+  "Se reemplazó 1 celda.": "Замінено 1 клітинку.",
+  "Se reemplazaron {0} celdas.": "Замінено клітинок: {0}.",
+  "Aplicar": "Застосувати"
 }

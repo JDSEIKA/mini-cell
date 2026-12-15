@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Buku kerja1 - Mini Cell",
   "Hoja1": "Lembar1",
   "Libro1": "Buku kerja1",
-  "Hoja": "Lembar"
+  "Hoja": "Lembar",
+  "Buscar:": "Cari:",
+  "Reemplazar:": "Ganti:",
+  "Coincidir mayúsculas y minúsculas": "Cocokkan huruf besar/kecil",
+  "Solo celdas con el texto completo": "Cocokkan seluruh isi sel",
+  "Buscar también en fórmulas": "Cari juga di rumus",
+  "Buscar siguiente": "Cari berikutnya",
+  "Reemplazar todo": "Ganti semua",
+  "Cerrar": "Tutup",
+  "Escribe el texto que deseas buscar.": "Ketik teks yang ingin dicari.",
+  "Coincidencia encontrada.": "Kecocokan ditemukan.",
+  "No se encontró el texto.": "Teks tidak ditemukan.",
+  "Escribe el texto que deseas reemplazar.": "Ketik teks yang ingin diganti.",
+  "Reemplazar no está disponible.": "Penggantian tidak tersedia.",
+  "Se reemplazó 1 celda.": "1 sel diganti.",
+  "Se reemplazaron {0} celdas.": "{0} sel diganti.",
+  "Aplicar": "Terapkan"
 }

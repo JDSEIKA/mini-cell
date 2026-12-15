@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "कार्यपुस्तिका1 - Mini Cell",
   "Hoja1": "शीट1",
   "Libro1": "कार्यपुस्तिका1",
-  "Hoja": "शीट"
+  "Hoja": "शीट",
+  "Buscar:": "खोजें:",
+  "Reemplazar:": "बदलें:",
+  "Coincidir mayúsculas y minúsculas": "मामले का मिलान करें",
+  "Solo celdas con el texto completo": "संपूर्ण कक्ष सामग्री का मिलान करें",
+  "Buscar también en fórmulas": "सूत्रों में भी खोजें",
+  "Buscar siguiente": "अगला खोजें",
+  "Reemplazar todo": "सभी बदलें",
+  "Cerrar": "बंद करें",
+  "Escribe el texto que deseas buscar.": "वह टेक्स्ट लिखें जिसे आप खोजना चाहते हैं।",
+  "Coincidencia encontrada.": "मिलान मिल गया।",
+  "No se encontró el texto.": "टेक्स्ट नहीं मिला।",
+  "Escribe el texto que deseas reemplazar.": "वह टेक्स्ट लिखें जिसे आप बदलना चाहते हैं।",
+  "Reemplazar no está disponible.": "बदलना उपलब्ध नहीं है।",
+  "Se reemplazó 1 celda.": "1 कक्ष बदला गया।",
+  "Se reemplazaron {0} celdas.": "{0} कक्ष बदले गए।",
+  "Aplicar": "लागू करें"
 }

@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 
 namespace MiniCell
 {
@@ -157,6 +158,27 @@ namespace MiniCell
         public static string F(string source, params object[] args)
         {
             return string.Format(CultureInfo.CurrentCulture, T(source), args);
+        }
+
+        /// <summary>
+        /// Traduce los textos estáticos de un formulario o de sus controles.
+        /// Se aplica solo a controles de texto fijo; los editables y los datos
+        /// de usuario no se modifican.
+        /// </summary>
+        public static void Apply(Control root)
+        {
+            if (root == null) return;
+            if (root is Form || root is Label || root is Button || root is CheckBox ||
+                root is RadioButton || root is GroupBox)
+            {
+                string text = root.Text;
+                if (!string.IsNullOrEmpty(text))
+                {
+                    string translated = T(text);
+                    if (!string.Equals(translated, text, StringComparison.Ordinal)) root.Text = translated;
+                }
+            }
+            foreach (Control child in root.Controls) Apply(child);
         }
 
         private static string Normalize(string code)

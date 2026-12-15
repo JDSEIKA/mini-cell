@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "ブック1 - Mini Cell",
   "Hoja1": "シート1",
   "Libro1": "ブック1",
-  "Hoja": "シート"
+  "Hoja": "シート",
+  "Buscar:": "検索:",
+  "Reemplazar:": "置換:",
+  "Coincidir mayúsculas y minúsculas": "大文字と小文字を区別",
+  "Solo celdas con el texto completo": "セル内容全体と一致",
+  "Buscar también en fórmulas": "数式も検索",
+  "Buscar siguiente": "次を検索",
+  "Reemplazar todo": "すべて置換",
+  "Cerrar": "閉じる",
+  "Escribe el texto que deseas buscar.": "検索するテキストを入力してください。",
+  "Coincidencia encontrada.": "一致が見つかりました。",
+  "No se encontró el texto.": "テキストが見つかりません。",
+  "Escribe el texto que deseas reemplazar.": "置換するテキストを入力してください。",
+  "Reemplazar no está disponible.": "置換は利用できません。",
+  "Se reemplazó 1 celda.": "1 個のセルを置換しました。",
+  "Se reemplazaron {0} celdas.": "{0} 個のセルを置換しました。",
+  "Aplicar": "適用"
 }

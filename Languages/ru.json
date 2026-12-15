@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Книга1 - Mini Cell",
   "Hoja1": "Лист1",
   "Libro1": "Книга1",
-  "Hoja": "Лист"
+  "Hoja": "Лист",
+  "Buscar:": "Найти:",
+  "Reemplazar:": "Заменить:",
+  "Coincidir mayúsculas y minúsculas": "Учитывать регистр",
+  "Solo celdas con el texto completo": "Совпадение с содержимым всей ячейки",
+  "Buscar también en fórmulas": "Искать также в формулах",
+  "Buscar siguiente": "Найти далее",
+  "Reemplazar todo": "Заменить все",
+  "Cerrar": "Закрыть",
+  "Escribe el texto que deseas buscar.": "Введите текст для поиска.",
+  "Coincidencia encontrada.": "Совпадение найдено.",
+  "No se encontró el texto.": "Текст не найден.",
+  "Escribe el texto que deseas reemplazar.": "Введите текст для замены.",
+  "Reemplazar no está disponible.": "Замена недоступна.",
+  "Se reemplazó 1 celda.": "Заменена 1 ячейка.",
+  "Se reemplazaron {0} celdas.": "Заменено ячеек: {0}.",
+  "Aplicar": "Применить"
 }

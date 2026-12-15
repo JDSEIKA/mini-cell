@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Skoroszyt1 - Mini Cell",
   "Hoja1": "Arkusz1",
   "Libro1": "Skoroszyt1",
-  "Hoja": "Arkusz"
+  "Hoja": "Arkusz",
+  "Buscar:": "Znajdź:",
+  "Reemplazar:": "Zamień:",
+  "Coincidir mayúsculas y minúsculas": "Uwzględnij wielkość liter",
+  "Solo celdas con el texto completo": "Dopasuj całą zawartość komórki",
+  "Buscar también en fórmulas": "Szukaj także w formułach",
+  "Buscar siguiente": "Znajdź następne",
+  "Reemplazar todo": "Zamień wszystko",
+  "Cerrar": "Zamknij",
+  "Escribe el texto que deseas buscar.": "Wpisz tekst do wyszukania.",
+  "Coincidencia encontrada.": "Znaleziono dopasowanie.",
+  "No se encontró el texto.": "Nie znaleziono tekstu.",
+  "Escribe el texto que deseas reemplazar.": "Wpisz tekst do zamiany.",
+  "Reemplazar no está disponible.": "Zamiana nie jest dostępna.",
+  "Se reemplazó 1 celda.": "Zamieniono 1 komórkę.",
+  "Se reemplazaron {0} celdas.": "Zamieniono komórek: {0}.",
+  "Aplicar": "Zastosuj"
 }

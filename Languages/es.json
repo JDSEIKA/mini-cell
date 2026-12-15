@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Libro1 - Mini Cell",
   "Hoja1": "Hoja1",
   "Libro1": "Libro1",
-  "Hoja": "Hoja"
+  "Hoja": "Hoja",
+  "Buscar:": "Buscar:",
+  "Reemplazar:": "Reemplazar:",
+  "Coincidir mayúsculas y minúsculas": "Coincidir mayúsculas y minúsculas",
+  "Solo celdas con el texto completo": "Solo celdas con el texto completo",
+  "Buscar también en fórmulas": "Buscar también en fórmulas",
+  "Buscar siguiente": "Buscar siguiente",
+  "Reemplazar todo": "Reemplazar todo",
+  "Cerrar": "Cerrar",
+  "Escribe el texto que deseas buscar.": "Escribe el texto que deseas buscar.",
+  "Coincidencia encontrada.": "Coincidencia encontrada.",
+  "No se encontró el texto.": "No se encontró el texto.",
+  "Escribe el texto que deseas reemplazar.": "Escribe el texto que deseas reemplazar.",
+  "Reemplazar no está disponible.": "Reemplazar no está disponible.",
+  "Se reemplazó 1 celda.": "Se reemplazó 1 celda.",
+  "Se reemplazaron {0} celdas.": "Se reemplazaron {0} celdas.",
+  "Aplicar": "Aplicar"
 }

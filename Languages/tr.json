@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Çalışma Kitabı1 - Mini Cell",
   "Hoja1": "Sayfa1",
   "Libro1": "Çalışma Kitabı1",
-  "Hoja": "Sayfa"
+  "Hoja": "Sayfa",
+  "Buscar:": "Ara:",
+  "Reemplazar:": "Değiştir:",
+  "Coincidir mayúsculas y minúsculas": "Büyük/küçük harf eşleştir",
+  "Solo celdas con el texto completo": "Hücrenin tüm içeriğini eşleştir",
+  "Buscar también en fórmulas": "Formüllerde de ara",
+  "Buscar siguiente": "Sonrakini bul",
+  "Reemplazar todo": "Tümünü değiştir",
+  "Cerrar": "Kapat",
+  "Escribe el texto que deseas buscar.": "Aranacak metni yazın.",
+  "Coincidencia encontrada.": "Eşleşme bulundu.",
+  "No se encontró el texto.": "Metin bulunamadı.",
+  "Escribe el texto que deseas reemplazar.": "Değiştirilecek metni yazın.",
+  "Reemplazar no está disponible.": "Değiştirme kullanılamıyor.",
+  "Se reemplazó 1 celda.": "1 hücre değiştirildi.",
+  "Se reemplazaron {0} celdas.": "{0} hücre değiştirildi.",
+  "Aplicar": "Uygula"
 }

@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Classeur1 - Mini Cell",
   "Hoja1": "Feuille1",
   "Libro1": "Classeur1",
-  "Hoja": "Feuille"
+  "Hoja": "Feuille",
+  "Buscar:": "Rechercher :",
+  "Reemplazar:": "Remplacer :",
+  "Coincidir mayúsculas y minúsculas": "Respecter la casse",
+  "Solo celdas con el texto completo": "Correspondre au contenu entier de la cellule",
+  "Buscar también en fórmulas": "Rechercher aussi dans les formules",
+  "Buscar siguiente": "Rechercher suivant",
+  "Reemplazar todo": "Tout remplacer",
+  "Cerrar": "Fermer",
+  "Escribe el texto que deseas buscar.": "Saisissez le texte à rechercher.",
+  "Coincidencia encontrada.": "Correspondance trouvée.",
+  "No se encontró el texto.": "Texte introuvable.",
+  "Escribe el texto que deseas reemplazar.": "Saisissez le texte à remplacer.",
+  "Reemplazar no está disponible.": "Le remplacement n'est pas disponible.",
+  "Se reemplazó 1 celda.": "1 cellule remplacée.",
+  "Se reemplazaron {0} celdas.": "{0} cellules remplacées.",
+  "Aplicar": "Appliquer"
 }

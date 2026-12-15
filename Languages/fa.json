@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "کارپوشه1 - Mini Cell",
   "Hoja1": "برگه1",
   "Libro1": "کارپوشه1",
-  "Hoja": "برگه"
+  "Hoja": "برگه",
+  "Buscar:": "جستجو:",
+  "Reemplazar:": "جایگزینی:",
+  "Coincidir mayúsculas y minúsculas": "تطبیق حروف بزرگ و کوچک",
+  "Solo celdas con el texto completo": "تطبیق کل محتوای سلول",
+  "Buscar también en fórmulas": "جستجو در فرمول‌ها نیز",
+  "Buscar siguiente": "جستجوی بعدی",
+  "Reemplazar todo": "جایگزینی همه",
+  "Cerrar": "بستن",
+  "Escribe el texto que deseas buscar.": "متنی را که می‌خواهید جستجو کنید بنویسید.",
+  "Coincidencia encontrada.": "تطابق یافت شد.",
+  "No se encontró el texto.": "متن یافت نشد.",
+  "Escribe el texto que deseas reemplazar.": "متنی را که می‌خواهید جایگزین کنید بنویسید.",
+  "Reemplazar no está disponible.": "جایگزینی در دسترس نیست.",
+  "Se reemplazó 1 celda.": "۱ سلول جایگزین شد.",
+  "Se reemplazaron {0} celdas.": "{0} سلول جایگزین شد.",
+  "Aplicar": "اعمال"
 }

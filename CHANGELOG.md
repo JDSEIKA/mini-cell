@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.81 — Fase 2: primeros diálogos localizados
+
+- Nuevo `Loc.Apply` para traducir textos estáticos de formularios y controles.
+- Buscar/Reemplazar localizado en los 20 idiomas: etiquetas, botones y mensajes de estado.
+- Entrada de texto y confirmaciones usan `Loc.Apply`.
+- Aplicado `Loc.Apply` a Validación, Recortar imagen, Autofiltro, Formato de celdas e Insertar función.
+- 15 claves nuevas de Buscar/Reemplazar traducidas en los 20 idiomas.
+- 1408 comprobaciones.
+
 ## 1.2.80 — traducción nativa de los 20 idiomas
 
 - Los 20 catálogos tienen las 129 claves traducidas a su idioma; ya no quedan textos del menú, cinta, título u hojas en inglés como respaldo.

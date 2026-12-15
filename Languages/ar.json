@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "كتاب1 - Mini Cell",
   "Hoja1": "ورقة1",
   "Libro1": "كتاب1",
-  "Hoja": "ورقة"
+  "Hoja": "ورقة",
+  "Buscar:": "بحث:",
+  "Reemplazar:": "استبدال:",
+  "Coincidir mayúsculas y minúsculas": "مطابقة حالة الأحرف",
+  "Solo celdas con el texto completo": "مطابقة محتوى الخلية بالكامل",
+  "Buscar también en fórmulas": "البحث في الصيغ أيضاً",
+  "Buscar siguiente": "البحث عن التالي",
+  "Reemplazar todo": "استبدال الكل",
+  "Cerrar": "إغلاق",
+  "Escribe el texto que deseas buscar.": "اكتب النص الذي تريد البحث عنه.",
+  "Coincidencia encontrada.": "تم العثور على تطابق.",
+  "No se encontró el texto.": "لم يتم العثور على النص.",
+  "Escribe el texto que deseas reemplazar.": "اكتب النص الذي تريد استبداله.",
+  "Reemplazar no está disponible.": "الاستبدال غير متاح.",
+  "Se reemplazó 1 celda.": "تم استبدال خلية واحدة.",
+  "Se reemplazaron {0} celdas.": "تم استبدال {0} خلايا.",
+  "Aplicar": "تطبيق"
 }

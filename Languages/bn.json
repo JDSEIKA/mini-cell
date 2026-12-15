@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "ওয়ার্কবুক1 - Mini Cell",
   "Hoja1": "শীট1",
   "Libro1": "ওয়ার্কবুক1",
-  "Hoja": "শীট"
+  "Hoja": "শীট",
+  "Buscar:": "খুঁজুন:",
+  "Reemplazar:": "প্রতিস্থাপন:",
+  "Coincidir mayúsculas y minúsculas": "বড়-ছোট হাতের অক্ষর মেলান",
+  "Solo celdas con el texto completo": "পুরো ঘরের বিষয়বস্তু মেলান",
+  "Buscar también en fórmulas": "সূত্রেও খুঁজুন",
+  "Buscar siguiente": "পরবর্তী খুঁজুন",
+  "Reemplazar todo": "সব প্রতিস্থাপন",
+  "Cerrar": "বন্ধ করুন",
+  "Escribe el texto que deseas buscar.": "যে পাঠ্য খুঁজতে চান তা লিখুন।",
+  "Coincidencia encontrada.": "মিল পাওয়া গেছে।",
+  "No se encontró el texto.": "পাঠ্য পাওয়া যায়নি।",
+  "Escribe el texto que deseas reemplazar.": "যে পাঠ্য প্রতিস্থাপন করতে চান তা লিখুন।",
+  "Reemplazar no está disponible.": "প্রতিস্থাপন উপলব্ধ নয়।",
+  "Se reemplazó 1 celda.": "১টি ঘর প্রতিস্থাপিত হয়েছে।",
+  "Se reemplazaron {0} celdas.": "{0}টি ঘর প্রতিস্থাপিত হয়েছে।",
+  "Aplicar": "প্রয়োগ করুন"
 }

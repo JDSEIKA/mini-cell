@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Book1 - Mini Cell",
   "Hoja1": "Sheet1",
   "Libro1": "Book1",
-  "Hoja": "Sheet"
+  "Hoja": "Sheet",
+  "Buscar:": "Search:",
+  "Reemplazar:": "Replace:",
+  "Coincidir mayúsculas y minúsculas": "Match case",
+  "Solo celdas con el texto completo": "Match entire cell contents",
+  "Buscar también en fórmulas": "Search in formulas",
+  "Buscar siguiente": "Find next",
+  "Reemplazar todo": "Replace all",
+  "Cerrar": "Close",
+  "Escribe el texto que deseas buscar.": "Type the text you want to search for.",
+  "Coincidencia encontrada.": "Match found.",
+  "No se encontró el texto.": "Text not found.",
+  "Escribe el texto que deseas reemplazar.": "Type the text you want to replace.",
+  "Reemplazar no está disponible.": "Replace is not available.",
+  "Se reemplazó 1 celda.": "1 cell replaced.",
+  "Se reemplazaron {0} celdas.": "{0} cells replaced.",
+  "Aplicar": "Apply"
 }

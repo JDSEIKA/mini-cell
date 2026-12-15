@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Werkmap1 - Mini Cell",
   "Hoja1": "Blad1",
   "Libro1": "Werkmap1",
-  "Hoja": "Blad"
+  "Hoja": "Blad",
+  "Buscar:": "Zoeken:",
+  "Reemplazar:": "Vervangen:",
+  "Coincidir mayúsculas y minúsculas": "Hoofdlettergevoelig",
+  "Solo celdas con el texto completo": "Hele celinhoud vergelijken",
+  "Buscar también en fórmulas": "Ook in formules zoeken",
+  "Buscar siguiente": "Volgende zoeken",
+  "Reemplazar todo": "Alles vervangen",
+  "Cerrar": "Sluiten",
+  "Escribe el texto que deseas buscar.": "Typ de tekst die u wilt zoeken.",
+  "Coincidencia encontrada.": "Overeenkomst gevonden.",
+  "No se encontró el texto.": "Tekst niet gevonden.",
+  "Escribe el texto que deseas reemplazar.": "Typ de tekst die u wilt vervangen.",
+  "Reemplazar no está disponible.": "Vervangen is niet beschikbaar.",
+  "Se reemplazó 1 celda.": "1 cel vervangen.",
+  "Se reemplazaron {0} celdas.": "{0} cellen vervangen.",
+  "Aplicar": "Toepassen"
 }

@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Sổ làm việc1 - Mini Cell",
   "Hoja1": "Trang tính1",
   "Libro1": "Sổ làm việc1",
-  "Hoja": "Trang tính"
+  "Hoja": "Trang tính",
+  "Buscar:": "Tìm:",
+  "Reemplazar:": "Thay thế:",
+  "Coincidir mayúsculas y minúsculas": "Phân biệt chữ hoa chữ thường",
+  "Solo celdas con el texto completo": "Khớp toàn bộ nội dung ô",
+  "Buscar también en fórmulas": "Tìm cả trong công thức",
+  "Buscar siguiente": "Tìm tiếp",
+  "Reemplazar todo": "Thay thế tất cả",
+  "Cerrar": "Đóng",
+  "Escribe el texto que deseas buscar.": "Nhập văn bản cần tìm.",
+  "Coincidencia encontrada.": "Đã tìm thấy kết quả.",
+  "No se encontró el texto.": "Không tìm thấy văn bản.",
+  "Escribe el texto que deseas reemplazar.": "Nhập văn bản cần thay thế.",
+  "Reemplazar no está disponible.": "Thay thế không khả dụng.",
+  "Se reemplazó 1 celda.": "Đã thay thế 1 ô.",
+  "Se reemplazaron {0} celdas.": "Đã thay thế {0} ô.",
+  "Aplicar": "Áp dụng"
 }

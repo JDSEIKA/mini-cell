@@ -127,5 +127,21 @@
   "Libro1 - Mini Cell": "Arbeitsmappe1 - Mini Cell",
   "Hoja1": "Tabelle1",
   "Libro1": "Arbeitsmappe1",
-  "Hoja": "Tabelle"
+  "Hoja": "Tabelle",
+  "Buscar:": "Suchen:",
+  "Reemplazar:": "Ersetzen:",
+  "Coincidir mayúsculas y minúsculas": "Groß-/Kleinschreibung beachten",
+  "Solo celdas con el texto completo": "Gesamten Zellinhalt abgleichen",
+  "Buscar también en fórmulas": "Auch in Formeln suchen",
+  "Buscar siguiente": "Weitersuchen",
+  "Reemplazar todo": "Alle ersetzen",
+  "Cerrar": "Schließen",
+  "Escribe el texto que deseas buscar.": "Geben Sie den zu suchenden Text ein.",
+  "Coincidencia encontrada.": "Übereinstimmung gefunden.",
+  "No se encontró el texto.": "Text nicht gefunden.",
+  "Escribe el texto que deseas reemplazar.": "Geben Sie den zu ersetzenden Text ein.",
+  "Reemplazar no está disponible.": "Ersetzen ist nicht verfügbar.",
+  "Se reemplazó 1 celda.": "1 Zelle ersetzt.",
+  "Se reemplazaron {0} celdas.": "{0} Zellen ersetzt.",
+  "Aplicar": "Anwenden"
 }
