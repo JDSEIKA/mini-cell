@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Bul               Ctrl+G  Hücreye Git",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Yazdır            Ctrl+Alt+P  PDF'ye Aktar",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Hücreyi Düzenle       Del  İçeriği Temizle",
-  "tamaño desconocido": "bilinmeyen boyut"
+  "tamaño desconocido": "bilinmeyen boyut",
+  "Base de datos": "Veritabanı",
+  "Búsqueda": "Arama",
+  "Complejos": "Karmaşık",
+  "Estadística": "İstatistik",
+  "Fecha y hora": "Tarih ve saat",
+  "Financieras": "Finansal",
+  "Información": "Bilgi",
+  "Ingeniería": "Mühendislik",
+  "Lógica": "Mantıksal",
+  "Matemáticas": "Matematik",
+  "Matrices": "Diziler",
+  "Matriz": "Matris"
 }

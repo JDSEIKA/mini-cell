@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  찾기              Ctrl+G  셀로 이동",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  인쇄              Ctrl+Alt+P  PDF로 내보내기",
   "F2  Editar celda         Supr  Borrar contenido": "F2  셀 편집               Del  내용 지우기",
-  "tamaño desconocido": "알 수 없는 크기"
+  "tamaño desconocido": "알 수 없는 크기",
+  "Base de datos": "데이터베이스",
+  "Búsqueda": "조회",
+  "Complejos": "복소수",
+  "Estadística": "통계",
+  "Fecha y hora": "날짜 및 시간",
+  "Financieras": "재무",
+  "Información": "정보",
+  "Ingeniería": "공학",
+  "Lógica": "논리",
+  "Matemáticas": "수학",
+  "Matrices": "배열",
+  "Matriz": "행렬"
 }

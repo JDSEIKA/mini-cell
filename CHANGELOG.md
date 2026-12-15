@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.110 — Fase 3: categorías de funciones localizadas
+
+- Traducidas las categorías de funciones en los 20 idiomas (Base de datos, Búsqueda, Complejos, Estadística, Fecha y hora, Financieras, Información, Ingeniería, Lógica, Matemáticas, Matrices, Matriz, Otras, Texto).
+- El cuadro Insertar función usa FunctionHelp para mostrar categoría y descripción localizadas.
+- HelpDialog normaliza y localiza las categorías.
+- Catálogo principal: 422 claves.
+- 1459 comprobaciones.
+
 ## 1.2.109 — Fase 3: ayuda completa en los 20 idiomas
 
 - Traducidos atajos y guía del grabador al hindi (`Help/hi.json`).

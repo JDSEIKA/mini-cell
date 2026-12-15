@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Cari              Ctrl+G  Ke sel",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Cetak             Ctrl+Alt+P  Ekspor ke PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Edit sel              Del  Hapus isi",
-  "tamaño desconocido": "ukuran tidak diketahui"
+  "tamaño desconocido": "ukuran tidak diketahui",
+  "Base de datos": "Basis data",
+  "Búsqueda": "Pencarian",
+  "Complejos": "Kompleks",
+  "Estadística": "Statistik",
+  "Fecha y hora": "Tanggal dan waktu",
+  "Financieras": "Keuangan",
+  "Información": "Informasi",
+  "Ingeniería": "Teknik",
+  "Lógica": "Logika",
+  "Matemáticas": "Matematika",
+  "Matrices": "Larik",
+  "Matriz": "Matriks"
 }

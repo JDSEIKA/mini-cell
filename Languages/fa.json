@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  جستجو             Ctrl+G  رفتن به سلول",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  چاپ               Ctrl+Alt+P  خروجی PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  ویرایش سلول           Del  پاک کردن محتوا",
-  "tamaño desconocido": "اندازه نامشخص"
+  "tamaño desconocido": "اندازه نامشخص",
+  "Base de datos": "پایگاه داده",
+  "Búsqueda": "جستجو",
+  "Complejos": "مختلط",
+  "Estadística": "آمار",
+  "Fecha y hora": "تاریخ و زمان",
+  "Financieras": "مالی",
+  "Información": "اطلاعات",
+  "Ingeniería": "مهندسی",
+  "Lógica": "منطقی",
+  "Matemáticas": "ریاضی",
+  "Matrices": "آرایه‌ها",
+  "Matriz": "ماتریس"
 }

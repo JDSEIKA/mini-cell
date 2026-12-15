@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  查找              Ctrl+G  转到单元格",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  打印              Ctrl+Alt+P  导出为 PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  编辑单元格            Del  清除内容",
-  "tamaño desconocido": "未知大小"
+  "tamaño desconocido": "未知大小",
+  "Base de datos": "数据库",
+  "Búsqueda": "查找",
+  "Complejos": "复数",
+  "Estadística": "统计",
+  "Fecha y hora": "日期和时间",
+  "Financieras": "财务",
+  "Información": "信息",
+  "Ingeniería": "工程",
+  "Lógica": "逻辑",
+  "Matemáticas": "数学",
+  "Matrices": "数组",
+  "Matriz": "矩阵"
 }

@@ -170,7 +170,7 @@
   "Moneda": "मुद्रा",
   "Porcentaje": "प्रतिशत",
   "Hora": "समय",
-  "Texto": "टेक्स्ट",
+  "Texto": "पाठ",
   "Personalizado": "कस्टम",
   "Decimales:": "दशमलव:",
   "Tamaño:": "आकार:",
@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  खोजें            Ctrl+G  सेल पर जाएँ",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  प्रिंट            Ctrl+Alt+P  PDF में निर्यात",
   "F2  Editar celda         Supr  Borrar contenido": "F2  सेल संपादित करें      Del  सामग्री साफ़ करें",
-  "tamaño desconocido": "अज्ञात आकार"
+  "tamaño desconocido": "अज्ञात आकार",
+  "Base de datos": "डेटाबेस",
+  "Búsqueda": "खोज",
+  "Complejos": "सम्मिश्र",
+  "Estadística": "सांख्यिकी",
+  "Fecha y hora": "तिथि और समय",
+  "Financieras": "वित्तीय",
+  "Información": "जानकारी",
+  "Ingeniería": "अभियांत्रिकी",
+  "Lógica": "तार्किक",
+  "Matemáticas": "गणित",
+  "Matrices": "सरणियाँ",
+  "Matriz": "आव्यूह"
 }

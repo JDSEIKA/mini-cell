@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -694,8 +694,18 @@ namespace MiniCell
         {
             FunctionInfo fi = _list.SelectedItem as FunctionInfo;
             if (fi == null) return;
-            _signature.Text = fi.Signature;
-            _desc.Text = fi.Description + "\r\n\r\nCategoría: " + fi.Category;
+            string signature = fi.Signature;
+            string description = fi.Description;
+            string category = fi.Category;
+            string helpSignature, helpDescription, helpCategory;
+            if (FunctionHelp.TryGet(Builtins.Canonical(fi.Name), out helpSignature, out helpDescription, out helpCategory))
+            {
+                signature = helpSignature;
+                description = helpDescription;
+                category = helpCategory;
+            }
+            _signature.Text = signature;
+            _desc.Text = description + "\r\n\r\n" + Loc.T("Categoría:") + " " + Loc.T(category);
         }
 
         private void Accept()

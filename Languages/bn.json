@@ -170,7 +170,7 @@
   "Moneda": "মুদ্রা",
   "Porcentaje": "শতাংশ",
   "Hora": "সময়",
-  "Texto": "পাঠ্য",
+  "Texto": "পাঠ",
   "Personalizado": "কাস্টম",
   "Decimales:": "দশমিক:",
   "Tamaño:": "আকার:",
@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  খুঁজুন           Ctrl+G  ঘরে যান",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  মুদ্রণ           Ctrl+Alt+P  PDF-এ রপ্তানি",
   "F2  Editar celda         Supr  Borrar contenido": "F2  ঘর সম্পাদনা          Del  বিষয়বস্তু মুছুন",
-  "tamaño desconocido": "অজানা আকার"
+  "tamaño desconocido": "অজানা আকার",
+  "Base de datos": "ডেটাবেস",
+  "Búsqueda": "অনুসন্ধান",
+  "Complejos": "জটিল",
+  "Estadística": "পরিসংখ্যান",
+  "Fecha y hora": "তারিখ ও সময়",
+  "Financieras": "আর্থিক",
+  "Información": "তথ্য",
+  "Ingeniería": "প্রকৌশল",
+  "Lógica": "যৌক্তিক",
+  "Matemáticas": "গণিত",
+  "Matrices": "অ্যারে",
+  "Matriz": "ম্যাট্রিক্স"
 }

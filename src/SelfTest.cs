@@ -3425,6 +3425,8 @@ namespace MiniCell
             }
             Check("idiomas: núcleo traducido", "0", untranslatedCore.ToString());
             Loc.SetLanguage("es", false);
+            Loc.SetLanguage("fr", false);
+            Check("idiomas: categoría función", "Mathématiques", Loc.T("Matemáticas"));
         }
         private static void TestFunctionAritySmoke()
         {

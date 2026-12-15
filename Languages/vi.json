@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Tìm               Ctrl+G  Đi đến ô",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  In                Ctrl+Alt+P  Xuất PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Sửa ô                 Del  Xóa nội dung",
-  "tamaño desconocido": "kích thước không xác định"
+  "tamaño desconocido": "kích thước không xác định",
+  "Base de datos": "Cơ sở dữ liệu",
+  "Búsqueda": "Tra cứu",
+  "Complejos": "Số phức",
+  "Estadística": "Thống kê",
+  "Fecha y hora": "Ngày và giờ",
+  "Financieras": "Tài chính",
+  "Información": "Thông tin",
+  "Ingeniería": "Kỹ thuật",
+  "Lógica": "Logic",
+  "Matemáticas": "Toán học",
+  "Matrices": "Mảng",
+  "Matriz": "Ma trận"
 }

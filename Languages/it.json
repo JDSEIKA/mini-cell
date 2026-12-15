@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Trova             Ctrl+G  Vai alla cella",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Stampa            Ctrl+Alt+P  Esporta in PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Modifica cella        Canc  Cancella contenuto",
-  "tamaño desconocido": "dimensione sconosciuta"
+  "tamaño desconocido": "dimensione sconosciuta",
+  "Base de datos": "Database",
+  "Búsqueda": "Ricerca",
+  "Complejos": "Complessi",
+  "Estadística": "Statistica",
+  "Fecha y hora": "Data e ora",
+  "Financieras": "Finanziarie",
+  "Información": "Informazione",
+  "Ingeniería": "Ingegneria",
+  "Lógica": "Logica",
+  "Matemáticas": "Matematica",
+  "Matrices": "Matrici",
+  "Matriz": "Matrice"
 }

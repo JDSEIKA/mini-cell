@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Find             Ctrl+G  Go to cell",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Print            Ctrl+Alt+P  Export to PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Edit cell            Del  Clear contents",
-  "tamaño desconocido": "unknown size"
+  "tamaño desconocido": "unknown size",
+  "Base de datos": "Database",
+  "Búsqueda": "Lookup",
+  "Complejos": "Complex",
+  "Estadística": "Statistics",
+  "Fecha y hora": "Date and time",
+  "Financieras": "Financial",
+  "Información": "Information",
+  "Ingeniería": "Engineering",
+  "Lógica": "Logical",
+  "Matemáticas": "Math",
+  "Matrices": "Arrays",
+  "Matriz": "Matrix"
 }

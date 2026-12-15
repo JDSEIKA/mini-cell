@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Zoeken            Ctrl+G  Naar cel",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Afdrukken         Ctrl+Alt+P  Exporteren naar PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Cel bewerken          Del  Inhoud wissen",
-  "tamaño desconocido": "onbekende grootte"
+  "tamaño desconocido": "onbekende grootte",
+  "Base de datos": "Database",
+  "Búsqueda": "Zoeken",
+  "Complejos": "Complex",
+  "Estadística": "Statistiek",
+  "Fecha y hora": "Datum en tijd",
+  "Financieras": "Financieel",
+  "Información": "Informatie",
+  "Ingeniería": "Techniek",
+  "Lógica": "Logisch",
+  "Matemáticas": "Wiskunde",
+  "Matrices": "Matrices",
+  "Matriz": "Matrix"
 }

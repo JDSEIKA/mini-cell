@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -169,12 +169,12 @@ namespace MiniCell
         private static string NormalizeCategory(string category)
         {
             if (string.IsNullOrEmpty(category)) return Loc.T("Otras");
-            if (category.StartsWith("Estad", StringComparison.OrdinalIgnoreCase)) return "Estadistica";
-            if (category.StartsWith("Ingen", StringComparison.OrdinalIgnoreCase)) return "Ingenieria";
-            if (category.StartsWith("Matem", StringComparison.OrdinalIgnoreCase)) return "Matematicas";
-            if (category.StartsWith("Inform", StringComparison.OrdinalIgnoreCase)) return "Informacion";
-            if (category.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase)) return "Fecha y hora";
-            return category;
+            if (category.StartsWith("Estad", StringComparison.OrdinalIgnoreCase)) return Loc.T("Estadística");
+            if (category.StartsWith("Ingen", StringComparison.OrdinalIgnoreCase)) return Loc.T("Ingeniería");
+            if (category.StartsWith("Matem", StringComparison.OrdinalIgnoreCase)) return Loc.T("Matemáticas");
+            if (category.StartsWith("Inform", StringComparison.OrdinalIgnoreCase)) return Loc.T("Información");
+            if (category.StartsWith("Fecha", StringComparison.OrdinalIgnoreCase)) return Loc.T("Fecha y hora");
+            return Loc.T(category);
         }
 
         internal static string ShortcutsFallback() { return Shortcuts(); }

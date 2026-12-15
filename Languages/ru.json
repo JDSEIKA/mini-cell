@@ -339,7 +339,7 @@
   "Atajos de teclado": "Сочетания клавиш",
   "Funciones": "Функции",
   "{0} de {1} funciones - {2} categorias": "{0} из {1} функций — {2} категорий",
-  "Otras": "Другие",
+  "Otras": "Прочие",
   "No se encontró el archivo:\n{0}": "Файл не найден:\n{0}",
   "El archivo ya no existe:\n\n{0}": "Файл больше не существует:\n\n{0}",
   "No se pudo abrir el archivo:\n\n{0}": "Не удалось открыть файл:\n\n{0}",
@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Найти            Ctrl+G  Перейти к ячейке",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Печать           Ctrl+Alt+P  Экспорт в PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Редактировать ячейку  Del  Очистить содержимое",
-  "tamaño desconocido": "размер неизвестен"
+  "tamaño desconocido": "размер неизвестен",
+  "Base de datos": "База данных",
+  "Búsqueda": "Поиск",
+  "Complejos": "Комплексные",
+  "Estadística": "Статистика",
+  "Fecha y hora": "Дата и время",
+  "Financieras": "Финансовые",
+  "Información": "Информация",
+  "Ingeniería": "Инженерные",
+  "Lógica": "Логические",
+  "Matemáticas": "Математика",
+  "Matrices": "Массивы",
+  "Matriz": "Матрица"
 }

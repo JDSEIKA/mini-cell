@@ -408,5 +408,17 @@
   "Ctrl+F  Buscar           Ctrl+G  Ir a una celda": "Ctrl+F  Знайти            Ctrl+G  До клітинки",
   "Ctrl+P  Imprimir           Ctrl+Alt+P  Exportar a PDF": "Ctrl+P  Друк              Ctrl+Alt+P  Експорт у PDF",
   "F2  Editar celda         Supr  Borrar contenido": "F2  Редагувати клітинку   Del  Очистити вміст",
-  "tamaño desconocido": "невідомий розмір"
+  "tamaño desconocido": "невідомий розмір",
+  "Base de datos": "База даних",
+  "Búsqueda": "Пошук",
+  "Complejos": "Комплексні",
+  "Estadística": "Статистика",
+  "Fecha y hora": "Дата й час",
+  "Financieras": "Фінансові",
+  "Información": "Інформація",
+  "Ingeniería": "Інженерія",
+  "Lógica": "Логічні",
+  "Matemáticas": "Математика",
+  "Matrices": "Масиви",
+  "Matriz": "Матриця"
 }
