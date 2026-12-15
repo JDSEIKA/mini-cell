@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.104 — Fase 3: ayuda en chino y japonés
+
+- Traducidos atajos y guía del grabador al chino simplificado (`Help/zh-CN.json`) y al japonés (`Help/ja.json`).
+- Pruebas de contenido de ayuda para ambos idiomas.
+- 1449 comprobaciones.
+
 ## 1.2.103 — Fase 3: ayuda en neerlandés y polaco
 
 - Traducidos atajos y guía del grabador al neerlandés (`Help/nl.json`) y al polaco (`Help/pl.json`).
