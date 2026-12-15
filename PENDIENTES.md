@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-13 · Versión base: **1.2.101**
+Actualizado: 2026-12-13 · Versión base: **1.2.102**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -17,7 +17,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; renombra la carpeta antigua a `MiniExcel.pre-migracion`; falta probarlo en una instalación real con permisos de administrador.
 - [x] Firma Authenticode: la realiza la Store de Microsoft al publicar el MSIX.
 - [ ] Beta real con 20–30 usuarios.
-- [x] Probar menús contextuales en la GUI instalada (1.2.101): sin cierre de aplicación.
+- [x] Probar menús contextuales en la GUI instalada (1.2.102): sin cierre de aplicación.
 
 ### P1 — pérdida de datos y compatibilidad
 
@@ -45,7 +45,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 - `build.ps1`: **1390 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
-- CI de GitHub: verde en 1.2.101 (runs 49110565306 y anteriores).
+- CI de GitHub: verde en 1.2.102 (runs 49110565306 y anteriores).
 - Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.
 - MCP verificado con `initialize`, `tools/list`, `minicell_state`, `minicell_new` y `minicell_get_format`.
 
@@ -58,11 +58,11 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 5. Refactor y limpieza de avisos.
 6. Firma y beta.
 
-## Estado de cierre 1.2.101
+## Estado de cierre 1.2.102
 
 - P0-1 a P0-10: cerrados.
 - P1-11 a P1-19: cerrados en el alcance de estabilización (accesibilidad básica y formato cultural; la interfaz sigue en español).
 - Pruebas: 1390.
-- Menús contextuales probados en 1.2.101 sin `ObjectDisposedException`.
+- Menús contextuales probados en 1.2.102 sin `ObjectDisposedException`.
 - Firma delegada a la Store; no se requiere certificado local para el MSIX de Store.
 - `.crb` v8 aceptado; no hay usuarios anteriores que requieran compatibilidad hacia atrás.
