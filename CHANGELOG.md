@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.111 — Fase 3: fichas de funciones en los 20 idiomas
+
+- Traducidas las descripciones de las 504 fichas únicas de funciones a los 19 idiomas no españoles.
+- Traducidas las firmas de funciones conservando el nombre canónico de Excel y los separadores `;`.
+- Categorías, descripciones y firmas se cargan desde `Languages/Help/<idioma>.json`.
+- Pruebas de que las 20 lenguas cargan una ficha de función utilizable.
+- Traducciones automáticas: requieren revisión por hablantes nativos.
+- 1460 comprobaciones.
+
 ## 1.2.110 — Fase 3: categorías de funciones localizadas
 
 - Traducidas las categorías de funciones en los 20 idiomas (Base de datos, Búsqueda, Complejos, Estadística, Fecha y hora, Financieras, Información, Ingeniería, Lógica, Matemáticas, Matrices, Matriz, Otras, Texto).

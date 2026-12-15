@@ -1,4 +1,2526 @@
 {
   "shortcuts": "DOSYA\n  Ctrl+N            Yeni çalışma kitabı\n  Ctrl+O            Aç\n  Ctrl+S            Kaydet\n  Ctrl+Shift+S      Farklı Kaydet\n  Ctrl+P            Yazdır\n  Ctrl+Alt+P        PDF'ye Aktar\n  Ctrl+W            Kapat\n\nDÜZENLE\n  Ctrl+Z / Ctrl+Y   Geri Al / Yinele\n  Ctrl+C / X / V    Kopyala, kes, yapıştır\n  Ctrl+Alt+V        Özel Yapıştır\n  Ctrl+B / I / U    Kalın, italik, altı çizili\n  Ctrl+1            Hücre Biçimi\n  Ctrl+Shift+P      Hücre Biçimi (Yazı Tipi)\n  Ctrl+Shift+F      Hücre Biçimi (Yazı Tipi)\n  Ctrl+K            Köprü Ekle\n  Ctrl+F / Ctrl+H   Bul\n  Ctrl+G veya F5    Hücreye Git\n  F2                Hücreyi Düzenle\n  Backspace         Boş Hücreyi Düzenle\n  Del               İçeriği Temizle\n  Alt+Enter         Hücrede Satır Sonu\n  F4                Mutlak Başvuru / Doğrulama Listesi\n  Alt+Aşağı Ok      Doğrulama Listesini Aç\n  Ctrl+`            Formülleri Göster veya Gizle\n  Ctrl+'            Üstteki Hücrenin Formülünü Kopyala\n  Ctrl+Shift+'      Üstteki Hücrenin Değerini Kopyala\n  Ctrl+A            Kullanılan Tüm Sayfayı Seç\n  Ctrl+D / Ctrl+R   Aşağı / Sağa Doldur\n  Ctrl+;            Tarih Ekle\n  Ctrl+Shift+;      Saat Ekle\n\nBİÇİMLER\n  Ctrl+Shift+1..6   Hızlı Sayı Biçimleri\n  Ctrl+Shift+$ % # @ ! ^   Para birimi, yüzde, tarih, saat, sayı, bilimsel\n  Ctrl+Shift+~      Genel Biçim\n  Ctrl+Shift+&      Kenarlıklar\n  Ctrl+Shift+_      Kenarlık Yok\n  Ctrl+Shift+. / ,  Yazı Tipini Büyüt / Küçült\n\nHESAPLAMA\n  Alt+=             Otomatik Toplam\n  F9                Yeniden Hesapla\n  Ctrl+Shift+F9     Tüm Çalışma Kitabını Yeniden Hesapla\n  Ctrl+Alt+F9       Tüm Çalışma Kitabını Yeniden Hesapla\n\nSATIRLAR, SÜTUNLAR VE SEÇİM\n  Ctrl+Home         A1'e Git\n  Ctrl+End          Son Kullanılan Hücreye Git\n  Shift+Oklar       Seçimi Genişlet\n  Ctrl+Oklar        Veri Kenarına Git\n  Shift+Boşluk      Satırı Seç\n  Ctrl+Boşluk       Sütunu Seç\n  Ctrl+Shift+Boşluk Tüm Sayfayı Seç\n  Ctrl+Shift+8      Geçerli Bölgeyi Seç\n  Ctrl+Shift++      Satır Ekle\n  Ctrl+Alt+-        Satırı Sil\n  Ctrl+0 / Ctrl+9   Sütunları / Satırları Gizle (Shift ile göster)\n\nSAYFALAR, GRAFİKLER VE VERİLER\n  Shift+F11         Yeni Sayfa\n  F11 veya Alt+F1   Grafik Ekle\n  Ctrl+PageDown / PageUp  Sonraki / önceki sayfa\n  Ctrl+Shift+L      Otomatik Filtre\n  Ctrl+Shift+7      Tüm Kenarlıklar\n\nEylem kaydedici Görünüm > Otomatikleştir > Eylemler... konumundadır (kısayol yok).",
-  "recorder": "EYLEM KAYDEDİCİ\n\nNe için\n  Kod yazmadan yinelenen görevleri otomatikleştirin: yaptığınız işlemi\n  bir kez kaydedin ve aynı alanda veya başka bir hücreye kaydırarak oynatın.\n\nNerede\n  Görünüm > Otomatikleştir > Eylemler...\n\nNasıl kullanılır\n  1. Kaydet'e tıklayın.\n  2. Yinelenmesini istediğiniz işlemi yapın: değer girin, biçimlendirme uygulayın,\n     sıralayın, doldurun, genişlikleri değiştirin, filtreleyin veya hücreleri birleştirin.\n  3. Durdur'a tıklayın.\n  4. Sonucun yerleşeceği hücreyi veya alanı seçin.\n  5. Çalıştır'a tıklayın.\n\nGöreceli aralıklar\n  Adımların özgün konum yerine geçerli hücreden uygulanması için\n  \"Etkin hücreye göre aralıklar\" seçeneğini işaretleyin.\n  Örnek: B2'de biçimlendirme kaydedin ve H20'de çalıştırın: H20'ye uygulanır.\n\nNeler kaydedilir\n  - Değerler ve formüller.\n  - Aralığın tek tip biçimlendirmesi (yazı tipi, renkler, kenarlıklar, sayı).\n  - Sıralama ve aşağı/sağa doldurma.\n  - Sütun genişliği ve satır yüksekliği.\n  - Filtreler: başvuru ve gizli satırlar.\n  - Hücreleri birleştirme ve ayırma.\n\nSınırlar ve güvenlik\n  - En fazla 200 adım ve adım başına 50.000 hücre.\n  - Kod, makro, dosya, ağ veya işlem çalıştırmaz.\n  - Oynatma sırasında hiçbir şey kaydedilmez.\n  - Çalışma kitabının yanına <kitap>.mxactions.xml olarak kaydedilir.\n\nİpuçları\n  - Önce bir test sayfasında kaydedin.\n  - Birden çok alanda yinelemek için göreceli aralıkları kullanın.\n  - Bir sorun olursa Geri Al (Ctrl+Z) tüm oynatmayı geri alır."
+  "recorder": "EYLEM KAYDEDİCİ\n\nNe için\n  Kod yazmadan yinelenen görevleri otomatikleştirin: yaptığınız işlemi\n  bir kez kaydedin ve aynı alanda veya başka bir hücreye kaydırarak oynatın.\n\nNerede\n  Görünüm > Otomatikleştir > Eylemler...\n\nNasıl kullanılır\n  1. Kaydet'e tıklayın.\n  2. Yinelenmesini istediğiniz işlemi yapın: değer girin, biçimlendirme uygulayın,\n     sıralayın, doldurun, genişlikleri değiştirin, filtreleyin veya hücreleri birleştirin.\n  3. Durdur'a tıklayın.\n  4. Sonucun yerleşeceği hücreyi veya alanı seçin.\n  5. Çalıştır'a tıklayın.\n\nGöreceli aralıklar\n  Adımların özgün konum yerine geçerli hücreden uygulanması için\n  \"Etkin hücreye göre aralıklar\" seçeneğini işaretleyin.\n  Örnek: B2'de biçimlendirme kaydedin ve H20'de çalıştırın: H20'ye uygulanır.\n\nNeler kaydedilir\n  - Değerler ve formüller.\n  - Aralığın tek tip biçimlendirmesi (yazı tipi, renkler, kenarlıklar, sayı).\n  - Sıralama ve aşağı/sağa doldurma.\n  - Sütun genişliği ve satır yüksekliği.\n  - Filtreler: başvuru ve gizli satırlar.\n  - Hücreleri birleştirme ve ayırma.\n\nSınırlar ve güvenlik\n  - En fazla 200 adım ve adım başına 50.000 hücre.\n  - Kod, makro, dosya, ağ veya işlem çalıştırmaz.\n  - Oynatma sırasında hiçbir şey kaydedilmez.\n  - Çalışma kitabının yanına <kitap>.mxactions.xml olarak kaydedilir.\n\nİpuçları\n  - Önce bir test sayfasında kaydedin.\n  - Birden çok alanda yinelemek için göreceli aralıkları kullanın.\n  - Bir sorun olursa Geri Al (Ctrl+Z) tüm oynatmayı geri alır.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(sayı)",
+      "category": "Matematik",
+      "description": "Radyan cinsinden ifade edilen bir açının sinüsü."
+    },
+    "COS": {
+      "signature": "COS(sayı)",
+      "category": "Matematik",
+      "description": "Radyan cinsinden ifade edilen bir açının kosinüsü."
+    },
+    "TAN": {
+      "signature": "TAN(sayı)",
+      "category": "Matematik",
+      "description": "Radyan cinsinden ifade edilen bir açının tanjantı."
+    },
+    "ASIN": {
+      "signature": "ASIN(sayı)",
+      "category": "Matematik",
+      "description": "Sinüsü belirtilen sayı olan açı; sayı -1 ile 1 arasında olmalıdır."
+    },
+    "ACOS": {
+      "signature": "ACOS(sayı)",
+      "category": "Matematik",
+      "description": "Kosinüsü belirtilen sayı olan açı; sayı -1 ile 1 arasında olmalıdır."
+    },
+    "ATAN": {
+      "signature": "ATAN(sayı)",
+      "category": "Matematik",
+      "description": "Tanjantı belirtilen sayı olan açı."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_koordinatı; y_koordinatı)",
+      "category": "Matematik",
+      "description": "Doğrunun başlangıç ​​noktasından belirtilen noktaya olan açısı."
+    },
+    "SINH": {
+      "signature": "SINH(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının hiperbolik sinüsü."
+    },
+    "COSH": {
+      "signature": "COSH(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının hiperbolik kosinüsü."
+    },
+    "TANH": {
+      "signature": "TANH(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının hiperbolik tanjantı."
+    },
+    "ASINH": {
+      "signature": "ASINH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik sinüsün tersi."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik kosinüsün tersi; Sayı 1'den büyük veya ona eşit olmalıdır."
+    },
+    "ATANH": {
+      "signature": "ATANH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik tanjantın tersi; sayı -1 ile 1 arasında olmalıdır."
+    },
+    "SEC": {
+      "signature": "SEC(sayı)",
+      "category": "Matematik",
+      "description": "Bir açının sekantı: bir bölü kosinüs."
+    },
+    "CSC": {
+      "signature": "CSC(sayı)",
+      "category": "Matematik",
+      "description": "Bir açının kosekantı: birin sinüse bölümü."
+    },
+    "COT": {
+      "signature": "COT(sayı)",
+      "category": "Matematik",
+      "description": "Bir açının kotanjantı: bir bölü teğet."
+    },
+    "SECH": {
+      "signature": "SECH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik sekant: bir bölü hiperbolik kosinüs."
+    },
+    "CSCH": {
+      "signature": "CSCH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik kosekant: bir bölü hiperbolik sinüs."
+    },
+    "COTH": {
+      "signature": "COTH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik kotanjant: bir bölü hiperbolik tanjant."
+    },
+    "ASECH": {
+      "signature": "ASECH(değer)",
+      "category": "Matematik",
+      "description": "Ters hiperbolik arkosekant."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(değer)",
+      "category": "Matematik",
+      "description": "Ters hiperbolik arksinüs."
+    },
+    "ACOT": {
+      "signature": "ACOT(sayı)",
+      "category": "Matematik",
+      "description": "Kotanjantın tersi."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(sayı)",
+      "category": "Matematik",
+      "description": "Hiperbolik kotanjantın tersi; mutlak değer 1'den büyük olmalıdır."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(radyan)",
+      "category": "Matematik",
+      "description": "Radyanları altmışlık derecelere dönüştürün."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(derece)",
+      "category": "Matematik",
+      "description": "Altmışlık dereceleri radyana dönüştürün."
+    },
+    "ABS": {
+      "signature": "ABS(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının işaretsiz mutlak değeri."
+    },
+    "SIGN": {
+      "signature": "SIGN(sayı)",
+      "category": "Matematik",
+      "description": "Sayı pozitifse 1, negatifse -1, sıfırsa 0 değerini döndürür."
+    },
+    "INT": {
+      "signature": "INT(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının aşağı yuvarlanmış tamsayı kısmı."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(sayı; [ondalık sayılar])",
+      "category": "Matematik",
+      "description": "Ondalık sayıları yuvarlamadan kaldırın."
+    },
+    "ROUND": {
+      "signature": "ROUND(sayı; ondalık sayılar)",
+      "category": "Matematik",
+      "description": "Belirtilen ondalık basamak sayısına yuvarlayın."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(sayı; ondalık sayılar)",
+      "category": "Matematik",
+      "description": "Her zaman toplayın."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(sayı; ondalık sayılar)",
+      "category": "Matematik",
+      "description": "Her zaman aşağı yuvarlayın."
+    },
+    "MROUND": {
+      "signature": "MROUND(sayı; çoklu)",
+      "category": "Matematik",
+      "description": "En yakın kata yuvarlayın."
+    },
+    "CEILING": {
+      "signature": "CEILING(sayı; şekil)",
+      "category": "Matematik",
+      "description": "En yakın üst kata yuvarlayın."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(sayı; şekil)",
+      "category": "Matematik",
+      "description": "En yakın alt kata yuvarlayın."
+    },
+    "MOD": {
+      "signature": "MOD(sayı; bölen)",
+      "category": "Matematik",
+      "description": "Bir sayının diğerine bölünmesinden kalan."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(sayı; bölen)",
+      "category": "Matematik",
+      "description": "Bir bölümün tamamı."
+    },
+    "POWER": {
+      "signature": "POWER(sayı; üs)",
+      "category": "Matematik",
+      "description": "Bir sayıyı bir kuvvete yükseltin."
+    },
+    "SQRT": {
+      "signature": "SQRT(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının karekökü."
+    },
+    "EXP": {
+      "signature": "EXP(sayı)",
+      "category": "Matematik",
+      "description": "e sayısı belirtilen güce yükseltildi."
+    },
+    "LN": {
+      "signature": "LN(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının doğal logaritması."
+    },
+    "LOG": {
+      "signature": "LOG(sayı; [taban])",
+      "category": "Matematik",
+      "description": "Belirtilen tabandaki logaritma; atlanırsa, 10 tabanı."
+    },
+    "LOG10": {
+      "signature": "LOG10(sayı)",
+      "category": "Matematik",
+      "description": "Bir sayının ondalık logaritması."
+    },
+    "FACT": {
+      "signature": "FACT(sayı)",
+      "category": "Matematik",
+      "description": "Negatif olmayan bir tam sayının faktöriyeli."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(sayı; boyut)",
+      "category": "Matematik",
+      "description": "Tekrarı olmayan kombinasyon sayısı."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(sayı; boyut)",
+      "category": "Matematik",
+      "description": "Tekrarsız permütasyon sayısı."
+    },
+    "GCD": {
+      "signature": "GCD(sayı1; sayı2)",
+      "category": "Matematik",
+      "description": "İki veya daha fazla sayının en büyük ortak çarpanı."
+    },
+    "LCM": {
+      "signature": "LCM(sayı1; sayı2)",
+      "category": "Matematik",
+      "description": "İki veya daha fazla sayının en küçük ortak katı."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(sayı1; [sayı2]; ...)",
+      "category": "Matematik",
+      "description": "Belirtilen tüm sayıları çarpın."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(dizi1; dizi2; ...)",
+      "category": "Matematik",
+      "description": "Matrislerin karşılık gelen elemanlarını çarpın ve sonuçları ekleyin."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(aralık; ölçüt; [toplam_aralık])",
+      "category": "Matematik",
+      "description": "Bir ölçütü karşılayan hücreleri ekleyin."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(toplam_aralık; aralık1; ölçüt1; ...)",
+      "category": "Matematik",
+      "description": "Aynı anda birden fazla kriteri karşılayan hücreleri ekleyin."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(aralık; ölçüt)",
+      "category": "İstatistik",
+      "description": "Bir kriteri karşılayan hücreleri sayar."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Aynı anda birden fazla kriteri karşılayan hücreleri sayar."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(aralık; ölçüt; [ortalama_aralık])",
+      "category": "İstatistik",
+      "description": "Bir kriteri karşılayan hücrelerin ortalaması."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(ortalama_aralık; aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Çeşitli kriterleri karşılayan hücrelerin ortalaması."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(işlev_sayısı; başvuru1; ...)",
+      "category": "Matematik",
+      "description": "Bir listenin görünür satırlarına bir toplama işlevi uygular."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(işlev_sayısı; seçenekler; başvuru1; ...)",
+      "category": "Matematik",
+      "description": "Hataları ve gizli satırları göz ardı ederek verileri ekleyin."
+    },
+    "STDEV": {
+      "signature": "STDEV(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Bir numunenin standart sapması."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Tam bir popülasyonun standart sapması."
+    },
+    "VAR": {
+      "signature": "VAR(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Bir numunenin varyansı."
+    },
+    "VARP": {
+      "signature": "VARP(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Tam bir popülasyonun varyansı."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Bir sayı kümesinin merkezi değeri."
+    },
+    "MODE": {
+      "signature": "MODE(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "En çok tekrarlanan değer."
+    },
+    "LARGE": {
+      "signature": "LARGE(dizi; k)",
+      "category": "İstatistik",
+      "description": "Bir kümenin K'inci en büyük değeri."
+    },
+    "SMALL": {
+      "signature": "SMALL(matris; k)",
+      "category": "İstatistik",
+      "description": "Bir kümenin K'inci en küçük değeri."
+    },
+    "RANK": {
+      "signature": "RANK(sayı; başvuru; [sıra])",
+      "category": "İstatistik",
+      "description": "Bir sayının liste içindeki konumu."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(matris; k)",
+      "category": "İstatistik",
+      "description": "Belirtilen yüzdeyi aşağıda bırakan değer."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(matris; çeyrek)",
+      "category": "İstatistik",
+      "description": "Bir veri kümesinin dörtte biri."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(dizi; değer)",
+      "category": "İstatistik",
+      "description": "Belirtilen değerden küçük veya ona eşit değerlerin yüzdesi."
+    },
+    "CORREL": {
+      "signature": "CORREL(matris1; matris2)",
+      "category": "İstatistik",
+      "description": "İki küme arasındaki korelasyon katsayısı."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(matris1; matris2)",
+      "category": "İstatistik",
+      "description": "Bir numunenin kovaryansı."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(matris1; matris2)",
+      "category": "İstatistik",
+      "description": "Bir popülasyonun kovaryansı."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(veri_y; veri_x)",
+      "category": "İstatistik",
+      "description": "Doğrusal regresyon çizgisinin eğimi."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_veri; x_veri)",
+      "category": "İstatistik",
+      "description": "Regresyon çizgisinin Y ekseniyle kesme noktası."
+    },
+    "RSQ": {
+      "signature": "RSQ(veri_y; veri_x)",
+      "category": "İstatistik",
+      "description": "Regresyon belirleme katsayısı."
+    },
+    "STEYX": {
+      "signature": "STEYX(veri_y; veri_x)",
+      "category": "İstatistik",
+      "description": "Bir regresyonda tipik tahmin hatası."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; ortalama; standart_sapma; kümülatif)",
+      "category": "İstatistik",
+      "description": "Belirtilen ortalama ve sapma için normal dağılım."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(olasılık; ortalama; standart_sapma)",
+      "category": "İstatistik",
+      "description": "Bir olasılık için normal dağılımın değeri."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; birikmiş)",
+      "category": "İstatistik",
+      "description": "Standart normal dağılım."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(olasılık)",
+      "category": "İstatistik",
+      "description": "Bir olasılık için standart normalin değeri."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; serbestlik_derecesi; kümülatif)",
+      "category": "İstatistik",
+      "description": "Öğrencinin t dağılımı."
+    },
+    "T.INV": {
+      "signature": "T.INV(olasılık; derece_serbestlik)",
+      "category": "İstatistik",
+      "description": "Bir olasılık için t dağılımının değeri."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; serbestlik_derecesi; birikmiş)",
+      "category": "İstatistik",
+      "description": "Ki kare dağılımı."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(olasılık; derece_serbestlik)",
+      "category": "İstatistik",
+      "description": "Bir olasılık için ki kare değeri."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; serbestlik_derecesi1; serbestlik_derecesi2; birikmiş)",
+      "category": "İstatistik",
+      "description": "Fisher'in F dağılımı."
+    },
+    "F.INV": {
+      "signature": "F.INV(olasılık; serbestlik derecesi1; serbestlik derecesi2)",
+      "category": "İstatistik",
+      "description": "Bir olasılık için F dağılımının değeri."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(başarı_sayısı; denemeler; olasılık; kümülatif)",
+      "category": "İstatistik",
+      "description": "Binom dağılımı."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; ortalama; kümülatif)",
+      "category": "İstatistik",
+      "description": "Poisson dağılımı."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; kümülatif)",
+      "category": "İstatistik",
+      "description": "Üstel dağılım."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alfa; beta; kümülatif)",
+      "category": "İstatistik",
+      "description": "Gama dağılımı."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alfa; beta; kümülatif)",
+      "category": "İstatistik",
+      "description": "Beta dağıtımı."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Bir dizi pozitif sayının geometrik ortalaması."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Bir sayı kümesinin harmonik ortalaması."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Ortalamadan mutlak ortalama sapma."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Sapmaların karelerinin toplamı."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(dizi1; dizi2; kuyruklar; tür)",
+      "category": "İstatistik",
+      "description": "İki örneği karşılaştırmak için Öğrenci t testi."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(dizi1; matris2)",
+      "category": "İstatistik",
+      "description": "Varyansları karşılaştırmak için F testi."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(dizi; değer)",
+      "category": "İstatistik",
+      "description": "Bir örnek Z testi."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(veri; gruplar)",
+      "category": "İstatistik",
+      "description": "Her aralığa kaç değerin düştüğünü sayın."
+    },
+    "TRIM": {
+      "signature": "TRIM(metin)",
+      "category": "Metin",
+      "description": "Baştaki, sondaki ve kelimeler arasındaki fazladan boşlukları kaldırın."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(metin)",
+      "category": "Metin",
+      "description": "Yazdırılamayan kontrol karakterlerini kaldırır."
+    },
+    "CODE": {
+      "signature": "CODE(metin)",
+      "category": "Metin",
+      "description": "İlk karakterin sayısal kodu."
+    },
+    "CHAR": {
+      "signature": "CHAR(sayı)",
+      "category": "Metin",
+      "description": "Sayısal bir koda karşılık gelen karakter."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(metin1; [metin2]; ...)",
+      "category": "Metin",
+      "description": "Metinleri ve aralıkları tek bir dizede birleştirin."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(sınırlayıcı; görmezden_boşluklar; metin1; ...)",
+      "category": "Metin",
+      "description": "Metinleri sınırlayıcıyla ayırarak birleştirin."
+    },
+    "LEFT": {
+      "signature": "LEFT(metin; karakterler)",
+      "category": "Metin",
+      "description": "Soldan başlayarak bir metnin ilk karakterleri."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(metin; karakterler)",
+      "category": "Metin",
+      "description": "Bir metnin son karakterleri."
+    },
+    "MID": {
+      "signature": "MID(metin; konum; karakterler)",
+      "category": "Metin",
+      "description": "Bir konumdan ara karakterler."
+    },
+    "FIND": {
+      "signature": "FIND(arama_metni; içinde; [konum])",
+      "category": "Metin",
+      "description": "Büyük harf ile küçük harfin ayırt edildiği bir metnin konumu."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(arama_metni; içinde; [konum])",
+      "category": "Metin",
+      "description": "Büyük harflere duyarsız bir metnin konumu; joker karakterleri destekler."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(metin; eski; yeni; [n])",
+      "category": "Metin",
+      "description": "İsteğe bağlı olarak yalnızca n'inci kez bir metni diğeriyle değiştirir."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(metin; konum; karakterler; yeni)",
+      "category": "Metin",
+      "description": "Bir metindeki karakterleri bir konumdaki diğeriyle değiştirir."
+    },
+    "UPPER": {
+      "signature": "UPPER(metin)",
+      "category": "Metin",
+      "description": "Metni büyük harfe dönüştürür."
+    },
+    "LOWER": {
+      "signature": "LOWER(metin)",
+      "category": "Metin",
+      "description": "Metni küçük harfe dönüştürür."
+    },
+    "PROPER": {
+      "signature": "PROPER(metin)",
+      "category": "Metin",
+      "description": "Her kelimenin ilk harfini büyük yazar."
+    },
+    "REPT": {
+      "signature": "REPT(metin; kez)",
+      "category": "Metin",
+      "description": "Bir metni belirtilen sayıda tekrarlayın."
+    },
+    "TEXT": {
+      "signature": "TEXT(değer; biçim)",
+      "category": "Metin",
+      "description": "Sayıyı veya tarihi belirtilen formatta metne dönüştürür."
+    },
+    "VALUE": {
+      "signature": "VALUE(metin)",
+      "category": "Metin",
+      "description": "Bir sayıyı temsil eden metni sayıya dönüştürür."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(metin; sınırlayıcı; [n])",
+      "category": "Metin",
+      "description": "Sınırlayıcıdan önceki metnin bir kısmı."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(metin; sınırlayıcı; [n])",
+      "category": "Metin",
+      "description": "Sınırlayıcıdan sonra metnin bir kısmı."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(metin; sınırlayıcı)",
+      "category": "Metin",
+      "description": "Sınırlayıcı kullanarak metni birden çok hücreye böler."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(metin; [ondalık_ayırıcı]; [binlik_ayırıcı])",
+      "category": "Metin",
+      "description": "Metni ayırıcıları gösteren sayıya dönüştürün."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(sayı)",
+      "category": "Metin",
+      "description": "Belirtilen kodun Unicode karakteri."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(metin)",
+      "category": "Metin",
+      "description": "İlk karakterin Unicode kodu."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(sayı; [ondalık sayılar])",
+      "category": "Metin",
+      "description": "Sayıyı para birimi biçimindeki metne dönüştürür."
+    },
+    "FIXED": {
+      "signature": "FIXED(sayı; [ondalık sayılar]; [ayırıcı olmadan])",
+      "category": "Metin",
+      "description": "Sayıyı isteğe bağlı binlik ayırıcıyla yuvarlar ve biçimlendirir."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(değer; [biçim])",
+      "category": "Metin",
+      "description": "Herhangi bir değeri metne dönüştürün."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(dizi; [biçim])",
+      "category": "Metin",
+      "description": "Bir diziyi metin gösterimine dönüştürür."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(metin; desen; [büyük harf])",
+      "category": "Metin",
+      "description": "Metnin normal ifadeyle eşleşip eşleşmediğini kontrol eder."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(metin; desen; [mod]; [büyük harfler])",
+      "category": "Metin",
+      "description": "Eşleşmeyi veya grupları normal ifadeden çıkarır."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(metin; desen; değiştirme; [oluşma])",
+      "category": "Metin",
+      "description": "Normal ifadedeki eşleşmeleri değiştirir."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "Tarih ve saat",
+      "description": "Geçerli sistem tarihi, saat yok."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "Tarih ve saat",
+      "description": "Geçerli sistem tarihi ve saati."
+    },
+    "DATE": {
+      "signature": "DATE(yıl; ay; gün)",
+      "category": "Tarih ve saat",
+      "description": "Bileşenlerinden bir tarih oluşturun."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(metin)",
+      "category": "Tarih ve saat",
+      "description": "Tarih içeren bir metni seri numarasına dönüştürür."
+    },
+    "DAY": {
+      "signature": "DAY(tarih)",
+      "category": "Tarih ve saat",
+      "description": "Bir tarihin ayın günü."
+    },
+    "MONTH": {
+      "signature": "MONTH(tarih)",
+      "category": "Tarih ve saat",
+      "description": "Bir tarihin ayı, 1'den 12'ye kadar."
+    },
+    "YEAR": {
+      "signature": "YEAR(tarih)",
+      "category": "Tarih ve saat",
+      "description": "Bir tarihin yılı."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(tarih; [tür])",
+      "category": "Tarih ve saat",
+      "description": "Bir tarihin haftanın günü."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(tarih; [tür])",
+      "category": "Tarih ve saat",
+      "description": "Yılın hafta numarası."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(tarih)",
+      "category": "Tarih ve saat",
+      "description": "ISO 8601 standardına göre hafta numarası."
+    },
+    "EDATE": {
+      "signature": "EDATE(tarih; ay)",
+      "category": "Tarih ve saat",
+      "description": "Tarih birkaç ay kaydırıldı."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(tarih; ay)",
+      "category": "Tarih ve saat",
+      "description": "Yerinden edilen ayın son günü."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(tarih; günler; [tatiller])",
+      "category": "Tarih ve saat",
+      "description": "Çalışma tarihine günler ekleniyor, hafta sonları sayılmıyor."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(başlangıç_tarihi; bitiş_tarihi; [tatiller])",
+      "category": "Tarih ve saat",
+      "description": "İki tarih arasındaki iş günleri."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(başlangıç_tarihi; bitiş_tarihi; [taban])",
+      "category": "Tarih ve saat",
+      "description": "İki tarih arasındaki yılın kesri."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(başlangıç_tarihi; bitiş_tarihi; birim)",
+      "category": "Tarih ve saat",
+      "description": "Tarihler arasındaki gün, ay veya yıl farkı."
+    },
+    "DAYS": {
+      "signature": "DAYS(bitiş_tarihi; başlangıç_tarihi)",
+      "category": "Tarih ve saat",
+      "description": "İki tarih arasındaki gün sayısı."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(başlangıç_tarihi; bitiş_tarihi; [yöntem])",
+      "category": "Tarih ve saat",
+      "description": "360 günlük bir yıla sahip tarihler arasındaki günler."
+    },
+    "TIME": {
+      "signature": "TIME(saat; dakika; saniye)",
+      "category": "Tarih ve saat",
+      "description": "Bileşenlerinden bir saat oluşturun."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(metin)",
+      "category": "Tarih ve saat",
+      "description": "Zaman içeren bir metni seri numarasına dönüştürür."
+    },
+    "HOUR": {
+      "signature": "HOUR(saat)",
+      "category": "Tarih ve saat",
+      "description": "Datetime değerinin saati."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(saat)",
+      "category": "Tarih ve saat",
+      "description": "Tarihsaat değerinin dakikası."
+    },
+    "SECOND": {
+      "signature": "SECOND(saat)",
+      "category": "Tarih ve saat",
+      "description": "Tarih ve saat değerinin saniye cinsinden değeri."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(değer; tablo; dizin; [yaklaşık])",
+      "category": "Arama",
+      "description": "Tablonun ilk sütununda bir değer arar."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(değer; tablo; dizin; [yaklaşık])",
+      "category": "Arama",
+      "description": "Tablonun ilk satırındaki değeri arar."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(değer; vektör; [sonuç])",
+      "category": "Arama",
+      "description": "Bir vektörde bir değer arar ve değeri başka bir konumdan döndürür."
+    },
+    "INDEX": {
+      "signature": "INDEX(dizi; satır; [sütun])",
+      "category": "Arama",
+      "description": "Dizideki bir konumun değerini döndürür."
+    },
+    "MATCH": {
+      "signature": "MATCH(değer; dizi; [tür])",
+      "category": "Arama",
+      "description": "Bir değerin dizi içindeki konumu."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(değer; aranan_dizi; dönüş_dizisi; [bulunamadı])",
+      "category": "Arama",
+      "description": "Bir değer arar ve başka bir diziden karşılık gelen değeri döndürür."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(değer; dizi; [mod]; [arama])",
+      "category": "Arama",
+      "description": "Tam veya yaklaşık eşleşmeye izin veren bir değerin konumu."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(ref; satırlar; sütunlar; [yükseklik]; [genişlik])",
+      "category": "Arama",
+      "description": "Başka bir aralık uzaklığını döndürür."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(metin_ref)",
+      "category": "Arama",
+      "description": "Bir metni referansa dönüştürün."
+    },
+    "ROW": {
+      "signature": "ROW([ref])",
+      "category": "Arama",
+      "description": "Bir referansın satır numarası."
+    },
+    "ROWS": {
+      "signature": "ROWS(dizi)",
+      "category": "Arama",
+      "description": "Bir aralık veya matristeki satır sayısı."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([ref])",
+      "category": "Arama",
+      "description": "Bir referansın sütun numarası."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(dizi)",
+      "category": "Arama",
+      "description": "Bir aralık veya matristeki sütun sayısı."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(indeks; değer1; [değer2]; ...)",
+      "category": "Arama",
+      "description": "Konumuna göre listeden bir değer seçin."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(satır; sütun; [mutlak]; [a1]; [sayfa])",
+      "category": "Arama",
+      "description": "Metin olarak bir hücre başvurusu oluşturur."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(dizi)",
+      "category": "Arama",
+      "description": "Bir matrisin satır ve sütunlarının yerini değiştirin."
+    },
+    "IF": {
+      "signature": "IF(test; eğer_doğruysa_değer; [eğer_yanlışsa_değer])",
+      "category": "Mantıksal",
+      "description": "Bir koşulun karşılanıp karşılanmadığına bağlı olarak bir değer veya başka bir değer döndürür."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(değer; eğer_hataysa_değer)",
+      "category": "Mantıksal",
+      "description": "Değer başarısız olduğunda bir alternatif döndürür."
+    },
+    "IFNA": {
+      "signature": "IFNA(değer; eğer_kullanılamıyorsa değer)",
+      "category": "Mantıksal",
+      "description": "Yalnızca hata #N/A olduğunda bir alternatif döndürür."
+    },
+    "AND": {
+      "signature": "AND(koşul1; [koşul2]; ...)",
+      "category": "Mantıksal",
+      "description": "Tüm koşullar doğruysa doğrudur."
+    },
+    "OR": {
+      "signature": "OR(koşul1; [koşul2]; ...)",
+      "category": "Mantıksal",
+      "description": "Herhangi bir koşul doğruysa doğrudur."
+    },
+    "NOT": {
+      "signature": "NOT(koşul)",
+      "category": "Mantıksal",
+      "description": "Mantıksal değeri tersine çevirir."
+    },
+    "XOR": {
+      "signature": "XOR(koşul1; [koşul2]; ...)",
+      "category": "Mantıksal",
+      "description": "Tek sayıda koşul doğruysa doğrudur."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "Mantıksal",
+      "description": "Doğru mantıksal değerini döndürür."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "Mantıksal",
+      "description": "False mantıksal değerini döndürür."
+    },
+    "IFS": {
+      "signature": "IFS(koşul1; değer1; ...)",
+      "category": "Mantıksal",
+      "description": "Çeşitli koşulları değerlendirir ve eşleşen ilk değeri döndürür."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(ifade; değer1; sonuç1; ...; [varsayılan])",
+      "category": "Mantıksal",
+      "description": "Bir ifadeyi birden çok değerle karşılaştırır ve karşılık gelen sonucu döndürür."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(değer)",
+      "category": "Bilgi",
+      "description": "Hücre boşsa doğrudur."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(değer)",
+      "category": "Bilgi",
+      "description": "Değer sayısal ise doğrudur."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(değer)",
+      "category": "Bilgi",
+      "description": "Değer metin ise doğrudur."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(değer)",
+      "category": "Bilgi",
+      "description": "Değerde herhangi bir hata varsa doğru."
+    },
+    "ISERR": {
+      "signature": "ISERR(değer)",
+      "category": "Bilgi",
+      "description": "Değer #N/A dışında bir hataysa doğrudur."
+    },
+    "ISNA": {
+      "signature": "ISNA(değer)",
+      "category": "Bilgi",
+      "description": "Hata #N/A ise doğrudur."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(değer)",
+      "category": "Bilgi",
+      "description": "Değer mantıksal ise doğrudur."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(sayı)",
+      "category": "Bilgi",
+      "description": "Sayı çift ise doğrudur."
+    },
+    "ISODD": {
+      "signature": "ISODD(sayı)",
+      "category": "Bilgi",
+      "description": "Sayı tek ise doğrudur."
+    },
+    "ISREF": {
+      "signature": "ISREF(değer)",
+      "category": "Bilgi",
+      "description": "Değer bir başvuruysa doğru."
+    },
+    "TYPE": {
+      "signature": "TYPE(değer)",
+      "category": "Bilgi",
+      "description": "Değerin veri türünün kodu."
+    },
+    "N": {
+      "signature": "N(değer)",
+      "category": "Bilgi",
+      "description": "Bir değeri sayıya dönüştürür."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "Bilgi",
+      "description": "#N/A hatasını döndürür."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(değer)",
+      "category": "Bilgi",
+      "description": "Hatanın türünü tanımlayan sayı."
+    },
+    "CELL": {
+      "signature": "CELL(bilgi_türü; [başvuru])",
+      "category": "Bilgi",
+      "description": "Bir hücrenin biçimi, konumu veya içeriği hakkında bilgi."
+    },
+    "INFO": {
+      "signature": "INFO(bilgi_türü)",
+      "category": "Bilgi",
+      "description": "Çalışma ortamı hakkında bilgi."
+    },
+    "SHEET": {
+      "signature": "SHEET([değer])",
+      "category": "Bilgi",
+      "description": "Belirtilen sayfanın numarası."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([ref])",
+      "category": "Bilgi",
+      "description": "Kitaptaki sayfa sayısı."
+    },
+    "LET": {
+      "signature": "LET(isim1; değer1; ...; hesaplama)",
+      "category": "Matris",
+      "description": "Formülü basitleştirmek için ara değerlere ad atayın."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(parametre1; ...; hesaplama)",
+      "category": "Matris",
+      "description": "Kendi parametreleriyle yeniden kullanılabilir bir işlev oluşturun."
+    },
+    "FILTER": {
+      "signature": "FILTER(dizi; dahil; [if_empty])",
+      "category": "Matris",
+      "description": "Bir koşulu karşılayan satırları döndürür."
+    },
+    "SORT": {
+      "signature": "SORT(dizi; [dizin]; [sıra])",
+      "category": "Matris",
+      "description": "Bir matrisin satırlarını sıralar."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(dizi; by_dizi1; sıra1; ...)",
+      "category": "Diziler",
+      "description": "Bir diziyi bir veya daha fazla tuşa göre sıralar."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(dizi; [sütun başına]; [yalnızca_bir kez])",
+      "category": "Matris",
+      "description": "Tekrarlamadan değerleri döndürür."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(satırlar; [sütunlar]; [başlangıç]; [adım])",
+      "category": "Matris",
+      "description": "Bir sayı dizisi oluşturur."
+    },
+    "MAP": {
+      "signature": "MAP(dizi; LAMBDA(değer))",
+      "category": "Matris",
+      "description": "Dizinin her elemanına bir fonksiyon uygular."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(başlangıç_toplayıcı; dizi; LAMBDA(toplayıcı; değer))",
+      "category": "Matris",
+      "description": "Bir diziyi biriktirerek tek bir değere azaltır."
+    },
+    "SCAN": {
+      "signature": "SCAN(başlangıç; dizi; LAMBDA(toplayıcı; değer))",
+      "category": "Matris",
+      "description": "Dizinin her öğesinden sonra biriken değeri döndürür."
+    },
+    "BYROW": {
+      "signature": "BYROW(matris; LAMBDA(satır))",
+      "category": "Matris",
+      "description": "Her satıra bir işlev uygular ve bir sütun döndürür."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(dizi; LAMBDA(sütun))",
+      "category": "Matris",
+      "description": "Her sütuna bir işlev uygular ve bir satır döndürür."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(satırlar; sütunlar; LAMBDA(satır; sütun))",
+      "category": "Matris",
+      "description": "Her hücreyi hesaplayarak bir matris oluşturun."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([satırlar]; [sütunlar]; [min]; [max]; [tamsayı])",
+      "category": "Matris",
+      "description": "Rastgele sayılardan oluşan bir dizi oluşturur."
+    },
+    "TOROW": {
+      "signature": "TOROW(dizi)",
+      "category": "Matris",
+      "description": "Bir diziyi tek bir satıra yerleştirin."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(dizi)",
+      "category": "Matris",
+      "description": "Bir matrisi tek bir sütuna yerleştirin."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(vektör; sütunlar)",
+      "category": "Matris",
+      "description": "Bir vektörü sabit boyutlu satırlara yayar."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(vektör; satırlar)",
+      "category": "Matris",
+      "description": "Bir vektörü sabit boyutlu sütunlara yayar."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(dizi; satır1; ...)",
+      "category": "Matris",
+      "description": "Bir dizinin belirtilen satırlarını döndürür."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(dizi; sütun1; ...)",
+      "category": "Matris",
+      "description": "Bir matrisin belirtilen sütunlarını döndürür."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(dizi; satırlar; [sütunlar]; [dolgu])",
+      "category": "Matris",
+      "description": "Diziyi belirtilen boyuta genişletir."
+    },
+    "TAKE": {
+      "signature": "TAKE(dizi; satırlar; [sütunlar])",
+      "category": "Matris",
+      "description": "İlk veya son satırları ve sütunları alın."
+    },
+    "DROP": {
+      "signature": "DROP(dizi; satırlar; [sütunlar])",
+      "category": "Matris",
+      "description": "İlk veya son satırları ve sütunları kaldırın."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(dizi1; dizi2; ...)",
+      "category": "Matris",
+      "description": "Matrisleri yan yana birleştirin."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(dizi1; dizi2; ...)",
+      "category": "Matris",
+      "description": "Matrisleri alt alta birleştirin."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(aralık; [satırlar]; [sütunlar])",
+      "category": "Matris",
+      "description": "Bir aralığın kenarlarındaki boş satırları ve sütunları kaldırır."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(alt küme; toplam)",
+      "category": "Matris",
+      "description": "Toplamın bir alt kümesini temsil eden kısım."
+    },
+    "DSUM": {
+      "signature": "DSUM(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterleri karşılayan bir alanın değerlerini toplar."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterleri karşılayan değerlerin ortalaması."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterlere uyan sayı hücrelerini sayar."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Ölçütleri karşılayan boş olmayan hücreleri sayar."
+    },
+    "DGET": {
+      "signature": "DGET(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterlere uyan tek değeri döndürür."
+    },
+    "DMAX": {
+      "signature": "DMAX(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterleri karşılayanların maksimum değeri."
+    },
+    "DMIN": {
+      "signature": "DMIN(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterleri karşılayanların minimum değeri."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Kriterleri karşılayan değerlerin çarpımı."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Filtrelenmiş bir numunenin standart sapması."
+    },
+    "DVAR": {
+      "signature": "DVAR(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Filtrelenmiş bir numunenin varyansı."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Filtrelenmiş bir popülasyonun standart sapması."
+    },
+    "DVARP": {
+      "signature": "DVARP(veritabanı; alan; ölçüt)",
+      "category": "Veritabanı",
+      "description": "Filtrelenmiş bir popülasyonun varyansı."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(sayı; kaynak_birim; -birim)",
+      "category": "Mühendislik",
+      "description": "Bir değeri ölçü birimleri arasında dönüştürür."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(sayı; [konumlar])",
+      "category": "Mühendislik",
+      "description": "Ondalık bir sayıyı ikili sayıya dönüştürün."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(ikili_sayı)",
+      "category": "Mühendislik",
+      "description": "İkili bir sayıyı ondalık sayıya dönüştürün."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(sayı; [konumlar])",
+      "category": "Mühendislik",
+      "description": "Ondalık sayıyı onaltılı sayıya dönüştürür."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(onaltılı_sayı)",
+      "category": "Mühendislik",
+      "description": "Onaltılık sayıyı ondalık sayıya dönüştürür."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(sayı; [konumlar])",
+      "category": "Mühendislik",
+      "description": "Ondalık bir sayıyı sekizli sayıya dönüştürün."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octal_number)",
+      "category": "Mühendislik",
+      "description": "Sekizlik bir sayıyı ondalık sayıya dönüştürür."
+    },
+    "PMT": {
+      "signature": "PMT(oran; adet; va; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "Bir kredinin veya yatırımın periyodik ödemesi."
+    },
+    "PV": {
+      "signature": "PV(oran; adet başına; ödeme; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "Bir dizi ödemenin bugünkü değeri."
+    },
+    "FV": {
+      "signature": "FV(oran; adet başına; ödeme; [va]; [tür])",
+      "category": "Finansal",
+      "description": "Bir yatırımın veya kredinin gelecekteki değeri."
+    },
+    "NPER": {
+      "signature": "NPER(oran; ödeme; va; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "İtfa etmek veya biriktirmek için gereken dönem sayısı."
+    },
+    "RATE": {
+      "signature": "RATE(nper; ödeme; va; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "Dönem başına faiz oranı."
+    },
+    "IRR": {
+      "signature": "IRR(değerler; [tahmin])",
+      "category": "Finansal",
+      "description": "Bir dizi akışın iç getiri oranı."
+    },
+    "XIRR": {
+      "signature": "XIRR(değerler; tarihler; [tahmin])",
+      "category": "Finansal",
+      "description": "Gerçek tarihlerle iç getiri oranı."
+    },
+    "NPV": {
+      "signature": "NPV(oran; değer1; ...)",
+      "category": "Finansal",
+      "description": "Bir dizi periyodik akışın net bugünkü değeri."
+    },
+    "XNPV": {
+      "signature": "XNPV(oran; değerler; tarihler)",
+      "category": "Finansal",
+      "description": "Gerçek tarihlerle net bugünkü değer."
+    },
+    "IPMT": {
+      "signature": "IPMT(oran; dönem; nper; va; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "Belirli bir ödemenin faiz kısmı."
+    },
+    "PPMT": {
+      "signature": "PPMT(oran; dönem; nper; va; [vf]; [tür])",
+      "category": "Finansal",
+      "description": "Belirli bir ödemenin ana kısmı."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(oran; adet; va; başlangıç; bitiş; tür)",
+      "category": "Finansal",
+      "description": "İki dönem arasında biriken faiz."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(oran; sayı; va; başlangıç; bitiş; tür)",
+      "category": "Finansal",
+      "description": "Anapara iki dönem arasında birikir."
+    },
+    "SLN": {
+      "signature": "SLN(maliyet; kalan_değer; faydalı_ömür)",
+      "category": "Finansal",
+      "description": "Bir varlığın doğrusal amortismanı."
+    },
+    "SYD": {
+      "signature": "SYD(maliyet; kalan; ömür; dönem)",
+      "category": "Finansal",
+      "description": "Yılların rakamları toplamına göre amortisman."
+    },
+    "DB": {
+      "signature": "DB(maliyet; kalan; ömür; dönem; [ay])",
+      "category": "Finansal",
+      "description": "Sabit azalan bakiyeler yöntemiyle amortisman."
+    },
+    "DDB": {
+      "signature": "DDB(maliyet; artık; ömür; dönem; [faktör])",
+      "category": "Finansal",
+      "description": "Çift azalan bakiye yöntemiyle amortisman."
+    },
+    "VDB": {
+      "signature": "VDB(maliyet; kalan; ömür; başlangıç; bitiş; [faktör]; [değişiklik yok])",
+      "category": "Finansal",
+      "description": "Bakiyesi azalan iki dönem arasındaki amortisman."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(nominal_oran; dönemler)",
+      "category": "Finansal",
+      "description": "Yıllık efektif faiz oranı."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(etkin_oran; dönemler)",
+      "category": "Finansal",
+      "description": "Etkin olana dayalı yıllık nominal oran."
+    },
+    "PRICE": {
+      "signature": "PRICE(uzlaşma; vade; oran; getiri; itfa; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "100 nominal değer başına bir tahvilin fiyatı."
+    },
+    "YIELD": {
+      "signature": "YIELD(uzlaşma; vade; oran; fiyat; geri ödeme; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Bir tahvilin fiyatına göre getirisi."
+    },
+    "DURATION": {
+      "signature": "DURATION(uzlaştırma; vade; kupon; getiri; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Bir tahvilin Macaulay süresi."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(uzlaştırma; vade; kupon; getiri; sıklık; [temel])",
+      "category": "Finansal",
+      "description": "Bonusun değiştirilmiş süresi."
+    },
+    "DISC": {
+      "signature": "DISC(uzlaşma; vade; fiyat; itfa; [taban])",
+      "category": "Finansal",
+      "description": "Bir değerin iskonto oranı."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(uzlaşma; vade; yatırım; geri ödeme; [temel])",
+      "category": "Finansal",
+      "description": "İndirimli bir menkul kıymetin faiz oranı."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(gerçek; hayali; [son ek])",
+      "category": "Karmaşık",
+      "description": "Metin olarak karmaşık bir sayı oluşturun, örneğin 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının gerçek kısmı."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının sanal katsayısı."
+    },
+    "IMABS": {
+      "signature": "IMABS(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının modülü veya mutlak değeri."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının radyan cinsinden bağımsız değişkeni veya açısı."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının eşleniği."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(karmaşık1; karmaşık2; ...)",
+      "category": "Karmaşık",
+      "description": "Karmaşık sayıların eklenmesi."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(karmaşık1; karmaşık2)",
+      "category": "Karmaşık",
+      "description": "Karmaşık sayılarda çıkarma."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(karmaşık1; karmaşık2; ...)",
+      "category": "Karmaşık",
+      "description": "Karmaşık sayıların çarpımı."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(karmaşık1; karmaşık2)",
+      "category": "Karmaşık",
+      "description": "İki karmaşık sayının bölümü."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(karmaşık; üs)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının tam sayı kuvveti."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının karekökü."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının üsteli."
+    },
+    "IMLN": {
+      "signature": "IMLN(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının doğal logaritması."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının ondalık logaritması."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının 2 tabanına göre logaritma."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının sinüsü."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının kosinüsü."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının tanjantı."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının sekantı."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının kosekantı."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının kotanjantı."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik sinüsü."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik kosinüsü."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik tanjantı."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik sekantı."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik kosekantı."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik kotanjantı."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(kompleks)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının arksinüsü."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının arkkosinüsü."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının arktanjantı."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(kompleks)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik arksinüsü."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Bir karmaşık sayının hiperbolik arkkosinüsü."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(karmaşık)",
+      "category": "Karmaşık",
+      "description": "Karmaşık bir sayının hiperbolik arktanjantı."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "Matematik",
+      "description": "0 ile 1 arasında rastgele sayı."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(alt; üst)",
+      "category": "Matematik",
+      "description": "İki limit arasındaki rastgele tamsayı."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "Matematik",
+      "description": "Pi değeri, 3,14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Bir dağılımın ortalamasına göre asimetrisi."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Bir dağılımın basıklığı."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(aralık)",
+      "category": "İstatistik",
+      "description": "Bir aralıktaki boş hücreleri sayar."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_veri; [x_veri]; [yeni_x]; [sabit])",
+      "category": "İstatistik",
+      "description": "Üstel uyum içeren tahminler."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_veri; [x_veri]; [yeni_x]; [const])",
+      "category": "İstatistik",
+      "description": "Doğrusal en küçük karelere sahip tahminler uyuyor."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_veri; [x_veri]; [sabit]; [istatistik])",
+      "category": "İstatistik",
+      "description": "Regresyon çizgisinin eğimi ve kesişimi."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; veri_y; veri_x)",
+      "category": "İstatistik",
+      "description": "Doğrusal regresyona dayalı x için tahmin edilen değer."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(matris; k)",
+      "category": "İstatistik",
+      "description": "Kümenin uç noktalarını içeren yüzdelik dilim."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(matris; çeyreklik)",
+      "category": "İstatistik",
+      "description": "Kümenin uç noktalarını içeren çeyrek."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(maks_aralık; aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Çeşitli kriterleri karşılayan maksimum değer."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_aralık; aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Çeşitli kriterleri karşılayan minimum değer."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; serbestlik derecesi)",
+      "category": "İstatistik",
+      "description": "T dağılımının iki taraflı kuyruğu."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; Degree_freedom)",
+      "category": "İstatistik",
+      "description": "T dağılımının sağ kuyruğu."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(olasılık; derece_serbestlik)",
+      "category": "İstatistik",
+      "description": "T dağılımının iki taraflı tersi."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; derece_freedom)",
+      "category": "İstatistik",
+      "description": "Ki karenin sağ kuyruğu."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(olasılık; serbestlik dereceleri)",
+      "category": "İstatistik",
+      "description": "Ki karenin sağ kuyruğunun tersi."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; serbestlik_derecesi1;özgürlük_derecesi2)",
+      "category": "İstatistik",
+      "description": "F dağılımının sağ kuyruğu."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(olasılık; serbestlik dereceleri1; serbestlik dereceleri2)",
+      "category": "İstatistik",
+      "description": "F dağılımının sağ kuyruğunun tersi."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; isabetler; boyut)",
+      "category": "İstatistik",
+      "description": "Hipergeometrik dağılım."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; ortalama; dev; kümülatif)",
+      "category": "İstatistik",
+      "description": "Lognormal dağılım."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(olasılık; ortalama; sapma)",
+      "category": "İstatistik",
+      "description": "Lognormal dağılımın tersi."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(başarısızlık_sayısı;başarı_sayısı; olasılık)",
+      "category": "İstatistik",
+      "description": "Negatif binom dağılımı."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alfa; beta; kümülatif)",
+      "category": "İstatistik",
+      "description": "Weibull dağıtımı."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(sayı)",
+      "category": "İstatistik",
+      "description": "Bir sayının gama fonksiyonu."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(sayı)",
+      "category": "İstatistik",
+      "description": "Gama fonksiyonunun doğal logaritması."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(olasılık; alfa; beta)",
+      "category": "İstatistik",
+      "description": "Beta dağılımının tersi."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; olasılık; alfa)",
+      "category": "İstatistik",
+      "description": "Kümülatif binom değeri alfayı aşan en küçük değer."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(olasılık; alfa; beta)",
+      "category": "İstatistik",
+      "description": "Gama dağılımının tersi."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alfa; geliştirme; boyut)",
+      "category": "İstatistik",
+      "description": "Sapması bilinen bir ortalama için güven marjı."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alfa; dev; boyut)",
+      "category": "İstatistik",
+      "description": "T dağılımı kullanılarak güven marjı."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(metin1; metin2)",
+      "category": "Metin",
+      "description": "İki metin aynıysa, büyük/küçük harfe duyarlıysa doğrudur."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(değer)",
+      "category": "Bilgi",
+      "description": "Bağımsız değişken çağrıda belirtilmemişse doğrudur."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(referans)",
+      "category": "Bilgi",
+      "description": "Belirtilen hücrenin formülünü metin olarak döndürür."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(sayı)",
+      "category": "Matematik",
+      "description": "En yakın çift tam sayıya yuvarlayın."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(sayı)",
+      "category": "Matematik",
+      "description": "En yakın tek tam sayıya yuvarlayın."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(sayı; [şekil]; [mod])",
+      "category": "Matematik",
+      "description": "Yapılandırılabilir işaretle belirtilen kata kadar yuvarlar."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(sayı; [şekil]; [mod])",
+      "category": "Matematik",
+      "description": "Yapılandırılabilir işaretle belirtilen kata yuvarlar."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(oran; dönem; per; va)",
+      "category": "Finansal",
+      "description": "Sabit anapara amortismanının olduğu bir dönemde ödenen faiz."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(sayı; başvuru; [sıra])",
+      "category": "İstatistik",
+      "description": "Bir numaranın listedeki konumu, bağlardan dolayı kesinti olmadan."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(uzlaşma; vade sonu; indirim)",
+      "category": "Finansal",
+      "description": "Hazine bonosu fiyatı."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(uzlaşma; vade; fiyat)",
+      "category": "Finansal",
+      "description": "Hazine bonosu getirisi."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(uzlaşma; son kullanma tarihi; indirim; geri ödeme; [taban])",
+      "category": "Finansal",
+      "description": "İndirimli güvenlik fiyatı."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(uzlaşma; vade; fiyat; geri ödeme; [temel])",
+      "category": "Finansal",
+      "description": "İndirimli güvenlikten yararlanın."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(uzlaşma; vade; yatırım; indirim; [temel])",
+      "category": "Finansal",
+      "description": "İndirimli bir yatırımın vadesinde alınan tutar."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(fiyat; kesir)",
+      "category": "Finansal",
+      "description": "Kesirlerle ifade edilen fiyatı ondalık sayıya dönüştürür."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(fiyat; kesir)",
+      "category": "Finansal",
+      "description": "Ondalık fiyatı kesirlere dönüştürün."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "Matematik",
+      "description": "Tekrarlı kombinasyonlar."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "Matematik",
+      "description": "Tekrarlı permütasyonlar."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(değer1; ...)",
+      "category": "Matematik",
+      "description": "Çok terimli katsayı."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(sayı)",
+      "category": "Matematik",
+      "description": "Pi'nin karekökü çarpı sayı."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; katsayılar)",
+      "category": "Matematik",
+      "description": "Bir dizi kuvvetin toplamı."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "Matematik",
+      "description": "x kare eksi y karenin toplamı."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "Matematik",
+      "description": "x kare artı y karenin toplamı."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "Matematik",
+      "description": "(x eksi y)'nin karesinin toplamı."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(sayı; [şekil])",
+      "category": "Matematik",
+      "description": "Kesin bir işaretle tamamlayın."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(sayı; [şekil])",
+      "category": "Matematik",
+      "description": "Kesin bir işaretle aşağı yuvarlayın."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(sayı; [şekil])",
+      "category": "Matematik",
+      "description": "ISO yuvarlama."
+    },
+    "BASE": {
+      "signature": "BASE(sayı; taban; [uzunluk])",
+      "category": "Matematik",
+      "description": "Bir sayıyı başka bir tabandaki metne dönüştürün."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(metin; taban)",
+      "category": "Matematik",
+      "description": "Metni ondalık sayıya göre dönüştürün."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(metin; bayt)",
+      "category": "Metin",
+      "description": "Bir metnin ilk baytları."
+    },
+    "MIDB": {
+      "signature": "MIDB(metin; başlangıç; bayt)",
+      "category": "Metin",
+      "description": "Bir metnin ara baytları."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(metin; bayt)",
+      "category": "Metin",
+      "description": "Bir metnin son baytları."
+    },
+    "FINDB": {
+      "signature": "FINDB(arama_metni; metin; [başlangıç])",
+      "category": "Metin",
+      "description": "Bayt cinsinden konum, büyük/küçük harfe duyarlı."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(arama_metni; metin; [başlangıç])",
+      "category": "Metin",
+      "description": "Bayt cinsinden konum, büyük/küçük harfe duyarlı değil."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(metin; başlangıç; bayt; yeni)",
+      "category": "Metin",
+      "description": "Bir metnin baytlarını değiştirir."
+    },
+    "LENB": {
+      "signature": "LENB(metin)",
+      "category": "Metin",
+      "description": "Bayt cinsinden uzunluk."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(başlangıç; bitiş; [hafta sonu]; [tatiller])",
+      "category": "Tarih ve saat",
+      "description": "Hafta içi kişiselleştirilmiş hafta sonu."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(başlangıç; günler; [hafta sonu]; [tatiller])",
+      "category": "Tarih ve saat",
+      "description": "Kişiselleştirilmiş hafta sonu ile çalışma tarihi."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(gözlenen; beklenen)",
+      "category": "İstatistik",
+      "description": "Bağımsızlık için ki kare testi."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "İstatistik",
+      "description": "Logaritma gama hassasiyetiyle."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "İstatistik",
+      "description": "Fisher z dönüşümü."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "İstatistik",
+      "description": "Fisher dönüşümünün tersi."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(dizi; k)",
+      "category": "İstatistik",
+      "description": "Özel enterpolasyonlu yüzdelik değer."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(dizi; çeyreklik)",
+      "category": "İstatistik",
+      "description": "Özel enterpolasyonlu çeyrek."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(dizi; x; [rakamlar])",
+      "category": "İstatistik",
+      "description": "Özel yüzdelik sıralaması."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Tüm modalar tek sette."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Bir setin benzersiz modası."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_değerleri; x_değerleri; [const])",
+      "category": "İstatistik",
+      "description": "Regresyon yoluyla üstel uyum."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Nüfus asimetrisi."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(değer; dizi; [sıra])",
+      "category": "İstatistik",
+      "description": "Paylaşılan bağlarla ortalama sıralama."
+    },
+    "KURT": {
+      "signature": "KURT(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Bir numunenin basıklığı."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(matris; yüzde)",
+      "category": "İstatistik",
+      "description": "Bir kıyafetin yarısı kırpılmış."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(değer; [çoklu]; [mod])",
+      "category": "Matematik",
+      "description": "Çoğulluğa yuvarlayın."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(değer; [çoklu]; [mod])",
+      "category": "Matematik",
+      "description": "Çoğulluğa yuvarlayın."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(değer; ortalama; sapma)",
+      "category": "İstatistik",
+      "description": "Bir dağılımın normalleştirilmiş değeri."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(dizi1; dizi2)",
+      "category": "İstatistik",
+      "description": "Pearson korelasyon katsayısı."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(ihraç; ilk_kupon; ödeme; oran; nominal; sıklık; [temel]; [yöntem])",
+      "category": "Finansal",
+      "description": "Bir tahvilin birikmiş faizi."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(ihraç; vade; oran; nominal; [taban])",
+      "category": "Finansal",
+      "description": "Vade sonunda birikmiş faiz."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(yerleştirme; vade; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Ön ödeme kuponu."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(yerleştirme; vade; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Ödeme sonrasında kupon."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(yerleştirme; vade; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Bekleyen kuponların sayısı."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(takas; son kullanma tarihi; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Kupon dönemi günleri."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(yerleştirme; son kullanma tarihi; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Önceki kupondan bu yana geçen gün sayısı."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(yerleştirme; son kullanma tarihi; sıklık; [taban])",
+      "category": "Finansal",
+      "description": "Bir sonraki kupona kalan günler."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(uzlaşma; vade; indirim)",
+      "category": "Finansal",
+      "description": "Bir mektubun eşdeğer verimi."
+    },
+    "MIRR": {
+      "signature": "MIRR(değerler; finansman_oranı; yeniden yatırım_oranı)",
+      "category": "Finansal",
+      "description": "Değiştirilmiş iç getiri oranı."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(oran; va; vf)",
+      "category": "Finansal",
+      "description": "Gelecekteki bir değere ulaşma dönemleri."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "Finansal",
+      "description": "Dönem başına getiri oranı."
+    },
+    "AREAS": {
+      "signature": "AREAS(referans)",
+      "category": "Arama",
+      "description": "Bir referansın alan sayısı."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "Mühendislik",
+      "description": "Birinci türden Bessel fonksiyonu."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "Mühendislik",
+      "description": "Birinci türden değiştirilmiş Bessel fonksiyonu."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "Mühendislik",
+      "description": "İkinci türden değiştirilmiş Bessel fonksiyonu."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "Mühendislik",
+      "description": "İkinci türden Bessel fonksiyonu."
+    },
+    "ERF": {
+      "signature": "ERF(alt_sınır; [üst_sınır])",
+      "category": "Mühendislik",
+      "description": "Hata fonksiyonu."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(sayı)",
+      "category": "Matematik",
+      "description": "Çift faktöriyel: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(boyut)",
+      "category": "Matematik",
+      "description": "Belirtilen boyutun kimlik matrisi."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "İstatistik",
+      "description": "Kümülatif standart normal dağılım eksi 0,5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(sayı; [haneler])",
+      "category": "Mühendislik",
+      "description": "İkili sayıyı onaltılı sayıya dönüştürün."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(sayı; [yerler])",
+      "category": "Mühendislik",
+      "description": "İkili sayıyı sekizli sayıya dönüştürün."
+    },
+    "ASC": {
+      "signature": "ASC(metin)",
+      "category": "Metin",
+      "description": "Tam genişlikteki karakterleri yarı genişliğe dönüştürür."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(ref)",
+      "category": "Bilgi",
+      "description": "Hücre bir formül içeriyorsa doğrudur."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "Mühendislik",
+      "description": "Hata fonksiyonu."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "Mühendislik",
+      "description": "Tamamlayıcı hata fonksiyonu."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "Mühendislik",
+      "description": "Tamamlayıcı hata fonksiyonu."
+    },
+    "DELTA": {
+      "signature": "DELTA(sayı1; [sayı2])",
+      "category": "Mühendislik",
+      "description": "İki sayı eşitse doğrudur."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(sayı; [adım])",
+      "category": "Mühendislik",
+      "description": "Sayı adımdan büyük veya adıma eşitse doğrudur."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(hedef; değerler; kronoloji; [mevsimsellik]; ...)",
+      "category": "İstatistik",
+      "description": "Basitleştirilmiş üstel düzeltme ile tahmin."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(hedef; değerler; kronoloji; [güven]; ...)",
+      "category": "İstatistik",
+      "description": "Tahmin güven aralığı."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(değerler; kronoloji; ...)",
+      "category": "İstatistik",
+      "description": "Mevsimsel dönem algılandı."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(değerler; kronoloji; tür; ...)",
+      "category": "İstatistik",
+      "description": "Tahmin modelinin istatistikleri."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(ana; program)",
+      "category": "Finansal",
+      "description": "Bir dizi oran uygulanarak gelecekteki değer."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(metin)",
+      "category": "Matematik",
+      "description": "Romen rakamını Arap rakamına dönüştürün."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(sayı1; [sayı2]; ...)",
+      "category": "İstatistik",
+      "description": "Sayıların aritmetik ortalaması."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Metin 0 ve boole değerleri 1/0 olacak şekilde ortalama."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(olasılık; alfa; beta; [A]; [B])",
+      "category": "İstatistik",
+      "description": "Beta dağılımının tersi."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(testler; prob; alfa)",
+      "category": "İstatistik",
+      "description": "Kümülatif binom değeri alfaya ulaşan en küçük k."
+    },
+    "BITAND": {
+      "signature": "BITAND(sayı1; sayı2)",
+      "category": "Mühendislik",
+      "description": "Parça parça birleşme."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(sayı; kaydırma)",
+      "category": "Mühendislik",
+      "description": "Bitleri sola kaydırır."
+    },
+    "BITOR": {
+      "signature": "BITOR(sayı1; sayı2)",
+      "category": "Mühendislik",
+      "description": "Bitsel ayrılma."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(sayı; kaydırma)",
+      "category": "Mühendislik",
+      "description": "Bitleri sağa kaydırın."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(sayı1; sayı2)",
+      "category": "Mühendislik",
+      "description": "Veya bit bazında özel."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; derece)",
+      "category": "İstatistik",
+      "description": "Ki karenin sağ kuyruğu."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(olasılık; derece)",
+      "category": "İstatistik",
+      "description": "Ki karenin sağ kuyruğunun tersi."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(metin1; ...)",
+      "category": "Metin",
+      "description": "Birkaç metni tek bir metinde birleştirin."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alfa; dev; n)",
+      "category": "İstatistik",
+      "description": "Normal güven aralığı."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alfa; dev; n)",
+      "category": "İstatistik",
+      "description": "T dağılımı ile güven aralığı."
+    },
+    "COUNT": {
+      "signature": "COUNT(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Sayıları sayın."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Boş olmayan hücreleri sayın."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(aralık)",
+      "category": "İstatistik",
+      "description": "Boş hücreleri sayın."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(fiyat; kesir)",
+      "category": "Finansal",
+      "description": "Ondalıktan kesirli fiyata."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(fiyat; kesir)",
+      "category": "Finansal",
+      "description": "Kesirliden ondalığa kadar fiyat."
+    },
+    "EVEN": {
+      "signature": "EVEN(sayı)",
+      "category": "Matematik",
+      "description": "En yakın çift tam sayıya yuvarlayın."
+    },
+    "EXACT": {
+      "signature": "EXACT(metin1; metin2)",
+      "category": "Metin",
+      "description": "Büyük harfler arasında ayrım yapan iki metni karşılaştırın."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; derece1; derece2)",
+      "category": "İstatistik",
+      "description": "F dağılımının sağ kuyruğu."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(olasılık; derece1; derece2)",
+      "category": "İstatistik",
+      "description": "Sağ kuyruğun tersi F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; tanıdıklar_y; tanıdıklar_x)",
+      "category": "İstatistik",
+      "description": "Doğrusal tahmin."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; tanıdıklar_y; tanıdıklar_x)",
+      "category": "İstatistik",
+      "description": "Doğrusal tahmin; TAHMİN'e eşdeğerdir."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(ref)",
+      "category": "Bilgi",
+      "description": "Hücrenin formül metnini döndürür."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(ana; oranlar)",
+      "category": "Finansal",
+      "description": "Değişken oranlarla gelecekteki değer."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(olasılık; alfa; beta)",
+      "category": "İstatistik",
+      "description": "Gama dağılımının tersi."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "İstatistik",
+      "description": "Gama fonksiyonunun logaritması."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_yeni]; [const])",
+      "category": "İstatistik",
+      "description": "Üstel büyüme."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [metin])",
+      "category": "Arama",
+      "description": "Bir adrese bağlantı oluşturun."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; başarılar; popülasyon; [biriktir])",
+      "category": "İstatistik",
+      "description": "Hipergeometrik dağılım."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(değer)",
+      "category": "Bilgi",
+      "description": "Değer metin değilse doğrudur."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(argüman)",
+      "category": "Bilgi",
+      "description": "Bağımsız değişken (LAMBDA) eksikse doğrudur."
+    },
+    "LEN": {
+      "signature": "LEN(metin)",
+      "category": "Metin",
+      "description": "Metin uzunluğu."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [sabit]; [stat])",
+      "category": "İstatistik",
+      "description": "Doğrusal regresyon katsayıları."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; ortalama; dev; [biriktir])",
+      "category": "İstatistik",
+      "description": "Lognormal dağılım."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(olasılık; ortalama; geliştirme)",
+      "category": "İstatistik",
+      "description": "Lognormal dağılımın tersi."
+    },
+    "MAX": {
+      "signature": "MAX(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Maksimum değer."
+    },
+    "MAXA": {
+      "signature": "MAXA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Metin 0 ve boolean'lar 1/0 olacak şekilde maksimum."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(maks_aralık; aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Koşullarla maksimum."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(dizi)",
+      "category": "Matris",
+      "description": "Bir matrisin determinantı."
+    },
+    "MIN": {
+      "signature": "MIN(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Minimum değer."
+    },
+    "MINA": {
+      "signature": "MINA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Minimum metin 0 ve boole değerleri 1/0 olacak şekilde."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_aralık; aralık1; ölçüt1; ...)",
+      "category": "İstatistik",
+      "description": "Koşullarla birlikte minimum."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(dizi)",
+      "category": "Matris",
+      "description": "Ters matris."
+    },
+    "MMULT": {
+      "signature": "MMULT(dizi1; dizi2)",
+      "category": "Matris",
+      "description": "Matrislerin çarpımı."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [birikim])",
+      "category": "İstatistik",
+      "description": "Negatif binom dağılımı."
+    },
+    "ODD": {
+      "signature": "ODD(sayı)",
+      "category": "Matematik",
+      "description": "En yakın tek tam sayıya yuvarlayın."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(dizi; k)",
+      "category": "İstatistik",
+      "description": "Kapsamlı yüzdelik dilim."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(uzlaşma; vade; indirim; geri ödeme; [taban])",
+      "category": "Finansal",
+      "description": "İndirimli başlığın fiyatı."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(dizi; çeyreklik)",
+      "category": "İstatistik",
+      "description": "Kapsayıcı çeyrek."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "Matematik",
+      "description": "0 ile 1 arasında rastgele sayı."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(min; maks)",
+      "category": "Matematik",
+      "description": "İki değer arasındaki rastgele tamsayı."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(sayı; başvuru; [sıra])",
+      "category": "İstatistik",
+      "description": "Bir sayının listedeki konumu."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(uzlaşma; vade; yatırım; indirim; [taban])",
+      "category": "Finansal",
+      "description": "Vade sonunda alınan tutar."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(sayı; [şekil])",
+      "category": "Matematik",
+      "description": "Arapça bir sayıyı Roma'ya dönüştürün."
+    },
+    "SKEW": {
+      "signature": "SKEW(sayı1; ...)",
+      "category": "İstatistik",
+      "description": "Dağıtım asimetrisi."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Metin 0 ile standart sapma."
+    },
+    "SUM": {
+      "signature": "SUM(sayı1; ...)",
+      "category": "Matematik",
+      "description": "Sayıların toplamı."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(sayı1; ...)",
+      "category": "Matematik",
+      "description": "Karelerin toplamı."
+    },
+    "T": {
+      "signature": "T(değer)",
+      "category": "Metin",
+      "description": "Metin döndürür veya metin değilse boştur."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; derece)",
+      "category": "İstatistik",
+      "description": "T dağılımının iki taraflı kuyruğu."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; derece)",
+      "category": "İstatistik",
+      "description": "T dağılımının sağ kuyruğu."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(olasılık; derece)",
+      "category": "İstatistik",
+      "description": "T dağılımının iki taraflı tersi."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(uzlaşma; vade; indirim)",
+      "category": "Finansal",
+      "description": "Hazine bonosu fiyatı."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(uzlaşma; vade sonu; fiyat)",
+      "category": "Finansal",
+      "description": "Hazine bonosu getirisi."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "İstatistik",
+      "description": "En küçük karelere göre doğrusal eğilim."
+    },
+    "VARA": {
+      "signature": "VARA(değer1; ...)",
+      "category": "İstatistik",
+      "description": "Metin 0 ve boole değerleri 1/0 ile varyans."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alfa; beta; [birikim])",
+      "category": "İstatistik",
+      "description": "Weibull dağıtımı."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(uzlaşma; vade; fiyat; itfa; [temel])",
+      "category": "Finansal",
+      "description": "İndirimli bir menkul kıymetin getirisi."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(sayı; [yerler])",
+      "category": "Mühendislik",
+      "description": "Onaltılıyı sekizliye dönüştürün."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(sayı; [yerler])",
+      "category": "Mühendislik",
+      "description": "Sekizlik sayıyı onaltılık sayıya dönüştürün."
+    }
+  }
 }

@@ -1,4 +1,2526 @@
 {
   "shortcuts": "ملف\n  Ctrl+N            مصنف جديد\n  Ctrl+O            فتح\n  Ctrl+S            حفظ\n  Ctrl+Shift+S      حفظ باسم\n  Ctrl+P            طباعة\n  Ctrl+Alt+P        تصدير إلى PDF\n  Ctrl+W            إغلاق\n\nتحرير\n  Ctrl+Z / Ctrl+Y   تراجع / إعادة\n  Ctrl+C / X / V    نسخ، قص، لصق\n  Ctrl+Alt+V        لصق خاص\n  Ctrl+B / I / U    غامق، مائل، تسطير\n  Ctrl+1            تنسيق الخلايا\n  Ctrl+Shift+P      تنسيق الخلايا (خط)\n  Ctrl+Shift+F      تنسيق الخلايا (خط)\n  Ctrl+K            إدراج ارتباط تشعبي\n  Ctrl+F / Ctrl+H   بحث\n  Ctrl+G أو F5      الانتقال إلى خلية\n  F2                تحرير الخلية\n  Backspace         تحرير خلية فارغة\n  Del               مسح المحتوى\n  Alt+Enter         فاصل سطر داخل الخلية\n  F4                مرجع مطلق / قائمة تحقق\n  Alt+سهم لأسفل     فتح قائمة التحقق\n  Ctrl+`            إظهار أو إخفاء الصيغ\n  Ctrl+'            نسخ صيغة من الخلية أعلاه\n  Ctrl+Shift+'      نسخ قيمة من الخلية أعلاه\n  Ctrl+A            تحديد كل الورقة المستخدمة\n  Ctrl+D / Ctrl+R   تعبئة لأسفل / لليمين\n  Ctrl+;            إدراج التاريخ\n  Ctrl+Shift+;      إدراج الوقت\n\nتنسيقات\n  Ctrl+Shift+1..6   تنسيقات أرقام سريعة\n  Ctrl+Shift+$ % # @ ! ^   عملة، نسبة مئوية، تاريخ، وقت، رقم، علمي\n  Ctrl+Shift+~      تنسيق عام\n  Ctrl+Shift+&      حدود\n  Ctrl+Shift+_      بلا حدود\n  Ctrl+Shift+. / ,  تكبير / تصغير الخط\n\nحساب\n  Alt+=             جمع تلقائي\n  F9                إعادة حساب\n  Ctrl+Shift+F9     إعادة حساب المصنف كله\n  Ctrl+Alt+F9       إعادة حساب المصنف كله\n\nصفوف وأعمدة وتحديد\n  Ctrl+Home         الانتقال إلى A1\n  Ctrl+End          الانتقال إلى آخر خلية مستخدمة\n  Shift+الأسهم      توسيع التحديد\n  Ctrl+الأسهم       الانتقال إلى حافة البيانات\n  Shift+مسافة       تحديد الصف\n  Ctrl+مسافة        تحديد العمود\n  Ctrl+Shift+مسافة  تحديد الورقة كاملة\n  Ctrl+Shift+8      تحديد المنطقة الحالية\n  Ctrl+Shift++      إدراج صف\n  Ctrl+Alt+-        حذف صف\n  Ctrl+0 / Ctrl+9   إخفاء الأعمدة / الصفوف (مع Shift، إظهار)\n\nأوراق ومخططات وبيانات\n  Shift+F11         ورقة جديدة\n  F11 أو Alt+F1     إدراج مخطط\n  Ctrl+PageDown / PageUp  الورقة التالية / السابقة\n  Ctrl+Shift+L      تصفية تلقائية\n  Ctrl+Shift+7      كل الحدود\n\nمسجل الإجراءات موجود في عرض > أتمتة > إجراءات... (بلا اختصار).",
-  "recorder": "مسجل الإجراءات\n\nالغرض\n  أتمتة المهام المتكررة دون كتابة برمز: سجّل ما تفعله\n  مرة واحدة ثم أعد تشغيله في المنطقة نفسها أو منقولًا إلى خلية أخرى.\n\nالموقع\n  عرض > أتمتة > إجراءات...\n\nطريقة الاستخدام\n  1. انقر فوق تسجيل.\n  2. نفّذ ما تريد تكراره: أدخل قيمًا، طبّق تنسيقًا،\n     رتّب، املأ، غيّر العروض، صفِّ أو ادمج الخلايا.\n  3. انقر فوق إيقاف.\n  4. اختر الخلية أو المنطقة التي تريد النتيجة فيها.\n  5. انقر فوق تشغيل.\n\nالنطاقات النسبية\n  فعّل \"نطاقات نسبية إلى الخلية النشطة\" لتُطبَّق الخطوات\n  من الخلية الحالية بدلًا من الموضع الأصلي.\n  مثال: سجّل تنسيقًا في B2 وشغّله في H20: يُطبَّق على H20.\n\nما يتم تسجيله\n  - القيم والصيغ.\n  - تنسيق موحّد للنطاق (الخط والألوان والحدود والرقم).\n  - الفرز والتعبئة لأسفل/لليمين.\n  - عرض العمود وارتفاع الصف.\n  - عوامل التصفية: المرجع والصفوف المخفية.\n  - دمج الخلايا وفصلها.\n\nالحدود والأمان\n  - الحد الأقصى 200 خطوة و50,000 خلية في كل خطوة.\n  - لا ينفّذ برمز أو وحدات ماكرو أو ملفات أو شبكة أو عمليات.\n  - لا يُسجَّل أي شيء أثناء إعادة التشغيل.\n  - يُحفظ بجانب المصنف في <المصنف>.mxactions.xml.\n\nنصائح\n  - سجّل أولًا على ورقة اختبار.\n  - لإعادة التشغيل في عدة مناطق، استخدم النطاقات النسبية.\n  - إذا حدث خطأ، فإن تراجع (Ctrl+Z) يلغي إعادة التشغيل بالكامل."
+  "recorder": "مسجل الإجراءات\n\nالغرض\n  أتمتة المهام المتكررة دون كتابة برمز: سجّل ما تفعله\n  مرة واحدة ثم أعد تشغيله في المنطقة نفسها أو منقولًا إلى خلية أخرى.\n\nالموقع\n  عرض > أتمتة > إجراءات...\n\nطريقة الاستخدام\n  1. انقر فوق تسجيل.\n  2. نفّذ ما تريد تكراره: أدخل قيمًا، طبّق تنسيقًا،\n     رتّب، املأ، غيّر العروض، صفِّ أو ادمج الخلايا.\n  3. انقر فوق إيقاف.\n  4. اختر الخلية أو المنطقة التي تريد النتيجة فيها.\n  5. انقر فوق تشغيل.\n\nالنطاقات النسبية\n  فعّل \"نطاقات نسبية إلى الخلية النشطة\" لتُطبَّق الخطوات\n  من الخلية الحالية بدلًا من الموضع الأصلي.\n  مثال: سجّل تنسيقًا في B2 وشغّله في H20: يُطبَّق على H20.\n\nما يتم تسجيله\n  - القيم والصيغ.\n  - تنسيق موحّد للنطاق (الخط والألوان والحدود والرقم).\n  - الفرز والتعبئة لأسفل/لليمين.\n  - عرض العمود وارتفاع الصف.\n  - عوامل التصفية: المرجع والصفوف المخفية.\n  - دمج الخلايا وفصلها.\n\nالحدود والأمان\n  - الحد الأقصى 200 خطوة و50,000 خلية في كل خطوة.\n  - لا ينفّذ برمز أو وحدات ماكرو أو ملفات أو شبكة أو عمليات.\n  - لا يُسجَّل أي شيء أثناء إعادة التشغيل.\n  - يُحفظ بجانب المصنف في <المصنف>.mxactions.xml.\n\nنصائح\n  - سجّل أولًا على ورقة اختبار.\n  - لإعادة التشغيل في عدة مناطق، استخدم النطاقات النسبية.\n  - إذا حدث خطأ، فإن تراجع (Ctrl+Z) يلغي إعادة التشغيل بالكامل.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(رقم)",
+      "category": "رياضيات",
+      "description": "جيب الزاوية معبرا عنه بالراديان."
+    },
+    "COS": {
+      "signature": "COS(رقم)",
+      "category": "رياضيات",
+      "description": "جيب تمام الزاوية معبرًا عنه بالراديان."
+    },
+    "TAN": {
+      "signature": "TAN(رقم)",
+      "category": "رياضيات",
+      "description": "ظل الزاوية معبرا عنه بالراديان."
+    },
+    "ASIN": {
+      "signature": "ASIN(رقم)",
+      "category": "رياضيات",
+      "description": "الزاوية التي جيبها هو الرقم المشار إليه؛ يجب أن يكون الرقم بين -1 و1."
+    },
+    "ACOS": {
+      "signature": "ACOS(الرقم)",
+      "category": "رياضيات",
+      "description": "الزاوية التي جيب تمامها هو الرقم المشار إليه؛ يجب أن يكون الرقم بين -1 و1."
+    },
+    "ATAN": {
+      "signature": "ATAN(رقم)",
+      "category": "رياضيات",
+      "description": "الزاوية التي ظلها هو الرقم المشار إليه."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(إحداثي x; إحداثي y)",
+      "category": "رياضيات",
+      "description": "زاوية الخط من نقطة الأصل إلى النقطة المشار إليها."
+    },
+    "SINH": {
+      "signature": "SINH(رقم)",
+      "category": "رياضيات",
+      "description": "جيب الزاوية الزائدي لعدد."
+    },
+    "COSH": {
+      "signature": "COSH(الرقم)",
+      "category": "رياضيات",
+      "description": "جيب التمام الزائدي لعدد."
+    },
+    "TANH": {
+      "signature": "TANH(رقم)",
+      "category": "رياضيات",
+      "description": "المماس الزائدي لعدد."
+    },
+    "ASINH": {
+      "signature": "ASINH(رقم)",
+      "category": "رياضيات",
+      "description": "معكوس الجيب الزائدي."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(رقم)",
+      "category": "رياضيات",
+      "description": "معكوس جيب التمام الزائدي؛ يجب أن يكون الرقم أكبر من أو يساوي 1."
+    },
+    "ATANH": {
+      "signature": "ATANH(رقم)",
+      "category": "رياضيات",
+      "description": "معكوس الظل الزائدي؛ يجب أن يكون الرقم بين -1 و1."
+    },
+    "SEC": {
+      "signature": "SEC(رقم)",
+      "category": "رياضيات",
+      "description": "قاطع الزاوية: واحد مقسوم على جيب التمام."
+    },
+    "CSC": {
+      "signature": "CSC(رقم)",
+      "category": "رياضيات",
+      "description": "قاطع تمام الزاوية: واحد مقسوم على الجيب."
+    },
+    "COT": {
+      "signature": "COT(الرقم)",
+      "category": "رياضيات",
+      "description": "ظل تمام الزاوية: واحد مقسوم على المماس."
+    },
+    "SECH": {
+      "signature": "SECH(رقم)",
+      "category": "رياضيات",
+      "description": "القاطع الزائدي: واحد مقسوم على جيب التمام الزائدي."
+    },
+    "CSCH": {
+      "signature": "CSCH(رقم)",
+      "category": "رياضيات",
+      "description": "قاطع التمام الزائدي: واحد مقسوم على جيب التمام الزائدي."
+    },
+    "COTH": {
+      "signature": "COTH(رقم)",
+      "category": "رياضيات",
+      "description": "ظل التمام الزائدي: واحد مقسوم على المماس الزائدي."
+    },
+    "ASECH": {
+      "signature": "ASECH(القيمة)",
+      "category": "رياضيات",
+      "description": "القاطع القوسي الزائدي العكسي."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(القيمة)",
+      "category": "رياضيات",
+      "description": "قوس الجيب الزائدي العكسي."
+    },
+    "ACOT": {
+      "signature": "ACOT(الرقم)",
+      "category": "رياضيات",
+      "description": "معكوس ظل التمام."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(رقم)",
+      "category": "رياضيات",
+      "description": "معكوس ظل التمام الزائدي؛ يجب أن تكون القيمة المطلقة أكبر من 1."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(راديان)",
+      "category": "رياضيات",
+      "description": "تحويل الراديان إلى درجات ستينية."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(درجة)",
+      "category": "رياضيات",
+      "description": "تحويل الدرجات الستينية إلى راديان."
+    },
+    "ABS": {
+      "signature": "ABS(رقم)",
+      "category": "رياضيات",
+      "description": "القيمة المطلقة للرقم، بدون علامة."
+    },
+    "SIGN": {
+      "signature": "SIGN(الرقم)",
+      "category": "رياضيات",
+      "description": "يتم إرجاع 1 إذا كان الرقم موجبًا، و-1 إذا كان سالبًا، و0 إذا كان صفرًا."
+    },
+    "INT": {
+      "signature": "INT(رقم)",
+      "category": "رياضيات",
+      "description": "جزء صحيح من رقم، مقرب للأسفل."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(الرقم; [الكسور العشرية])",
+      "category": "رياضيات",
+      "description": "إزالة الكسور العشرية دون التقريب."
+    },
+    "ROUND": {
+      "signature": "ROUND(رقم; الكسور العشرية)",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى العدد المحدد من المنازل العشرية."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(رقم; الكسور العشرية)",
+      "category": "رياضيات",
+      "description": "تقريب دائما."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(الرقم; الكسور العشرية)",
+      "category": "رياضيات",
+      "description": "قم دائمًا بالتقريب للأسفل."
+    },
+    "MROUND": {
+      "signature": "MROUND(رقم; متعدد)",
+      "category": "رياضيات",
+      "description": "التقريب إلى أقرب مضاعف."
+    },
+    "CEILING": {
+      "signature": "CEILING(الرقم; الشكل)",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى أقرب مضاعف أعلى."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(الرقم; الشكل)",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى أقرب مضاعف أقل."
+    },
+    "MOD": {
+      "signature": "MOD(الرقم; المقسوم عليه)",
+      "category": "رياضيات",
+      "description": "باقي قسمة رقم على آخر"
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(الرقم; المقسوم عليه)",
+      "category": "رياضيات",
+      "description": "جزء كامل من القسم."
+    },
+    "POWER": {
+      "signature": "POWER(رقم; الأس)",
+      "category": "رياضيات",
+      "description": "رفع رقم إلى قوة."
+    },
+    "SQRT": {
+      "signature": "SQRT(الرقم)",
+      "category": "رياضيات",
+      "description": "الجذر التربيعي لعدد."
+    },
+    "EXP": {
+      "signature": "EXP(الرقم)",
+      "category": "رياضيات",
+      "description": "الرقم e مرفوع للقوة المشار إليها."
+    },
+    "LN": {
+      "signature": "LN(الرقم)",
+      "category": "رياضيات",
+      "description": "اللوغاريتم الطبيعي لعدد."
+    },
+    "LOG": {
+      "signature": "LOG(رقم; [قاعدة])",
+      "category": "رياضيات",
+      "description": "اللوغاريتم في القاعدة المشار إليها؛ إذا تم حذفها، قاعدة 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(الرقم)",
+      "category": "رياضيات",
+      "description": "اللوغاريتم العشري للرقم."
+    },
+    "FACT": {
+      "signature": "FACT(رقم)",
+      "category": "رياضيات",
+      "description": "مضروب عدد صحيح غير سالب."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(الرقم; الحجم)",
+      "category": "رياضيات",
+      "description": "عدد المجموعات بدون تكرار."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(العدد;الحجم)",
+      "category": "رياضيات",
+      "description": "عدد التباديل بدون تكرار."
+    },
+    "GCD": {
+      "signature": "GCD(رقم 1; رقم 2)",
+      "category": "رياضيات",
+      "description": "العامل المشترك الأكبر لعددين أو أكثر."
+    },
+    "LCM": {
+      "signature": "LCM(رقم 1; رقم 2)",
+      "category": "رياضيات",
+      "description": "المضاعف المشترك الأصغر لعددين أو أكثر."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(رقم 1; [رقم 2]; ...)",
+      "category": "رياضيات",
+      "description": "اضرب جميع الأرقام المشار إليها."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(array1; array2; ...)",
+      "category": "رياضيات",
+      "description": "اضرب العناصر المقابلة للمصفوفات وأضف النتائج."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(النطاق; المعيار; [sum_range])",
+      "category": "رياضيات",
+      "description": "أضف الخلايا التي تفي بمعيار ما."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(sum_range; range1; criterion1; ...)",
+      "category": "رياضيات",
+      "description": "أضف الخلايا التي تفي بمعايير متعددة في وقت واحد."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(النطاق; المعيار)",
+      "category": "إحصاءات",
+      "description": "حساب الخلايا التي تفي بمعيار ما."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(النطاق 1; المعيار 1; ...)",
+      "category": "إحصاءات",
+      "description": "حساب الخلايا التي تلبي معايير متعددة في وقت واحد."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(النطاق; المعيار; [average_range])",
+      "category": "إحصاءات",
+      "description": "متوسط ​​الخلايا التي تستوفي أحد المعايير."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(average_range; range1; criterion1; ...)",
+      "category": "إحصاءات",
+      "description": "متوسط ​​الخلايا التي تستوفي معايير مختلفة."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(function_num; ref1; ...)",
+      "category": "رياضيات",
+      "description": "يطبق وظيفة التجميع على الصفوف المرئية في القائمة."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(function_num; خيارات; ref1; ...)",
+      "category": "رياضيات",
+      "description": "إضافة البيانات مع تجاهل الأخطاء والصفوف المخفية."
+    },
+    "STDEV": {
+      "signature": "STDEV(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "الانحراف المعياري للعينة."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "الانحراف المعياري لمجموع السكان."
+    },
+    "VAR": {
+      "signature": "VAR(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "تباين العينة."
+    },
+    "VARP": {
+      "signature": "VARP(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "تباين إجمالي عدد السكان."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "القيمة المركزية لمجموعة من الأرقام"
+    },
+    "MODE": {
+      "signature": "MODE(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "القيمة الأكثر تكرارًا."
+    },
+    "LARGE": {
+      "signature": "LARGE(صفيف; ك)",
+      "category": "إحصاءات",
+      "description": "Kth أكبر قيمة للمجموعة."
+    },
+    "SMALL": {
+      "signature": "SMALL(مصفوفة; ك)",
+      "category": "إحصاءات",
+      "description": "Kth أصغر قيمة للمجموعة."
+    },
+    "RANK": {
+      "signature": "RANK(الرقم; المرجع; [الترتيب])",
+      "category": "إحصاءات",
+      "description": "موضع رقم داخل القائمة."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(المصفوفة; ك)",
+      "category": "إحصاءات",
+      "description": "القيمة التي تترك النسبة المئوية المشار إليها أدناه."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(مصفوفة; ربعي)",
+      "category": "إحصاءات",
+      "description": "ربع مجموعة البيانات."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(الصفيف; القيمة)",
+      "category": "إحصاءات",
+      "description": "النسبة المئوية للقيم الأقل من أو تساوي تلك المشار إليها."
+    },
+    "CORREL": {
+      "signature": "CORREL(مصفوفة 1; مصفوفة 2)",
+      "category": "إحصاءات",
+      "description": "معامل الارتباط بين مجموعتين."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(مصفوفة 1; مصفوفة 2)",
+      "category": "إحصاءات",
+      "description": "تباين العينة."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(مصفوفة 1; مصفوفة 2)",
+      "category": "إحصاءات",
+      "description": "التباين السكاني."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(data_y; data_x)",
+      "category": "إحصاءات",
+      "description": "منحدر خط الانحدار الخطي."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "إحصاءات",
+      "description": "نقطة القطع لخط الانحدار مع المحور Y."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "إحصاءات",
+      "description": "معامل تحديد الانحدار."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "إحصاءات",
+      "description": "خطأ نموذجي في التقدير في الانحدار."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; mean; Standard_dev; تراكمي)",
+      "category": "إحصاءات",
+      "description": "التوزيع الطبيعي للمتوسط ​​والانحراف المشار إليه."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(الاحتمال; المتوسط; Standard_dev)",
+      "category": "إحصاءات",
+      "description": "قيمة التوزيع الطبيعي للاحتمال."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; المتراكم)",
+      "category": "إحصاءات",
+      "description": "التوزيع الطبيعي القياسي."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(الاحتمال)",
+      "category": "إحصاءات",
+      "description": "قيمة المعيار الطبيعي للاحتمال."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; Degrees_freedom; تراكمي)",
+      "category": "إحصاءات",
+      "description": "توزيع الطالب."
+    },
+    "T.INV": {
+      "signature": "T.INV(الاحتمال; درجات_الحرية)",
+      "category": "إحصاءات",
+      "description": "قيمة توزيع t للاحتمال."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; Degrees_freedom; المتراكمة)",
+      "category": "إحصاءات",
+      "description": "توزيع مربع تشي."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(الاحتمال; درجات_الحرية)",
+      "category": "إحصاءات",
+      "description": "قيمة مربع تشي للاحتمال."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; Degrees_freedom1; Degrees_freedom2; المتراكمة)",
+      "category": "إحصاءات",
+      "description": "توزيع فيشر F."
+    },
+    "F.INV": {
+      "signature": "F.INV(الاحتمال; درجات_الحرية1; درجات_الحرية2)",
+      "category": "إحصاءات",
+      "description": "قيمة توزيع F للاحتمال."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(num_successes; التجارب; الاحتمالية; التراكمية)",
+      "category": "إحصاءات",
+      "description": "التوزيع ذو الحدين."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; يعني; تراكمي)",
+      "category": "إحصاءات",
+      "description": "توزيع بواسون."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; لامدا; تراكمي)",
+      "category": "إحصاءات",
+      "description": "التوزيع الأسي."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(س; ألفا; بيتا; تراكمي)",
+      "category": "إحصاءات",
+      "description": "توزيع جاما."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; ألفا; بيتا; تراكمي)",
+      "category": "إحصاءات",
+      "description": "توزيع بيتا."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(number1;...)",
+      "category": "إحصاءات",
+      "description": "الوسط الهندسي لمجموعة من الأرقام الموجبة."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(رقم 1;...)",
+      "category": "إحصاءات",
+      "description": "الوسط التوافقي لمجموعة من الأرقام."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "الانحراف المطلق عن المتوسط."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "مجموع مربعات الانحرافات."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(صفيف 1; صفيف 2; قوائم الانتظار; النوع)",
+      "category": "إحصاءات",
+      "description": "اختبار الطالب للمقارنة بين عينتين."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(الصفيف1; المصفوفة2)",
+      "category": "إحصاءات",
+      "description": "اختبار F لمقارنة الفروق."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(صفيف; قيمة)",
+      "category": "إحصاءات",
+      "description": "عينة واحدة من اختبار Z."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(البيانات; المجموعات)",
+      "category": "إحصاءات",
+      "description": "حساب عدد القيم التي تقع في كل فترة."
+    },
+    "TRIM": {
+      "signature": "TRIM(النص)",
+      "category": "نص",
+      "description": "إزالة المسافات الزائدة في البداية وفي النهاية وبين الكلمات."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(نص)",
+      "category": "نص",
+      "description": "إزالة أحرف التحكم غير القابلة للطباعة."
+    },
+    "CODE": {
+      "signature": "CODE(النص)",
+      "category": "نص",
+      "description": "الرمز الرقمي للحرف الأول."
+    },
+    "CHAR": {
+      "signature": "CHAR(الرقم)",
+      "category": "نص",
+      "description": "الحرف المطابق للرمز الرقمي."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(نص 1; [نص 2]; ...)",
+      "category": "نص",
+      "description": "ضم النصوص والنطاقات في سلسلة واحدة."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(محدد; تجاهل_الفراغات; النص 1; ...)",
+      "category": "نص",
+      "description": "انضم إلى النصوص عن طريق فصلها بمحدد."
+    },
+    "LEFT": {
+      "signature": "LEFT(نص; أحرف)",
+      "category": "نص",
+      "description": "الأحرف الأولى من النص، بدءًا من اليسار."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(نص; أحرف)",
+      "category": "نص",
+      "description": "الأحرف الأخيرة من النص."
+    },
+    "MID": {
+      "signature": "MID(نص;موضع;أحرف)",
+      "category": "نص",
+      "description": "أحرف وسيطة من الموقف."
+    },
+    "FIND": {
+      "signature": "FIND(search_text; داخل; [الموضع])",
+      "category": "نص",
+      "description": "موضع النص، وتمييز الأحرف الكبيرة عن الأحرف الصغيرة."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(search_text; داخل; [الموضع])",
+      "category": "نص",
+      "description": "موضع النص غير الحساس للأحرف الكبيرة؛ يدعم أحرف البدل."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(نص; قديم; جديد; [ن])",
+      "category": "نص",
+      "description": "يستبدل نصًا بآخر، اختياريًا في المرة التاسعة فقط."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(نص; موضع; أحرف; جديد)",
+      "category": "نص",
+      "description": "يستبدل الأحرف من نص بآخر من موضع ما."
+    },
+    "UPPER": {
+      "signature": "UPPER(نص)",
+      "category": "نص",
+      "description": "تحويل النص إلى أحرف كبيرة."
+    },
+    "LOWER": {
+      "signature": "LOWER(نص)",
+      "category": "نص",
+      "description": "تحويل النص إلى أحرف صغيرة."
+    },
+    "PROPER": {
+      "signature": "PROPER(النص)",
+      "category": "نص",
+      "description": "تكبير الحرف الأول من كل كلمة."
+    },
+    "REPT": {
+      "signature": "REPT(النص;مرات)",
+      "category": "نص",
+      "description": "كرر النص العدد المشار إليه من المرات."
+    },
+    "TEXT": {
+      "signature": "TEXT(القيمة; التنسيق)",
+      "category": "نص",
+      "description": "تحويل رقم أو تاريخ إلى نص بالتنسيق المشار إليه."
+    },
+    "VALUE": {
+      "signature": "VALUE(النص)",
+      "category": "نص",
+      "description": "تحويل النص الذي يمثل رقمًا إلى رقم."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(نص; محدد; [ن])",
+      "category": "نص",
+      "description": "جزء من النص قبل الفاصل."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(نص; محدد; [ن])",
+      "category": "نص",
+      "description": "جزء من النص بعد الفاصل."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(نص; محدد)",
+      "category": "نص",
+      "description": "يقسم النص إلى خلايا متعددة باستخدام محدد."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(نص; [فاصل_عشري]; [آلاف_فاصل])",
+      "category": "نص",
+      "description": "تحويل النص إلى رقم يشير إلى الفواصل."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(رقم)",
+      "category": "نص",
+      "description": "حرف Unicode للرمز المشار إليه."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(نص)",
+      "category": "نص",
+      "description": "رمز Unicode للحرف الأول."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(الرقم; [الكسور العشرية])",
+      "category": "نص",
+      "description": "تحويل رقم إلى نص بتنسيق العملة."
+    },
+    "FIXED": {
+      "signature": "FIXED(رقم; [الكسور العشرية]; [بدون_فاصل])",
+      "category": "نص",
+      "description": "يقوم بتقريب الرقم وتنسيقه باستخدام فاصل الآلاف الاختياري."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(القيمة; [التنسيق])",
+      "category": "نص",
+      "description": "تحويل أي قيمة إلى نص."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(صفيف; [تنسيق])",
+      "category": "نص",
+      "description": "تحويل صفيف إلى تمثيل النص."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(نص; نمط; [أحرف كبيرة])",
+      "category": "نص",
+      "description": "يتحقق مما إذا كان النص يطابق تعبيرًا عاديًا."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(text; Pattern; [mode]; [caps])",
+      "category": "نص",
+      "description": "يستخرج المطابقة أو المجموعات من التعبير العادي."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(نص; نمط; استبدال; [حدوث])",
+      "category": "نص",
+      "description": "يستبدل التطابقات من التعبير العادي."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "التاريخ والوقت",
+      "description": "تاريخ النظام الحالي، لا يوجد وقت."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "التاريخ والوقت",
+      "description": "تاريخ ووقت النظام الحالي."
+    },
+    "DATE": {
+      "signature": "DATE(السنة;الشهر;اليوم)",
+      "category": "التاريخ والوقت",
+      "description": "بناء تاريخ من مكوناته."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(نص)",
+      "category": "التاريخ والوقت",
+      "description": "تحويل النص مع التاريخ إلى رقم تسلسلي."
+    },
+    "DAY": {
+      "signature": "DAY(تاريخ)",
+      "category": "التاريخ والوقت",
+      "description": "يوم من شهر موعد."
+    },
+    "MONTH": {
+      "signature": "MONTH(تاريخ)",
+      "category": "التاريخ والوقت",
+      "description": "شهر من تاريخ، من 1 إلى 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(تاريخ)",
+      "category": "التاريخ والوقت",
+      "description": "سنة من التاريخ."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(التاريخ; [النوع])",
+      "category": "التاريخ والوقت",
+      "description": "يوم من الأسبوع من التاريخ."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(التاريخ; [النوع])",
+      "category": "التاريخ والوقت",
+      "description": "رقم الأسبوع من السنة."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(التاريخ)",
+      "category": "التاريخ والوقت",
+      "description": "رقم الأسبوع طبقاً لمعيار ISO 8601."
+    },
+    "EDATE": {
+      "signature": "EDATE(التاريخ; الأشهر)",
+      "category": "التاريخ والوقت",
+      "description": "تم تغيير التاريخ بعدد من الأشهر."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(التاريخ; الأشهر)",
+      "category": "التاريخ والوقت",
+      "description": "آخر يوم في شهر النزوح."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(التاريخ;الأيام;[العطلات])",
+      "category": "التاريخ والوقت",
+      "description": "تاريخ العمل بإضافة أيام، دون احتساب عطلات نهاية الأسبوع."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(start_date; end_date; [الإجازات])",
+      "category": "التاريخ والوقت",
+      "description": "أيام العمل بين تاريخين."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(start_date; end_date; [base])",
+      "category": "التاريخ والوقت",
+      "description": "جزء من السنة بين تاريخين."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(start_date; end_date; الوحدة)",
+      "category": "التاريخ والوقت",
+      "description": "الفرق بين التواريخ بالأيام أو الشهور أو السنوات."
+    },
+    "DAYS": {
+      "signature": "DAYS(end_date; start_date)",
+      "category": "التاريخ والوقت",
+      "description": "عدد الأيام بين تاريخين."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(start_date; end_date; [الطريقة])",
+      "category": "التاريخ والوقت",
+      "description": "الأيام بين التواريخ بسنة مكونة من 360 يومًا."
+    },
+    "TIME": {
+      "signature": "TIME(ساعة;دقيقة;ثانية)",
+      "category": "التاريخ والوقت",
+      "description": "بناء ساعة من مكوناتها."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(نص)",
+      "category": "التاريخ والوقت",
+      "description": "تحويل النص مع مرور الوقت إلى رقم تسلسلي."
+    },
+    "HOUR": {
+      "signature": "HOUR(ساعة)",
+      "category": "التاريخ والوقت",
+      "description": "وقت قيمة التاريخ."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(ساعة)",
+      "category": "التاريخ والوقت",
+      "description": "دقائق من قيمة التاريخ والوقت."
+    },
+    "SECOND": {
+      "signature": "SECOND(ساعة)",
+      "category": "التاريخ والوقت",
+      "description": "ثواني من قيمة التاريخ والوقت."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(قيمة; جدول; فهرس; [تقريبي])",
+      "category": "بحث",
+      "description": "يبحث عن قيمة في العمود الأول من الجدول."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(القيمة; الجدول; الفهرس; [تقريبي])",
+      "category": "بحث",
+      "description": "يبحث عن قيمة في الصف الأول من الجدول."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(القيمة; المتجه; [النتيجة])",
+      "category": "بحث",
+      "description": "يبحث عن قيمة في متجه ويعيد القيمة من موضع آخر."
+    },
+    "INDEX": {
+      "signature": "INDEX(صفيف; صف; [عمود])",
+      "category": "بحث",
+      "description": "إرجاع قيمة الموضع في صفيف."
+    },
+    "MATCH": {
+      "signature": "MATCH(قيمة; صفيف; [نوع])",
+      "category": "بحث",
+      "description": "موضع القيمة داخل المصفوفة."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(value; search_array; return_array; [not_found])",
+      "category": "بحث",
+      "description": "يبحث عن قيمة ويعيد القيمة المقابلة لها من مصفوفة أخرى."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(القيمة; المصفوفة; [الوضع]; [بحث])",
+      "category": "بحث",
+      "description": "موضع القيمة يسمح بالمطابقة التامة أو التقريبية."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(المرجع; الصفوف; الأعمدة; [الارتفاع]; [العرض])",
+      "category": "بحث",
+      "description": "إرجاع نطاق إزاحة من آخر."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "بحث",
+      "description": "تحويل النص إلى مرجع."
+    },
+    "ROW": {
+      "signature": "ROW([المرجع])",
+      "category": "بحث",
+      "description": "رقم الصف للمرجع."
+    },
+    "ROWS": {
+      "signature": "ROWS(صفيف)",
+      "category": "بحث",
+      "description": "عدد الصفوف في النطاق أو المصفوفة."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([المرجع])",
+      "category": "بحث",
+      "description": "رقم العمود للمرجع."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(المصفوفة)",
+      "category": "بحث",
+      "description": "عدد الأعمدة في النطاق أو المصفوفة."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(الفهرس; القيمة 1; [القيمة 2]; ...)",
+      "category": "بحث",
+      "description": "اختر قيمة من القائمة بناءً على موضعها."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(الصف; العمود; [abs]; [a1]; [ورقة])",
+      "category": "بحث",
+      "description": "إنشاء مرجع خلية كنص."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(صفيف)",
+      "category": "بحث",
+      "description": "مبادلة صفوف وأعمدة المصفوفة."
+    },
+    "IF": {
+      "signature": "IF(اختبار; value_if_true; [value_if_false])",
+      "category": "منطقية",
+      "description": "تُرجع قيمة أو أخرى بناءً على استيفاء الشرط."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(القيمة; value_if_error)",
+      "category": "منطقية",
+      "description": "إرجاع بديل عند فشل القيمة."
+    },
+    "IFNA": {
+      "signature": "IFNA(القيمة; value_if_not_available)",
+      "category": "منطقية",
+      "description": "إرجاع بديل فقط عندما يكون الخطأ #N/A."
+    },
+    "AND": {
+      "signature": "AND(الشرط 1; [الشرط 2]; ...)",
+      "category": "منطقية",
+      "description": "صحيح إذا كانت جميع الشروط صحيحة."
+    },
+    "OR": {
+      "signature": "OR(الحالة 1; [الحالة 2]; ...)",
+      "category": "منطقية",
+      "description": "صحيح إذا كان أي شرط صحيحا."
+    },
+    "NOT": {
+      "signature": "NOT(الحالة)",
+      "category": "منطقية",
+      "description": "يعكس القيمة المنطقية."
+    },
+    "XOR": {
+      "signature": "XOR(الحالة 1; [الحالة 2]; ...)",
+      "category": "منطقية",
+      "description": "صحيح إذا كان عدد فردي من الشروط صحيحا."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "منطقية",
+      "description": "إرجاع القيمة المنطقية صحيحة."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "منطقية",
+      "description": "إرجاع القيمة المنطقية كاذبة."
+    },
+    "IFS": {
+      "signature": "IFS(condition1; value1; ...)",
+      "category": "منطقية",
+      "description": "تقييم عدة شروط وإرجاع القيمة الأولى المطابقة."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(تعبير; قيمة 1; نتيجة 1; ...; [افتراضي])",
+      "category": "منطقية",
+      "description": "يقارن تعبيرًا بقيم متعددة ويعيد النتيجة المقابلة."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت الخلية فارغة."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة رقمية."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة نصًا."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة أي خطأ."
+    },
+    "ISERR": {
+      "signature": "ISERR(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة خطأ غير ‎#N/A."
+    },
+    "ISNA": {
+      "signature": "ISNA(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كان الخطأ #N/A."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(قيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة منطقية."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(رقم)",
+      "category": "معلومات",
+      "description": "صحيح إذا كان الرقم زوجياً."
+    },
+    "ISODD": {
+      "signature": "ISODD(رقم)",
+      "category": "معلومات",
+      "description": "صحيح إذا كان الرقم فرديا."
+    },
+    "ISREF": {
+      "signature": "ISREF(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة مرجعًا."
+    },
+    "TYPE": {
+      "signature": "TYPE(القيمة)",
+      "category": "معلومات",
+      "description": "رمز نوع بيانات القيمة."
+    },
+    "N": {
+      "signature": "N(القيمة)",
+      "category": "معلومات",
+      "description": "تحويل قيمة إلى رقم."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "معلومات",
+      "description": "إرجاع الخطأ #N/A."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(قيمة)",
+      "category": "معلومات",
+      "description": "الرقم الذي يحدد نوع الخطأ."
+    },
+    "CELL": {
+      "signature": "CELL(info_type;[مرجع])",
+      "category": "معلومات",
+      "description": "معلومات حول تنسيق الخلية أو موضعها أو محتواها."
+    },
+    "INFO": {
+      "signature": "INFO(نوع_المعلومات)",
+      "category": "معلومات",
+      "description": "معلومات عن بيئة العمل."
+    },
+    "SHEET": {
+      "signature": "SHEET([القيمة])",
+      "category": "معلومات",
+      "description": "رقم الورقة المشار إليها."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([المرجع])",
+      "category": "معلومات",
+      "description": "عدد صفحات الكتاب."
+    },
+    "LET": {
+      "signature": "LET(الاسم 1; القيمة 1; ...; الحساب)",
+      "category": "مصفوفة",
+      "description": "قم بتعيين أسماء للقيم المتوسطة لتبسيط الصيغة."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(المعلمة 1; ...; الحساب)",
+      "category": "مصفوفة",
+      "description": "قم بإنشاء وظيفة قابلة لإعادة الاستخدام بمعلماتها الخاصة."
+    },
+    "FILTER": {
+      "signature": "FILTER(مصفوفة; تشمل; [if_empty])",
+      "category": "مصفوفة",
+      "description": "إرجاع الصفوف التي تستوفي الشرط."
+    },
+    "SORT": {
+      "signature": "SORT(صفيف; [فهرس]; [ترتيب])",
+      "category": "مصفوفة",
+      "description": "فرز صفوف المصفوفة."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(array; by_array1; order1; ...)",
+      "category": "صفائف",
+      "description": "فرز مصفوفة بواسطة مفتاح واحد أو أكثر."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(مصفوفة; [لكل_عمود]; [فقط_مرة واحدة])",
+      "category": "مصفوفة",
+      "description": "إرجاع القيم دون تكرار."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(صفوف; [أعمدة]; [بدء]; [خطوة])",
+      "category": "مصفوفة",
+      "description": "يولد تسلسل من الأرقام."
+    },
+    "MAP": {
+      "signature": "MAP(صفيف; LAMBDA(قيمة))",
+      "category": "مصفوفة",
+      "description": "يطبق دالة على كل عنصر من عناصر المصفوفة."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(التراكم الأولي; المصفوفة; LAMBDA(المركم; القيمة))",
+      "category": "مصفوفة",
+      "description": "يقلل المصفوفة إلى قيمة واحدة عن طريق التراكم."
+    },
+    "SCAN": {
+      "signature": "SCAN(initial; array; LAMBDA(المركم; القيمة))",
+      "category": "مصفوفة",
+      "description": "إرجاع المتراكمة بعد كل عنصر من عناصر المصفوفة."
+    },
+    "BYROW": {
+      "signature": "BYROW(مصفوفة; LAMBDA (صف))",
+      "category": "مصفوفة",
+      "description": "يطبق دالة على كل صف ويعيد عمودًا."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(صفيف; LAMBDA(عمود))",
+      "category": "مصفوفة",
+      "description": "يطبق دالة على كل عمود ويعيد صفًا."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(صفوف; أعمدة; LAMBDA(صف; عمود))",
+      "category": "مصفوفة",
+      "description": "إنشاء مصفوفة عن طريق حساب كل خلية."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([الصفوف]; [الأعمدة]; [الحد الأدنى]; [الحد الأقصى]; [عدد صحيح])",
+      "category": "مصفوفة",
+      "description": "يولد مجموعة من الأرقام العشوائية."
+    },
+    "TOROW": {
+      "signature": "TOROW(صفيف)",
+      "category": "مصفوفة",
+      "description": "ضع مصفوفة في صف واحد."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(صفيف)",
+      "category": "مصفوفة",
+      "description": "ضع مصفوفة في عمود واحد."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(ناقل; أعمدة)",
+      "category": "مصفوفة",
+      "description": "ينشر المتجه في صفوف ذات حجم ثابت."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(المتجه; الصفوف)",
+      "category": "مصفوفة",
+      "description": "ينشر المتجه في أعمدة ذات حجم ثابت."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(صفيف; صف 1; ...)",
+      "category": "مصفوفة",
+      "description": "إرجاع الصفوف المشار إليها في المصفوفة."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(array; column1; ...)",
+      "category": "مصفوفة",
+      "description": "إرجاع الأعمدة المشار إليها في المصفوفة."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(مصفوفة; صفوف; [أعمدة]; [حشوة])",
+      "category": "مصفوفة",
+      "description": "يقوم بتوسيع صفيف إلى الحجم المشار إليه."
+    },
+    "TAKE": {
+      "signature": "TAKE(مصفوفة; صفوف; [أعمدة])",
+      "category": "مصفوفة",
+      "description": "خذ الصفوف والأعمدة الأولى أو الأخيرة."
+    },
+    "DROP": {
+      "signature": "DROP(مصفوفة; صفوف; [أعمدة])",
+      "category": "مصفوفة",
+      "description": "قم بإزالة الصفوف والأعمدة الأولى أو الأخيرة."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(صفيف 1; صفيف 2; ...)",
+      "category": "مصفوفة",
+      "description": "ربط المصفوفات جنبا إلى جنب."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(صفيف 1; صفيف 2; ...)",
+      "category": "مصفوفة",
+      "description": "ضم المصفوفات الواحدة تحت الأخرى."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(النطاق; [الصفوف]; [الأعمدة])",
+      "category": "مصفوفة",
+      "description": "إزالة الصفوف والأعمدة الفارغة من حواف النطاق."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(المجموعة الفرعية; الإجمالي)",
+      "category": "مصفوفة",
+      "description": "الجزء الذي يمثل مجموعة فرعية من الإجمالي."
+    },
+    "DSUM": {
+      "signature": "DSUM(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "يجمع قيم الحقل الذي يستوفي المعايير."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(قاعدة بيانات; حقل; معايير)",
+      "category": "قاعدة البيانات",
+      "description": "متوسط ​​القيم التي تستوفي المعايير."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "حساب عدد الخلايا التي تفي بالمعايير."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "حساب الخلايا غير الفارغة التي تفي بالمعايير."
+    },
+    "DGET": {
+      "signature": "DGET(قاعدة البيانات; الحقل; المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "إرجاع القيمة الوحيدة التي تفي بالمعايير."
+    },
+    "DMAX": {
+      "signature": "DMAX(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "القيمة القصوى لتلك التي تستوفي المعايير."
+    },
+    "DMIN": {
+      "signature": "DMIN(قاعدة البيانات; الحقل; المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "الحد الأدنى لقيمة تلك التي تستوفي المعايير."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(قاعدة بيانات; حقل; معايير)",
+      "category": "قاعدة البيانات",
+      "description": "منتج القيم التي تلبي المعايير."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(قاعدة البيانات; الحقل; المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "الانحراف المعياري للعينة التي تمت تصفيتها."
+    },
+    "DVAR": {
+      "signature": "DVAR(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "تباين العينة التي تمت تصفيتها."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "الانحراف المعياري للسكان الذين تمت تصفيتهم."
+    },
+    "DVARP": {
+      "signature": "DVARP(قاعدة البيانات;الحقل;المعايير)",
+      "category": "قاعدة البيانات",
+      "description": "تباين السكان الذين تمت تصفيتهم."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(رقم; from_unit; to_unit)",
+      "category": "هندسة",
+      "description": "لتحويل قيمة بين وحدات القياس."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(الرقم; [المواضع])",
+      "category": "هندسة",
+      "description": "تحويل رقم عشري إلى ثنائي."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(binary_number)",
+      "category": "هندسة",
+      "description": "تحويل رقم ثنائي إلى رقم عشري."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(الرقم; [المواضع])",
+      "category": "هندسة",
+      "description": "تحويل رقم عشري إلى رقم سداسي عشري."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(رقم_ست عشري)",
+      "category": "هندسة",
+      "description": "تحويل رقم سداسي عشري إلى رقم عشري."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(الرقم; [المناصب])",
+      "category": "هندسة",
+      "description": "تحويل رقم عشري إلى رقم ثماني."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octal_number)",
+      "category": "هندسة",
+      "description": "تحويل رقم ثماني إلى رقم عشري."
+    },
+    "PMT": {
+      "signature": "PMT(معدل; nper; va; [vf]; [نوع])",
+      "category": "مالية",
+      "description": "السداد الدوري للقرض أو الاستثمار."
+    },
+    "PV": {
+      "signature": "PV(المعدل; nper; الدفع; [vf]; [النوع])",
+      "category": "مالية",
+      "description": "القيمة الحالية لسلسلة من المدفوعات."
+    },
+    "FV": {
+      "signature": "FV(معدل; nper; الدفع; [va]; [نوع])",
+      "category": "مالية",
+      "description": "القيمة المستقبلية للاستثمار أو القرض."
+    },
+    "NPER": {
+      "signature": "NPER(المعدل; الدفع; va; [vf]; [النوع])",
+      "category": "مالية",
+      "description": "عدد الفترات اللازمة للإطفاء أو التراكم."
+    },
+    "RATE": {
+      "signature": "RATE(nper; الدفع; va; [vf]; [النوع])",
+      "category": "مالية",
+      "description": "سعر الفائدة لكل فترة."
+    },
+    "IRR": {
+      "signature": "IRR(القيم; [تقدير])",
+      "category": "مالية",
+      "description": "معدل العائد الداخلي لسلسلة من التدفقات."
+    },
+    "XIRR": {
+      "signature": "XIRR(values; dates; [تقدير])",
+      "category": "مالية",
+      "description": "معدل العائد الداخلي مع التواريخ الفعلية."
+    },
+    "NPV": {
+      "signature": "NPV(المعدل; القيمة 1; ...)",
+      "category": "مالية",
+      "description": "صافي القيمة الحالية لسلسلة من التدفقات الدورية."
+    },
+    "XNPV": {
+      "signature": "XNPV(المعدل; القيم; التواريخ)",
+      "category": "مالية",
+      "description": "صافي القيمة الحالية مع التواريخ الفعلية."
+    },
+    "IPMT": {
+      "signature": "IPMT(معدل; فترة; nper; va; [vf]; [نوع])",
+      "category": "مالية",
+      "description": "جزء الفائدة من دفعة محددة."
+    },
+    "PPMT": {
+      "signature": "PPMT(المعدل; الفترة; nper; va; [vf]; [النوع])",
+      "category": "مالية",
+      "description": "الجزء الرئيسي من دفعة محددة."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(rate; nper; va; start; end; type)",
+      "category": "مالية",
+      "description": "الفوائد المتراكمة بين فترتين."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(rate; nper; va; start; end; type)",
+      "category": "مالية",
+      "description": "رأس المال المتراكم بين فترتين."
+    },
+    "SLN": {
+      "signature": "SLN(التكلفة; القيمة_المتبقية; الحياة المفيدة)",
+      "category": "مالية",
+      "description": "الاستهلاك الخطي للأصل."
+    },
+    "SYD": {
+      "signature": "SYD(التكلفة; المتبقية; الحياة; الفترة)",
+      "category": "مالية",
+      "description": "الاستهلاك حسب مجموع أرقام السنوات."
+    },
+    "DB": {
+      "signature": "DB(التكلفة; المتبقية; الحياة; الفترة; [أشهر])",
+      "category": "مالية",
+      "description": "الاستهلاك بطريقة الرصيد المتناقص الثابت."
+    },
+    "DDB": {
+      "signature": "DDB(التكلفة; المتبقية; الحياة; الفترة; [عامل])",
+      "category": "مالية",
+      "description": "الإهلاك بطريقة الرصيد المتناقص المزدوج."
+    },
+    "VDB": {
+      "signature": "VDB(التكلفة; المتبقية; الحياة; البداية; النهاية; [عامل]; [لا_تغيير])",
+      "category": "مالية",
+      "description": "الاستهلاك بين فترتين برصيد متناقص."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(السعر الاسمي; الفترات)",
+      "category": "مالية",
+      "description": "معدل الفائدة الفعلي السنوي."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(المعدل_الفعال; الفترات)",
+      "category": "مالية",
+      "description": "المعدل الاسمي السنوي على أساس السعر الفعلي."
+    },
+    "PRICE": {
+      "signature": "PRICE(التسوية; الاستحقاق; المعدل; العائد; الاسترداد; التكرار; [الأساس])",
+      "category": "مالية",
+      "description": "سعر السند لكل 100 قيمة اسمية."
+    },
+    "YIELD": {
+      "signature": "YIELD(التسوية;الاستحقاق;المعدل;السعر;السداد;التكرار;[الأساس])",
+      "category": "مالية",
+      "description": "عائد السند على أساس سعره."
+    },
+    "DURATION": {
+      "signature": "DURATION(التسوية;الاستحقاق;القسيمة;العائد;التكرار;[الأساس])",
+      "category": "مالية",
+      "description": "ماكولاي مدة السند."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(التسوية; الاستحقاق; القسيمة; العائد; التكرار; [الأساس])",
+      "category": "مالية",
+      "description": "تعديل مدة المكافأة."
+    },
+    "DISC": {
+      "signature": "DISC(التسوية;الاستحقاق;السعر;الاسترداد;[القاعدة])",
+      "category": "مالية",
+      "description": "معدل الخصم للقيمة."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(التسوية; الاستحقاق; الاستثمار; السداد; [الأساس])",
+      "category": "مالية",
+      "description": "سعر الفائدة على الأوراق المالية المخفضة."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(حقيقي;وهمي;[لاحقة])",
+      "category": "أعداد مركبة",
+      "description": "أنشئ عددًا مركبًا على شكل نص، على سبيل المثال 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(المعقدة)",
+      "category": "أعداد مركبة",
+      "description": "الجزء الحقيقي من عدد مركب"
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(المعقدة)",
+      "category": "أعداد مركبة",
+      "description": "المعامل التخيلي لعدد مركب."
+    },
+    "IMABS": {
+      "signature": "IMABS(معقد)",
+      "category": "أعداد مركبة",
+      "description": "الوحدة النمطية أو القيمة المطلقة لعدد مركب."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(معقدة)",
+      "category": "أعداد مركبة",
+      "description": "وسيطة أو زاوية عدد مركب بالراديان."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(معقد)",
+      "category": "أعداد مركبة",
+      "description": "مرافقة عدد مركب."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complex1; complex2; ...)",
+      "category": "أعداد مركبة",
+      "description": "جمع الأعداد المركبة."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(مجمع 1; مركب 2)",
+      "category": "أعداد مركبة",
+      "description": "طرح الأعداد المركبة."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complex1; complex2; ...)",
+      "category": "أعداد مركبة",
+      "description": "منتج الأعداد المركبة."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(complex1; complex2)",
+      "category": "أعداد مركبة",
+      "description": "حاصل قسمة عددين مركبين."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(معقد; الأس)",
+      "category": "أعداد مركبة",
+      "description": "القوة الصحيحة لعدد مركب."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(معقد)",
+      "category": "أعداد مركبة",
+      "description": "الجذر التربيعي لعدد مركب."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(معقد)",
+      "category": "أعداد مركبة",
+      "description": "الأسي لعدد مركب."
+    },
+    "IMLN": {
+      "signature": "IMLN(معقد)",
+      "category": "أعداد مركبة",
+      "description": "اللوغاريتم الطبيعي لعدد مركب."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(معقد)",
+      "category": "أعداد مركبة",
+      "description": "اللوغاريتم العشري لعدد مركب."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(معقد)",
+      "category": "أعداد مركبة",
+      "description": "اللوغاريتم للأساس 2 لعدد مركب."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(معقد)",
+      "category": "أعداد مركبة",
+      "description": "جيب العدد المركب."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(معقد)",
+      "category": "أعداد مركبة",
+      "description": "جيب التمام لعدد مركب."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(معقد)",
+      "category": "أعداد مركبة",
+      "description": "ظل عدد مركب."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قاطع عدد مركب."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(معقد)",
+      "category": "أعداد مركبة",
+      "description": "قاطع تمام العدد المركب."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(معقد)",
+      "category": "أعداد مركبة",
+      "description": "ظل التمام لعدد مركب."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "الجيب الزائدي لعدد مركب."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "جيب التمام الزائدي لعدد مركب."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "المماس الزائدي لعدد مركب."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "القاطع الزائدي لعدد مركب."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(معقد)",
+      "category": "أعداد مركبة",
+      "description": "قاطع التمام الزائدي لعدد مركب."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(معقد)",
+      "category": "أعداد مركبة",
+      "description": "ظل التمام الزائدي لعدد مركب."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قوس جيب الزاوية لعدد مركب."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(معقد)",
+      "category": "أعداد مركبة",
+      "description": "قوس جيب التمام لعدد مركب."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قوس الظل لعدد مركب."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قوس الجيب الزائدي لعدد مركب."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قوس جيب التمام الزائدي لعدد مركب."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(مجمع)",
+      "category": "أعداد مركبة",
+      "description": "قوس الظل الزائدي لعدد مركب."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "رياضيات",
+      "description": "رقم عشوائي بين 0 و 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(السفلي;العلوي)",
+      "category": "رياضيات",
+      "description": "عدد صحيح عشوائي بين حدين."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "رياضيات",
+      "description": "قيمة باي، 3.14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "عدم تماثل التوزيع بالنسبة لوسطه."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(رقم 1;...)",
+      "category": "إحصاءات",
+      "description": "تفرطح التوزيع."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(النطاق)",
+      "category": "إحصاءات",
+      "description": "حساب الخلايا الفارغة في نطاق ما."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "إحصاءات",
+      "description": "التنبؤات مع تناسب الأسي."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "إحصاءات",
+      "description": "التنبؤات ذات المربعات الصغرى الخطية مناسبة."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [إحصائيات])",
+      "category": "إحصاءات",
+      "description": "المنحدر وتقاطع خط الانحدار."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "إحصاءات",
+      "description": "القيمة المتوقعة لـ x بناءً على الانحدار الخطي."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(مصفوفة; ك)",
+      "category": "إحصاءات",
+      "description": "المئوي بما في ذلك الحدود القصوى للمجموعة."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(مصفوفة; ربعي)",
+      "category": "إحصاءات",
+      "description": "الربع بما في ذلك الحدود القصوى للمجموعة."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_range; range1; criterion1; ...)",
+      "category": "إحصاءات",
+      "description": "القيمة القصوى التي تلبي عدة معايير."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; range1; criterion1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأدنى للقيمة التي تلبي عدة معايير."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; Degrees_freedom)",
+      "category": "إحصاءات",
+      "description": "ذيل على الوجهين لتوزيع t."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; Degrees_freedom)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لتوزيع t."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(الاحتمال; درجات_الحرية)",
+      "category": "إحصاءات",
+      "description": "معكوس الثنائي لتوزيع t."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; Degrees_freedom)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لمربع تشي."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(الاحتمال; درجات_الحرية)",
+      "category": "إحصاءات",
+      "description": "معكوس الذيل الأيمن لمربع تشي."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; Degrees_freedom1; Degrees_freedom2)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لتوزيع F."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(الاحتمال; Degrees_freedom1; Degrees_freedom2)",
+      "category": "إحصاءات",
+      "description": "معكوس الذيل الأيمن لتوزيع F."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; الزيارات; الحجم)",
+      "category": "إحصاءات",
+      "description": "التوزيع الهندسي الزائد."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; متوسط; مطور; تراكمي)",
+      "category": "إحصاءات",
+      "description": "التوزيع اللوغاريتمي الطبيعي."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(احتمال; متوسط; تطوير)",
+      "category": "إحصاءات",
+      "description": "معكوس التوزيع اللوغاريتمي الطبيعي."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(num_failures; num_successes; الاحتمالية)",
+      "category": "إحصاءات",
+      "description": "التوزيع السلبي ذو الحدين."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alpha; beta; تراكمي)",
+      "category": "إحصاءات",
+      "description": "توزيع ويبل."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(رقم)",
+      "category": "إحصاءات",
+      "description": "دالة جاما للرقم."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(رقم)",
+      "category": "إحصاءات",
+      "description": "اللوغاريتم الطبيعي لدالة جاما."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(الاحتمال; ألفا; بيتا)",
+      "category": "إحصاءات",
+      "description": "عكس توزيع بيتا."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(ن; الاحتمال; ألفا)",
+      "category": "إحصاءات",
+      "description": "أصغر قيمة تتجاوز ذات الحدين التراكمي ألفا."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(الاحتمال; ألفا; بيتا)",
+      "category": "إحصاءات",
+      "description": "عكس توزيع غاما."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(ألفا; ديف; الحجم)",
+      "category": "إحصاءات",
+      "description": "هامش الثقة لمتوسط ​​ذو انحراف معروف."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alpha; dev; size)",
+      "category": "إحصاءات",
+      "description": "هامش الثقة باستخدام توزيع t."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(نص 1; نص 2)",
+      "category": "نص",
+      "description": "صحيح إذا كان هناك نصان متطابقان، وحساسان لحالة الأحرف."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا تم حذف الوسيطة في المكالمة."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(مرجع)",
+      "category": "معلومات",
+      "description": "إرجاع صيغة الخلية المشار إليها كنص."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(رقم)",
+      "category": "رياضيات",
+      "description": "التقريب إلى أقرب عدد صحيح."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(رقم)",
+      "category": "رياضيات",
+      "description": "التقريب إلى أقرب عدد صحيح فردي."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(number; [الشكل]; [الوضع])",
+      "category": "رياضيات",
+      "description": "يتم التقريب إلى المضاعف المشار إليه، مع علامة قابلة للتكوين."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(number; [الشكل]; [الوضع])",
+      "category": "رياضيات",
+      "description": "يتم التقريب للأسفل إلى المضاعف المشار إليه، مع علامة قابلة للتكوين."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(المعدل; الفترة; nper; va)",
+      "category": "مالية",
+      "description": "الفائدة المدفوعة في فترة ذات إطفاء أصل ثابت."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(number; ref; [order])",
+      "category": "إحصاءات",
+      "description": "موضع رقم في القائمة، بدون فواصل بسبب الروابط."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(التسوية;انتهاء الصلاحية;الخصم)",
+      "category": "مالية",
+      "description": "سعر أذون الخزانة."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(التسوية;الاستحقاق;السعر)",
+      "category": "مالية",
+      "description": "العائد على أذون الخزانة."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(تسوية; انتهاء الصلاحية; خصم; استرداد; [قاعدة])",
+      "category": "مالية",
+      "description": "سعر الورقة المالية المخفضة."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(التسوية; الاستحقاق; السعر; السداد; [القاعدة])",
+      "category": "مالية",
+      "description": "العودة على ورقة مالية مخفضة."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(التسوية; الاستحقاق; الاستثمار; الخصم; [الأساس])",
+      "category": "مالية",
+      "description": "المبلغ المستلم عند استحقاق الاستثمار المخفض."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(السعر; الكسر)",
+      "category": "مالية",
+      "description": "تحويل السعر المعبر عنه بالكسور إلى رقم عشري."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(السعر; الكسر)",
+      "category": "مالية",
+      "description": "تحويل السعر العشري إلى كسور."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(ن; ك)",
+      "category": "رياضيات",
+      "description": "مجموعات مع التكرار."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(ن;ك)",
+      "category": "رياضيات",
+      "description": "التباديل مع التكرار."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(القيمة 1; ...)",
+      "category": "رياضيات",
+      "description": "معامل متعدد الحدود."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(الرقم)",
+      "category": "رياضيات",
+      "description": "الجذر التربيعي لـ pi مضروبًا في العدد."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; المعاملات)",
+      "category": "رياضيات",
+      "description": "مجموع سلسلة من القوى."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "رياضيات",
+      "description": "مجموع x تربيع ناقص y تربيع."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "رياضيات",
+      "description": "مجموع x تربيع زائد y تربيع."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "رياضيات",
+      "description": "مجموع (x ناقص y) تربيع."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(number; [الشكل])",
+      "category": "رياضيات",
+      "description": "قم بالتقريب بعلامة دقيقة."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(number; [الشكل])",
+      "category": "رياضيات",
+      "description": "قم بالتقريب للأسفل بإشارة دقيقة."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(الرقم; [الشكل])",
+      "category": "رياضيات",
+      "description": "تقريب ISO."
+    },
+    "BASE": {
+      "signature": "BASE(الرقم; القاعدة; [الطول])",
+      "category": "رياضيات",
+      "description": "تحويل رقم إلى نص في قاعدة أخرى."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(نص; قاعدة)",
+      "category": "رياضيات",
+      "description": "تحويل النص على أساس الرقم العشري."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(نص; بايت)",
+      "category": "نص",
+      "description": "البايتات الأولى من النص."
+    },
+    "MIDB": {
+      "signature": "MIDB(نص; بداية; بايت)",
+      "category": "نص",
+      "description": "البايتات المتوسطة للنص."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(نص; بايت)",
+      "category": "نص",
+      "description": "البايتات الأخيرة من النص."
+    },
+    "FINDB": {
+      "signature": "FINDB(search_text; text; [ابدأ])",
+      "category": "نص",
+      "description": "الموضع بالبايت، حساس لحالة الأحرف."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(search_text; نص; [بدء])",
+      "category": "نص",
+      "description": "الموضع بالبايت، وليس حساسًا لحالة الأحرف."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(نص; بداية; بايت; جديد)",
+      "category": "نص",
+      "description": "يستبدل بايت من النص."
+    },
+    "LENB": {
+      "signature": "LENB(نص)",
+      "category": "نص",
+      "description": "الطول بالبايت."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(البداية; النهاية; [عطلة نهاية الأسبوع]; [الإجازات])",
+      "category": "التاريخ والوقت",
+      "description": "أيام الأسبوع مع عطلة نهاية أسبوع شخصية."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(البدء; الأيام; [عطلة نهاية الأسبوع]; [العطلات])",
+      "category": "التاريخ والوقت",
+      "description": "موعد العمل مع عطلة نهاية الأسبوع الشخصية."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(ملاحظة; متوقع)",
+      "category": "إحصاءات",
+      "description": "اختبار مربع تشي للاستقلال."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "إحصاءات",
+      "description": "لوغاريتم جاما بدقة."
+    },
+    "FISHER": {
+      "signature": "FISHER(خ)",
+      "category": "إحصاءات",
+      "description": "تحول فيشر زد."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(ذ)",
+      "category": "إحصاءات",
+      "description": "معكوس تحول فيشر."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(صفيف; ك)",
+      "category": "إحصاءات",
+      "description": "النسبة المئوية مع الاستيفاء الحصري."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(صفيف; ربعي)",
+      "category": "إحصاءات",
+      "description": "الربع مع الاستيفاء الحصري."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(صفيف; x; [أرقام])",
+      "category": "إحصاءات",
+      "description": "رتبة مئوية حصرية."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(value1; ...)",
+      "category": "إحصاءات",
+      "description": "جميع الموضات في مجموعة واحدة."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(value1; ...)",
+      "category": "إحصاءات",
+      "description": "أزياء فريدة من نوعها لمجموعة."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "إحصاءات",
+      "description": "تناسب الأسي عن طريق الانحدار."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(value1; ...)",
+      "category": "إحصاءات",
+      "description": "عدم التماثل السكاني."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(value; array; [order])",
+      "category": "إحصاءات",
+      "description": "متوسط ​​الرتبة، مع العلاقات المشتركة."
+    },
+    "KURT": {
+      "signature": "KURT(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "التفرطح في العينة."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(مصفوفة;نسبة مئوية)",
+      "category": "إحصاءات",
+      "description": "اقتصاص نصف الزي."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(value; [متعدد]; [mode])",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى المضاعف."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(value; [متعدد]; [mode])",
+      "category": "رياضيات",
+      "description": "تقريب إلى المتعددة."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(القيمة;المتوسط;الانحراف)",
+      "category": "إحصاءات",
+      "description": "القيمة الطبيعية للتوزيع."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(صفيف 1; صفيف 2)",
+      "category": "إحصاءات",
+      "description": "معامل ارتباط بيرسون."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(إصدار; أول_قسيمة; تسوية; معدل; اسمي; تردد; [أساس]; [طريقة])",
+      "category": "مالية",
+      "description": "الفائدة المتراكمة على السند."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(المسألة; النضج; المعدل; الاسمي; [الأساس])",
+      "category": "مالية",
+      "description": "الفائدة المتراكمة عند الاستحقاق."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(تسوية; استحقاق; تردد; [قاعدة])",
+      "category": "مالية",
+      "description": "قسيمة التسوية المسبقة."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(تسوية; استحقاق; تردد; [قاعدة])",
+      "category": "مالية",
+      "description": "قسيمة بعد التسوية."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(تسوية; استحقاق; تردد; [قاعدة])",
+      "category": "مالية",
+      "description": "عدد الكوبونات المعلقة."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(تسوية; انتهاء الصلاحية; تردد; [قاعدة])",
+      "category": "مالية",
+      "description": "أيام فترة القسيمة."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(التسوية; انتهاء الصلاحية; التردد; [القاعدة])",
+      "category": "مالية",
+      "description": "أيام منذ القسيمة السابقة."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(التسوية;انتهاء الصلاحية;التردد;[القاعدة])",
+      "category": "مالية",
+      "description": "أيام حتى القسيمة القادمة."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(التسوية;الاستحقاق;الخصم)",
+      "category": "مالية",
+      "description": "العائد المعادل للحرف."
+    },
+    "MIRR": {
+      "signature": "MIRR(القيم; معدل التمويل; معدل إعادة الاستثمار)",
+      "category": "مالية",
+      "description": "معدل العائد الداخلي المعدل."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(المعدل; va; vf)",
+      "category": "مالية",
+      "description": "فترات للوصول إلى قيمة مستقبلية."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "مالية",
+      "description": "معدل العائد لكل فترة."
+    },
+    "AREAS": {
+      "signature": "AREAS(المرجع)",
+      "category": "بحث",
+      "description": "عدد مناطق المرجع."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(س; ن)",
+      "category": "هندسة",
+      "description": "دالة بيسل من النوع الأول."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(س; ن)",
+      "category": "هندسة",
+      "description": "تعديل دالة بيسل من النوع الأول."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(س; ن)",
+      "category": "هندسة",
+      "description": "تعديل دالة بيسل من النوع الثاني."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;ن)",
+      "category": "هندسة",
+      "description": "دالة بيسل من النوع الثاني."
+    },
+    "ERF": {
+      "signature": "ERF(الحد_السفلي; [الحد_العلوي])",
+      "category": "هندسة",
+      "description": "وظيفة الخطأ."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(الرقم)",
+      "category": "رياضيات",
+      "description": "مضروب مزدوج: ن×(ن-2)×(ن-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(البعد)",
+      "category": "رياضيات",
+      "description": "مصفوفة الهوية بالحجم المشار إليه."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(ض)",
+      "category": "إحصاءات",
+      "description": "التوزيع الطبيعي القياسي التراكمي ناقص 0.5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(الرقم; [الأماكن])",
+      "category": "هندسة",
+      "description": "تحويل رقم ثنائي إلى رقم سداسي عشري."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(الرقم; [الأماكن])",
+      "category": "هندسة",
+      "description": "تحويل رقم ثنائي إلى رقم ثماني."
+    },
+    "ASC": {
+      "signature": "ASC(نص)",
+      "category": "نص",
+      "description": "تحويل الأحرف ذات العرض الكامل إلى نصف العرض."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(المرجع)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت الخلية تحتوي على صيغة."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "هندسة",
+      "description": "وظيفة الخطأ."
+    },
+    "ERFC": {
+      "signature": "ERFC(خ)",
+      "category": "هندسة",
+      "description": "وظيفة الخطأ التكميلية."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "هندسة",
+      "description": "وظيفة الخطأ التكميلية."
+    },
+    "DELTA": {
+      "signature": "DELTA(رقم 1; [رقم 2])",
+      "category": "هندسة",
+      "description": "صحيح إذا كان رقمان متساويان."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(رقم; [خطوة])",
+      "category": "هندسة",
+      "description": "صحيح إذا كان الرقم أكبر من أو يساوي الخطوة."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(الهدف; القيم; التسلسل الزمني; [موسمية]; ...)",
+      "category": "إحصاءات",
+      "description": "التنبؤ مع التجانس الأسي المبسط."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(الهدف; القيم; التسلسل الزمني; [الثقة]; ...)",
+      "category": "إحصاءات",
+      "description": "توقع فاصل الثقة."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(القيم; التسلسل الزمني; ...)",
+      "category": "إحصاءات",
+      "description": "تم الكشف عن الفترة الموسمية."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(القيم; التسلسل الزمني; النوع; ...)",
+      "category": "إحصاءات",
+      "description": "إحصائيات نموذج التنبؤ."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(الرئيسية; البرنامج)",
+      "category": "مالية",
+      "description": "القيمة المستقبلية تطبق سلسلة من الأسعار."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(النص)",
+      "category": "رياضيات",
+      "description": "تحويل رقم روماني إلى رقم عربي."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(رقم 1; [رقم 2]; ...)",
+      "category": "إحصاءات",
+      "description": "الوسط الحسابي للأرقام."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "المتوسط ​​مع النص كـ 0 والقيم المنطقية كـ 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(احتمال; ألفا; بيتا; [أ]; [ب])",
+      "category": "إحصاءات",
+      "description": "عكس توزيع بيتا."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(الاختبارات; الاحتمال; ألفا)",
+      "category": "إحصاءات",
+      "description": "أصغر k الذي يصل مجموع حديه التراكمي إلى ألفا."
+    },
+    "BITAND": {
+      "signature": "BITAND(رقم 1; رقم 2)",
+      "category": "هندسة",
+      "description": "شيئا فشيئا بالتزامن."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(عدد; التحول)",
+      "category": "هندسة",
+      "description": "إزاحة البتات إلى اليسار."
+    },
+    "BITOR": {
+      "signature": "BITOR(رقم 1; رقم 2)",
+      "category": "هندسة",
+      "description": "انفصال على مستوى البت."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(عدد; التحول)",
+      "category": "هندسة",
+      "description": "تحويل البتات إلى اليمين."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(رقم 1; رقم 2)",
+      "category": "هندسة",
+      "description": "أو حصريًا على مستوى البت."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(س; درجة)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لمربع تشي."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(الاحتمال; الدرجات)",
+      "category": "إحصاءات",
+      "description": "معكوس الذيل الأيمن لمربع تشي."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(النص 1; ...)",
+      "category": "نص",
+      "description": "ضم عدة نصوص في نص واحد."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "إحصاءات",
+      "description": "فترة الثقة العادية."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "إحصاءات",
+      "description": "فاصل الثقة مع توزيع t."
+    },
+    "COUNT": {
+      "signature": "COUNT(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "احسب الأرقام."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "عد الخلايا غير الفارغة."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(النطاق)",
+      "category": "إحصاءات",
+      "description": "عد الخلايا الفارغة."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(السعر; الكسر)",
+      "category": "مالية",
+      "description": "عشري إلى سعر كسري."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(السعر; الكسر)",
+      "category": "مالية",
+      "description": "كسور إلى السعر العشري."
+    },
+    "EVEN": {
+      "signature": "EVEN(رقم)",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى أقرب عدد صحيح."
+    },
+    "EXACT": {
+      "signature": "EXACT(النص 1;النص 2)",
+      "category": "نص",
+      "description": "قارن بين نصين يميزان بين الحروف الكبيرة."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; Degrees1; Degrees2)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لتوزيع F."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(احتمال; درجة 1; درجة 2)",
+      "category": "إحصاءات",
+      "description": "معكوس الذيل الأيمن F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; معارفه_y; معارفه_x)",
+      "category": "إحصاءات",
+      "description": "التنبؤ الخطي."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; معارفه_y; معارفه_x)",
+      "category": "إحصاءات",
+      "description": "التنبؤ الخطي يعادل التنبؤ."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(المرجع)",
+      "category": "معلومات",
+      "description": "إرجاع نص الصيغة للخلية."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(الرئيسي; الأسعار)",
+      "category": "مالية",
+      "description": "القيمة المستقبلية بمعدلات متغيرة."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(احتمال; ألفا; بيتا)",
+      "category": "إحصاءات",
+      "description": "عكس توزيع غاما."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "إحصاءات",
+      "description": "لوغاريتم دالة جاما."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(ص; [x]; [x_new]; [const])",
+      "category": "إحصاءات",
+      "description": "النمو الأسي."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(عنوان URL; [نص])",
+      "category": "بحث",
+      "description": "إنشاء رابط إلى عنوان."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; النجاحات; السكان; [تتراكم])",
+      "category": "إحصاءات",
+      "description": "التوزيع الهندسي الزائد."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(القيمة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت القيمة ليست نصًا."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(حجة)",
+      "category": "معلومات",
+      "description": "صحيح إذا كانت الوسيطة (LAMBDA) مفقودة."
+    },
+    "LEN": {
+      "signature": "LEN(نص)",
+      "category": "نص",
+      "description": "طول النص."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "إحصاءات",
+      "description": "معاملات الانحدار الخطي."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; mean; dev; [تتراكم])",
+      "category": "إحصاءات",
+      "description": "التوزيع اللوغاريتمي الطبيعي."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(ربما; يعني; ديف)",
+      "category": "إحصاءات",
+      "description": "معكوس التوزيع اللوغاريتمي الطبيعي."
+    },
+    "MAX": {
+      "signature": "MAX(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "القيمة القصوى."
+    },
+    "MAXA": {
+      "signature": "MAXA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأقصى للنص هو 0 والقيم المنطقية هي 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(max_range; range1; criterion1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأقصى مع الشروط."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(صفيف)",
+      "category": "مصفوفة",
+      "description": "محدد المصفوفة."
+    },
+    "MIN": {
+      "signature": "MIN(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأدنى للقيمة."
+    },
+    "MINA": {
+      "signature": "MINA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأدنى مع النص كـ 0 والقيم المنطقية كـ 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_range; range1; criterion1; ...)",
+      "category": "إحصاءات",
+      "description": "الحد الأدنى مع الشروط."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(صفيف)",
+      "category": "مصفوفة",
+      "description": "مصفوفة معكوسة."
+    },
+    "MMULT": {
+      "signature": "MMULT(صفيف 1; صفيف 2)",
+      "category": "مصفوفة",
+      "description": "منتج المصفوفات."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [تراكم])",
+      "category": "إحصاءات",
+      "description": "التوزيع السلبي ذو الحدين."
+    },
+    "ODD": {
+      "signature": "ODD(الرقم)",
+      "category": "رياضيات",
+      "description": "قم بالتقريب إلى أقرب عدد صحيح فردي."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(صفيف; ك)",
+      "category": "إحصاءات",
+      "description": "النسبة المئوية الشاملة."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(تسوية; استحقاق; خصم; استرداد; [قاعدة])",
+      "category": "مالية",
+      "description": "سعر عنوان مخفض."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(صفيف; ربعي)",
+      "category": "إحصاءات",
+      "description": "الربع الشامل."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "رياضيات",
+      "description": "رقم عشوائي بين 0 و 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(الحد الأدنى;الحد الأقصى)",
+      "category": "رياضيات",
+      "description": "عدد صحيح عشوائي بين قيمتين."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(الرقم; المرجع; [الترتيب])",
+      "category": "إحصاءات",
+      "description": "موضع رقم في القائمة."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(التسوية; الاستحقاق; الاستثمار; الخصم; [الأساس])",
+      "category": "مالية",
+      "description": "المبلغ المستلم عند الاستحقاق."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(رقم; [الشكل])",
+      "category": "رياضيات",
+      "description": "تحويل رقم عربي إلى روماني."
+    },
+    "SKEW": {
+      "signature": "SKEW(رقم 1; ...)",
+      "category": "إحصاءات",
+      "description": "عدم تناسق التوزيع."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "الانحراف المعياري مع النص 0."
+    },
+    "SUM": {
+      "signature": "SUM(رقم 1; ...)",
+      "category": "رياضيات",
+      "description": "مجموع الأرقام."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(رقم 1; ...)",
+      "category": "رياضيات",
+      "description": "مجموع المربعات."
+    },
+    "T": {
+      "signature": "T(القيمة)",
+      "category": "نص",
+      "description": "إرجاع نص أو فارغ إن لم يكن نصًا."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(س; درجة)",
+      "category": "إحصاءات",
+      "description": "الذيل الثنائي لتوزيع t ."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(س; درجة)",
+      "category": "إحصاءات",
+      "description": "الذيل الأيمن لتوزيع t."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(الاحتمال; الدرجات)",
+      "category": "إحصاءات",
+      "description": "معكوس الثنائي لتوزيع t."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(التسوية;الاستحقاق;الخصم)",
+      "category": "مالية",
+      "description": "سعر أذون الخزانة."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(التسوية;انتهاء الصلاحية;السعر)",
+      "category": "مالية",
+      "description": "العائد على أذون الخزانة."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "إحصاءات",
+      "description": "الاتجاه الخطي بواسطة المربعات الصغرى."
+    },
+    "VARA": {
+      "signature": "VARA(القيمة 1; ...)",
+      "category": "إحصاءات",
+      "description": "التباين مع النص 0 والقيم المنطقية 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alpha; beta; [accum])",
+      "category": "إحصاءات",
+      "description": "توزيع ويبل."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(التسوية;الاستحقاق;السعر;الاسترداد;[القاعدة])",
+      "category": "مالية",
+      "description": "العائد من الأمن مخفضة."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(الرقم; [الأماكن])",
+      "category": "هندسة",
+      "description": "تحويل الست عشري إلى ثماني."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(الرقم; [الأماكن])",
+      "category": "هندسة",
+      "description": "تحويل ثماني إلى سداسي عشري."
+    }
+  }
 }

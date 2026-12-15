@@ -1,4 +1,2526 @@
 {
   "shortcuts": "BESTAND\n  Ctrl+N            Nieuwe werkmap\n  Ctrl+O            Openen\n  Ctrl+S            Opslaan\n  Ctrl+Shift+S      Opslaan als\n  Ctrl+P            Afdrukken\n  Ctrl+Alt+P        Exporteren naar PDF\n  Ctrl+W            Sluiten\n\nBEWERKEN\n  Ctrl+Z / Ctrl+Y   Ongedaan maken / Opnieuw\n  Ctrl+C / X / V    Kopiëren, knippen, plakken\n  Ctrl+Alt+V        Plakken speciaal\n  Ctrl+B / I / U    Vet, cursief, onderstrepen\n  Ctrl+1            Cellen opmaken\n  Ctrl+Shift+P      Cellen opmaken (Lettertype)\n  Ctrl+Shift+F      Cellen opmaken (Lettertype)\n  Ctrl+K            Hyperlink invoegen\n  Ctrl+F / Ctrl+H   Zoeken\n  Ctrl+G of F5      Naar cel\n  F2                Cel bewerken\n  Backspace         Lege cel bewerken\n  Del               Inhoud wissen\n  Alt+Enter         Regeleinde in cel\n  F4                Absolute verwijzing / validatielijst\n  Alt+Pijl omlaag   Validatielijst openen\n  Ctrl+`            Formules tonen of verbergen\n  Ctrl+'            Formule uit cel hierboven kopiëren\n  Ctrl+Shift+'      Waarde uit cel hierboven kopiëren\n  Ctrl+A            Hele gebruikte blad selecteren\n  Ctrl+D / Ctrl+R   Omlaag / rechts vullen\n  Ctrl+;            Datum invoegen\n  Ctrl+Shift+;      Tijd invoegen\n\nOPMAAK\n  Ctrl+Shift+1..6   Snelle getalnotaties\n  Ctrl+Shift+$ % # @ ! ^   Valuta, percentage, datum, tijd, getal, wetenschappelijk\n  Ctrl+Shift+~      Algemene notatie\n  Ctrl+Shift+&      Randen\n  Ctrl+Shift+_      Geen randen\n  Ctrl+Shift+. / ,  Lettertype vergroten / verkleinen\n\nBEREKENING\n  Alt+=             AutoSom\n  F9                Herberekenen\n  Ctrl+Shift+F9     Hele werkmap herberekenen\n  Ctrl+Alt+F9       Hele werkmap herberekenen\n\nRIJEN, KOLOMMEN EN SELECTIE\n  Ctrl+Home         Naar A1\n  Ctrl+End          Naar laatste gebruikte cel\n  Shift+Pijlen      Selectie uitbreiden\n  Ctrl+Pijlen       Naar rand van gegevens\n  Shift+Spatie      Rij selecteren\n  Ctrl+Spatie       Kolom selecteren\n  Ctrl+Shift+Spatie Hele blad selecteren\n  Ctrl+Shift+8      Huidig gebied selecteren\n  Ctrl+Shift++      Rij invoegen\n  Ctrl+Alt+-        Rij verwijderen\n  Ctrl+0 / Ctrl+9   Kolommen / rijen verbergen (met Shift tonen)\n\nBLADEN, GRAFIEKEN EN GEGEVENS\n  Shift+F11         Nieuw blad\n  F11 of Alt+F1     Grafiek invoegen\n  Ctrl+PageDown / PageUp  Volgend / vorig blad\n  Ctrl+Shift+L      AutoFilter\n  Ctrl+Shift+7      Alle randen\n\nDe actieopnemer staat in Beeld > Automatiseren > Acties... (geen sneltoets).",
-  "recorder": "ACTIEOPNEMER\n\nWaarvoor\n  Automatiseer repetitieve taken zonder code: neem op wat u doet\n  en speel het opnieuw af in hetzelfde gebied of verschoven naar een andere cel.\n\nWaar\n  Beeld > Automatiseren > Acties...\n\nGebruik\n  1. Klik op Opnemen.\n  2. Doe wat u wilt herhalen: voer waarden in, pas opmaak toe,\n     sorteer, vul aan, wijzig breedtes, filter of voeg cellen samen.\n  3. Klik op Stoppen.\n  4. Kies de cel of het gebied voor het resultaat.\n  5. Klik op Uitvoeren.\n\nRelatieve bereiken\n  Schakel \"Bereiken ten opzichte van de actieve cel\" in zodat stappen\n  vanaf de huidige cel worden toegepast, niet vanaf de oorspronkelijke positie.\n  Voorbeeld: neem opmaak op in B2 en voer uit in H20: wordt toegepast op H20.\n\nWat wordt opgenomen\n  - Waarden en formules.\n  - Uniforme opmaak van het bereik (lettertype, kleuren, randen, getal).\n  - Sorteren en vullen omlaag/rechts.\n  - Kolombreedte en rijhoogte.\n  - Filters: verwijzing en verborgen rijen.\n  - Cellen samenvoegen en splitsen.\n\nBeperkingen en veiligheid\n  - Maximaal 200 stappen en 50.000 cellen per stap.\n  - Voert geen code, macro's, bestanden, netwerk of processen uit.\n  - Tijdens afspelen wordt niets opgenomen.\n  - Opgeslagen naast de werkmap in <werkmap>.mxactions.xml.\n\nTips\n  - Neem eerst op op een testblad.\n  - Gebruik relatieve bereiken om op meerdere gebieden te herhalen.\n  - Als er iets misgaat, maakt Ongedaan maken (Ctrl+Z) de hele weergave ongedaan."
+  "recorder": "ACTIEOPNEMER\n\nWaarvoor\n  Automatiseer repetitieve taken zonder code: neem op wat u doet\n  en speel het opnieuw af in hetzelfde gebied of verschoven naar een andere cel.\n\nWaar\n  Beeld > Automatiseren > Acties...\n\nGebruik\n  1. Klik op Opnemen.\n  2. Doe wat u wilt herhalen: voer waarden in, pas opmaak toe,\n     sorteer, vul aan, wijzig breedtes, filter of voeg cellen samen.\n  3. Klik op Stoppen.\n  4. Kies de cel of het gebied voor het resultaat.\n  5. Klik op Uitvoeren.\n\nRelatieve bereiken\n  Schakel \"Bereiken ten opzichte van de actieve cel\" in zodat stappen\n  vanaf de huidige cel worden toegepast, niet vanaf de oorspronkelijke positie.\n  Voorbeeld: neem opmaak op in B2 en voer uit in H20: wordt toegepast op H20.\n\nWat wordt opgenomen\n  - Waarden en formules.\n  - Uniforme opmaak van het bereik (lettertype, kleuren, randen, getal).\n  - Sorteren en vullen omlaag/rechts.\n  - Kolombreedte en rijhoogte.\n  - Filters: verwijzing en verborgen rijen.\n  - Cellen samenvoegen en splitsen.\n\nBeperkingen en veiligheid\n  - Maximaal 200 stappen en 50.000 cellen per stap.\n  - Voert geen code, macro's, bestanden, netwerk of processen uit.\n  - Tijdens afspelen wordt niets opgenomen.\n  - Opgeslagen naast de werkmap in <werkmap>.mxactions.xml.\n\nTips\n  - Neem eerst op op een testblad.\n  - Gebruik relatieve bereiken om op meerdere gebieden te herhalen.\n  - Als er iets misgaat, maakt Ongedaan maken (Ctrl+Z) de hele weergave ongedaan.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(getal)",
+      "category": "Wiskunde",
+      "description": "Sinus van een hoek uitgedrukt in radialen."
+    },
+    "COS": {
+      "signature": "COS(getal)",
+      "category": "Wiskunde",
+      "description": "Cosinus van een hoek uitgedrukt in radialen."
+    },
+    "TAN": {
+      "signature": "TAN(getal)",
+      "category": "Wiskunde",
+      "description": "Raaklijn van een hoek uitgedrukt in radialen."
+    },
+    "ASIN": {
+      "signature": "ASIN(getal)",
+      "category": "Wiskunde",
+      "description": "Hoek waarvan de sinus het aangegeven getal is; het getal moet tussen -1 en 1 liggen."
+    },
+    "ACOS": {
+      "signature": "ACOS(getal)",
+      "category": "Wiskunde",
+      "description": "Hoek waarvan de cosinus het aangegeven getal is; het getal moet tussen -1 en 1 liggen."
+    },
+    "ATAN": {
+      "signature": "ATAN(nummer)",
+      "category": "Wiskunde",
+      "description": "Hoek waarvan de raaklijn het aangegeven getal is."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_coördinaat; y_coördinaat)",
+      "category": "Wiskunde",
+      "description": "Hoek van de lijn vanaf de oorsprong naar het aangegeven punt."
+    },
+    "SINH": {
+      "signature": "SINH(nummer)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische sinus van een getal."
+    },
+    "COSH": {
+      "signature": "COSH(getal)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische cosinus van een getal."
+    },
+    "TANH": {
+      "signature": "TANH(getal)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische tangens van een getal."
+    },
+    "ASINH": {
+      "signature": "ASINH(getal)",
+      "category": "Wiskunde",
+      "description": "Inverse van de hyperbolische sinus."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(getal)",
+      "category": "Wiskunde",
+      "description": "Inverse van de hyperbolische cosinus; Het getal moet groter dan of gelijk zijn aan 1."
+    },
+    "ATANH": {
+      "signature": "ATANH(getal)",
+      "category": "Wiskunde",
+      "description": "Inverse van de hyperbolische tangens; het getal moet tussen -1 en 1 liggen."
+    },
+    "SEC": {
+      "signature": "SEC(getal)",
+      "category": "Wiskunde",
+      "description": "Secans van een hoek: één gedeeld door de cosinus."
+    },
+    "CSC": {
+      "signature": "CSC(nummer)",
+      "category": "Wiskunde",
+      "description": "Cosecans van een hoek: één gedeeld door de sinus."
+    },
+    "COT": {
+      "signature": "COT(nummer)",
+      "category": "Wiskunde",
+      "description": "Cotangens van een hoek: één gedeeld door de raaklijn."
+    },
+    "SECH": {
+      "signature": "SECH(getal)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische secans: één gedeeld door de hyperbolische cosinus."
+    },
+    "CSCH": {
+      "signature": "CSCH(getal)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische cosecans: één gedeeld door de hyperbolische sinus."
+    },
+    "COTH": {
+      "signature": "COTH(getal)",
+      "category": "Wiskunde",
+      "description": "Hyperbolische cotangens: één gedeeld door de hyperbolische tangens."
+    },
+    "ASECH": {
+      "signature": "ASECH(waarde)",
+      "category": "Wiskunde",
+      "description": "Inverse hyperbolische arcosecant."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(waarde)",
+      "category": "Wiskunde",
+      "description": "Inverse hyperbolische boogsinus."
+    },
+    "ACOT": {
+      "signature": "ACOT(getal)",
+      "category": "Wiskunde",
+      "description": "Inverse van de cotangens."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(getal)",
+      "category": "Wiskunde",
+      "description": "Inverse van de hyperbolische cotangens; de absolute waarde moet groter zijn dan 1."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(radialen)",
+      "category": "Wiskunde",
+      "description": "Converteer radialen naar sexagesimale graden."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(graden)",
+      "category": "Wiskunde",
+      "description": "Converteer sexagesimale graden naar radialen."
+    },
+    "ABS": {
+      "signature": "ABS(aantal)",
+      "category": "Wiskunde",
+      "description": "Absolute waarde van een getal, zonder teken."
+    },
+    "SIGN": {
+      "signature": "SIGN(nummer)",
+      "category": "Wiskunde",
+      "description": "Retourneert 1 als het getal positief is, -1 als het negatief is en 0 als het nul is."
+    },
+    "INT": {
+      "signature": "INT(getal)",
+      "category": "Wiskunde",
+      "description": "Geheel deel van een getal, naar beneden afgerond."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(getal; [decimalen])",
+      "category": "Wiskunde",
+      "description": "Verwijder decimalen zonder afronding."
+    },
+    "ROUND": {
+      "signature": "ROUND(getal; decimalen)",
+      "category": "Wiskunde",
+      "description": "Rond af op het aangegeven aantal decimalen."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(getal; decimalen)",
+      "category": "Wiskunde",
+      "description": "Altijd naar boven afronden."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(getal; decimalen)",
+      "category": "Wiskunde",
+      "description": "Rond altijd naar beneden af."
+    },
+    "MROUND": {
+      "signature": "MROUND(getal; meerdere)",
+      "category": "Wiskunde",
+      "description": "Rond af op het dichtstbijzijnde veelvoud."
+    },
+    "CEILING": {
+      "signature": "CEILING(nummer; figuur)",
+      "category": "Wiskunde",
+      "description": "Rond af naar het dichtstbijzijnde hogere veelvoud."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(getal; figuur)",
+      "category": "Wiskunde",
+      "description": "Rond af op het dichtstbijzijnde lagere veelvoud."
+    },
+    "MOD": {
+      "signature": "MOD(getal; deler)",
+      "category": "Wiskunde",
+      "description": "Rest van het delen van het ene getal door het andere."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(getal; deler)",
+      "category": "Wiskunde",
+      "description": "Een geheel deel van een divisie."
+    },
+    "POWER": {
+      "signature": "POWER(getal; exponent)",
+      "category": "Wiskunde",
+      "description": "Een getal tot een macht verheffen."
+    },
+    "SQRT": {
+      "signature": "SQRT(getal)",
+      "category": "Wiskunde",
+      "description": "Vierkantswortel van een getal."
+    },
+    "EXP": {
+      "signature": "EXP(getal)",
+      "category": "Wiskunde",
+      "description": "Getal e verheven tot de aangegeven macht."
+    },
+    "LN": {
+      "signature": "LN(nummer)",
+      "category": "Wiskunde",
+      "description": "Natuurlijke logaritme van een getal."
+    },
+    "LOG": {
+      "signature": "LOG(getal; [basis])",
+      "category": "Wiskunde",
+      "description": "Logaritme in het aangegeven grondtal; indien weggelaten, basis 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(getal)",
+      "category": "Wiskunde",
+      "description": "Decimale logaritme van een getal."
+    },
+    "FACT": {
+      "signature": "FACT(getal)",
+      "category": "Wiskunde",
+      "description": "Faculteit van een niet-negatief geheel getal."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(getal; grootte)",
+      "category": "Wiskunde",
+      "description": "Aantal combinaties zonder herhaling."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(aantal; grootte)",
+      "category": "Wiskunde",
+      "description": "Aantal permutaties zonder herhaling."
+    },
+    "GCD": {
+      "signature": "GCD(getal1; getal2)",
+      "category": "Wiskunde",
+      "description": "Grootste gemene deler van twee of meer getallen."
+    },
+    "LCM": {
+      "signature": "LCM(getal1; getal2)",
+      "category": "Wiskunde",
+      "description": "Kleinste gemene veelvoud van twee of meer getallen."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(getal1; [getal2]; ...)",
+      "category": "Wiskunde",
+      "description": "Vermenigvuldig alle aangegeven getallen."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(matrix1; matrix2; ...)",
+      "category": "Wiskunde",
+      "description": "Vermenigvuldig de overeenkomstige elementen van de matrices en tel de resultaten op."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(bereik; criterium; [som_bereik])",
+      "category": "Wiskunde",
+      "description": "Voeg de cellen toe die aan een criterium voldoen."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(som_bereik; bereik1; criterium1; ...)",
+      "category": "Wiskunde",
+      "description": "Voeg cellen toe die aan meerdere criteria tegelijk voldoen."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(bereik; criterium)",
+      "category": "Statistiek",
+      "description": "Telt cellen die aan een criterium voldoen."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Telt cellen die aan meerdere criteria tegelijk voldoen."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(bereik; criterium; [gemiddeld bereik])",
+      "category": "Statistiek",
+      "description": "Het gemiddelde van de cellen die aan een criterium voldoen."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(gemiddeld_bereik; bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Gemiddelde van cellen die aan verschillende criteria voldoen."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(functie_getal; ref1; ...)",
+      "category": "Wiskunde",
+      "description": "Past een aggregatiefunctie toe op de zichtbare rijen van een lijst."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(functie_getal; opties; ref1; ...)",
+      "category": "Wiskunde",
+      "description": "Voeg gegevens toe en negeer fouten en verborgen rijen."
+    },
+    "STDEV": {
+      "signature": "STDEV(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Standaardafwijking van een monster."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Standaarddeviatie van een volledige populatie."
+    },
+    "VAR": {
+      "signature": "VAR(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Variantie van een monster."
+    },
+    "VARP": {
+      "signature": "VARP(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Variantie van een volledige populatie."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Centrale waarde van een reeks getallen."
+    },
+    "MODE": {
+      "signature": "MODE(getal1; [getal2]; ...)",
+      "category": "Statistiek",
+      "description": "Waarde die het meest herhaald wordt."
+    },
+    "LARGE": {
+      "signature": "LARGE(matrix; k)",
+      "category": "Statistiek",
+      "description": "K-de grootste waarde van een set."
+    },
+    "SMALL": {
+      "signature": "SMALL(matrix; k)",
+      "category": "Statistiek",
+      "description": "Kde kleinste waarde van een set."
+    },
+    "RANK": {
+      "signature": "RANK(nummer; ref; [volgorde])",
+      "category": "Statistiek",
+      "description": "Positie van een nummer binnen een lijst."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(matrix; k)",
+      "category": "Statistiek",
+      "description": "Waarde die het hieronder aangegeven percentage verlaat."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(matrix; kwartiel)",
+      "category": "Statistiek",
+      "description": "Kwartiel van een dataset."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(matrix; waarde)",
+      "category": "Statistiek",
+      "description": "Percentage waarden kleiner dan of gelijk aan de aangegeven waarde."
+    },
+    "CORREL": {
+      "signature": "CORREL(matrix1; matrix2)",
+      "category": "Statistiek",
+      "description": "Correlatiecoëfficiënt tussen twee sets."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(matrix1; matrix2)",
+      "category": "Statistiek",
+      "description": "Covariantie van een steekproef."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(matrix1; matrix2)",
+      "category": "Statistiek",
+      "description": "Covariantie van een populatie."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(gegevens_y; gegevens_x)",
+      "category": "Statistiek",
+      "description": "Helling van de lineaire regressielijn."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "Statistiek",
+      "description": "Snijpunt van de regressielijn met de Y-as."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "Statistiek",
+      "description": "Regressiebepalingscoëfficiënt."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "Statistiek",
+      "description": "Typische schattingsfout bij een regressie."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; gemiddelde; standaarddev; cumulatief)",
+      "category": "Statistiek",
+      "description": "Normale verdeling voor het aangegeven gemiddelde en de afwijking."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(waarschijnlijkheid; gemiddelde; standaarddev)",
+      "category": "Statistiek",
+      "description": "Waarde van de normale verdeling voor een waarschijnlijkheid."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; geaccumuleerd)",
+      "category": "Statistiek",
+      "description": "Standaard normale verdeling."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(waarschijnlijkheid)",
+      "category": "Statistiek",
+      "description": "Waarde van de standaardnormaal voor een waarschijnlijkheid."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; vrijheidsgraden; cumulatief)",
+      "category": "Statistiek",
+      "description": "Student's t-verdeling."
+    },
+    "T.INV": {
+      "signature": "T.INV(waarschijnlijkheid; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Waarde van de t-verdeling voor een waarschijnlijkheid."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; vrijheidsgraden; opgeteld)",
+      "category": "Statistiek",
+      "description": "Chi-kwadraatverdeling."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(waarschijnlijkheid; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Chi-kwadraatwaarde voor een waarschijnlijkheid."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; vrijheidsgraden1; vrijheidsgraden2; opgeteld)",
+      "category": "Statistiek",
+      "description": "Fisher's F-verdeling."
+    },
+    "F.INV": {
+      "signature": "F.INV(waarschijnlijkheid; vrijheidsgraden1; vrijheidsgraden2)",
+      "category": "Statistiek",
+      "description": "Waarde van de F-verdeling voor een waarschijnlijkheid."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(aantal_successen; pogingen; waarschijnlijkheid; cumulatief)",
+      "category": "Statistiek",
+      "description": "Binomiale verdeling."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; gemiddelde; cumulatief)",
+      "category": "Statistiek",
+      "description": "Poisson-verdeling."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; cumulatief)",
+      "category": "Statistiek",
+      "description": "Exponentiële verdeling."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alfa; bèta; cumulatief)",
+      "category": "Statistiek",
+      "description": "Gamma-distributie."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alfa; bèta; cumulatief)",
+      "category": "Statistiek",
+      "description": "Bèta-distributie."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Geometrisch gemiddelde van een reeks positieve getallen."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Harmonisch gemiddelde van een reeks getallen."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Absolute gemiddelde afwijking van het gemiddelde."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Som van de kwadraten van de afwijkingen."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(array1; array2; wachtrijen; type)",
+      "category": "Statistiek",
+      "description": "Student's t-test om twee monsters te vergelijken."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(matrix1; matrix2)",
+      "category": "Statistiek",
+      "description": "F-test om varianties te vergelijken."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(matrix; waarde)",
+      "category": "Statistiek",
+      "description": "Eén voorbeeld Z-test."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(gegevens; groepen)",
+      "category": "Statistiek",
+      "description": "Tel hoeveel waarden er in elk interval vallen."
+    },
+    "TRIM": {
+      "signature": "TRIM(tekst)",
+      "category": "Tekst",
+      "description": "Verwijder extra spaties aan het begin, aan het einde en tussen woorden."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(tekst)",
+      "category": "Tekst",
+      "description": "Verwijdert niet-afdrukbare controletekens."
+    },
+    "CODE": {
+      "signature": "CODE(tekst)",
+      "category": "Tekst",
+      "description": "Numerieke code van het eerste teken."
+    },
+    "CHAR": {
+      "signature": "CHAR(getal)",
+      "category": "Tekst",
+      "description": "Teken dat overeenkomt met een numerieke code."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(tekst1; [tekst2]; ...)",
+      "category": "Tekst",
+      "description": "Voeg teksten en bereiken samen in één enkele string."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(scheidingsteken; negeer_leeg; tekst1; ...)",
+      "category": "Tekst",
+      "description": "Voeg teksten samen door ze te scheiden met een scheidingsteken."
+    },
+    "LEFT": {
+      "signature": "LEFT(tekst; tekens)",
+      "category": "Tekst",
+      "description": "Eerste tekens van een tekst, beginnend vanaf de linkerkant."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(tekst; tekens)",
+      "category": "Tekst",
+      "description": "Laatste karakters van een tekst."
+    },
+    "MID": {
+      "signature": "MID(tekst; positie; tekens)",
+      "category": "Tekst",
+      "description": "Tussenliggende karakters vanuit een positie."
+    },
+    "FIND": {
+      "signature": "FIND(zoektekst; binnen; [positie])",
+      "category": "Tekst",
+      "description": "Positie van een tekst, waarbij onderscheid wordt gemaakt tussen hoofdletters en kleine letters."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(zoektekst; binnen; [positie])",
+      "category": "Tekst",
+      "description": "Positie van een tekst die ongevoelig is voor hoofdletters; ondersteunt wildcards."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(tekst; oud; nieuw; [n])",
+      "category": "Tekst",
+      "description": "Vervangt de ene tekst door een andere, eventueel alleen voor de zoveelste keer."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(tekst; positie; tekens; nieuw)",
+      "category": "Tekst",
+      "description": "Vervangt tekens uit de ene tekst door een andere vanaf een positie."
+    },
+    "UPPER": {
+      "signature": "UPPER(tekst)",
+      "category": "Tekst",
+      "description": "Converteert tekst naar hoofdletters."
+    },
+    "LOWER": {
+      "signature": "LOWER(tekst)",
+      "category": "Tekst",
+      "description": "Converteert tekst naar kleine letters."
+    },
+    "PROPER": {
+      "signature": "PROPER(tekst)",
+      "category": "Tekst",
+      "description": "Geeft de eerste letter van elk woord een hoofdletter."
+    },
+    "REPT": {
+      "signature": "REPT(tekst; tijden)",
+      "category": "Tekst",
+      "description": "Herhaal een tekst het aangegeven aantal keren."
+    },
+    "TEXT": {
+      "signature": "TEXT(waarde; notatie)",
+      "category": "Tekst",
+      "description": "Converteert een getal of datum naar tekst in het aangegeven formaat."
+    },
+    "VALUE": {
+      "signature": "VALUE(tekst)",
+      "category": "Tekst",
+      "description": "Converteert tekst die een getal vertegenwoordigt naar een getal."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(tekst; scheidingsteken; [n])",
+      "category": "Tekst",
+      "description": "Een deel van de tekst vóór een scheidingsteken."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(tekst; scheidingsteken; [n])",
+      "category": "Tekst",
+      "description": "Een deel van de tekst na een scheidingsteken."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(tekst; scheidingsteken)",
+      "category": "Tekst",
+      "description": "Splitst tekst in meerdere cellen met behulp van een scheidingsteken."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(tekst; [decimaal_scheidingsteken]; [duizenden_scheidingsteken])",
+      "category": "Tekst",
+      "description": "Converteer tekst naar een getal dat de scheidingstekens aangeeft."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(getal)",
+      "category": "Tekst",
+      "description": "Unicode-teken van de aangegeven code."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(tekst)",
+      "category": "Tekst",
+      "description": "Unicode-code van het eerste teken."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(getal; [decimalen])",
+      "category": "Tekst",
+      "description": "Converteert een getal naar tekst in valutaformaat."
+    },
+    "FIXED": {
+      "signature": "FIXED(getal; [decimalen]; [zonder scheidingsteken])",
+      "category": "Tekst",
+      "description": "Rondt het getal af en maakt het op met een optioneel scheidingsteken voor duizendtallen."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(waarde; [formaat])",
+      "category": "Tekst",
+      "description": "Converteer elke waarde naar tekst."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(matrix; [formaat])",
+      "category": "Tekst",
+      "description": "Converteert een array naar een tekstrepresentatie."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(tekst; patroon; [hoofdletters])",
+      "category": "Tekst",
+      "description": "Controleert of de tekst overeenkomt met een reguliere expressie."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(tekst; patroon; [modus]; [hoofdletters])",
+      "category": "Tekst",
+      "description": "Extraheert de overeenkomst of groepen uit een reguliere expressie."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(tekst; patroon; vervanging; [voorval])",
+      "category": "Tekst",
+      "description": "Vervangt overeenkomsten uit een reguliere expressie."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "Datum en tijd",
+      "description": "Huidige systeemdatum, geen tijd."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "Datum en tijd",
+      "description": "Huidige systeemdatum en -tijd."
+    },
+    "DATE": {
+      "signature": "DATE(jaar; maand; dag)",
+      "category": "Datum en tijd",
+      "description": "Bouw een date uit zijn componenten."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(tekst)",
+      "category": "Datum en tijd",
+      "description": "Converteert een tekst met een datum naar een serienummer."
+    },
+    "DAY": {
+      "signature": "DAY(datum)",
+      "category": "Datum en tijd",
+      "description": "Dag van de maand van een date."
+    },
+    "MONTH": {
+      "signature": "MONTH(datum)",
+      "category": "Datum en tijd",
+      "description": "Maand van een date, van 1 tot 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(datum)",
+      "category": "Datum en tijd",
+      "description": "Jaar van een date."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(datum; [type])",
+      "category": "Datum en tijd",
+      "description": "Dag van de week van een date."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(datum; [type])",
+      "category": "Datum en tijd",
+      "description": "Weeknummer van het jaar."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(datum)",
+      "category": "Datum en tijd",
+      "description": "Weeknummer volgens ISO 8601-norm."
+    },
+    "EDATE": {
+      "signature": "EDATE(datum; maanden)",
+      "category": "Datum en tijd",
+      "description": "Datum verschoven met een aantal maanden."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(datum; maanden)",
+      "category": "Datum en tijd",
+      "description": "Laatste dag van de ontheemdenmaand."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(datum; dagen; [feestdagen])",
+      "category": "Datum en tijd",
+      "description": "Werkdatum met dagen erbij, weekenden niet meegerekend."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(begindatum; einddatum; [feestdagen])",
+      "category": "Datum en tijd",
+      "description": "Werkdagen tussen twee data."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(begindatum; einddatum; [basis])",
+      "category": "Datum en tijd",
+      "description": "Gedeelte van het jaar tussen twee datums."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(begindatum; einddatum; eenheid)",
+      "category": "Datum en tijd",
+      "description": "Verschil tussen datums in dagen, maanden of jaren."
+    },
+    "DAYS": {
+      "signature": "DAYS(einddatum; startdatum)",
+      "category": "Datum en tijd",
+      "description": "Aantal dagen tussen twee datums."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(begindatum; einddatum; [methode])",
+      "category": "Datum en tijd",
+      "description": "Dagen tussen datums met een jaar van 360 dagen."
+    },
+    "TIME": {
+      "signature": "TIME(uur; minuut; seconde)",
+      "category": "Datum en tijd",
+      "description": "Bouw een uur uit de componenten."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(tekst)",
+      "category": "Datum en tijd",
+      "description": "Converteert een tekst met tijd naar een serienummer."
+    },
+    "HOUR": {
+      "signature": "HOUR(uur)",
+      "category": "Datum en tijd",
+      "description": "Tijd van een datetime-waarde."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(uur)",
+      "category": "Datum en tijd",
+      "description": "Minuten van een datetime-waarde."
+    },
+    "SECOND": {
+      "signature": "SECOND(uur)",
+      "category": "Datum en tijd",
+      "description": "Seconden van een datum- en tijdwaarde."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(waarde; tabel; index; [bij benadering])",
+      "category": "Zoeken",
+      "description": "Zoekt naar een waarde in de eerste kolom van een tabel."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(waarde; tabel; index; [bij benadering])",
+      "category": "Zoeken",
+      "description": "Zoekt een waarde op in de eerste rij van een tabel."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(waarde; vector; [resultaat])",
+      "category": "Zoeken",
+      "description": "Zoekt naar een waarde in een vector en retourneert de waarde vanuit een andere positie."
+    },
+    "INDEX": {
+      "signature": "INDEX(matrix; rij; [kolom])",
+      "category": "Zoeken",
+      "description": "Retourneert de waarde van een positie in een array."
+    },
+    "MATCH": {
+      "signature": "MATCH(waarde; array; [type])",
+      "category": "Zoeken",
+      "description": "Positie van een waarde binnen een array."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(waarde; zoekmatrix; retourmatrix; [niet_gevonden])",
+      "category": "Zoeken",
+      "description": "Zoekt naar een waarde en retourneert de overeenkomstige waarde uit een andere array."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(waarde; array; [modus]; [zoeken])",
+      "category": "Zoeken",
+      "description": "Positie van een waarde die exacte of geschatte matching mogelijk maakt."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(ref; rijen; kolommen; [hoogte]; [breedte])",
+      "category": "Zoeken",
+      "description": "Retourneert een bereikverschuiving ten opzichte van een ander bereik."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(tekst_ref)",
+      "category": "Zoeken",
+      "description": "Converteer een tekst naar een referentie."
+    },
+    "ROW": {
+      "signature": "ROW([ref])",
+      "category": "Zoeken",
+      "description": "Rijnummer van een referentie."
+    },
+    "ROWS": {
+      "signature": "ROWS(matrix)",
+      "category": "Zoeken",
+      "description": "Aantal rijen in een bereik of matrix."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([ref])",
+      "category": "Zoeken",
+      "description": "Kolomnummer van een referentie."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(matrix)",
+      "category": "Zoeken",
+      "description": "Aantal kolommen in een bereik of matrix."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(index; waarde1; [waarde2]; ...)",
+      "category": "Zoeken",
+      "description": "Kies een waarde uit een lijst op basis van zijn positie."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(rij; kolom; [abs]; [a1]; [blad])",
+      "category": "Zoeken",
+      "description": "Construeert een celverwijzing als tekst."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(matrix)",
+      "category": "Zoeken",
+      "description": "Verwissel rijen en kolommen van een matrix."
+    },
+    "IF": {
+      "signature": "IF(test; waarde_als_waar; [waarde_als_onwaar])",
+      "category": "Logisch",
+      "description": "Retourneert een of andere waarde, afhankelijk van of aan een voorwaarde is voldaan."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(waarde; waarde_als_fout)",
+      "category": "Logisch",
+      "description": "Retourneert een alternatief wanneer de waarde mislukt."
+    },
+    "IFNA": {
+      "signature": "IFNA(waarde; waarde_als_niet_beschikbaar)",
+      "category": "Logisch",
+      "description": "Retourneert alleen een alternatief als de fout #N/A is."
+    },
+    "AND": {
+      "signature": "AND(voorwaarde1; [voorwaarde2]; ...)",
+      "category": "Logisch",
+      "description": "Waar als alle voorwaarden waar zijn."
+    },
+    "OR": {
+      "signature": "OR(voorwaarde1; [voorwaarde2]; ...)",
+      "category": "Logisch",
+      "description": "Waar als een voorwaarde waar is."
+    },
+    "NOT": {
+      "signature": "NOT(voorwaarde)",
+      "category": "Logisch",
+      "description": "Inverteert de logische waarde."
+    },
+    "XOR": {
+      "signature": "XOR(voorwaarde1; [voorwaarde2]; ...)",
+      "category": "Logisch",
+      "description": "Waar als een oneven aantal voorwaarden waar is."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "Logisch",
+      "description": "Retourneert de logische waarde true."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "Logisch",
+      "description": "Retourneert de logische waarde false."
+    },
+    "IFS": {
+      "signature": "IFS(voorwaarde1; waarde1; ...)",
+      "category": "Logisch",
+      "description": "Evalueert verschillende voorwaarden en retourneert de eerste waarde die overeenkomt."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(expressie; waarde1; resultaat1; ...; [standaard])",
+      "category": "Logisch",
+      "description": "Vergelijkt een expressie met meerdere waarden en retourneert het bijbehorende resultaat."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de cel leeg is."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde numeriek is."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde tekst is."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde een fout is."
+    },
+    "ISERR": {
+      "signature": "ISERR(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde een andere fout is dan #N/A."
+    },
+    "ISNA": {
+      "signature": "ISNA(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de fout #N/A is."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde logisch is."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(getal)",
+      "category": "Informatie",
+      "description": "Waar als het getal even is."
+    },
+    "ISODD": {
+      "signature": "ISODD(getal)",
+      "category": "Informatie",
+      "description": "Waar als het getal oneven is."
+    },
+    "ISREF": {
+      "signature": "ISREF(waarde)",
+      "category": "Informatie",
+      "description": "True als de waarde een referentie is."
+    },
+    "TYPE": {
+      "signature": "TYPE(waarde)",
+      "category": "Informatie",
+      "description": "Code van het gegevenstype van de waarde."
+    },
+    "N": {
+      "signature": "N(waarde)",
+      "category": "Informatie",
+      "description": "Converteert een waarde naar een getal."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "Informatie",
+      "description": "Retourneert fout #N.v.t."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(waarde)",
+      "category": "Informatie",
+      "description": "Nummer dat het type fout identificeert."
+    },
+    "CELL": {
+      "signature": "CELL(info_type; [referentie])",
+      "category": "Informatie",
+      "description": "Informatie over de indeling, positie of inhoud van een cel."
+    },
+    "INFO": {
+      "signature": "INFO(info_type)",
+      "category": "Informatie",
+      "description": "Informatie over de werkomgeving."
+    },
+    "SHEET": {
+      "signature": "SHEET([waarde])",
+      "category": "Informatie",
+      "description": "Nummer van het aangegeven blad."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([ref])",
+      "category": "Informatie",
+      "description": "Aantal pagina's in het boek."
+    },
+    "LET": {
+      "signature": "LET(naam1; waarde1; ...; berekening)",
+      "category": "Matrix",
+      "description": "Wijs namen toe aan tussenwaarden om de formule te vereenvoudigen."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(parameter1; ...; berekening)",
+      "category": "Matrix",
+      "description": "Creëer een herbruikbare functie met zijn eigen parameters."
+    },
+    "FILTER": {
+      "signature": "FILTER(matrix; opnemen; [als_leeg])",
+      "category": "Matrix",
+      "description": "Retourneert de rijen die aan een voorwaarde voldoen."
+    },
+    "SORT": {
+      "signature": "SORT(matrix; [index]; [volgorde])",
+      "category": "Matrix",
+      "description": "Sorteert de rijen van een matrix."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(matrix; op_matrix1; volgorde1; ...)",
+      "category": "Matrices",
+      "description": "Sorteert een array op een of meer sleutels."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(matrix; [per_kolom]; [slechts_eenmaal])",
+      "category": "Matrix",
+      "description": "Retourneert de waarden zonder herhaling."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(rijen; [kolommen]; [start]; [stap])",
+      "category": "Matrix",
+      "description": "Genereert een reeks getallen."
+    },
+    "MAP": {
+      "signature": "MAP(matrix; LAMBDA(waarde))",
+      "category": "Matrix",
+      "description": "Past een functie toe op elk element van de array."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(initiële_accumulator; array; LAMBDA(accumulator; waarde))",
+      "category": "Matrix",
+      "description": "Reduceert een array tot één enkele waarde door te accumuleren."
+    },
+    "SCAN": {
+      "signature": "SCAN(initieel; array; LAMBDA(accumulator; waarde))",
+      "category": "Matrix",
+      "description": "Retourneert de geaccumuleerde waarde na elk element van de array."
+    },
+    "BYROW": {
+      "signature": "BYROW(matrix; LAMBDA(rij))",
+      "category": "Matrix",
+      "description": "Past een functie toe op elke rij en retourneert een kolom."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(matrix; LAMBDA(kolom))",
+      "category": "Matrix",
+      "description": "Past een functie toe op elke kolom en retourneert een rij."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(rijen; kolommen; LAMBDA(rij; kolom))",
+      "category": "Matrix",
+      "description": "Genereer een matrix door elke cel te berekenen."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([rijen]; [kolommen]; [min]; [max]; [geheel getal])",
+      "category": "Matrix",
+      "description": "Genereert een array van willekeurige getallen."
+    },
+    "TOROW": {
+      "signature": "TOROW(matrix)",
+      "category": "Matrix",
+      "description": "Plaats een array in een enkele rij."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(matrix)",
+      "category": "Matrix",
+      "description": "Plaats een matrix in een enkele kolom."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(vector; kolommen)",
+      "category": "Matrix",
+      "description": "Verspreidt een vector in rijen met een vaste grootte."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(vector; rijen)",
+      "category": "Matrix",
+      "description": "Verspreidt een vector in kolommen met een vaste grootte."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(matrix; rij1; ...)",
+      "category": "Matrix",
+      "description": "Retourneert de aangegeven rijen van een array."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(matrix; kolom1; ...)",
+      "category": "Matrix",
+      "description": "Geeft de aangegeven kolommen van een matrix terug."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(matrix; rijen; [kolommen]; [opvulling])",
+      "category": "Matrix",
+      "description": "Breidt een array uit tot de aangegeven grootte."
+    },
+    "TAKE": {
+      "signature": "TAKE(matrix; rijen; [kolommen])",
+      "category": "Matrix",
+      "description": "Neem de eerste of laatste rijen en kolommen."
+    },
+    "DROP": {
+      "signature": "DROP(array; rijen; [kolommen])",
+      "category": "Matrix",
+      "description": "Verwijder de eerste of laatste rijen en kolommen."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(array1; array2; ...)",
+      "category": "Matrix",
+      "description": "Verbind matrices naast elkaar."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(array1; array2; ...)",
+      "category": "Matrix",
+      "description": "Verbind de matrices onder elkaar."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(bereik; [rijen]; [kolommen])",
+      "category": "Matrix",
+      "description": "Verwijdert lege rijen en kolommen van de randen van een bereik."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(subset; totaal)",
+      "category": "Matrix",
+      "description": "Deel dat een subset van een totaal vertegenwoordigt."
+    },
+    "DSUM": {
+      "signature": "DSUM(database; veld; criteria)",
+      "category": "Database",
+      "description": "Telt de waarden op van een veld die aan de criteria voldoen."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(database; veld; criteria)",
+      "category": "Database",
+      "description": "Gemiddelde van de waarden die aan de criteria voldoen."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(database; veld; criteria)",
+      "category": "Database",
+      "description": "Telt het aantal cellen dat aan de criteria voldoet."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(database; veld; criteria)",
+      "category": "Database",
+      "description": "Telt niet-lege cellen die aan de criteria voldoen."
+    },
+    "DGET": {
+      "signature": "DGET(database; veld; criteria)",
+      "category": "Database",
+      "description": "Retourneert de enige waarde die aan de criteria voldoet."
+    },
+    "DMAX": {
+      "signature": "DMAX(database; veld; criteria)",
+      "category": "Database",
+      "description": "Maximale waarde van degenen die aan de criteria voldoen."
+    },
+    "DMIN": {
+      "signature": "DMIN(database; veld; criteria)",
+      "category": "Database",
+      "description": "Minimale waarde van degenen die aan de criteria voldoen."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(database; veld; criteria)",
+      "category": "Database",
+      "description": "Product van waarden die aan de criteria voldoen."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(database; veld; criteria)",
+      "category": "Database",
+      "description": "Standaardafwijking van een gefilterd monster."
+    },
+    "DVAR": {
+      "signature": "DVAR(database; veld; criteria)",
+      "category": "Database",
+      "description": "Variantie van een gefilterd monster."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(database; veld; criteria)",
+      "category": "Database",
+      "description": "Standaardafwijking van een gefilterde populatie."
+    },
+    "DVARP": {
+      "signature": "DVARP(database; veld; criteria)",
+      "category": "Database",
+      "description": "Variantie van een gefilterde populatie."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(getal; van_eenheid; naar_eenheid)",
+      "category": "Techniek",
+      "description": "Converteert een waarde tussen meeteenheden."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(getal; [posities])",
+      "category": "Techniek",
+      "description": "Converteer een decimaal getal naar binair getal."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(binair_getal)",
+      "category": "Techniek",
+      "description": "Converteer een binair getal naar een decimaal getal."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(getal; [posities])",
+      "category": "Techniek",
+      "description": "Converteert een decimaal getal naar hexadecimaal."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(hexadecimaal_getal)",
+      "category": "Techniek",
+      "description": "Converteert een hexadecimaal getal naar een decimaal getal."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(getal; [posities])",
+      "category": "Techniek",
+      "description": "Converteer een decimaal getal naar octaal."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octaal_getal)",
+      "category": "Techniek",
+      "description": "Converteert een octaal getal naar een decimaal getal."
+    },
+    "PMT": {
+      "signature": "PMT(tarief; nper; va; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Periodieke betaling van een lening of investering."
+    },
+    "PV": {
+      "signature": "PV(tarief; nper; betaling; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Contante waarde van een reeks betalingen."
+    },
+    "FV": {
+      "signature": "FV(tarief; aantal; betaling; [va]; [type])",
+      "category": "Financieel",
+      "description": "Toekomstige waarde van een investering of lening."
+    },
+    "NPER": {
+      "signature": "NPER(tarief; betaling; va; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Aantal perioden dat nodig is om af te schrijven of te accumuleren."
+    },
+    "RATE": {
+      "signature": "RATE(nper; betaling; va; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Rentepercentage per periode."
+    },
+    "IRR": {
+      "signature": "IRR(waarden; [schatting])",
+      "category": "Financieel",
+      "description": "Intern rendement van een reeks stromen."
+    },
+    "XIRR": {
+      "signature": "XIRR(waarden; datums; [schatting])",
+      "category": "Financieel",
+      "description": "Intern rendement met werkelijke data."
+    },
+    "NPV": {
+      "signature": "NPV(koers; waarde1; ...)",
+      "category": "Financieel",
+      "description": "Netto contante waarde van een reeks periodieke stromen."
+    },
+    "XNPV": {
+      "signature": "XNPV(koers; waarden; datums)",
+      "category": "Financieel",
+      "description": "Netto contante waarde met actuele data."
+    },
+    "IPMT": {
+      "signature": "IPMT(tarief; periode; aantal; va; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Rentegedeelte van een specifieke betaling."
+    },
+    "PPMT": {
+      "signature": "PPMT(tarief; periode; aantal; va; [vf]; [type])",
+      "category": "Financieel",
+      "description": "Hoofdgedeelte van een specifieke betaling."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(tarief; aantal; va; begin; einde; type)",
+      "category": "Financieel",
+      "description": "Rente opgebouwd tussen twee perioden."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(tarief; aantal; va; begin; einde; type)",
+      "category": "Financieel",
+      "description": "Hoofdsom opgebouwd tussen twee perioden."
+    },
+    "SLN": {
+      "signature": "SLN(kosten; restwaarde; nuttige_levensduur)",
+      "category": "Financieel",
+      "description": "Lineaire afschrijving van een actief."
+    },
+    "SYD": {
+      "signature": "SYD(kosten; resterend; levensduur; periode)",
+      "category": "Financieel",
+      "description": "Afschrijving volgens de som van de cijfers van de jaren."
+    },
+    "DB": {
+      "signature": "DB(kosten; resterend; levensduur; periode; [maanden])",
+      "category": "Financieel",
+      "description": "Afschrijving volgens de vaste degressieve methode."
+    },
+    "DDB": {
+      "signature": "DDB(kosten; resterend; levensduur; periode; [factor])",
+      "category": "Financieel",
+      "description": "Afschrijving volgens de dubbele degressieve methode."
+    },
+    "VDB": {
+      "signature": "VDB(kosten; resterend; levensduur; begin; einde; [factor]; [geen_verandering])",
+      "category": "Financieel",
+      "description": "Afschrijving tussen twee perioden met een degressief saldo."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(nominaal_tarief; perioden)",
+      "category": "Financieel",
+      "description": "Jaarlijkse effectieve rente."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(effectieve_rente; perioden)",
+      "category": "Financieel",
+      "description": "Jaarlijks nominaal tarief gebaseerd op het effectieve tarief."
+    },
+    "PRICE": {
+      "signature": "PRICE(afrekening; looptijd; rente; rendement; aflossing; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Prijs van een obligatie per 100 nominale waarde."
+    },
+    "YIELD": {
+      "signature": "YIELD(afrekening; looptijd; tarief; prijs; terugbetaling; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Rendement van een obligatie op basis van de prijs ervan."
+    },
+    "DURATION": {
+      "signature": "DURATION(afwikkeling; looptijd; coupon; rendement; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Macaulay-duur van een obligatie."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(afwikkeling; looptijd; coupon; rendement; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Gewijzigde duur van een bonus."
+    },
+    "DISC": {
+      "signature": "DISC(afrekening; looptijd; prijs; aflossing; [basis])",
+      "category": "Financieel",
+      "description": "Disconteringsvoet van een waarde."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(afrekening; looptijd; investering; terugbetaling; [basis])",
+      "category": "Financieel",
+      "description": "De rente op een waardepapier met korting."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(echt; denkbeeldig; [achtervoegsel])",
+      "category": "Complex",
+      "description": "Construeer een complex getal als tekst, bijvoorbeeld 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(complex)",
+      "category": "Complex",
+      "description": "Reëel deel van een complex getal."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(complex)",
+      "category": "Complex",
+      "description": "Denkbeeldige coëfficiënt van een complex getal."
+    },
+    "IMABS": {
+      "signature": "IMABS(complex)",
+      "category": "Complex",
+      "description": "Module of absolute waarde van een complex getal."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(complex)",
+      "category": "Complex",
+      "description": "Argument of hoek van een complex getal in radialen."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(complex)",
+      "category": "Complex",
+      "description": "Conjugaat van een complex getal."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complex1; complex2; ...)",
+      "category": "Complex",
+      "description": "Optelling van complexe getallen."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(complex1; complex2)",
+      "category": "Complex",
+      "description": "Aftrekken van complexe getallen."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complex1; complex2; ...)",
+      "category": "Complex",
+      "description": "Product van complexe getallen."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(complex1; complex2)",
+      "category": "Complex",
+      "description": "Quotiënt van twee complexe getallen."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(complex; exponent)",
+      "category": "Complex",
+      "description": "Geheel getal van een complex getal."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(complex)",
+      "category": "Complex",
+      "description": "Vierkantswortel van een complex getal."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(complex)",
+      "category": "Complex",
+      "description": "Exponentieel van een complex getal."
+    },
+    "IMLN": {
+      "signature": "IMLN(complex)",
+      "category": "Complex",
+      "description": "Natuurlijke logaritme van een complex getal."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(complex)",
+      "category": "Complex",
+      "description": "Decimale logaritme van een complex getal."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(complex)",
+      "category": "Complex",
+      "description": "Logaritme met grondtal 2 van een complex getal."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(complex)",
+      "category": "Complex",
+      "description": "Sinus van een complex getal."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(complex)",
+      "category": "Complex",
+      "description": "Cosinus van een complex getal."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(complex)",
+      "category": "Complex",
+      "description": "Tangens van een complex getal."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(complex)",
+      "category": "Complex",
+      "description": "Secans van een complex getal."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(complex)",
+      "category": "Complex",
+      "description": "Cosecans van een complex getal."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(complex)",
+      "category": "Complex",
+      "description": "Cotangens van een complex getal."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische sinus van een complex getal."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische cosinus van een complex getal."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische tangens van een complex getal."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische secans van een complex getal."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische cosecans van een complex getal."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische cotangens van een complex getal."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(complex)",
+      "category": "Complex",
+      "description": "Boogsinus van een complex getal."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(complex)",
+      "category": "Complex",
+      "description": "Arccosinus van een complex getal."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(complex)",
+      "category": "Complex",
+      "description": "Boogtangens van een complex getal."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische boogsinus van een complex getal."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische arccosinus van een complex getal."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(complex)",
+      "category": "Complex",
+      "description": "Hyperbolische boogtangens van een complex getal."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "Wiskunde",
+      "description": "Willekeurig getal tussen 0 en 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(onder; boven)",
+      "category": "Wiskunde",
+      "description": "Willekeurig geheel getal tussen twee limieten."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "Wiskunde",
+      "description": "Pi-waarde, 3,14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Asymmetrie van een verdeling ten opzichte van het gemiddelde."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Kurtosis van een distributie."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(bereik)",
+      "category": "Statistiek",
+      "description": "Telt lege cellen in een bereik."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [nieuwe_x]; [const])",
+      "category": "Statistiek",
+      "description": "Voorspellingen met een exponentiële fit."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [nieuwe_x]; [const])",
+      "category": "Statistiek",
+      "description": "Voorspellingen met een lineaire kleinste kwadraten passen."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [statistieken])",
+      "category": "Statistiek",
+      "description": "Helling en snijpunt van de regressielijn."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "Statistiek",
+      "description": "Voorspelde waarde voor x op basis van lineaire regressie."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(matrix; k)",
+      "category": "Statistiek",
+      "description": "Percentiel inclusief de uitersten van de set."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(matrix; kwartiel)",
+      "category": "Statistiek",
+      "description": "Kwartiel inclusief de uitersten van de set."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_bereik; bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Maximale waarde die aan verschillende criteria voldoet."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_bereik; bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Minimale waarde die aan verschillende criteria voldoet."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Tweezijdige staart van de t-verdeling."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van de t-verdeling."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(waarschijnlijkheid; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Bilaterale inverse van de t-verdeling."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van het chi-kwadraat."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(waarschijnlijkheid; vrijheidsgraden)",
+      "category": "Statistiek",
+      "description": "Inverse van de rechterstaart van het chi-kwadraat."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; vrijheidsgraden1; vrijheidsgraden2)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van de F-verdeling."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(waarschijnlijkheid; vrijheidsgraden1; vrijheidsgraden2)",
+      "category": "Statistiek",
+      "description": "Inverse van de rechterstaart van de F-verdeling."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; treffers; grootte)",
+      "category": "Statistiek",
+      "description": "Hypergeometrische distributie."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; gemiddelde; dev; cumulatief)",
+      "category": "Statistiek",
+      "description": "Lognormale verdeling."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(waarschijnlijkheid; gemiddelde; dev)",
+      "category": "Statistiek",
+      "description": "Inverse van de lognormale verdeling."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(aantal_failures; aantal_successen; waarschijnlijkheid)",
+      "category": "Statistiek",
+      "description": "Negatieve binominale verdeling."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alfa; bèta; cumulatief)",
+      "category": "Statistiek",
+      "description": "Weibull-distributie."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(getal)",
+      "category": "Statistiek",
+      "description": "Gammafunctie van een getal."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(getal)",
+      "category": "Statistiek",
+      "description": "Natuurlijke logaritme van de gammafunctie."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(waarschijnlijkheid; alfa; bèta)",
+      "category": "Statistiek",
+      "description": "Inverse van de bètaverdeling."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; waarschijnlijkheid; alfa)",
+      "category": "Statistiek",
+      "description": "Kleinste waarde waarvan de cumulatieve binomiale waarde groter is dan alfa."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(waarschijnlijkheid; alfa; bèta)",
+      "category": "Statistiek",
+      "description": "Inverse van de gammaverdeling."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alfa; ontwikkelaar; grootte)",
+      "category": "Statistiek",
+      "description": "Betrouwbaarheidsmarge voor een gemiddelde met bekende afwijking."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alfa; dev; grootte)",
+      "category": "Statistiek",
+      "description": "Betrouwbaarheidsmarge met behulp van de t-verdeling."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(tekst1; tekst2)",
+      "category": "Tekst",
+      "description": "Waar als twee teksten identiek zijn, hoofdlettergevoelig."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(waarde)",
+      "category": "Informatie",
+      "description": "Waar als het argument in de aanroep is weggelaten."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(referentie)",
+      "category": "Informatie",
+      "description": "Retourneert de formule van de aangegeven cel als tekst."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(getal)",
+      "category": "Wiskunde",
+      "description": "Rond af op het dichtstbijzijnde even gehele getal."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(getal)",
+      "category": "Wiskunde",
+      "description": "Rond af op het dichtstbijzijnde oneven gehele getal."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(getal; [figuur]; [modus])",
+      "category": "Wiskunde",
+      "description": "Rondt af naar het aangegeven veelvoud, met configureerbaar teken."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(getal; [figuur]; [modus])",
+      "category": "Wiskunde",
+      "description": "Rondt naar beneden af ​​op het aangegeven veelvoud, met configureerbaar teken."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(tarief; periode; aantal; va)",
+      "category": "Financieel",
+      "description": "Rente betaald in een periode met constante aflossing van de hoofdsom."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(nummer; ref; [volgorde])",
+      "category": "Statistiek",
+      "description": "Positie van een getal in een lijst, zonder onderbrekingen vanwege gelijkspel."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(afrekening; vervaldatum; korting)",
+      "category": "Financieel",
+      "description": "Prijs van een schatkistpapier."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(afrekening; looptijd; prijs)",
+      "category": "Financieel",
+      "description": "Opbrengst van een schatkistpapier."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(afrekening; vervaldatum; korting; terugbetaling; [basis])",
+      "category": "Financieel",
+      "description": "Prijs van een kortingseffect."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(afrekening; looptijd; prijs; terugbetaling; [basis])",
+      "category": "Financieel",
+      "description": "Rendement op een scherp geprijsd effect."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(afrekening; looptijd; investering; korting; [basis])",
+      "category": "Financieel",
+      "description": "Bedrag dat wordt ontvangen op de vervaldatum van een belegging met korting."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(prijs; breuk)",
+      "category": "Financieel",
+      "description": "Converteert een prijs uitgedrukt in breuken naar een decimaal getal."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(prijs; breuk)",
+      "category": "Financieel",
+      "description": "Converteer een decimale prijs naar breuken."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "Wiskunde",
+      "description": "Combinaties met herhaling."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "Wiskunde",
+      "description": "Permutaties met herhaling."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(waarde1; ...)",
+      "category": "Wiskunde",
+      "description": "Multinomiale coëfficiënt."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(getal)",
+      "category": "Wiskunde",
+      "description": "Vierkantswortel van pi maal het getal."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; coëfficiënten)",
+      "category": "Wiskunde",
+      "description": "Som van een reeks machten."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "Wiskunde",
+      "description": "Som van x kwadraat min y kwadraat."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "Wiskunde",
+      "description": "Som van x kwadraat plus y kwadraat."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "Wiskunde",
+      "description": "Som van (x min y) in het kwadraat."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(getal; [figuur])",
+      "category": "Wiskunde",
+      "description": "Rond af met een nauwkeurig teken."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(getal; [figuur])",
+      "category": "Wiskunde",
+      "description": "Rond naar beneden af ​​met een nauwkeurig teken."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(getal; [figuur])",
+      "category": "Wiskunde",
+      "description": "ISO naar boven afgerond."
+    },
+    "BASE": {
+      "signature": "BASE(getal; basis; [lengte])",
+      "category": "Wiskunde",
+      "description": "Converteer een getal naar tekst in een ander grondtal."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(tekst; basis)",
+      "category": "Wiskunde",
+      "description": "Converteer tekst op basis van decimaal getal."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(tekst; bytes)",
+      "category": "Tekst",
+      "description": "Eerste bytes van een tekst."
+    },
+    "MIDB": {
+      "signature": "MIDB(tekst; begin; bytes)",
+      "category": "Tekst",
+      "description": "Tussenliggende bytes van een tekst."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(tekst; bytes)",
+      "category": "Tekst",
+      "description": "Laatste bytes van een tekst."
+    },
+    "FINDB": {
+      "signature": "FINDB(zoektekst; tekst; [start])",
+      "category": "Tekst",
+      "description": "Positie in bytes, hoofdlettergevoelig."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(zoektekst; tekst; [start])",
+      "category": "Tekst",
+      "description": "Positie in bytes, niet hoofdlettergevoelig."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(tekst; begin; bytes; nieuw)",
+      "category": "Tekst",
+      "description": "Vervangt bytes van een tekst."
+    },
+    "LENB": {
+      "signature": "LENB(tekst)",
+      "category": "Tekst",
+      "description": "Lengte in bytes."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(begin; einde; [weekend]; [feestdagen])",
+      "category": "Datum en tijd",
+      "description": "Weekdagen met gepersonaliseerd weekend."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(begin; dagen; [weekend]; [feestdagen])",
+      "category": "Datum en tijd",
+      "description": "Werkafspraak met gepersonaliseerd weekend."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(waargenomen; verwacht)",
+      "category": "Statistiek",
+      "description": "Chi-kwadraattest voor onafhankelijkheid."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "Statistiek",
+      "description": "Logaritme gamma met precisie."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "Statistiek",
+      "description": "Fisher z-transformatie."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "Statistiek",
+      "description": "Inverse van de Fisher-transformatie."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(matrix; k)",
+      "category": "Statistiek",
+      "description": "Percentiel met exclusieve interpolatie."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(matrix; kwartiel)",
+      "category": "Statistiek",
+      "description": "Kwartiel met exclusieve interpolatie."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(array; x; [cijfers])",
+      "category": "Statistiek",
+      "description": "Exclusieve percentielrang."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Alle mode in één set."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Unieke mode van een set."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_waarden; x_waarden; [const])",
+      "category": "Statistiek",
+      "description": "Exponentiële aanpassing door regressie."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Asymmetrie van de bevolking."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(waarde; array; [volgorde])",
+      "category": "Statistiek",
+      "description": "Gemiddelde rang, met gedeelde banden."
+    },
+    "KURT": {
+      "signature": "KURT(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Kurtosis van een monster."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(matrix; percentage)",
+      "category": "Statistiek",
+      "description": "Bijgesneden helft van een outfit."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(waarde; [meerdere]; [modus])",
+      "category": "Wiskunde",
+      "description": "Rond naar beneden af ​​op het veelvoud."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(waarde; [meerdere]; [modus])",
+      "category": "Wiskunde",
+      "description": "Rond af op het veelvoud."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(waarde; gemiddelde; afwijking)",
+      "category": "Statistiek",
+      "description": "Genormaliseerde waarde van een verdeling."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(array1; array2)",
+      "category": "Statistiek",
+      "description": "Pearson-correlatiecoëfficiënt."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(uitgifte; eerste_coupon; afwikkeling; tarief; nominaal; frequentie; [basis]; [methode])",
+      "category": "Financieel",
+      "description": "Geaccumuleerde rente op een obligatie."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(uitgifte; looptijd; rente; nominaal; [basis])",
+      "category": "Financieel",
+      "description": "Geaccumuleerde rente op de vervaldag."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(afwikkeling; looptijd; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Voorafbetalingscoupon."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(afwikkeling; looptijd; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Coupon na afwikkeling."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(afrekening; looptijd; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Aantal lopende coupons."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(afrekening; vervaldatum; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Couponperiode dagen."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(afrekening; vervaldatum; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Dagen sinds vorige coupon."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(afrekening; vervaldatum; frequentie; [basis])",
+      "category": "Financieel",
+      "description": "Dagen tot de volgende coupon."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(afrekening; looptijd; korting)",
+      "category": "Financieel",
+      "description": "Equivalent rendement van een brief."
+    },
+    "MIRR": {
+      "signature": "MIRR(waarden; financieringsrente; herinvesteringsrente)",
+      "category": "Financieel",
+      "description": "Gewijzigd intern rendement."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(snelheid; va; vf)",
+      "category": "Financieel",
+      "description": "Perioden om een ​​toekomstige waarde te bereiken."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "Financieel",
+      "description": "Rendement per periode."
+    },
+    "AREAS": {
+      "signature": "AREAS(referentie)",
+      "category": "Zoeken",
+      "description": "Aantal gebieden van een referentie."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "Techniek",
+      "description": "Besselfunctie van de eerste soort."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "Techniek",
+      "description": "Gemodificeerde Bessel-functie van de eerste soort."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "Techniek",
+      "description": "Gemodificeerde Bessel-functie van de tweede soort."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "Techniek",
+      "description": "Besselfunctie van de tweede soort."
+    },
+    "ERF": {
+      "signature": "ERF(ondergrens; [bovengrens])",
+      "category": "Techniek",
+      "description": "Foutfunctie."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(getal)",
+      "category": "Wiskunde",
+      "description": "Dubbele faculteit: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(afmeting)",
+      "category": "Wiskunde",
+      "description": "Identiteitsmatrix van de aangegeven maat."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "Statistiek",
+      "description": "Cumulatieve standaardnormale verdeling minus 0,5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(getal; [plaatsen])",
+      "category": "Techniek",
+      "description": "Converteer een binair getal naar hexadecimaal."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(getal; [plaatsen])",
+      "category": "Techniek",
+      "description": "Converteer een binair getal naar octaal."
+    },
+    "ASC": {
+      "signature": "ASC(tekst)",
+      "category": "Tekst",
+      "description": "Converteert tekens met volledige breedte naar tekens met halve breedte."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(ref)",
+      "category": "Informatie",
+      "description": "Waar als de cel een formule bevat."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "Techniek",
+      "description": "Foutfunctie."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "Techniek",
+      "description": "Aanvullende foutfunctie."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "Techniek",
+      "description": "Aanvullende foutfunctie."
+    },
+    "DELTA": {
+      "signature": "DELTA(getal1; [getal2])",
+      "category": "Techniek",
+      "description": "Waar als twee getallen gelijk zijn."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(getal; [stap])",
+      "category": "Techniek",
+      "description": "Waar als het getal groter is dan of gelijk is aan de stap."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(doel; waarden; chronologie; [seizoensgebondenheid]; ...)",
+      "category": "Statistiek",
+      "description": "Voorspelling met vereenvoudigde exponentiële afvlakking."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(doel; waarden; chronologie; [vertrouwen]; ...)",
+      "category": "Statistiek",
+      "description": "Voorspellingsbetrouwbaarheidsinterval."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(waarden; chronologie; ...)",
+      "category": "Statistiek",
+      "description": "Seizoensperiode gedetecteerd."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(waarden; chronologie; type; ...)",
+      "category": "Statistiek",
+      "description": "Statistieken van het voorspellingsmodel."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(hoofd; programma)",
+      "category": "Financieel",
+      "description": "Toekomstige waarde waarbij een reeks tarieven wordt toegepast."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(tekst)",
+      "category": "Wiskunde",
+      "description": "Converteer een Romeins cijfer naar een Arabisch cijfer."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(num1;[num2];...)",
+      "category": "Statistiek",
+      "description": "Rekenkundig gemiddelde van getallen."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Gemiddelde met tekst als 0 en booleaanse waarden als 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(waarschijnlijk; alfa; bèta; [A]; [B])",
+      "category": "Statistiek",
+      "description": "Omgekeerde van de bètaverdeling."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(tests; waarschijnlijk; alfa)",
+      "category": "Statistiek",
+      "description": "Kleinste k waarvan de cumulatieve binominale alfa bereikt."
+    },
+    "BITAND": {
+      "signature": "BITAND(getal1; getal2)",
+      "category": "Techniek",
+      "description": "Beetje bij beetje combinatie."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(aantal; shift)",
+      "category": "Techniek",
+      "description": "Verschuift bits naar links."
+    },
+    "BITOR": {
+      "signature": "BITOR(getal1; getal2)",
+      "category": "Techniek",
+      "description": "Bitsgewijze disjunctie."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(aantal; verschuiving)",
+      "category": "Techniek",
+      "description": "Verschuif bits naar rechts."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(getal1; getal2)",
+      "category": "Techniek",
+      "description": "Of bitwise exclusief."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; graden)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van chi-vierkant."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(waarschijnlijk; graden)",
+      "category": "Statistiek",
+      "description": "Inverse van de rechterstaart van chi-kwadraat."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(tekst1; ...)",
+      "category": "Tekst",
+      "description": "Voeg meerdere teksten samen tot één."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alfa; dev; n)",
+      "category": "Statistiek",
+      "description": "Normaal betrouwbaarheidsinterval."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alfa; dev; n)",
+      "category": "Statistiek",
+      "description": "Betrouwbaarheidsinterval met t-verdeling."
+    },
+    "COUNT": {
+      "signature": "COUNT(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Tel de cijfers."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Tel niet-lege cellen."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(bereik)",
+      "category": "Statistiek",
+      "description": "Tel de lege cellen."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(prijs; fractie)",
+      "category": "Financieel",
+      "description": "Decimaal naar fractionele prijs."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(prijs; breuk)",
+      "category": "Financieel",
+      "description": "Fractionele tot decimale prijs."
+    },
+    "EVEN": {
+      "signature": "EVEN(getal)",
+      "category": "Wiskunde",
+      "description": "Rond af naar het dichtstbijzijnde even gehele getal."
+    },
+    "EXACT": {
+      "signature": "EXACT(tekst1; tekst2)",
+      "category": "Tekst",
+      "description": "Vergelijk twee teksten waarin onderscheid wordt gemaakt tussen hoofdletters."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; graden1; graden2)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van de F-verdeling."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(prob; graden1; graden2)",
+      "category": "Statistiek",
+      "description": "Inverse van de rechterstaart F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; kennissen_y; kennissen_x)",
+      "category": "Statistiek",
+      "description": "Lineaire voorspelling."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; kennissen_y; kennissen_x)",
+      "category": "Statistiek",
+      "description": "Lineaire voorspelling; gelijk aan VOORSPELLING."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(ref)",
+      "category": "Informatie",
+      "description": "Retourneert de formuletekst van de cel."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(hoofd; tarieven)",
+      "category": "Financieel",
+      "description": "Toekomstige waarde met variabele tarieven."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(waarschijnlijk; alfa; bèta)",
+      "category": "Statistiek",
+      "description": "Inverse van de gammaverdeling."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "Statistiek",
+      "description": "Logaritme van de gammafunctie."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_nieuw]; [const])",
+      "category": "Statistiek",
+      "description": "Exponentiële groei."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [tekst])",
+      "category": "Zoeken",
+      "description": "Maak een link naar een adres."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; successen; populatie; [accumuleren])",
+      "category": "Statistiek",
+      "description": "Hypergeometrische distributie."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(waarde)",
+      "category": "Informatie",
+      "description": "Waar als de waarde geen tekst is."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(argument)",
+      "category": "Informatie",
+      "description": "Waar als argument (LAMBDA) ontbreekt."
+    },
+    "LEN": {
+      "signature": "LEN(tekst)",
+      "category": "Tekst",
+      "description": "Tekstlengte."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "Statistiek",
+      "description": "Lineaire regressiecoëfficiënten."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; gemiddelde; dev; [accumuleren])",
+      "category": "Statistiek",
+      "description": "Lognormale verdeling."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(waarschijnlijk; gemiddelde; dev)",
+      "category": "Statistiek",
+      "description": "Inverse van de lognormale verdeling."
+    },
+    "MAX": {
+      "signature": "MAX(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Maximale waarde."
+    },
+    "MAXA": {
+      "signature": "MAXA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Maximaal met tekst als 0 en booleans als 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(max_bereik; bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Maximaal met voorwaarden."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(matrix)",
+      "category": "Matrix",
+      "description": "Determinant van een matrix."
+    },
+    "MIN": {
+      "signature": "MIN(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Minimale waarde."
+    },
+    "MINA": {
+      "signature": "MINA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Minimum met tekst als 0 en booleans als 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_bereik; bereik1; criterium1; ...)",
+      "category": "Statistiek",
+      "description": "Minimaal met voorwaarden."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(matrix)",
+      "category": "Matrix",
+      "description": "Inverse matrix."
+    },
+    "MMULT": {
+      "signature": "MMULT(array1; array2)",
+      "category": "Matrix",
+      "description": "Product van matrices."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [accum])",
+      "category": "Statistiek",
+      "description": "Negatieve binominale verdeling."
+    },
+    "ODD": {
+      "signature": "ODD(getal)",
+      "category": "Wiskunde",
+      "description": "Rond naar boven af ​​op het dichtstbijzijnde oneven gehele getal."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(matrix; k)",
+      "category": "Statistiek",
+      "description": "Inclusief percentiel."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(afrekening; looptijd; korting; terugbetaling; [basis])",
+      "category": "Financieel",
+      "description": "Prijs van een titel met korting."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(matrix; kwartiel)",
+      "category": "Statistiek",
+      "description": "Inclusief kwartiel."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "Wiskunde",
+      "description": "Willekeurig getal tussen 0 en 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(min;max)",
+      "category": "Wiskunde",
+      "description": "Willekeurig geheel getal tussen twee waarden."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(nummer; ref; [volgorde])",
+      "category": "Statistiek",
+      "description": "Positie van een getal in een lijst."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(afrekening; looptijd; investering; korting; [basis])",
+      "category": "Financieel",
+      "description": "Ontvangen bedrag op de vervaldag."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(getal; [vorm])",
+      "category": "Wiskunde",
+      "description": "Converteer een Arabisch getal naar Romeins."
+    },
+    "SKEW": {
+      "signature": "SKEW(getal1; ...)",
+      "category": "Statistiek",
+      "description": "Distributie-asymmetrie."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Standaardafwijking met tekst 0."
+    },
+    "SUM": {
+      "signature": "SUM(getal1; ...)",
+      "category": "Wiskunde",
+      "description": "Som van getallen."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(getal1; ...)",
+      "category": "Wiskunde",
+      "description": "Som van de kwadraten."
+    },
+    "T": {
+      "signature": "T(waarde)",
+      "category": "Tekst",
+      "description": "Retourneert tekst of leeg indien geen tekst."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; graden)",
+      "category": "Statistiek",
+      "description": "Bilaterale staart van de t-verdeling."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; graden)",
+      "category": "Statistiek",
+      "description": "Rechterstaart van de t-verdeling."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(waarschijnlijk; graden)",
+      "category": "Statistiek",
+      "description": "Bilaterale inverse van de t-verdeling."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(afrekening; looptijd; korting)",
+      "category": "Financieel",
+      "description": "Prijs van een schatkistpapier."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(afrekening; vervaldatum; prijs)",
+      "category": "Financieel",
+      "description": "Opbrengst van een schatkistpapier."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_nieuw]; [const])",
+      "category": "Statistiek",
+      "description": "Lineaire trend volgens de kleinste kwadraten."
+    },
+    "VARA": {
+      "signature": "VARA(waarde1; ...)",
+      "category": "Statistiek",
+      "description": "Variantie met tekst 0 en booleans 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alfa; bèta; [accum])",
+      "category": "Statistiek",
+      "description": "Weibull-distributie."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(afrekening; looptijd; prijs; aflossing; [basis])",
+      "category": "Financieel",
+      "description": "Opbrengst van een waardepapier met korting."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(getal; [plaatsen])",
+      "category": "Techniek",
+      "description": "Converteer hexadecimaal naar octaal."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(getal; [plaatsen])",
+      "category": "Techniek",
+      "description": "Converteer octaal naar hexadecimaal."
+    }
+  }
 }

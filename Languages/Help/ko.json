@@ -1,4 +1,2526 @@
 {
   "shortcuts": "파일\n  Ctrl+N            새 통합 문서\n  Ctrl+O            열기\n  Ctrl+S            저장\n  Ctrl+Shift+S      다른 이름으로 저장\n  Ctrl+P            인쇄\n  Ctrl+Alt+P        PDF로 내보내기\n  Ctrl+W            닫기\n\n편집\n  Ctrl+Z / Ctrl+Y   실행 취소 / 다시 실행\n  Ctrl+C / X / V    복사, 잘라내기, 붙여넣기\n  Ctrl+Alt+V        선택하여 붙여넣기\n  Ctrl+B / I / U    굵게, 기울임꼴, 밑줄\n  Ctrl+1            셀 서식\n  Ctrl+Shift+P      셀 서식(글꼴)\n  Ctrl+Shift+F      셀 서식(글꼴)\n  Ctrl+K            하이퍼링크 삽입\n  Ctrl+F / Ctrl+H   찾기\n  Ctrl+G 또는 F5    셀로 이동\n  F2                셀 편집\n  Backspace         빈 셀 편집\n  Del               내용 지우기\n  Alt+Enter         셀 내 줄 바꿈\n  F4                절대 참조 / 유효성 검사 목록\n  Alt+아래쪽 화살표  유효성 검사 목록 열기\n  Ctrl+`            수식 표시 또는 숨기기\n  Ctrl+'            위 셀의 수식 복사\n  Ctrl+Shift+'      위 셀의 값 복사\n  Ctrl+A            사용한 시트 전체 선택\n  Ctrl+D / Ctrl+R   아래 / 오른쪽 채우기\n  Ctrl+;            날짜 삽입\n  Ctrl+Shift+;      시간 삽입\n\n서식\n  Ctrl+Shift+1..6   빠른 숫자 서식\n  Ctrl+Shift+$ % # @ ! ^   통화, 백분율, 날짜, 시간, 숫자, 과학\n  Ctrl+Shift+~      일반 서식\n  Ctrl+Shift+&      테두리\n  Ctrl+Shift+_      테두리 없음\n  Ctrl+Shift+. / ,  글꼴 크기 늘리기 / 줄이기\n\n계산\n  Alt+=             자동 합계\n  F9                다시 계산\n  Ctrl+Shift+F9     전체 통합 문서 다시 계산\n  Ctrl+Alt+F9       전체 통합 문서 다시 계산\n\n행, 열 및 선택\n  Ctrl+Home         A1로 이동\n  Ctrl+End          마지막으로 사용한 셀로 이동\n  Shift+화살표      선택 영역 확장\n  Ctrl+화살표       데이터 가장자리로 이동\n  Shift+스페이스    행 선택\n  Ctrl+스페이스     열 선택\n  Ctrl+Shift+스페이스 전체 시트 선택\n  Ctrl+Shift+8      현재 영역 선택\n  Ctrl+Shift++      행 삽입\n  Ctrl+Alt+-        행 삭제\n  Ctrl+0 / Ctrl+9   열 / 행 숨기기(Shift와 함께 표시)\n\n시트, 차트 및 데이터\n  Shift+F11         새 시트\n  F11 또는 Alt+F1   차트 삽입\n  Ctrl+PageDown / PageUp  다음 / 이전 시트\n  Ctrl+Shift+L      자동 필터\n  Ctrl+Shift+7      모든 테두리\n\n작업 기록기는 보기 > 자동화 > 작업... 에 있습니다(바로 가기 없음).",
-  "recorder": "작업 기록기\n\n용도\n  코드를 작성하지 않고 반복 작업을 자동화합니다. 한 번 수행한 작업을\n  기록한 다음 같은 영역 또는 다른 셀로 이동하여 다시 실행합니다.\n\n위치\n  보기 > 자동화 > 작업...\n\n사용 방법\n  1. 기록을 클릭합니다.\n  2. 반복할 작업을 수행합니다: 값 입력, 서식 적용,\n     정렬, 채우기, 너비 변경, 필터 또는 셀 병합.\n  3. 중지를 클릭합니다.\n  4. 결과를 배치할 셀 또는 영역을 선택합니다.\n  5. 실행을 클릭합니다.\n\n상대 범위\n  \"활성 셀에 상대적인 범위\"를 선택하면 단계가 원래 위치가 아닌\n  현재 셀에서 적용됩니다.\n  예: B2에서 서식을 기록하고 H20에서 실행하면 H20에 적용됩니다.\n\n기록되는 내용\n  - 값과 수식.\n  - 범위의 균일한 서식(글꼴, 색, 테두리, 숫자).\n  - 정렬 및 아래/오른쪽 채우기.\n  - 열 너비와 행 높이.\n  - 필터: 참조 및 숨겨진 행.\n  - 셀 병합 및 병합 취소.\n\n제한 및 안전\n  - 최대 200단계, 단계당 최대 50,000셀.\n  - 코드, 매크로, 파일, 네트워크 또는 프로세스를 실행하지 않습니다.\n  - 다시 실행 중에는 아무것도 기록되지 않습니다.\n  - 통합 문서 옆에 <통합 문서>.mxactions.xml로 저장됩니다.\n\n팁\n  - 먼저 테스트 시트에서 기록하세요.\n  - 여러 영역에서 반복하려면 상대 범위를 사용하세요.\n  - 문제가 발생하면 실행 취소(Ctrl+Z)로 전체 다시 실행을 취소합니다."
+  "recorder": "작업 기록기\n\n용도\n  코드를 작성하지 않고 반복 작업을 자동화합니다. 한 번 수행한 작업을\n  기록한 다음 같은 영역 또는 다른 셀로 이동하여 다시 실행합니다.\n\n위치\n  보기 > 자동화 > 작업...\n\n사용 방법\n  1. 기록을 클릭합니다.\n  2. 반복할 작업을 수행합니다: 값 입력, 서식 적용,\n     정렬, 채우기, 너비 변경, 필터 또는 셀 병합.\n  3. 중지를 클릭합니다.\n  4. 결과를 배치할 셀 또는 영역을 선택합니다.\n  5. 실행을 클릭합니다.\n\n상대 범위\n  \"활성 셀에 상대적인 범위\"를 선택하면 단계가 원래 위치가 아닌\n  현재 셀에서 적용됩니다.\n  예: B2에서 서식을 기록하고 H20에서 실행하면 H20에 적용됩니다.\n\n기록되는 내용\n  - 값과 수식.\n  - 범위의 균일한 서식(글꼴, 색, 테두리, 숫자).\n  - 정렬 및 아래/오른쪽 채우기.\n  - 열 너비와 행 높이.\n  - 필터: 참조 및 숨겨진 행.\n  - 셀 병합 및 병합 취소.\n\n제한 및 안전\n  - 최대 200단계, 단계당 최대 50,000셀.\n  - 코드, 매크로, 파일, 네트워크 또는 프로세스를 실행하지 않습니다.\n  - 다시 실행 중에는 아무것도 기록되지 않습니다.\n  - 통합 문서 옆에 <통합 문서>.mxactions.xml로 저장됩니다.\n\n팁\n  - 먼저 테스트 시트에서 기록하세요.\n  - 여러 영역에서 반복하려면 상대 범위를 사용하세요.\n  - 문제가 발생하면 실행 취소(Ctrl+Z)로 전체 다시 실행을 취소합니다.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(숫자)",
+      "category": "수학",
+      "description": "라디안으로 표현된 각도의 사인입니다."
+    },
+    "COS": {
+      "signature": "COS(숫자)",
+      "category": "수학",
+      "description": "라디안으로 표현된 각도의 코사인입니다."
+    },
+    "TAN": {
+      "signature": "TAN(숫자)",
+      "category": "수학",
+      "description": "라디안으로 표현된 각도의 탄젠트입니다."
+    },
+    "ASIN": {
+      "signature": "ASIN(숫자)",
+      "category": "수학",
+      "description": "사인이 표시된 숫자인 각도. 숫자는 -1과 1 사이여야 합니다."
+    },
+    "ACOS": {
+      "signature": "ACOS(번호)",
+      "category": "수학",
+      "description": "코사인이 표시된 숫자인 각도. 숫자는 -1과 1 사이여야 합니다."
+    },
+    "ATAN": {
+      "signature": "ATAN(번호)",
+      "category": "수학",
+      "description": "접선이 표시된 숫자인 각도입니다."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_좌표; y_좌표)",
+      "category": "수학",
+      "description": "원점에서 표시된 지점까지의 선 각도입니다."
+    },
+    "SINH": {
+      "signature": "SINH(번호)",
+      "category": "수학",
+      "description": "숫자의 쌍곡사인."
+    },
+    "COSH": {
+      "signature": "COSH(숫자)",
+      "category": "수학",
+      "description": "숫자의 쌍곡선 코사인."
+    },
+    "TANH": {
+      "signature": "TANH(숫자)",
+      "category": "수학",
+      "description": "숫자의 쌍곡탄젠트."
+    },
+    "ASINH": {
+      "signature": "ASINH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 사인의 역수입니다."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 코사인의 역수; 숫자는 1보다 크거나 같아야 합니다."
+    },
+    "ATANH": {
+      "signature": "ATANH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 탄젠트의 역수; 숫자는 -1과 1 사이여야 합니다."
+    },
+    "SEC": {
+      "signature": "SEC(숫자)",
+      "category": "수학",
+      "description": "각도의 시컨트: 각도를 코사인으로 나눈 값입니다."
+    },
+    "CSC": {
+      "signature": "CSC(번호)",
+      "category": "수학",
+      "description": "각도의 코시컨트: 하나를 사인으로 나눈 값입니다."
+    },
+    "COT": {
+      "signature": "COT(번호)",
+      "category": "수학",
+      "description": "각도의 코탄젠트: 하나를 탄젠트로 나눈 값입니다."
+    },
+    "SECH": {
+      "signature": "SECH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 시컨트: 쌍곡선 코사인으로 나눈 값입니다."
+    },
+    "CSCH": {
+      "signature": "CSCH(번호)",
+      "category": "수학",
+      "description": "쌍곡선 코시컨트: 쌍곡선 사인으로 나눈 값입니다."
+    },
+    "COTH": {
+      "signature": "COTH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 코탄젠트: 쌍곡선 탄젠트로 나눈 값입니다."
+    },
+    "ASECH": {
+      "signature": "ASECH(값)",
+      "category": "수학",
+      "description": "역쌍곡선 아코컨트."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(값)",
+      "category": "수학",
+      "description": "역쌍곡선 아크사인."
+    },
+    "ACOT": {
+      "signature": "ACOT(번호)",
+      "category": "수학",
+      "description": "코탄젠트의 역수."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(숫자)",
+      "category": "수학",
+      "description": "쌍곡선 코탄젠트의 역수; 절대값은 1보다 커야 합니다."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(라디안)",
+      "category": "수학",
+      "description": "라디안을 60진수 각도로 변환합니다."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(도)",
+      "category": "수학",
+      "description": "60진수 도를 라디안으로 변환합니다."
+    },
+    "ABS": {
+      "signature": "ABS(번호)",
+      "category": "수학",
+      "description": "부호가 없는 숫자의 절대값입니다."
+    },
+    "SIGN": {
+      "signature": "SIGN(숫자)",
+      "category": "수학",
+      "description": "숫자가 양수이면 1, 음수이면 -1, 0이면 0을 반환합니다."
+    },
+    "INT": {
+      "signature": "INT(숫자)",
+      "category": "수학",
+      "description": "숫자의 정수 부분은 내림됩니다."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(숫자; [소수])",
+      "category": "수학",
+      "description": "반올림하지 않고 소수점을 제거합니다."
+    },
+    "ROUND": {
+      "signature": "ROUND(숫자;소수점 이하)",
+      "category": "수학",
+      "description": "표시된 소수점 이하 자릿수로 반올림합니다."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(숫자; 소수)",
+      "category": "수학",
+      "description": "항상 반올림하십시오."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(숫자; 소수)",
+      "category": "수학",
+      "description": "항상 반올림하십시오."
+    },
+    "MROUND": {
+      "signature": "MROUND(숫자; 배수)",
+      "category": "수학",
+      "description": "가장 가까운 배수로 반올림합니다."
+    },
+    "CEILING": {
+      "signature": "CEILING(숫자;숫자)",
+      "category": "수학",
+      "description": "가장 가까운 높은 배수로 반올림합니다."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(숫자;숫자)",
+      "category": "수학",
+      "description": "가장 가까운 낮은 배수로 반올림합니다."
+    },
+    "MOD": {
+      "signature": "MOD(숫자; 제수)",
+      "category": "수학",
+      "description": "한 숫자를 다른 숫자로 나눈 나머지입니다."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(숫자;제수)",
+      "category": "수학",
+      "description": "부서의 전체 부분입니다."
+    },
+    "POWER": {
+      "signature": "POWER(숫자;지수)",
+      "category": "수학",
+      "description": "숫자를 거듭제곱합니다."
+    },
+    "SQRT": {
+      "signature": "SQRT(숫자)",
+      "category": "수학",
+      "description": "숫자의 제곱근입니다."
+    },
+    "EXP": {
+      "signature": "EXP(숫자)",
+      "category": "수학",
+      "description": "숫자 e를 표시된 거듭제곱으로 올렸습니다."
+    },
+    "LN": {
+      "signature": "LN(숫자)",
+      "category": "수학",
+      "description": "숫자의 자연 로그입니다."
+    },
+    "LOG": {
+      "signature": "LOG(숫자; [기본])",
+      "category": "수학",
+      "description": "표시된 밑의 로그; 생략하면 10진수입니다."
+    },
+    "LOG10": {
+      "signature": "LOG10(번호)",
+      "category": "수학",
+      "description": "숫자의 십진 로그입니다."
+    },
+    "FACT": {
+      "signature": "FACT(숫자)",
+      "category": "수학",
+      "description": "음수가 아닌 정수의 계승."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(숫자;크기)",
+      "category": "수학",
+      "description": "반복이 없는 조합의 수입니다."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(수;크기)",
+      "category": "수학",
+      "description": "반복 없는 순열의 수입니다."
+    },
+    "GCD": {
+      "signature": "GCD(번호1; 번호2)",
+      "category": "수학",
+      "description": "두 개 이상의 숫자의 최대공약수입니다."
+    },
+    "LCM": {
+      "signature": "LCM(1번;2번)",
+      "category": "수학",
+      "description": "두 개 이상의 숫자의 최소공배수입니다."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(번호1; [번호2]; ...)",
+      "category": "수학",
+      "description": "표시된 숫자를 모두 곱하세요."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(배열1; 배열2; ...)",
+      "category": "수학",
+      "description": "행렬의 해당 요소를 곱하고 결과를 더합니다."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(범위; 기준; [합계_범위])",
+      "category": "수학",
+      "description": "기준을 충족하는 셀을 추가합니다."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(합계_범위; 범위1; 기준1; ...)",
+      "category": "수학",
+      "description": "여러 기준을 한 번에 충족하는 셀을 추가합니다."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(범위; 기준)",
+      "category": "통계",
+      "description": "기준을 충족하는 셀의 개수를 계산합니다."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "한 번에 여러 기준을 충족하는 셀의 개수를 계산합니다."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(범위; 기준; [평균_범위])",
+      "category": "통계",
+      "description": "기준을 충족하는 셀의 평균입니다."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(평균_범위; 범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "다양한 기준을 충족하는 셀의 평균입니다."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(함수_숫자; 참조1; ...)",
+      "category": "수학",
+      "description": "목록의 표시되는 행에 집계 함수를 적용합니다."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(함수_숫자; 옵션; 참조1; ...)",
+      "category": "수학",
+      "description": "오류 및 숨겨진 행을 무시하고 데이터를 추가합니다."
+    },
+    "STDEV": {
+      "signature": "STDEV(숫자1; [숫자2]; ...)",
+      "category": "통계",
+      "description": "표본의 표준편차."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(숫자1; [숫자2]; ...)",
+      "category": "통계",
+      "description": "전체 모집단의 표준 편차입니다."
+    },
+    "VAR": {
+      "signature": "VAR(번호1; [번호2]; ...)",
+      "category": "통계",
+      "description": "표본의 분산."
+    },
+    "VARP": {
+      "signature": "VARP(번호1; [번호2]; ...)",
+      "category": "통계",
+      "description": "전체 모집단의 분산."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(숫자1; [숫자2]; ...)",
+      "category": "통계",
+      "description": "숫자 집합의 중심 값입니다."
+    },
+    "MODE": {
+      "signature": "MODE(번호1; [번호2]; ...)",
+      "category": "통계",
+      "description": "가장 많이 반복되는 값입니다."
+    },
+    "LARGE": {
+      "signature": "LARGE(배열; k)",
+      "category": "통계",
+      "description": "집합의 K번째로 큰 값입니다."
+    },
+    "SMALL": {
+      "signature": "SMALL(행렬; k)",
+      "category": "통계",
+      "description": "집합의 K번째로 작은 값입니다."
+    },
+    "RANK": {
+      "signature": "RANK(번호; 참조; [순서])",
+      "category": "통계",
+      "description": "목록 내 숫자의 위치입니다."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(행렬; k)",
+      "category": "통계",
+      "description": "아래 표시된 백분율을 벗어나는 값입니다."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(행렬;사분위수)",
+      "category": "통계",
+      "description": "데이터 세트의 사분위수."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(배열; 값)",
+      "category": "통계",
+      "description": "표시된 값보다 작거나 같은 값의 비율입니다."
+    },
+    "CORREL": {
+      "signature": "CORREL(행렬1; 행렬2)",
+      "category": "통계",
+      "description": "두 세트 간의 상관 계수입니다."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(행렬1; 행렬2)",
+      "category": "통계",
+      "description": "표본의 공분산."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(행렬1; 행렬2)",
+      "category": "통계",
+      "description": "모집단의 공분산."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(data_y; data_x)",
+      "category": "통계",
+      "description": "선형 회귀선의 기울기입니다."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "통계",
+      "description": "회귀선의 절단점을 Y축으로 합니다."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "통계",
+      "description": "회귀결정계수."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "통계",
+      "description": "회귀 분석의 일반적인 추정 오류입니다."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; 평균; 표준_dev; 누적)",
+      "category": "통계",
+      "description": "표시된 평균 및 편차에 대한 정규 분포입니다."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(확률; 평균; 표준_dev)",
+      "category": "통계",
+      "description": "확률에 대한 정규 분포 값입니다."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; 누적)",
+      "category": "통계",
+      "description": "표준 정규 분포."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(확률)",
+      "category": "통계",
+      "description": "확률에 대한 표준 정규 값입니다."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; 자유도; 누적)",
+      "category": "통계",
+      "description": "스튜던트 t 분포."
+    },
+    "T.INV": {
+      "signature": "T.INV(확률; 자유도)",
+      "category": "통계",
+      "description": "확률에 대한 t 분포의 값입니다."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; 자유도; 누적)",
+      "category": "통계",
+      "description": "카이 제곱 분포."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(확률; 자유도)",
+      "category": "통계",
+      "description": "확률에 대한 카이 제곱 값입니다."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; 자유도1; 자유도2; 누적)",
+      "category": "통계",
+      "description": "피셔의 F 분포."
+    },
+    "F.INV": {
+      "signature": "F.INV(확률; 자유도1; 자유도2)",
+      "category": "통계",
+      "description": "확률에 대한 F 분포의 값입니다."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(num_successes; 시행; 확률; 누적)",
+      "category": "통계",
+      "description": "이항 분포."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; 평균; 누적)",
+      "category": "통계",
+      "description": "포아송 분포."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; 람다; 누적)",
+      "category": "통계",
+      "description": "지수 분포."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; 알파; 베타; 누적)",
+      "category": "통계",
+      "description": "감마 분포."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; 알파; 베타; 누적)",
+      "category": "통계",
+      "description": "베타 배포."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(번호1; ...)",
+      "category": "통계",
+      "description": "양수 집합의 기하 평균입니다."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(번호1; ...)",
+      "category": "통계",
+      "description": "숫자 집합의 조화 평균입니다."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(번호1; ...)",
+      "category": "통계",
+      "description": "평균으로부터의 절대 평균 편차입니다."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(숫자1; ...)",
+      "category": "통계",
+      "description": "편차의 제곱의 합입니다."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(배열1; 배열2; 대기열; 유형)",
+      "category": "통계",
+      "description": "두 샘플을 비교하기 위한 스튜던트 t 테스트입니다."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(배열1; 행렬2)",
+      "category": "통계",
+      "description": "F 테스트를 통해 분산을 비교합니다."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(배열; 값)",
+      "category": "통계",
+      "description": "하나의 샘플 Z 테스트."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(데이터; 그룹)",
+      "category": "통계",
+      "description": "각 간격에 몇 개의 값이 속하는지 계산합니다."
+    },
+    "TRIM": {
+      "signature": "TRIM(텍스트)",
+      "category": "텍스트",
+      "description": "시작, 끝, 단어 사이에 불필요한 공백을 제거하세요."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(텍스트)",
+      "category": "텍스트",
+      "description": "인쇄할 수 없는 제어 문자를 제거합니다."
+    },
+    "CODE": {
+      "signature": "CODE(텍스트)",
+      "category": "텍스트",
+      "description": "첫 번째 문자의 숫자 코드입니다."
+    },
+    "CHAR": {
+      "signature": "CHAR(숫자)",
+      "category": "텍스트",
+      "description": "숫자 코드에 해당하는 문자입니다."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(텍스트1; [텍스트2]; ...)",
+      "category": "텍스트",
+      "description": "텍스트와 범위를 단일 문자열로 결합합니다."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(구분자; 무시_빈; 텍스트1; ...)",
+      "category": "텍스트",
+      "description": "구분 기호로 구분하여 텍스트를 결합합니다."
+    },
+    "LEFT": {
+      "signature": "LEFT(텍스트; 문자)",
+      "category": "텍스트",
+      "description": "왼쪽부터 시작하는 텍스트의 첫 번째 문자입니다."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(텍스트; 문자)",
+      "category": "텍스트",
+      "description": "텍스트의 마지막 문자입니다."
+    },
+    "MID": {
+      "signature": "MID(텍스트; 위치; 문자)",
+      "category": "텍스트",
+      "description": "위치의 중간 문자입니다."
+    },
+    "FIND": {
+      "signature": "FIND(검색_텍스트; 내부; [위치])",
+      "category": "텍스트",
+      "description": "대문자와 소문자를 구분하는 텍스트 위치입니다."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(검색_텍스트; 내부; [위치])",
+      "category": "텍스트",
+      "description": "대문자를 구분하지 않는 텍스트 위치. 와일드카드를 지원합니다."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(텍스트; 이전; 새; [n])",
+      "category": "텍스트",
+      "description": "한 텍스트를 다른 텍스트로 바꿉니다(선택적으로 n번째만)."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(텍스트; 위치; 문자; 신규)",
+      "category": "텍스트",
+      "description": "한 텍스트의 문자를 해당 위치의 다른 텍스트로 바꿉니다."
+    },
+    "UPPER": {
+      "signature": "UPPER(텍스트)",
+      "category": "텍스트",
+      "description": "텍스트를 대문자로 변환합니다."
+    },
+    "LOWER": {
+      "signature": "LOWER(텍스트)",
+      "category": "텍스트",
+      "description": "텍스트를 소문자로 변환합니다."
+    },
+    "PROPER": {
+      "signature": "PROPER(텍스트)",
+      "category": "텍스트",
+      "description": "각 단어의 첫 글자를 대문자로 표시합니다."
+    },
+    "REPT": {
+      "signature": "REPT(텍스트; 횟수)",
+      "category": "텍스트",
+      "description": "표시된 횟수만큼 텍스트를 반복합니다."
+    },
+    "TEXT": {
+      "signature": "TEXT(값; 형식)",
+      "category": "텍스트",
+      "description": "숫자나 날짜를 표시된 형식의 텍스트로 변환합니다."
+    },
+    "VALUE": {
+      "signature": "VALUE(텍스트)",
+      "category": "텍스트",
+      "description": "숫자를 나타내는 텍스트를 숫자로 변환합니다."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(텍스트; 구분 기호; [n])",
+      "category": "텍스트",
+      "description": "구분 기호 앞의 텍스트 부분입니다."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(텍스트; 구분 기호; [n])",
+      "category": "텍스트",
+      "description": "구분 기호 뒤의 텍스트 부분입니다."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(텍스트; 구분 기호)",
+      "category": "텍스트",
+      "description": "구분 기호를 사용하여 텍스트를 여러 셀로 분할합니다."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(텍스트; [십진수 구분 기호]; [천 단위 구분 기호])",
+      "category": "텍스트",
+      "description": "텍스트를 구분 기호를 나타내는 숫자로 변환합니다."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(숫자)",
+      "category": "텍스트",
+      "description": "표시된 코드의 유니코드 문자입니다."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(텍스트)",
+      "category": "텍스트",
+      "description": "첫 번째 문자의 유니코드 코드입니다."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(숫자; [소수점])",
+      "category": "텍스트",
+      "description": "숫자를 통화 형식의 텍스트로 변환합니다."
+    },
+    "FIXED": {
+      "signature": "FIXED(숫자; [소수]; [구분 기호 없음])",
+      "category": "텍스트",
+      "description": "선택적 천 단위 구분 기호를 사용하여 숫자를 반올림하고 서식을 지정합니다."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(값; [형식])",
+      "category": "텍스트",
+      "description": "모든 값을 텍스트로 변환합니다."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(배열; [형식])",
+      "category": "텍스트",
+      "description": "배열을 텍스트 표현으로 변환합니다."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(텍스트; 패턴; [대문자])",
+      "category": "텍스트",
+      "description": "텍스트가 정규식과 일치하는지 확인합니다."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(텍스트; 패턴; [모드]; [대문자])",
+      "category": "텍스트",
+      "description": "정규식에서 일치 항목이나 그룹을 추출합니다."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(텍스트; 패턴; 대체; [발생])",
+      "category": "텍스트",
+      "description": "정규식에서 일치하는 항목을 바꿉니다."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "날짜 및 시간",
+      "description": "현재 시스템 날짜, 시간이 없습니다."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "날짜 및 시간",
+      "description": "현재 시스템 날짜 및 시간입니다."
+    },
+    "DATE": {
+      "signature": "DATE(년; 월; 일)",
+      "category": "날짜 및 시간",
+      "description": "해당 구성요소로 날짜를 작성합니다."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(텍스트)",
+      "category": "날짜 및 시간",
+      "description": "날짜가 포함된 텍스트를 일련번호로 변환합니다."
+    },
+    "DAY": {
+      "signature": "DAY(날짜)",
+      "category": "날짜 및 시간",
+      "description": "날짜의 해당 월의 일입니다."
+    },
+    "MONTH": {
+      "signature": "MONTH(날짜)",
+      "category": "날짜 및 시간",
+      "description": "날짜의 월(1~12)입니다."
+    },
+    "YEAR": {
+      "signature": "YEAR(날짜)",
+      "category": "날짜 및 시간",
+      "description": "날짜의 연도입니다."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(날짜; [유형])",
+      "category": "날짜 및 시간",
+      "description": "데이트의 요일입니다."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(날짜; [유형])",
+      "category": "날짜 및 시간",
+      "description": "올해의 주 번호입니다."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(날짜)",
+      "category": "날짜 및 시간",
+      "description": "ISO 8601 표준에 따른 주 번호입니다."
+    },
+    "EDATE": {
+      "signature": "EDATE(날짜; 월)",
+      "category": "날짜 및 시간",
+      "description": "날짜가 몇 개월씩 변경되었습니다."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(날짜; 월)",
+      "category": "날짜 및 시간",
+      "description": "이주한 달의 마지막 날."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(날짜; 요일; [휴일])",
+      "category": "날짜 및 시간",
+      "description": "근무일은 주말을 포함하지 않고 일수를 추가한 것입니다."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(시작일; 종료일; [휴일])",
+      "category": "날짜 및 시간",
+      "description": "두 날짜 사이의 근무일입니다."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(시작일; 종료일; [기본])",
+      "category": "날짜 및 시간",
+      "description": "두 날짜 사이의 연도 비율입니다."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(시작일; 종료일; 단위)",
+      "category": "날짜 및 시간",
+      "description": "일, 월 또는 연도 단위의 날짜 차이입니다."
+    },
+    "DAYS": {
+      "signature": "DAYS(종료일; 시작일)",
+      "category": "날짜 및 시간",
+      "description": "두 날짜 사이의 일수입니다."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(시작일; 종료일; [메소드])",
+      "category": "날짜 및 시간",
+      "description": "1년이 360일인 날짜 사이의 일수입니다."
+    },
+    "TIME": {
+      "signature": "TIME(시;분;초)",
+      "category": "날짜 및 시간",
+      "description": "구성 요소로 한 시간을 구축하십시오."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(텍스트)",
+      "category": "날짜 및 시간",
+      "description": "시간이 포함된 텍스트를 일련번호로 변환합니다."
+    },
+    "HOUR": {
+      "signature": "HOUR(시간)",
+      "category": "날짜 및 시간",
+      "description": "날짜/시간 값의 시간입니다."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(시간)",
+      "category": "날짜 및 시간",
+      "description": "날짜/시간 값의 분입니다."
+    },
+    "SECOND": {
+      "signature": "SECOND(시간)",
+      "category": "날짜 및 시간",
+      "description": "날짜 및 시간 값의 초입니다."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(값; 테이블; 인덱스; [근사치])",
+      "category": "조회",
+      "description": "테이블의 첫 번째 열에서 값을 찾습니다."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(값; 테이블; 인덱스; [근사치])",
+      "category": "조회",
+      "description": "테이블의 첫 번째 행에서 값을 조회합니다."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(값; 벡터; [결과])",
+      "category": "조회",
+      "description": "벡터에서 값을 검색하고 다른 위치의 값을 반환합니다."
+    },
+    "INDEX": {
+      "signature": "INDEX(배열; 행; [열])",
+      "category": "조회",
+      "description": "배열의 위치 값을 반환합니다."
+    },
+    "MATCH": {
+      "signature": "MATCH(값; 배열; [유형])",
+      "category": "조회",
+      "description": "배열 내 값의 위치입니다."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(값; 검색_배열; 반환_배열; [찾을 수 없음])",
+      "category": "조회",
+      "description": "값을 검색하고 다른 배열에서 해당 값을 반환합니다."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(값; 배열; [모드]; [검색])",
+      "category": "조회",
+      "description": "정확한 또는 대략적인 일치를 허용하는 값의 위치입니다."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(참조; 행; 열; [높이]; [너비])",
+      "category": "조회",
+      "description": "다른 것의 범위 오프셋을 반환합니다."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "조회",
+      "description": "텍스트를 참조로 변환합니다."
+    },
+    "ROW": {
+      "signature": "ROW([참조])",
+      "category": "조회",
+      "description": "참조의 행 번호입니다."
+    },
+    "ROWS": {
+      "signature": "ROWS(배열)",
+      "category": "조회",
+      "description": "범위 또는 행렬의 행 수입니다."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([참조])",
+      "category": "조회",
+      "description": "참조의 열 번호입니다."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(배열)",
+      "category": "조회",
+      "description": "범위 또는 행렬의 열 수입니다."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(색인; 값1; [값2]; ...)",
+      "category": "조회",
+      "description": "위치에 따라 목록에서 값을 선택합니다."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(행; 열; [abs]; [a1]; [시트])",
+      "category": "조회",
+      "description": "셀 참조를 텍스트로 구성합니다."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(배열)",
+      "category": "조회",
+      "description": "행렬의 행과 열을 바꿉니다."
+    },
+    "IF": {
+      "signature": "IF(테스트; value_if_true; [value_if_false])",
+      "category": "논리",
+      "description": "조건 충족 여부에 따라 하나의 값을 반환합니다."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(값; value_if_error)",
+      "category": "논리",
+      "description": "값이 실패하면 대안을 반환합니다."
+    },
+    "IFNA": {
+      "signature": "IFNA(값; value_if_not_available)",
+      "category": "논리",
+      "description": "오류가 #N/A인 경우에만 대체 항목을 반환합니다."
+    },
+    "AND": {
+      "signature": "AND(조건1; [조건2]; ...)",
+      "category": "논리",
+      "description": "모든 조건이 참이면 참입니다."
+    },
+    "OR": {
+      "signature": "OR(조건1; [조건2]; ...)",
+      "category": "논리",
+      "description": "조건 중 하나라도 참이면 참입니다."
+    },
+    "NOT": {
+      "signature": "NOT(조건)",
+      "category": "논리",
+      "description": "논리값을 반전합니다."
+    },
+    "XOR": {
+      "signature": "XOR(조건1; [조건2]; ...)",
+      "category": "논리",
+      "description": "홀수개의 조건이 참이면 참입니다."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "논리",
+      "description": "논리값 true를 반환합니다."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "논리",
+      "description": "논리값 false를 반환합니다."
+    },
+    "IFS": {
+      "signature": "IFS(조건1; 값1; ...)",
+      "category": "논리",
+      "description": "여러 조건을 평가하고 일치하는 첫 번째 값을 반환합니다."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(식; 값1; 결과1; ...; [기본값])",
+      "category": "논리",
+      "description": "여러 값이 포함된 표현식을 비교하여 해당 결과를 반환합니다."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(값)",
+      "category": "정보",
+      "description": "셀이 비어 있으면 참입니다."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(값)",
+      "category": "정보",
+      "description": "값이 숫자이면 참입니다."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(값)",
+      "category": "정보",
+      "description": "값이 텍스트이면 참입니다."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(값)",
+      "category": "정보",
+      "description": "값에 오류가 있으면 True입니다."
+    },
+    "ISERR": {
+      "signature": "ISERR(값)",
+      "category": "정보",
+      "description": "값이 #N/A 이외의 오류인 경우 True입니다."
+    },
+    "ISNA": {
+      "signature": "ISNA(값)",
+      "category": "정보",
+      "description": "오류가 #N/A이면 True입니다."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(값)",
+      "category": "정보",
+      "description": "값이 논리적이면 참입니다."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(숫자)",
+      "category": "정보",
+      "description": "숫자가 짝수이면 참입니다."
+    },
+    "ISODD": {
+      "signature": "ISODD(숫자)",
+      "category": "정보",
+      "description": "숫자가 홀수이면 참입니다."
+    },
+    "ISREF": {
+      "signature": "ISREF(값)",
+      "category": "정보",
+      "description": "값이 참조이면 참입니다."
+    },
+    "TYPE": {
+      "signature": "TYPE(값)",
+      "category": "정보",
+      "description": "값의 데이터 유형 코드입니다."
+    },
+    "N": {
+      "signature": "N(값)",
+      "category": "정보",
+      "description": "값을 숫자로 변환합니다."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "정보",
+      "description": "오류 #N/A를 반환합니다."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(값)",
+      "category": "정보",
+      "description": "오류 유형을 식별하는 번호입니다."
+    },
+    "CELL": {
+      "signature": "CELL(info_type; [참조])",
+      "category": "정보",
+      "description": "셀의 형식, 위치 또는 내용에 대한 정보입니다."
+    },
+    "INFO": {
+      "signature": "INFO(info_type)",
+      "category": "정보",
+      "description": "작업 환경에 대한 정보입니다."
+    },
+    "SHEET": {
+      "signature": "SHEET([값])",
+      "category": "정보",
+      "description": "표시된 시트의 번호입니다."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([참조])",
+      "category": "정보",
+      "description": "책의 페이지 수입니다."
+    },
+    "LET": {
+      "signature": "LET(이름1; 값1; ...; 계산)",
+      "category": "행렬",
+      "description": "공식을 단순화하려면 중간 값에 이름을 지정하십시오."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(매개변수1; ...; 계산)",
+      "category": "행렬",
+      "description": "자체 매개변수를 사용하여 재사용 가능한 함수를 만듭니다."
+    },
+    "FILTER": {
+      "signature": "FILTER(배열; 포함; [if_empty])",
+      "category": "행렬",
+      "description": "조건을 충족하는 행을 반환합니다."
+    },
+    "SORT": {
+      "signature": "SORT(배열; [색인]; [순서])",
+      "category": "행렬",
+      "description": "행렬의 행을 정렬합니다."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(배열; by_array1; 순서1; ...)",
+      "category": "배열",
+      "description": "하나 이상의 키를 기준으로 배열을 정렬합니다."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(배열; [열당]; [한 번만])",
+      "category": "행렬",
+      "description": "반복하지 않고 값을 반환합니다."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(행; [열]; [시작]; [단계])",
+      "category": "행렬",
+      "description": "일련의 숫자를 생성합니다."
+    },
+    "MAP": {
+      "signature": "MAP(배열; LAMBDA(값))",
+      "category": "행렬",
+      "description": "배열의 각 요소에 함수를 적용합니다."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(초기 누산기; 배열; LAMBDA(누산기; 값))",
+      "category": "행렬",
+      "description": "누적하여 배열을 단일 값으로 줄입니다."
+    },
+    "SCAN": {
+      "signature": "SCAN(초기; 배열; LAMBDA(누산기; 값))",
+      "category": "행렬",
+      "description": "배열의 각 요소 뒤에 누적된 값을 반환합니다."
+    },
+    "BYROW": {
+      "signature": "BYROW(행렬; LAMBDA(행))",
+      "category": "행렬",
+      "description": "각 행에 함수를 적용하고 열을 반환합니다."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(배열; LAMBDA(열))",
+      "category": "행렬",
+      "description": "각 열에 함수를 적용하고 행을 반환합니다."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(행; 열; LAMBDA(행; 열))",
+      "category": "행렬",
+      "description": "각 셀을 계산하여 행렬을 생성합니다."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([행]; [열]; [최소]; [최대]; [정수])",
+      "category": "행렬",
+      "description": "난수 배열을 생성합니다."
+    },
+    "TOROW": {
+      "signature": "TOROW(배열)",
+      "category": "행렬",
+      "description": "단일 행에 배열을 배치합니다."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(배열)",
+      "category": "행렬",
+      "description": "단일 열에 행렬을 배치합니다."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(벡터; 열)",
+      "category": "행렬",
+      "description": "벡터를 고정된 크기의 행으로 확산합니다."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(벡터; 행)",
+      "category": "행렬",
+      "description": "벡터를 고정된 크기의 열로 분산시킵니다."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(배열; 행1; ...)",
+      "category": "행렬",
+      "description": "배열의 표시된 행을 반환합니다."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(배열; 열1; ...)",
+      "category": "행렬",
+      "description": "표시된 행렬의 열을 반환합니다."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(배열; 행; [열]; [패딩])",
+      "category": "행렬",
+      "description": "표시된 크기로 배열을 확장합니다."
+    },
+    "TAKE": {
+      "signature": "TAKE(배열; 행; [열])",
+      "category": "행렬",
+      "description": "첫 번째 또는 마지막 행과 열을 가져옵니다."
+    },
+    "DROP": {
+      "signature": "DROP(배열; 행; [열])",
+      "category": "행렬",
+      "description": "첫 번째 또는 마지막 행과 열을 제거합니다."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(배열1; 배열2; ...)",
+      "category": "행렬",
+      "description": "행렬을 나란히 결합합니다."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(배열1; 배열2; ...)",
+      "category": "행렬",
+      "description": "행렬을 다른 행렬 아래에 결합합니다."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(범위; [행]; [열])",
+      "category": "행렬",
+      "description": "범위 가장자리에서 빈 행과 열을 제거합니다."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(하위 집합;전체)",
+      "category": "행렬",
+      "description": "전체의 하위 집합을 나타내는 부분입니다."
+    },
+    "DSUM": {
+      "signature": "DSUM(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준에 맞는 필드의 값을 합산합니다."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 값의 평균입니다."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준에 맞는 셀 수를 계산합니다."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 비어 있지 않은 셀의 개수를 셉니다."
+    },
+    "DGET": {
+      "signature": "DGET(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 유일한 값을 반환합니다."
+    },
+    "DMAX": {
+      "signature": "DMAX(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 것의 최대값입니다."
+    },
+    "DMIN": {
+      "signature": "DMIN(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 최소값입니다."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "기준을 충족하는 값의 곱입니다."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "필터링된 샘플의 표준 편차입니다."
+    },
+    "DVAR": {
+      "signature": "DVAR(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "필터링된 샘플의 분산입니다."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "필터링된 모집단의 표준 편차입니다."
+    },
+    "DVARP": {
+      "signature": "DVARP(데이터베이스; 필드; 기준)",
+      "category": "데이터베이스",
+      "description": "필터링된 모집단의 분산입니다."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(숫자; from_unit; to_unit)",
+      "category": "공학",
+      "description": "측정 단위 사이의 값을 변환합니다."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(숫자; [위치])",
+      "category": "공학",
+      "description": "10진수를 2진수로 변환합니다."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(바이너리_번호)",
+      "category": "공학",
+      "description": "이진수를 십진수로 변환합니다."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(숫자; [위치])",
+      "category": "공학",
+      "description": "10진수를 16진수로 변환합니다."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(16진수_숫자)",
+      "category": "공학",
+      "description": "16진수를 10진수로 변환합니다."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(숫자; [위치])",
+      "category": "공학",
+      "description": "10진수를 8진수로 변환합니다."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octal_number)",
+      "category": "공학",
+      "description": "8진수를 10진수로 변환합니다."
+    },
+    "PMT": {
+      "signature": "PMT(비율; nper; va; [vf]; [유형])",
+      "category": "재무",
+      "description": "대출이나 투자에 대한 정기적인 지불."
+    },
+    "PV": {
+      "signature": "PV(요율; nper; 지불; [vf]; [유형])",
+      "category": "재무",
+      "description": "일련의 지급액의 현재 가치."
+    },
+    "FV": {
+      "signature": "FV(비율; nper; 지불; [va]; [유형])",
+      "category": "재무",
+      "description": "투자 또는 대출의 미래 가치."
+    },
+    "NPER": {
+      "signature": "NPER(비율; 지불; va; [vf]; [유형])",
+      "category": "재무",
+      "description": "상각하거나 누적하는 데 필요한 기간 수입니다."
+    },
+    "RATE": {
+      "signature": "RATE(n당; 지불; va; [vf]; [유형])",
+      "category": "재무",
+      "description": "기간당 이자율입니다."
+    },
+    "IRR": {
+      "signature": "IRR(값; [추정치])",
+      "category": "재무",
+      "description": "일련의 흐름에 대한 내부 수익률입니다."
+    },
+    "XIRR": {
+      "signature": "XIRR(값; 날짜; [추정치])",
+      "category": "재무",
+      "description": "실제 날짜를 사용한 내부 수익률입니다."
+    },
+    "NPV": {
+      "signature": "NPV(비율; 값1; ...)",
+      "category": "재무",
+      "description": "일련의 주기적 흐름의 순 현재 가치입니다."
+    },
+    "XNPV": {
+      "signature": "XNPV(비율; 값; 날짜)",
+      "category": "재무",
+      "description": "실제 날짜를 포함한 순 현재 가치입니다."
+    },
+    "IPMT": {
+      "signature": "IPMT(비율; 기간; nper; va; [vf]; [유형])",
+      "category": "재무",
+      "description": "특정 지급액의 이자 부분입니다."
+    },
+    "PPMT": {
+      "signature": "PPMT(비율; 기간; nper; va; [vf]; [유형])",
+      "category": "재무",
+      "description": "특정 지급액의 주요 부분입니다."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(비율; nper; va; 시작; 끝; 유형)",
+      "category": "재무",
+      "description": "두 기간 사이에 누적된 이자입니다."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(속도; nper; va; 시작; 끝; 유형)",
+      "category": "재무",
+      "description": "두 기간 사이에 누적된 원금입니다."
+    },
+    "SLN": {
+      "signature": "SLN(비용; 잔여_가치; 유용_수명)",
+      "category": "재무",
+      "description": "자산의 선형 감가상각."
+    },
+    "SYD": {
+      "signature": "SYD(비용;잔여;수명;기간)",
+      "category": "재무",
+      "description": "연도의 자릿수 합계에 따른 감가상각입니다."
+    },
+    "DB": {
+      "signature": "DB(비용; 잔여; 수명; 기간; [개월])",
+      "category": "재무",
+      "description": "고정 정률법을 사용한 감가상각입니다."
+    },
+    "DDB": {
+      "signature": "DDB(비용; 잔여; 수명; 기간; [계수])",
+      "category": "재무",
+      "description": "이중 체감법을 사용한 감가상각입니다."
+    },
+    "VDB": {
+      "signature": "VDB(비용; 잔여; 수명; 시작; 끝; [계수]; [변화 없음])",
+      "category": "재무",
+      "description": "잔액이 감소하는 두 기간 사이의 감가상각입니다."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(명목비율; 기간)",
+      "category": "재무",
+      "description": "연간 실질 이자율."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(실효비율; 기간)",
+      "category": "재무",
+      "description": "실질 금리를 기준으로 한 연간 명목 금리입니다."
+    },
+    "PRICE": {
+      "signature": "PRICE(결제; 만기; 이자율; 수익률; 상환; 빈도; [기본])",
+      "category": "재무",
+      "description": "액면가 100당 채권 가격입니다."
+    },
+    "YIELD": {
+      "signature": "YIELD(결제; 만기; 비율; 가격; 상환; 빈도; [기본])",
+      "category": "재무",
+      "description": "가격을 기준으로 한 채권 수익률입니다."
+    },
+    "DURATION": {
+      "signature": "DURATION(결제; 만기; 이표; 수익률; 빈도; [기본])",
+      "category": "재무",
+      "description": "Macaulay 채권 기간."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(결제; 만기; 이표; 수익률; 빈도; [기본])",
+      "category": "재무",
+      "description": "보너스 기간이 수정되었습니다."
+    },
+    "DISC": {
+      "signature": "DISC(결제; 만기; 가격; 상환; [기준])",
+      "category": "재무",
+      "description": "값의 할인율입니다."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(결제; 만기; 투자; 상환; [기본])",
+      "category": "재무",
+      "description": "할인된 유가증권의 이자율입니다."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(실제;가상;[접미사])",
+      "category": "복소수",
+      "description": "예를 들어 3+4i와 같이 복소수를 텍스트로 구성합니다."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(복잡함)",
+      "category": "복소수",
+      "description": "복소수의 실수부."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(복합)",
+      "category": "복소수",
+      "description": "복소수의 허수 계수입니다."
+    },
+    "IMABS": {
+      "signature": "IMABS(복합)",
+      "category": "복소수",
+      "description": "복소수의 모듈 또는 절대값입니다."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(복합)",
+      "category": "복소수",
+      "description": "라디안 단위의 복소수의 인수 또는 각도입니다."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(복합)",
+      "category": "복소수",
+      "description": "복소수의 공액."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(복소수1;복소수2; ...)",
+      "category": "복소수",
+      "description": "복소수의 추가."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(복합체1; 복합체2)",
+      "category": "복소수",
+      "description": "복소수 빼기."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(복합체1; 복합체2; ...)",
+      "category": "복소수",
+      "description": "복소수의 곱."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(복합체1; 복합체2)",
+      "category": "복소수",
+      "description": "두 복소수의 몫."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(복소수;지수)",
+      "category": "복소수",
+      "description": "복소수의 정수 거듭제곱입니다."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(복합)",
+      "category": "복소수",
+      "description": "복소수의 제곱근입니다."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(복합)",
+      "category": "복소수",
+      "description": "복소수의 지수입니다."
+    },
+    "IMLN": {
+      "signature": "IMLN(복합)",
+      "category": "복소수",
+      "description": "복소수의 자연 로그입니다."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(복합)",
+      "category": "복소수",
+      "description": "복소수의 십진 로그입니다."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(복합)",
+      "category": "복소수",
+      "description": "복소수의 밑수 2에 대한 로그입니다."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(복합)",
+      "category": "복소수",
+      "description": "복소수의 사인."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(복합)",
+      "category": "복소수",
+      "description": "복소수의 코사인."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(복합)",
+      "category": "복소수",
+      "description": "복소수의 탄젠트."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(복합)",
+      "category": "복소수",
+      "description": "복소수의 시컨트."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(복합)",
+      "category": "복소수",
+      "description": "복소수의 코시컨트."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(복합)",
+      "category": "복소수",
+      "description": "복소수의 코탄젠트."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(콤플렉스)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡사인."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡선 코사인."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡탄젠트."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡선 시컨트."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡코시컨트."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡선 코탄젠트."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(복합)",
+      "category": "복소수",
+      "description": "복소수의 아크사인."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(복잡함)",
+      "category": "복소수",
+      "description": "복소수의 아크코사인."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(복합)",
+      "category": "복소수",
+      "description": "복소수의 아크탄젠트."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡선 아크사인."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(복잡한)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡선 아크코사인."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(복합)",
+      "category": "복소수",
+      "description": "복소수의 쌍곡탄젠트."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "수학",
+      "description": "0과 1 사이의 임의의 숫자입니다."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(하위; 상위)",
+      "category": "수학",
+      "description": "두 한계 사이의 임의의 정수입니다."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "수학",
+      "description": "파이 값, 3.14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(번호1; ...)",
+      "category": "통계",
+      "description": "평균에 대한 분포의 비대칭성."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(숫자 1; ...)",
+      "category": "통계",
+      "description": "분포의 첨도."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(범위)",
+      "category": "통계",
+      "description": "범위에서 빈 셀의 개수를 셉니다."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "통계",
+      "description": "지수적 적합성을 갖는 예측."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "통계",
+      "description": "선형 최소 제곱법을 사용한 예측입니다."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [통계])",
+      "category": "통계",
+      "description": "회귀선의 기울기와 절편입니다."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "통계",
+      "description": "선형 회귀를 기반으로 한 x의 예측 값입니다."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(행렬; k)",
+      "category": "통계",
+      "description": "세트의 극단을 포함한 백분위수입니다."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(행렬;사분위수)",
+      "category": "통계",
+      "description": "세트의 극단을 포함하는 사분위수입니다."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(최대_범위; 범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "여러 기준을 충족하는 최대값입니다."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(최소 범위; 범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "여러 기준을 충족하는 최소값입니다."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; 자유도)",
+      "category": "통계",
+      "description": "t 분포의 양측 꼬리입니다."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; 자유도)",
+      "category": "통계",
+      "description": "t 분포의 오른쪽 꼬리."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(확률; 자유도)",
+      "category": "통계",
+      "description": "t 분포의 양측 역."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; 자유도)",
+      "category": "통계",
+      "description": "카이 정사각형의 오른쪽 꼬리."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(확률; 자유도)",
+      "category": "통계",
+      "description": "카이제곱의 오른쪽 꼬리의 역입니다."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; 자유도1; 자유도2)",
+      "category": "통계",
+      "description": "F 분포의 오른쪽 꼬리."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(확률; 자유도1; 자유도2)",
+      "category": "통계",
+      "description": "F 분포의 오른쪽 꼬리와 반대입니다."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; 조회수; 크기)",
+      "category": "통계",
+      "description": "초기하 분포."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; 평균; dev; 누적)",
+      "category": "통계",
+      "description": "로그 정규 분포."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(확률; 평균; 개발)",
+      "category": "통계",
+      "description": "로그 정규 분포의 역입니다."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(num_failures; num_successes; 확률)",
+      "category": "통계",
+      "description": "음이항 분포."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; 알파; 베타; 누적)",
+      "category": "통계",
+      "description": "와이블 분포."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(숫자)",
+      "category": "통계",
+      "description": "숫자의 감마 함수."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(숫자)",
+      "category": "통계",
+      "description": "감마 함수의 자연 로그입니다."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(확률; 알파; 베타)",
+      "category": "통계",
+      "description": "베타 분포의 역입니다."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; 확률; 알파)",
+      "category": "통계",
+      "description": "누적 이항식이 알파를 초과하는 가장 작은 값입니다."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(확률; 알파; 베타)",
+      "category": "통계",
+      "description": "감마 분포의 역수입니다."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(알파; 개발; 크기)",
+      "category": "통계",
+      "description": "알려진 편차가 있는 평균에 대한 신뢰 한계입니다."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(알파; 개발; 크기)",
+      "category": "통계",
+      "description": "t 분포를 사용한 신뢰 마진."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(텍스트1; 텍스트2)",
+      "category": "텍스트",
+      "description": "두 텍스트가 동일하고 대소문자를 구분하면 참입니다."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(값)",
+      "category": "정보",
+      "description": "호출에서 인수가 생략된 경우 참입니다."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(참조)",
+      "category": "정보",
+      "description": "표시된 셀의 수식을 텍스트로 반환합니다."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(숫자)",
+      "category": "수학",
+      "description": "가장 가까운 짝수로 반올림합니다."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(숫자)",
+      "category": "수학",
+      "description": "가장 가까운 홀수로 반올림합니다."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(숫자; [그림]; [모드])",
+      "category": "수학",
+      "description": "구성 가능한 부호를 사용하여 표시된 배수로 반올림합니다."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(숫자; [그림]; [모드])",
+      "category": "수학",
+      "description": "구성 가능한 부호를 사용하여 표시된 배수로 내림합니다."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(비율; 기간; nper; va)",
+      "category": "재무",
+      "description": "지속적인 원금 상각이 이루어지는 기간에 지급되는 이자입니다."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(번호; 참조; [순서])",
+      "category": "통계",
+      "description": "동률로 인한 중단 없이 목록에서 숫자의 위치입니다."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(결제;만료;할인)",
+      "category": "재무",
+      "description": "재무부 지폐의 가격."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(결제; 만기; 가격)",
+      "category": "재무",
+      "description": "재무부 채권의 수익률."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(정산; 만료; 할인; 환불; [기준])",
+      "category": "재무",
+      "description": "할인된 유가증권의 가격."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(정산; 만기; 가격; 상환; [기본])",
+      "category": "재무",
+      "description": "할인된 증권으로 반품하세요."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(결제; 만기; 투자; 할인; [기준])",
+      "category": "재무",
+      "description": "할인된 투자의 만기일에 수령하는 금액입니다."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(가격; 분수)",
+      "category": "재무",
+      "description": "분수로 표시된 가격을 소수로 변환합니다."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(가격; 분수)",
+      "category": "재무",
+      "description": "소수 가격을 분수로 변환합니다."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "수학",
+      "description": "반복과의 조합."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "수학",
+      "description": "반복을 통한 순열."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(값1; ...)",
+      "category": "수학",
+      "description": "다항 계수."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(숫자)",
+      "category": "수학",
+      "description": "파이의 제곱근에 숫자를 곱합니다."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; 계수)",
+      "category": "수학",
+      "description": "일련의 힘의 합."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "수학",
+      "description": "x 제곱 - y 제곱의 합입니다."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "수학",
+      "description": "x 제곱과 y 제곱의 합입니다."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "수학",
+      "description": "(x 빼기 y)의 합을 제곱합니다."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(숫자; [그림])",
+      "category": "수학",
+      "description": "정확한 기호로 마무리하세요."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(숫자; [그림])",
+      "category": "수학",
+      "description": "정확한 기호로 반올림하세요."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(숫자; [그림])",
+      "category": "수학",
+      "description": "ISO 반올림."
+    },
+    "BASE": {
+      "signature": "BASE(숫자; 기본; [길이])",
+      "category": "수학",
+      "description": "숫자를 다른 베이스의 텍스트로 변환합니다."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(텍스트; 기본)",
+      "category": "수학",
+      "description": "십진수를 기준으로 텍스트를 변환합니다."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(텍스트; 바이트)",
+      "category": "텍스트",
+      "description": "텍스트의 첫 번째 바이트입니다."
+    },
+    "MIDB": {
+      "signature": "MIDB(텍스트; 시작; 바이트)",
+      "category": "텍스트",
+      "description": "텍스트의 중간 바이트입니다."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(텍스트; 바이트)",
+      "category": "텍스트",
+      "description": "텍스트의 마지막 바이트입니다."
+    },
+    "FINDB": {
+      "signature": "FINDB(검색_텍스트; 텍스트; [시작])",
+      "category": "텍스트",
+      "description": "위치(바이트), 대소문자를 구분합니다."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(검색_텍스트; 텍스트; [시작])",
+      "category": "텍스트",
+      "description": "위치는 바이트 단위이며 대소문자를 구분하지 않습니다."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(텍스트; 시작; 바이트; 신규)",
+      "category": "텍스트",
+      "description": "텍스트의 바이트를 대체합니다."
+    },
+    "LENB": {
+      "signature": "LENB(텍스트)",
+      "category": "텍스트",
+      "description": "길이(바이트)입니다."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(시작; 끝; [주말]; [휴일])",
+      "category": "날짜 및 시간",
+      "description": "평일에는 맞춤형 주말이 제공됩니다."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(시작; 요일; [주말]; [휴일])",
+      "category": "날짜 및 시간",
+      "description": "개인화된 주말을 활용한 근무 날짜."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(관찰됨;예상됨)",
+      "category": "통계",
+      "description": "독립성에 대한 카이제곱 검정."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "통계",
+      "description": "정밀한 로그 감마."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "통계",
+      "description": "피셔 Z 변환."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "통계",
+      "description": "Fisher 변환의 역입니다."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(배열; k)",
+      "category": "통계",
+      "description": "배타적 보간법을 사용한 백분위수입니다."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(배열;사분위수)",
+      "category": "통계",
+      "description": "배타적 보간법을 사용한 사분위수."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(배열; x; [숫자])",
+      "category": "통계",
+      "description": "독점 백분위수 순위."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(값1; ...)",
+      "category": "통계",
+      "description": "모든 패션이 한 세트에 들어있습니다."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(값1; ...)",
+      "category": "통계",
+      "description": "독특한 세트 패션."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "통계",
+      "description": "회귀를 통한 지수적 적합."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(값1; ...)",
+      "category": "통계",
+      "description": "인구 비대칭."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(값; 배열; [순서])",
+      "category": "통계",
+      "description": "공유된 동점이 있는 평균 순위입니다."
+    },
+    "KURT": {
+      "signature": "KURT(값1; ...)",
+      "category": "통계",
+      "description": "표본의 첨도."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(행렬; 백분율)",
+      "category": "통계",
+      "description": "의상의 절반을 크롭했습니다."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(값; [다수]; [모드])",
+      "category": "수학",
+      "description": "배수로 내림합니다."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(값; [다수]; [모드])",
+      "category": "수학",
+      "description": "배수로 반올림하세요."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(값; 평균; 편차)",
+      "category": "통계",
+      "description": "분포의 정규화된 값입니다."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(배열1; 배열2)",
+      "category": "통계",
+      "description": "피어슨 상관 계수."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(발행; 최초_쿠폰; 결제; 요율; 명목; 빈도; [기본]; [방법])",
+      "category": "재무",
+      "description": "채권에 대한 누적이자입니다."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(발행; 만기; 이자율; 명목; [기준])",
+      "category": "재무",
+      "description": "만기시 누적이자."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(결제; 만기; 빈도; [기본])",
+      "category": "재무",
+      "description": "사전 결제 쿠폰."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(결제; 만기; 빈도; [기본])",
+      "category": "재무",
+      "description": "결제 후 쿠폰."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(결제; 만기; 빈도; [기본])",
+      "category": "재무",
+      "description": "보류 중인 쿠폰 수입니다."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(정산; 만료; 빈도; [기준])",
+      "category": "재무",
+      "description": "쿠폰 기간 일."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(정산; 만료; 빈도; [기준])",
+      "category": "재무",
+      "description": "이전 쿠폰 이후 일수입니다."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(결제; 만료; 빈도; [기본])",
+      "category": "재무",
+      "description": "다음 쿠폰까지 남은 일수입니다."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(결제; 만기; 할인)",
+      "category": "재무",
+      "description": "편지와 동등한 수확량."
+    },
+    "MIRR": {
+      "signature": "MIRR(가치; 자금조달비율; 재투자비율)",
+      "category": "재무",
+      "description": "수정된 내부 수익률."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(속도; va; vf)",
+      "category": "재무",
+      "description": "미래 가치에 도달하는 기간입니다."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "재무",
+      "description": "기간당 수익률."
+    },
+    "AREAS": {
+      "signature": "AREAS(참조)",
+      "category": "조회",
+      "description": "참조 영역 수입니다."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "공학",
+      "description": "제1종 베셀 함수."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "공학",
+      "description": "제1종 수정 베셀 함수."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "공학",
+      "description": "제2종 수정 베셀 함수."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "공학",
+      "description": "제2종 베셀 함수."
+    },
+    "ERF": {
+      "signature": "ERF(하한_한도; [상한_한계])",
+      "category": "공학",
+      "description": "오류 기능."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(숫자)",
+      "category": "수학",
+      "description": "이중 계승: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(치수)",
+      "category": "수학",
+      "description": "표시된 크기의 단위 행렬입니다."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "통계",
+      "description": "누적 표준 정규 분포에서 0.5를 뺀 값입니다."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(숫자; [장소])",
+      "category": "공학",
+      "description": "2진수를 16진수로 변환합니다."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(숫자; [장소])",
+      "category": "공학",
+      "description": "2진수를 8진수로 변환합니다."
+    },
+    "ASC": {
+      "signature": "ASC(텍스트)",
+      "category": "텍스트",
+      "description": "전자 문자를 반자로 변환합니다."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(참조)",
+      "category": "정보",
+      "description": "셀에 수식이 포함되어 있으면 True입니다."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "공학",
+      "description": "오류 기능."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "공학",
+      "description": "보완 오류 기능."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "공학",
+      "description": "보완 오류 기능."
+    },
+    "DELTA": {
+      "signature": "DELTA(숫자1; [숫자2])",
+      "category": "공학",
+      "description": "두 숫자가 같으면 참입니다."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(숫자; [단계])",
+      "category": "공학",
+      "description": "숫자가 단계보다 크거나 같으면 참입니다."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(목표; 값; 연대기; [계절성]; ...)",
+      "category": "통계",
+      "description": "단순화된 지수 평활을 사용한 예측."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(목표; 값; 연대순; [신뢰도]; ...)",
+      "category": "통계",
+      "description": "예측 신뢰 구간."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(값; 연대순; ...)",
+      "category": "통계",
+      "description": "계절 기간이 감지되었습니다."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(값; 연대순; 유형; ...)",
+      "category": "통계",
+      "description": "예측 모델의 통계입니다."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(메인; 프로그램)",
+      "category": "재무",
+      "description": "일련의 요율을 적용하는 미래 가치."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(텍스트)",
+      "category": "수학",
+      "description": "로마 숫자를 아라비아 숫자로 변환합니다."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(숫자1; [숫자2]; ...)",
+      "category": "통계",
+      "description": "숫자의 산술 평균."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(값1; ...)",
+      "category": "통계",
+      "description": "텍스트를 0으로, 부울을 1/0으로 평균합니다."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(prob; 알파; 베타; [A]; [B])",
+      "category": "통계",
+      "description": "베타 분포의 반대."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(테스트; 문제; 알파)",
+      "category": "통계",
+      "description": "누적 이항식이 알파에 도달하는 가장 작은 k입니다."
+    },
+    "BITAND": {
+      "signature": "BITAND(숫자1; 숫자2)",
+      "category": "공학",
+      "description": "비트 단위로 연결됩니다."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(숫자; 시프트)",
+      "category": "공학",
+      "description": "비트를 왼쪽으로 이동합니다."
+    },
+    "BITOR": {
+      "signature": "BITOR(숫자1; 숫자2)",
+      "category": "공학",
+      "description": "비트 분리."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(숫자; 시프트)",
+      "category": "공학",
+      "description": "비트를 오른쪽으로 이동합니다."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(숫자1; 숫자2)",
+      "category": "공학",
+      "description": "또는 비트 배타적입니다."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; 도)",
+      "category": "통계",
+      "description": "카이 광장의 오른쪽 꼬리."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(prob; 도)",
+      "category": "통계",
+      "description": "카이제곱의 오른쪽 꼬리의 역입니다."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(텍스트1; ...)",
+      "category": "텍스트",
+      "description": "여러 텍스트를 하나로 결합합니다."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(알파; 개발; n)",
+      "category": "통계",
+      "description": "정규 신뢰 구간."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(알파; 개발; n)",
+      "category": "통계",
+      "description": "t 분포의 신뢰 구간입니다."
+    },
+    "COUNT": {
+      "signature": "COUNT(값1; ...)",
+      "category": "통계",
+      "description": "숫자를 세어보세요."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(값1; ...)",
+      "category": "통계",
+      "description": "비어 있지 않은 셀의 개수를 계산합니다."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(범위)",
+      "category": "통계",
+      "description": "빈 셀의 개수를 계산합니다."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(가격;분수)",
+      "category": "재무",
+      "description": "소수점 이하 가격."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(가격; 분수)",
+      "category": "재무",
+      "description": "분수에서 소수 가격으로."
+    },
+    "EVEN": {
+      "signature": "EVEN(숫자)",
+      "category": "수학",
+      "description": "가장 가까운 짝수로 반올림합니다."
+    },
+    "EXACT": {
+      "signature": "EXACT(텍스트1; 텍스트2)",
+      "category": "텍스트",
+      "description": "대문자를 구별하는 두 텍스트를 비교하십시오."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; 각도 1; 각도 2)",
+      "category": "통계",
+      "description": "F 분포의 오른쪽 꼬리."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(prob; 각도 1; 각도 2)",
+      "category": "통계",
+      "description": "오른쪽 꼬리의 역 F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; 지인_y; 지인_x)",
+      "category": "통계",
+      "description": "선형 예측."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; 지인_y; 지인_x)",
+      "category": "통계",
+      "description": "선형 예측; 예측과 동일합니다."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(참조)",
+      "category": "정보",
+      "description": "셀의 수식 텍스트를 반환합니다."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(기본; 요금)",
+      "category": "재무",
+      "description": "변동금리를 적용한 미래가치."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(prob; 알파; 베타)",
+      "category": "통계",
+      "description": "감마 분포의 역수입니다."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "통계",
+      "description": "감마 함수의 로그."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "통계",
+      "description": "기하급수적인 성장."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [텍스트])",
+      "category": "조회",
+      "description": "주소에 대한 링크를 만듭니다."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; 성공; 인구; [누적])",
+      "category": "통계",
+      "description": "초기하 분포."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(값)",
+      "category": "정보",
+      "description": "값이 텍스트가 아닌 경우 True입니다."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(인수)",
+      "category": "정보",
+      "description": "인수(LAMBDA)가 누락된 경우 참입니다."
+    },
+    "LEN": {
+      "signature": "LEN(텍스트)",
+      "category": "텍스트",
+      "description": "텍스트 길이."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "통계",
+      "description": "선형 회귀 계수."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; 평균; dev; [누적])",
+      "category": "통계",
+      "description": "로그 정규 분포."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(prob; 평균; dev)",
+      "category": "통계",
+      "description": "로그 정규 분포의 역입니다."
+    },
+    "MAX": {
+      "signature": "MAX(숫자1; ...)",
+      "category": "통계",
+      "description": "최대값."
+    },
+    "MAXA": {
+      "signature": "MAXA(값1; ...)",
+      "category": "통계",
+      "description": "텍스트가 0이고 부울이 1/0인 최대값입니다."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(최대_범위; 범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "조건에 따라 최대값입니다."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(배열)",
+      "category": "행렬",
+      "description": "행렬의 행렬식."
+    },
+    "MIN": {
+      "signature": "MIN(숫자1; ...)",
+      "category": "통계",
+      "description": "최소값."
+    },
+    "MINA": {
+      "signature": "MINA(값1; ...)",
+      "category": "통계",
+      "description": "텍스트가 0이고 부울이 1/0인 최소값입니다."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(최소 범위; 범위1; 기준1; ...)",
+      "category": "통계",
+      "description": "조건이 있는 최소값입니다."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(배열)",
+      "category": "행렬",
+      "description": "역행렬."
+    },
+    "MMULT": {
+      "signature": "MMULT(배열1; 배열2)",
+      "category": "행렬",
+      "description": "행렬의 산물."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [누산])",
+      "category": "통계",
+      "description": "음이항 분포."
+    },
+    "ODD": {
+      "signature": "ODD(숫자)",
+      "category": "수학",
+      "description": "가장 가까운 홀수로 반올림합니다."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(배열; k)",
+      "category": "통계",
+      "description": "백분위수를 포함합니다."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(결제; 만기; 할인; 환불; [기준])",
+      "category": "재무",
+      "description": "할인된 타이틀의 가격."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(배열;사분위수)",
+      "category": "통계",
+      "description": "포함 사분위수."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "수학",
+      "description": "0과 1 사이의 임의의 숫자입니다."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(최소; 최대)",
+      "category": "수학",
+      "description": "두 값 사이의 임의의 정수입니다."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(번호; 참조; [순서])",
+      "category": "통계",
+      "description": "목록에서 숫자의 위치입니다."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(결제; 만기; 투자; 할인; [기준])",
+      "category": "재무",
+      "description": "만기 시 수령한 금액입니다."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(숫자; [모양])",
+      "category": "수학",
+      "description": "아라비아 숫자를 로마 숫자로 변환합니다."
+    },
+    "SKEW": {
+      "signature": "SKEW(숫자1; ...)",
+      "category": "통계",
+      "description": "분포 비대칭."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(값1; ...)",
+      "category": "통계",
+      "description": "텍스트가 0인 표준 편차."
+    },
+    "SUM": {
+      "signature": "SUM(숫자1; ...)",
+      "category": "수학",
+      "description": "숫자의 합."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(숫자1; ...)",
+      "category": "수학",
+      "description": "제곱의 합입니다."
+    },
+    "T": {
+      "signature": "T(값)",
+      "category": "텍스트",
+      "description": "텍스트를 반환하거나 텍스트가 아닌 경우 공백을 반환합니다."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; 도)",
+      "category": "통계",
+      "description": "t 분포의 양측 꼬리."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; 도)",
+      "category": "통계",
+      "description": "t 분포의 오른쪽 꼬리."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(prob; 도)",
+      "category": "통계",
+      "description": "t 분포의 양측 역."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(결제; 만기; 할인)",
+      "category": "재무",
+      "description": "재무부 지폐의 가격."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(결제; 만료; 가격)",
+      "category": "재무",
+      "description": "재무부 채권의 수익률."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "통계",
+      "description": "최소 제곱에 의한 선형 추세."
+    },
+    "VARA": {
+      "signature": "VARA(값1; ...)",
+      "category": "통계",
+      "description": "텍스트 0과 부울 1/0의 차이입니다."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; 알파; 베타; [누적])",
+      "category": "통계",
+      "description": "와이블 분포."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(결제; 만기; 가격; 상환; [기본])",
+      "category": "재무",
+      "description": "할인된 유가증권의 수익률."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(숫자; [장소])",
+      "category": "공학",
+      "description": "16진수를 8진수로 변환합니다."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(숫자; [장소])",
+      "category": "공학",
+      "description": "8진수를 16진수로 변환합니다."
+    }
+  }
 }

@@ -3427,6 +3427,16 @@ namespace MiniCell
             Loc.SetLanguage("es", false);
             Loc.SetLanguage("fr", false);
             Check("idiomas: categoría función", "Mathématiques", Loc.T("Matemáticas"));
+            Loc.SetLanguage("es", false);
+            int missingFichas = 0;
+            foreach (LanguageInfo info in Loc.Languages)
+            {
+                Loc.SetLanguage(info.Code, false);
+                string s, d, c;
+                if (!FunctionHelp.TryGet("SUM", out s, out d, out c) || string.IsNullOrWhiteSpace(d) || !s.StartsWith("SUM(")) missingFichas++;
+            }
+            Check("idiomas: fichas en 20 idiomas", "0", missingFichas.ToString());
+            Loc.SetLanguage("es", false);
         }
         private static void TestFunctionAritySmoke()
         {

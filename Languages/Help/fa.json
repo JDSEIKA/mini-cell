@@ -1,4 +1,2526 @@
 {
   "shortcuts": "فایل\n  Ctrl+N            کارپوشه جدید\n  Ctrl+O            باز کردن\n  Ctrl+S            ذخیره\n  Ctrl+Shift+S      ذخیره به‌عنوان\n  Ctrl+P            چاپ\n  Ctrl+Alt+P        خروجی PDF\n  Ctrl+W            بستن\n\nویرایش\n  Ctrl+Z / Ctrl+Y   واگرد / تکرار\n  Ctrl+C / X / V    کپی، برش، چسباندن\n  Ctrl+Alt+V        چسباندن ویژه\n  Ctrl+B / I / U    پررنگ، مورب، زیرخط\n  Ctrl+1            قالب سلول\n  Ctrl+Shift+P      قالب سلول (قلم)\n  Ctrl+Shift+F      قالب سلول (قلم)\n  Ctrl+K            درج پیوند\n  Ctrl+F / Ctrl+H   جستجو\n  Ctrl+G یا F5      رفتن به سلول\n  F2                ویرایش سلول\n  Backspace         ویرایش سلول خالی\n  Del               پاک کردن محتوا\n  Alt+Enter         شکست خط در سلول\n  F4                ارجاع مطلق / فهرست اعتبارسنجی\n  Alt+کلید پایین    باز کردن فهرست اعتبارسنجی\n  Ctrl+`            نمایش یا پنهان کردن فرمول‌ها\n  Ctrl+'            کپی فرمول از سلول بالا\n  Ctrl+Shift+'      کپی مقدار از سلول بالا\n  Ctrl+A            انتخاب کل برگه استفاده‌شده\n  Ctrl+D / Ctrl+R   پر کردن به پایین / راست\n  Ctrl+;            درج تاریخ\n  Ctrl+Shift+;      درج زمان\n\nقالب‌ها\n  Ctrl+Shift+1..6   قالب‌های سریع عدد\n  Ctrl+Shift+$ % # @ ! ^   ارز، درصد، تاریخ، زمان، عدد، علمی\n  Ctrl+Shift+~      قالب عمومی\n  Ctrl+Shift+&      مرزها\n  Ctrl+Shift+_      بدون مرز\n  Ctrl+Shift+. / ,  بزرگ / کوچک کردن قلم\n\nمحاسبه\n  Alt+=             جمع خودکار\n  F9                محاسبه مجدد\n  Ctrl+Shift+F9     محاسبه مجدد کل کارپوشه\n  Ctrl+Alt+F9       محاسبه مجدد کل کارپوشه\n\nسطرها، ستون‌ها و انتخاب\n  Ctrl+Home         رفتن به A1\n  Ctrl+End          رفتن به آخرین سلول استفاده‌شده\n  Shift+کلیدها      گسترش انتخاب\n  Ctrl+کلیدها       رفتن به لبه داده‌ها\n  Shift+فاصله       انتخاب سطر\n  Ctrl+فاصله        انتخاب ستون\n  Ctrl+Shift+فاصله  انتخاب کل برگه\n  Ctrl+Shift+8      انتخاب محدوده فعلی\n  Ctrl+Shift++      درج سطر\n  Ctrl+Alt+-        حذف سطر\n  Ctrl+0 / Ctrl+9   پنهان کردن ستون‌ها / سطرها (با Shift، نمایش)\n\nبرگه‌ها، نمودارها و داده‌ها\n  Shift+F11         برگه جدید\n  F11 یا Alt+F1     درج نمودار\n  Ctrl+PageDown / PageUp  برگه بعدی / قبلی\n  Ctrl+Shift+L      فیلتر خودکار\n  Ctrl+Shift+7      همه مرزها\n\nضبط‌کننده اقدام در نمایش > خودکارسازی > اقدام‌ها... است (بدون میانبر).",
-  "recorder": "ضبط‌کننده اقدام\n\nکاربرد\n  کارهای تکراری را بدون کدنویسی خودکار کنید: آنچه را یک بار انجام می‌دهید\n  ضبط کنید و در همان محدوده یا با جابه‌جایی در سلول دیگر پخش کنید.\n\nمحل\n  نمایش > خودکارسازی > اقدام‌ها...\n\nروش استفاده\n  1. روی ضبط کلیک کنید.\n  2. کاری را که می‌خواهید تکرار شود انجام دهید: مقدار وارد کنید، قالب اعمال کنید،\n     مرتب کنید، پر کنید، عرض‌ها را تغییر دهید، فیلتر کنید یا سلول‌ها را ادغام کنید.\n  3. روی توقف کلیک کنید.\n  4. سلول یا محدوده‌ای را که نتیجه باید در آن باشد انتخاب کنید.\n  5. روی اجرا کلیک کنید.\n\nمحدوده‌های نسبی\n  «محدوده‌های نسبی به سلول فعال» را علامت بزنید تا گام‌ها از سلول فعلی\n  نه از موقعیت اولیه اعمال شوند.\n  مثال: قالب‌بندی را در B2 ضبط کنید و در H20 اجرا کنید: روی H20 اعمال می‌شود.\n\nآنچه ضبط می‌شود\n  - مقادیر و فرمول‌ها.\n  - قالب‌بندی یکنواخت محدوده (قلم، رنگ‌ها، مرزها، عدد).\n  - مرتب‌سازی و پر کردن به پایین/راست.\n  - عرض ستون و ارتفاع سطر.\n  - فیلترها: مرجع و سطرهای پنهان.\n  - ادغام و جدا کردن سلول‌ها.\n\nمحدودیت‌ها و ایمنی\n  - حداکثر ۲۰۰ گام و ۵۰٬۰۰۰ سلول در هر گام.\n  - کد، ماکرو، فایل، شبکه یا فرایندی اجرا نمی‌کند.\n  - هنگام پخش چیزی ضبط نمی‌شود.\n  - کنار کارپوشه در <کارپوشه>.mxactions.xml ذخیره می‌شود.\n\nنکته‌ها\n  - ابتدا روی برگه آزمایشی ضبط کنید.\n  - برای تکرار در چند محدوده، از محدوده‌های نسبی استفاده کنید.\n  - در صورت خطا، واگرد (Ctrl+Z) تمام پخش را برمی‌گرداند."
+  "recorder": "ضبط‌کننده اقدام\n\nکاربرد\n  کارهای تکراری را بدون کدنویسی خودکار کنید: آنچه را یک بار انجام می‌دهید\n  ضبط کنید و در همان محدوده یا با جابه‌جایی در سلول دیگر پخش کنید.\n\nمحل\n  نمایش > خودکارسازی > اقدام‌ها...\n\nروش استفاده\n  1. روی ضبط کلیک کنید.\n  2. کاری را که می‌خواهید تکرار شود انجام دهید: مقدار وارد کنید، قالب اعمال کنید،\n     مرتب کنید، پر کنید، عرض‌ها را تغییر دهید، فیلتر کنید یا سلول‌ها را ادغام کنید.\n  3. روی توقف کلیک کنید.\n  4. سلول یا محدوده‌ای را که نتیجه باید در آن باشد انتخاب کنید.\n  5. روی اجرا کلیک کنید.\n\nمحدوده‌های نسبی\n  «محدوده‌های نسبی به سلول فعال» را علامت بزنید تا گام‌ها از سلول فعلی\n  نه از موقعیت اولیه اعمال شوند.\n  مثال: قالب‌بندی را در B2 ضبط کنید و در H20 اجرا کنید: روی H20 اعمال می‌شود.\n\nآنچه ضبط می‌شود\n  - مقادیر و فرمول‌ها.\n  - قالب‌بندی یکنواخت محدوده (قلم، رنگ‌ها، مرزها، عدد).\n  - مرتب‌سازی و پر کردن به پایین/راست.\n  - عرض ستون و ارتفاع سطر.\n  - فیلترها: مرجع و سطرهای پنهان.\n  - ادغام و جدا کردن سلول‌ها.\n\nمحدودیت‌ها و ایمنی\n  - حداکثر ۲۰۰ گام و ۵۰٬۰۰۰ سلول در هر گام.\n  - کد، ماکرو، فایل، شبکه یا فرایندی اجرا نمی‌کند.\n  - هنگام پخش چیزی ضبط نمی‌شود.\n  - کنار کارپوشه در <کارپوشه>.mxactions.xml ذخیره می‌شود.\n\nنکته‌ها\n  - ابتدا روی برگه آزمایشی ضبط کنید.\n  - برای تکرار در چند محدوده، از محدوده‌های نسبی استفاده کنید.\n  - در صورت خطا، واگرد (Ctrl+Z) تمام پخش را برمی‌گرداند.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(شماره)",
+      "category": "ریاضی",
+      "description": "سینوس یک زاویه که بر حسب رادیان بیان می شود."
+    },
+    "COS": {
+      "signature": "COS(شماره)",
+      "category": "ریاضی",
+      "description": "کسینوس زاویه ای که بر حسب رادیان بیان می شود."
+    },
+    "TAN": {
+      "signature": "TAN(شماره)",
+      "category": "ریاضی",
+      "description": "مماس یک زاویه که بر حسب رادیان بیان می شود."
+    },
+    "ASIN": {
+      "signature": "ASIN(شماره)",
+      "category": "ریاضی",
+      "description": "زاویه ای که سینوس آن عدد مشخص شده است. عدد باید بین 1- و 1 باشد."
+    },
+    "ACOS": {
+      "signature": "ACOS(شماره)",
+      "category": "ریاضی",
+      "description": "زاویه ای که کسینوس آن عدد مشخص شده است. عدد باید بین 1- و 1 باشد."
+    },
+    "ATAN": {
+      "signature": "ATAN(شماره)",
+      "category": "ریاضی",
+      "description": "زاویه ای که مماس آن عدد نشان داده شده است."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_coordinate; y_coordinate)",
+      "category": "ریاضی",
+      "description": "زاویه خط از مبدا تا نقطه مشخص شده."
+    },
+    "SINH": {
+      "signature": "SINH(شماره)",
+      "category": "ریاضی",
+      "description": "سینوس هایپربولیک یک عدد."
+    },
+    "COSH": {
+      "signature": "COSH(شماره)",
+      "category": "ریاضی",
+      "description": "کسینوس هایپربولیک یک عدد."
+    },
+    "TANH": {
+      "signature": "TANH(تعداد)",
+      "category": "ریاضی",
+      "description": "مماس هذلولی یک عدد."
+    },
+    "ASINH": {
+      "signature": "ASINH(شماره)",
+      "category": "ریاضی",
+      "description": "معکوس سینوس هذلولی."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(شماره)",
+      "category": "ریاضی",
+      "description": "معکوس کسینوس هذلولی. عدد باید بزرگتر یا مساوی 1 باشد."
+    },
+    "ATANH": {
+      "signature": "ATANH(شماره)",
+      "category": "ریاضی",
+      "description": "معکوس مماس هذلولی. عدد باید بین 1- و 1 باشد."
+    },
+    "SEC": {
+      "signature": "SEC(شماره)",
+      "category": "ریاضی",
+      "description": "تقاطع یک زاویه: یک تقسیم بر کسینوس."
+    },
+    "CSC": {
+      "signature": "CSC(شماره)",
+      "category": "ریاضی",
+      "description": "تقسيم زاويه بر سینوس."
+    },
+    "COT": {
+      "signature": "COT(شماره)",
+      "category": "ریاضی",
+      "description": "کتانژانت یک زاویه: یک تقسیم بر مماس."
+    },
+    "SECH": {
+      "signature": "SECH(شماره)",
+      "category": "ریاضی",
+      "description": "سکانت هایپربولیک: تقسیم بر کسینوس هذلولی."
+    },
+    "CSCH": {
+      "signature": "CSCH(شماره)",
+      "category": "ریاضی",
+      "description": "سینوس هایپربولیک: یکی تقسیم بر سینوس هذلولی."
+    },
+    "COTH": {
+      "signature": "COTH(شماره)",
+      "category": "ریاضی",
+      "description": "تانژانت هذلولی: یکی تقسیم بر مماس هیپربولیک."
+    },
+    "ASECH": {
+      "signature": "ASECH(مقدار)",
+      "category": "ریاضی",
+      "description": "آرکوسکانت هذلولی معکوس."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(مقدار)",
+      "category": "ریاضی",
+      "description": "آرکسین هذلولی معکوس."
+    },
+    "ACOT": {
+      "signature": "ACOT(شماره)",
+      "category": "ریاضی",
+      "description": "معکوس کوتانژانت."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(شماره)",
+      "category": "ریاضی",
+      "description": "معکوس کوتانژانت هذلولی. مقدار مطلق باید بزرگتر از 1 باشد."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(رادیان)",
+      "category": "ریاضی",
+      "description": "رادیان ها را به درجات سکسی تبدیل کنید."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(درجه)",
+      "category": "ریاضی",
+      "description": "درجات جنسی کوچک را به رادیان تبدیل کنید."
+    },
+    "ABS": {
+      "signature": "ABS(شماره)",
+      "category": "ریاضی",
+      "description": "قدر مطلق یک عدد، بدون علامت."
+    },
+    "SIGN": {
+      "signature": "SIGN(شماره)",
+      "category": "ریاضی",
+      "description": "اگر عدد مثبت باشد 1، در صورت منفی بودن 1- و اگر صفر باشد 0 را برمی‌گرداند."
+    },
+    "INT": {
+      "signature": "INT(عدد)",
+      "category": "ریاضی",
+      "description": "قسمت صحیح یک عدد، گرد شده به پایین."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(عدد;[اعشار])",
+      "category": "ریاضی",
+      "description": "اعشار را بدون گرد کردن حذف کنید."
+    },
+    "ROUND": {
+      "signature": "ROUND(عدد;اعشار)",
+      "category": "ریاضی",
+      "description": "به تعداد اعشار مشخص شده گرد کنید."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(عدد;اعشار)",
+      "category": "ریاضی",
+      "description": "همیشه جمع کنید"
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(عدد;اعشار)",
+      "category": "ریاضی",
+      "description": "همیشه به سمت پایین گرد کنید."
+    },
+    "MROUND": {
+      "signature": "MROUND(تعداد; چندگانه)",
+      "category": "ریاضی",
+      "description": "به نزدیکترین مضرب گرد کنید."
+    },
+    "CEILING": {
+      "signature": "CEILING(عدد;شکل)",
+      "category": "ریاضی",
+      "description": "به نزدیکترین مضرب بالاتر گرد کنید."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(عدد;شکل)",
+      "category": "ریاضی",
+      "description": "به نزدیکترین مضرب پایینی گرد کنید."
+    },
+    "MOD": {
+      "signature": "MOD(عدد;مقسوم‌کننده)",
+      "category": "ریاضی",
+      "description": "باقیمانده تقسیم یک عدد بر عدد دیگر."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(عدد;مقسوم‌کننده)",
+      "category": "ریاضی",
+      "description": "کل بخش یک بخش"
+    },
+    "POWER": {
+      "signature": "POWER(عدد;توان)",
+      "category": "ریاضی",
+      "description": "یک عدد را به توان برسانید."
+    },
+    "SQRT": {
+      "signature": "SQRT(تعداد)",
+      "category": "ریاضی",
+      "description": "جذر یک عدد."
+    },
+    "EXP": {
+      "signature": "EXP(شماره)",
+      "category": "ریاضی",
+      "description": "عدد e به توان نشان داده شده افزایش یافته است."
+    },
+    "LN": {
+      "signature": "LN(شماره)",
+      "category": "ریاضی",
+      "description": "لگاریتم طبیعی یک عدد"
+    },
+    "LOG": {
+      "signature": "LOG(شماره; [پایه])",
+      "category": "ریاضی",
+      "description": "لگاریتم در پایه نشان داده شده؛ در صورت حذف، پایه 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(شماره)",
+      "category": "ریاضی",
+      "description": "لگاریتم اعشاری یک عدد."
+    },
+    "FACT": {
+      "signature": "FACT(شماره)",
+      "category": "ریاضی",
+      "description": "فاکتوریل یک عدد صحیح غیر منفی."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(تعداد;اندازه)",
+      "category": "ریاضی",
+      "description": "تعداد ترکیبات بدون تکرار"
+    },
+    "PERMUT": {
+      "signature": "PERMUT(تعداد;اندازه)",
+      "category": "ریاضی",
+      "description": "تعداد جایگشت بدون تکرار."
+    },
+    "GCD": {
+      "signature": "GCD(شماره 1; شماره 2)",
+      "category": "ریاضی",
+      "description": "بزرگترین عامل مشترک دو یا چند عدد."
+    },
+    "LCM": {
+      "signature": "LCM(شماره 1; شماره 2)",
+      "category": "ریاضی",
+      "description": "حداقل مضرب مشترک دو یا چند عدد."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(شماره1; [شماره2]; ...)",
+      "category": "ریاضی",
+      "description": "تمام اعداد نشان داده شده را ضرب کنید."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(array1; array2; ...)",
+      "category": "ریاضی",
+      "description": "عناصر مربوط به ماتریس ها را ضرب کرده و نتایج را اضافه کنید."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(محدوده; معیار; [مجموع_محدوده])",
+      "category": "ریاضی",
+      "description": "سلول هایی را که دارای یک معیار هستند اضافه کنید."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(محدوده_مجموع; محدوده1; معیار1; ...)",
+      "category": "ریاضی",
+      "description": "سلول هایی را اضافه کنید که چندین معیار را به طور همزمان داشته باشند."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(محدوده; معیار)",
+      "category": "آمار",
+      "description": "سلول هایی را می شمارد که دارای یک معیار هستند."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(محدوده 1; معیار 1; ...)",
+      "category": "آمار",
+      "description": "سلول هایی را می شمارد که چندین معیار را به طور همزمان برآورده می کنند."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(محدوده; معیار; [محدوده_متوسط])",
+      "category": "آمار",
+      "description": "میانگین سلول هایی که یک معیار را برآورده می کنند."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(محدوده_متوسط; محدوده1; معیار1; ...)",
+      "category": "آمار",
+      "description": "میانگین سلول هایی که معیارهای مختلفی را دارند."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(تابع_تعداد; ref1; ...)",
+      "category": "ریاضی",
+      "description": "یک تابع تجمع را در ردیف های قابل مشاهده لیست اعمال می کند."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(function_num; option; ref1; ...)",
+      "category": "ریاضی",
+      "description": "داده ها را با نادیده گرفتن خطاها و ردیف های پنهان اضافه کنید."
+    },
+    "STDEV": {
+      "signature": "STDEV(شماره1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "انحراف معیار یک نمونه"
+    },
+    "STDEVP": {
+      "signature": "STDEVP(شماره 1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "انحراف معیار یک جمعیت کامل"
+    },
+    "VAR": {
+      "signature": "VAR(شماره 1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "واریانس یک نمونه"
+    },
+    "VARP": {
+      "signature": "VARP(شماره 1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "واریانس یک جمعیت کامل"
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(شماره1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "ارزش مرکزی مجموعه ای از اعداد."
+    },
+    "MODE": {
+      "signature": "MODE(شماره 1; [شماره2]; ...)",
+      "category": "آمار",
+      "description": "ارزشی که بیشترین تکرار را دارد."
+    },
+    "LARGE": {
+      "signature": "LARGE(آرایه; k)",
+      "category": "آمار",
+      "description": "Kth بزرگترین مقدار یک مجموعه."
+    },
+    "SMALL": {
+      "signature": "SMALL(ماتریس; k)",
+      "category": "آمار",
+      "description": "Kth کوچکترین مقدار یک مجموعه."
+    },
+    "RANK": {
+      "signature": "RANK(تعداد; رجوع; [ترتیب])",
+      "category": "آمار",
+      "description": "موقعیت یک عدد در یک لیست"
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(ماتریس; k)",
+      "category": "آمار",
+      "description": "مقداری که درصد مشخص شده را در زیر باقی می گذارد."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(ماتریس; چارک)",
+      "category": "آمار",
+      "description": "ربع یک مجموعه داده."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(آرایه;مقدار)",
+      "category": "آمار",
+      "description": "درصد مقادیر کمتر یا مساوی با مقدار مشخص شده است."
+    },
+    "CORREL": {
+      "signature": "CORREL(ماتریس 1; ماتریس 2)",
+      "category": "آمار",
+      "description": "ضریب همبستگی بین دو مجموعه."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(ماتریس 1; ماتریس 2)",
+      "category": "آمار",
+      "description": "کوواریانس یک نمونه."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(ماتریس 1; ماتریس 2)",
+      "category": "آمار",
+      "description": "کوواریانس یک جمعیت."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(data_y; data_x)",
+      "category": "آمار",
+      "description": "شیب خط رگرسیون خطی."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "آمار",
+      "description": "نقطه برش خط رگرسیون با محور Y."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "آمار",
+      "description": "ضریب تعیین رگرسیون."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "آمار",
+      "description": "خطای معمولی برآورد در یک رگرسیون."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; mean; standard_dev; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع نرمال برای میانگین و انحراف نشان داده شده."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(احتمال; میانگین; standard_dev)",
+      "category": "آمار",
+      "description": "مقدار توزیع نرمال برای یک احتمال."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; انباشته شده)",
+      "category": "آمار",
+      "description": "توزیع نرمال استاندارد"
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(احتمال)",
+      "category": "آمار",
+      "description": "مقدار نرمال استاندارد برای یک احتمال."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; درجه_آزادی; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع t دانش آموز."
+    },
+    "T.INV": {
+      "signature": "T.INV(احتمال; درجه_آزادی)",
+      "category": "آمار",
+      "description": "مقدار توزیع t برای یک احتمال."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; درجه_آزادی; انباشته)",
+      "category": "آمار",
+      "description": "توزیع چی مربع."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(احتمال; درجه_آزادی)",
+      "category": "آمار",
+      "description": "مقدار مربع کای برای یک احتمال."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; درجه_آزادی1; درجه_آزادی2; انباشته شده)",
+      "category": "آمار",
+      "description": "توزیع F فیشر."
+    },
+    "F.INV": {
+      "signature": "F.INV(احتمال; درجه_آزادی1; درجه_آزادی2)",
+      "category": "آمار",
+      "description": "مقدار توزیع F برای یک احتمال."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(تعداد_موفقیت;آزمایش;احتمال;تجمعی)",
+      "category": "آمار",
+      "description": "توزیع دو جمله ای"
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; میانگین; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع پواسون"
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; لامبدا; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع نمایی"
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; آلفا; بتا; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع گاما"
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; آلفا; بتا; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع بتا"
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(شماره 1; ...)",
+      "category": "آمار",
+      "description": "میانگین هندسی مجموعه ای از اعداد مثبت."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(شماره 1; ...)",
+      "category": "آمار",
+      "description": "میانگین هارمونیک مجموعه ای از اعداد."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(شماره 1; ...)",
+      "category": "آمار",
+      "description": "انحراف میانگین مطلق از میانگین."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(شماره 1; ...)",
+      "category": "آمار",
+      "description": "مجموع مربعات انحرافات."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(آرایه1; آرایه2; صفها; نوع)",
+      "category": "آمار",
+      "description": "آزمون t دانشجویی برای مقایسه دو نمونه."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(آرایه 1; ماتریس 2)",
+      "category": "آمار",
+      "description": "آزمون F برای مقایسه واریانس ها."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(آرایه; مقدار)",
+      "category": "آمار",
+      "description": "یک نمونه تست Z."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(داده ها; گروه ها)",
+      "category": "آمار",
+      "description": "شمارش کنید که در هر بازه چند مقدار می افتد."
+    },
+    "TRIM": {
+      "signature": "TRIM(متن)",
+      "category": "متن",
+      "description": "فاصله های اضافی را در ابتدا، انتها و بین کلمات حذف کنید."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(متن)",
+      "category": "متن",
+      "description": "کاراکترهای کنترلی غیر قابل چاپ را حذف می کند."
+    },
+    "CODE": {
+      "signature": "CODE(متن)",
+      "category": "متن",
+      "description": "کد عددی کاراکتر اول."
+    },
+    "CHAR": {
+      "signature": "CHAR(تعداد)",
+      "category": "متن",
+      "description": "نویسه مربوط به یک کد عددی."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(text1; [text2]; ...)",
+      "category": "متن",
+      "description": "متن ها و محدوده ها را در یک رشته بپیوندید."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(جداکننده; نادیده‌گرفتن_خالی‌ها; متن1; ...)",
+      "category": "متن",
+      "description": "متن ها را با جدا کردن آنها با جداکننده به هم بپیوندید."
+    },
+    "LEFT": {
+      "signature": "LEFT(متن; کاراکترها)",
+      "category": "متن",
+      "description": "اولین کاراکترهای یک متن، از سمت چپ شروع می شود."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(متن; کاراکترها)",
+      "category": "متن",
+      "description": "آخرین کاراکترهای یک متن"
+    },
+    "MID": {
+      "signature": "MID(متن; موقعیت; کاراکترها)",
+      "category": "متن",
+      "description": "شخصیت های متوسط ​​از یک موقعیت."
+    },
+    "FIND": {
+      "signature": "FIND(متن_جستجو; درون; [موقعیت])",
+      "category": "متن",
+      "description": "موقعیت یک متن، تشخیص حروف بزرگ از حروف کوچک."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(متن_جستجو; درون; [موقعیت])",
+      "category": "متن",
+      "description": "موقعیت یک متن غیر حساس به حروف بزرگ. از حروف عام پشتیبانی می کند."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(متن; قدیمی; جدید; [n])",
+      "category": "متن",
+      "description": "یک متن را با متنی دیگر جایگزین می کند، به صورت اختیاری فقط برای بار n."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(متن;موقعیت;کاراکترها;جدید)",
+      "category": "متن",
+      "description": "کاراکترهای یک متن را با دیگری از یک موقعیت جایگزین می کند."
+    },
+    "UPPER": {
+      "signature": "UPPER(متن)",
+      "category": "متن",
+      "description": "متن را به حروف بزرگ تبدیل می کند."
+    },
+    "LOWER": {
+      "signature": "LOWER(متن)",
+      "category": "متن",
+      "description": "متن را به حروف کوچک تبدیل می کند."
+    },
+    "PROPER": {
+      "signature": "PROPER(متن)",
+      "category": "متن",
+      "description": "حرف اول هر کلمه را بزرگ می کند."
+    },
+    "REPT": {
+      "signature": "REPT(متن; بارها)",
+      "category": "متن",
+      "description": "یک متن را به تعداد مشخص شده تکرار کنید."
+    },
+    "TEXT": {
+      "signature": "TEXT(مقدار; قالب)",
+      "category": "متن",
+      "description": "یک عدد یا تاریخ را به متن در قالب مشخص شده تبدیل می کند."
+    },
+    "VALUE": {
+      "signature": "VALUE(متن)",
+      "category": "متن",
+      "description": "متنی را که یک عدد را نشان می دهد به عدد تبدیل می کند."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(متن; جداکننده; [n])",
+      "category": "متن",
+      "description": "بخشی از متن قبل از جداکننده."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(متن; جداکننده; [n])",
+      "category": "متن",
+      "description": "بخشی از متن پس از جداکننده."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(متن; جداکننده)",
+      "category": "متن",
+      "description": "متن را با استفاده از یک جداکننده به چند سلول تقسیم می کند."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(متن; [جداکننده_اعشاری]; [جداکننده_هزاران])",
+      "category": "متن",
+      "description": "متن را به عددی که جداکننده ها را نشان می دهد تبدیل کنید."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(شماره)",
+      "category": "متن",
+      "description": "کاراکتر یونیکد کد مشخص شده"
+    },
+    "UNICODE": {
+      "signature": "UNICODE(متن)",
+      "category": "متن",
+      "description": "کد یونیکد کاراکتر اول."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(تعداد; [اعشاری])",
+      "category": "متن",
+      "description": "یک عدد را به متن در قالب ارز تبدیل می کند."
+    },
+    "FIXED": {
+      "signature": "FIXED(عدد; [اعشار]; [بدون_جداکننده])",
+      "category": "متن",
+      "description": "عدد را با جداکننده اختیاری هزاران گرد و قالب بندی می کند."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(مقدار; [قالب])",
+      "category": "متن",
+      "description": "هر مقدار را به متن تبدیل کنید."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(آرایه; [قالب])",
+      "category": "متن",
+      "description": "یک آرایه را به یک نمایش متنی تبدیل می کند."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(متن; الگو; [حرف بزرگ])",
+      "category": "متن",
+      "description": "بررسی می کند که آیا متن با یک عبارت منظم مطابقت دارد یا خیر."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(متن; الگو; [حالت]; [حروف])",
+      "category": "متن",
+      "description": "مطابقت یا گروه ها را از یک عبارت منظم استخراج می کند."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(متن; الگو; جایگزین; [وقوع])",
+      "category": "متن",
+      "description": "منطبقات را از یک عبارت منظم جایگزین می کند."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "تاریخ و زمان",
+      "description": "تاریخ فعلی سیستم، بدون زمان."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "تاریخ و زمان",
+      "description": "تاریخ و زمان فعلی سیستم"
+    },
+    "DATE": {
+      "signature": "DATE(سال;ماه;روز)",
+      "category": "تاریخ و زمان",
+      "description": "از اجزای آن تاریخ بسازید."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(متن)",
+      "category": "تاریخ و زمان",
+      "description": "متن دارای تاریخ را به شماره سریال تبدیل می کند."
+    },
+    "DAY": {
+      "signature": "DAY(تاریخ)",
+      "category": "تاریخ و زمان",
+      "description": "روز از ماه تاریخ."
+    },
+    "MONTH": {
+      "signature": "MONTH(تاریخ)",
+      "category": "تاریخ و زمان",
+      "description": "ماه یک تاریخ، از 1 تا 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(تاریخ)",
+      "category": "تاریخ و زمان",
+      "description": "سال یک قرار."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(تاریخ; [نوع])",
+      "category": "تاریخ و زمان",
+      "description": "روز از هفته یک قرار."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(تاریخ; [نوع])",
+      "category": "تاریخ و زمان",
+      "description": "شماره هفته سال."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(تاریخ)",
+      "category": "تاریخ و زمان",
+      "description": "تعداد هفته طبق استاندارد ISO 8601."
+    },
+    "EDATE": {
+      "signature": "EDATE(تاریخ; ماه)",
+      "category": "تاریخ و زمان",
+      "description": "تاریخ با چند ماه جابجا شد."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(تاریخ; ماه)",
+      "category": "تاریخ و زمان",
+      "description": "آخرین روز ماه آواره."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(تاریخ; روزها; [تعطیلات])",
+      "category": "تاریخ و زمان",
+      "description": "تاریخ کاری با اضافه کردن روز، بدون احتساب تعطیلات آخر هفته."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(تاریخ_شروع; تاریخ_پایان; [تعطیلات])",
+      "category": "تاریخ و زمان",
+      "description": "روزهای کاری بین دو تاریخ"
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(تاریخ_شروع; تاریخ_پایان; [پایه])",
+      "category": "تاریخ و زمان",
+      "description": "کسری از سال بین دو تاریخ."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(تاریخ_شروع; تاریخ_پایان; واحد)",
+      "category": "تاریخ و زمان",
+      "description": "تفاوت بین تاریخ ها در روز، ماه یا سال."
+    },
+    "DAYS": {
+      "signature": "DAYS(تاریخ_پایان; تاریخ_شروع)",
+      "category": "تاریخ و زمان",
+      "description": "تعداد روزهای بین دو تاریخ"
+    },
+    "DAYS360": {
+      "signature": "DAYS360(تاریخ_شروع; تاریخ_پایان; [روش])",
+      "category": "تاریخ و زمان",
+      "description": "روزهای بین تاریخ ها با سال 360 روزه."
+    },
+    "TIME": {
+      "signature": "TIME(ساعت;دقیقه;ثانیه)",
+      "category": "تاریخ و زمان",
+      "description": "یک ساعت از اجزای آن بسازید."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(متن)",
+      "category": "تاریخ و زمان",
+      "description": "یک متن را با زمان به شماره سریال تبدیل می کند."
+    },
+    "HOUR": {
+      "signature": "HOUR(ساعت)",
+      "category": "تاریخ و زمان",
+      "description": "زمان یک مقدار تاریخ."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(ساعت)",
+      "category": "تاریخ و زمان",
+      "description": "دقیقه از یک مقدار تاریخ."
+    },
+    "SECOND": {
+      "signature": "SECOND(ساعت)",
+      "category": "تاریخ و زمان",
+      "description": "ثانیه از یک مقدار تاریخ و زمان."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(مقدار; جدول; فهرست; [تقریبی])",
+      "category": "جستجو",
+      "description": "در ستون اول جدول به دنبال مقدار می گردد."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(مقدار; جدول; فهرست; [تقریبی])",
+      "category": "جستجو",
+      "description": "یک مقدار را در ردیف اول جدول جستجو می کند."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(مقدار; بردار; [نتیجه])",
+      "category": "جستجو",
+      "description": "یک مقدار را در یک بردار جستجو می کند و مقدار را از موقعیت دیگری برمی گرداند."
+    },
+    "INDEX": {
+      "signature": "INDEX(آرایه; ردیف; [ستون])",
+      "category": "جستجو",
+      "description": "مقدار یک موقعیت را در یک آرایه برمی گرداند."
+    },
+    "MATCH": {
+      "signature": "MATCH(مقدار; آرایه; [نوع])",
+      "category": "جستجو",
+      "description": "موقعیت یک مقدار در یک آرایه"
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(مقدار; آرایه_جستجو; آرایه_بازگشت; [نیست_پیدا])",
+      "category": "جستجو",
+      "description": "یک مقدار را جستجو می کند و مقدار مربوطه را از یک آرایه دیگر برمی گرداند."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(مقدار; آرایه; [حالت]; [جستجو])",
+      "category": "جستجو",
+      "description": "موقعیت یک مقدار که امکان تطبیق دقیق یا تقریبی را فراهم می کند."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(رجوع;ردیف;ستون;[ارتفاع];[عرض])",
+      "category": "جستجو",
+      "description": "محدوده ای را از دیگری باز می گرداند."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "جستجو",
+      "description": "یک متن را به مرجع تبدیل کنید."
+    },
+    "ROW": {
+      "signature": "ROW([ref])",
+      "category": "جستجو",
+      "description": "شماره ردیف یک مرجع."
+    },
+    "ROWS": {
+      "signature": "ROWS(آرایه)",
+      "category": "جستجو",
+      "description": "تعداد ردیف ها در یک محدوده یا ماتریس."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([ref])",
+      "category": "جستجو",
+      "description": "شماره ستون یک مرجع."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(آرایه)",
+      "category": "جستجو",
+      "description": "تعداد ستون ها در یک محدوده یا ماتریس."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(شاخص; مقدار1; [مقدار2]; ...)",
+      "category": "جستجو",
+      "description": "یک مقدار را از یک لیست بر اساس موقعیت آن انتخاب کنید."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(ردیف; ستون; [abs]; [a1]; [برگ])",
+      "category": "جستجو",
+      "description": "یک مرجع سلولی را به عنوان متن می سازد."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(آرایه)",
+      "category": "جستجو",
+      "description": "سطرها و ستون های یک ماتریس را عوض کنید."
+    },
+    "IF": {
+      "signature": "IF(تست; value_if_true; [value_if_false])",
+      "category": "منطقی",
+      "description": "بسته به اینکه یک شرط برآورده شده باشد، یک یا مقدار دیگر را برمی‌گرداند."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(مقدار; مقدار_اگر_خطا)",
+      "category": "منطقی",
+      "description": "زمانی که مقدار ناموفق باشد، یک جایگزین را برمی‌گرداند."
+    },
+    "IFNA": {
+      "signature": "IFNA(مقدار; مقدار_اگر_در دسترس نیست)",
+      "category": "منطقی",
+      "description": "فقط زمانی که خطا #N/A باشد، یک جایگزین را برمی‌گرداند."
+    },
+    "AND": {
+      "signature": "AND(شرط 1; [شرط 2]; ...)",
+      "category": "منطقی",
+      "description": "اگر همه شرایط درست باشد درست است."
+    },
+    "OR": {
+      "signature": "OR(شرط 1; [شرط 2]; ...)",
+      "category": "منطقی",
+      "description": "اگر هر شرطی درست باشد درست است."
+    },
+    "NOT": {
+      "signature": "NOT(شرط)",
+      "category": "منطقی",
+      "description": "مقدار منطقی را معکوس می کند."
+    },
+    "XOR": {
+      "signature": "XOR(شرط 1; [شرط 2]; ...)",
+      "category": "منطقی",
+      "description": "درست است اگر تعداد فرد از شرایط درست باشد."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "منطقی",
+      "description": "مقدار منطقی true را برمی گرداند."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "منطقی",
+      "description": "مقدار منطقی false را برمی گرداند."
+    },
+    "IFS": {
+      "signature": "IFS(شرط 1; مقدار 1; ...)",
+      "category": "منطقی",
+      "description": "چندین شرط را ارزیابی می کند و اولین مقداری را که مطابقت دارد برمی گرداند."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(عبارت; مقدار1; نتیجه1; ...; [پیش‌فرض])",
+      "category": "منطقی",
+      "description": "یک عبارت را با چندین مقدار مقایسه می کند و نتیجه مربوطه را برمی گرداند."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر سلول خالی باشد درست است."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار عددی باشد درست است."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(مقدار)",
+      "category": "اطلاعات",
+      "description": "درست است اگر مقدار متن باشد."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار خطا باشد درست است."
+    },
+    "ISERR": {
+      "signature": "ISERR(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار خطایی غیر از #N/A باشد درست است."
+    },
+    "ISNA": {
+      "signature": "ISNA(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر خطا #N/A باشد درست است."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(ارزش)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار منطقی باشد درست است."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(شماره)",
+      "category": "اطلاعات",
+      "description": "اگر عدد زوج باشد درست است."
+    },
+    "ISODD": {
+      "signature": "ISODD(شماره)",
+      "category": "اطلاعات",
+      "description": "اگر عدد فرد باشد درست است."
+    },
+    "ISREF": {
+      "signature": "ISREF(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار یک مرجع باشد درست است."
+    },
+    "TYPE": {
+      "signature": "TYPE(مقدار)",
+      "category": "اطلاعات",
+      "description": "کد نوع داده مقدار."
+    },
+    "N": {
+      "signature": "N(مقدار)",
+      "category": "اطلاعات",
+      "description": "یک مقدار را به عدد تبدیل می کند."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "اطلاعات",
+      "description": "خطای #N/A را برمی‌گرداند."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(مقدار)",
+      "category": "اطلاعات",
+      "description": "شماره ای که نوع خطا را مشخص می کند."
+    },
+    "CELL": {
+      "signature": "CELL(نوع_اطلاعات; [مرجع])",
+      "category": "اطلاعات",
+      "description": "اطلاعاتی در مورد قالب، موقعیت یا محتوای یک سلول."
+    },
+    "INFO": {
+      "signature": "INFO(نوع_اطلاعات)",
+      "category": "اطلاعات",
+      "description": "اطلاعات در مورد محیط کار."
+    },
+    "SHEET": {
+      "signature": "SHEET([ارزش])",
+      "category": "اطلاعات",
+      "description": "شماره برگه مشخص شده"
+    },
+    "SHEETS": {
+      "signature": "SHEETS([رجع])",
+      "category": "اطلاعات",
+      "description": "تعداد صفحات کتاب."
+    },
+    "LET": {
+      "signature": "LET(name1; value1; ...; محاسبه)",
+      "category": "ماتریس",
+      "description": "برای ساده کردن فرمول، نام ها را به مقادیر میانی اختصاص دهید."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(پارامتر1; ...; محاسبه)",
+      "category": "ماتریس",
+      "description": "یک تابع قابل استفاده مجدد با پارامترهای خاص خود ایجاد کنید."
+    },
+    "FILTER": {
+      "signature": "FILTER(آرایه; شامل; [if_empty])",
+      "category": "ماتریس",
+      "description": "سطرهایی را برمی‌گرداند که دارای یک شرط هستند."
+    },
+    "SORT": {
+      "signature": "SORT(آرایه; [شاخص]; [ترتیب])",
+      "category": "ماتریس",
+      "description": "ردیف های یک ماتریس را مرتب می کند."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(آرایه; توسط_آرایه1; سفارش1; ...)",
+      "category": "آرایه‌ها",
+      "description": "یک آرایه را بر اساس یک یا چند کلید مرتب می کند."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(آرایه; [در هر ستون]; [فقط_یک بار])",
+      "category": "ماتریس",
+      "description": "مقادیر را بدون تکرار برمی گرداند."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(ردیف ها; [ستون ها]; [شروع]; [مرحله])",
+      "category": "ماتریس",
+      "description": "دنباله ای از اعداد را ایجاد می کند."
+    },
+    "MAP": {
+      "signature": "MAP(آرایه; LAMBDA(مقدار))",
+      "category": "ماتریس",
+      "description": "برای هر عنصر آرایه یک تابع اعمال می کند."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(انجمن_اولیه;آرایه;LAMBDA(انباشته;مقدار))",
+      "category": "ماتریس",
+      "description": "یک آرایه را با انباشت به یک مقدار کاهش می دهد."
+    },
+    "SCAN": {
+      "signature": "SCAN(اولیه; آرایه; LAMBDA (انباشته کننده; مقدار))",
+      "category": "ماتریس",
+      "description": "مقدار انباشته شده را پس از هر عنصر آرایه برمی گرداند."
+    },
+    "BYROW": {
+      "signature": "BYROW(ماتریس; LAMBDA (ردیف))",
+      "category": "ماتریس",
+      "description": "برای هر سطر یک تابع اعمال می کند و یک ستون برمی گرداند."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(آرایه; LAMBDA (ستون))",
+      "category": "ماتریس",
+      "description": "برای هر ستون یک تابع اعمال می کند و یک ردیف را برمی گرداند."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(ردیف; ستون; LAMBDA (ردیف; ستون))",
+      "category": "ماتریس",
+      "description": "با محاسبه هر سلول یک ماتریس تولید کنید."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([ردیف]; [ستون]; [دقیقه]; [حداکثر]; [عدد صحیح])",
+      "category": "ماتریس",
+      "description": "آرایه ای از اعداد تصادفی را تولید می کند."
+    },
+    "TOROW": {
+      "signature": "TOROW(آرایه)",
+      "category": "ماتریس",
+      "description": "یک آرایه را در یک ردیف قرار دهید."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(آرایه)",
+      "category": "ماتریس",
+      "description": "یک ماتریس را در یک ستون قرار دهید."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(بردار; ستون)",
+      "category": "ماتریس",
+      "description": "یک بردار را در ردیف هایی با اندازه ثابت پخش می کند."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(بردار; ردیف)",
+      "category": "ماتریس",
+      "description": "یک بردار را در ستون هایی با اندازه ثابت پخش می کند."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(آرایه; ردیف 1; ...)",
+      "category": "ماتریس",
+      "description": "ردیف های مشخص شده یک آرایه را برمی گرداند."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(آرایه; ستون 1; ...)",
+      "category": "ماتریس",
+      "description": "ستون های مشخص شده یک ماتریس را برمی گرداند."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(آرایه; ردیف; [ستون]; [بالشتک])",
+      "category": "ماتریس",
+      "description": "یک آرایه را به اندازه مشخص شده گسترش می دهد."
+    },
+    "TAKE": {
+      "signature": "TAKE(آرایه; ردیف; [ستون])",
+      "category": "ماتریس",
+      "description": "اولین یا آخرین سطرها و ستون ها را بگیرید."
+    },
+    "DROP": {
+      "signature": "DROP(آرایه; ردیف; [ستون])",
+      "category": "ماتریس",
+      "description": "اولین یا آخرین سطرها و ستون ها را حذف کنید."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(array1; array2; ...)",
+      "category": "ماتریس",
+      "description": "ماتریس ها را کنار هم بپیوندید."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(آرایه 1; آرایه 2; ...)",
+      "category": "ماتریس",
+      "description": "ماتریس ها را یکی زیر دیگری به هم وصل کنید."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(محدوده; [ردیف]; [ستون])",
+      "category": "ماتریس",
+      "description": "ردیف ها و ستون های خالی را از لبه های یک محدوده حذف می کند."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(زیر مجموعه;کل)",
+      "category": "ماتریس",
+      "description": "بخشی که زیر مجموعه ای از کل را نشان می دهد."
+    },
+    "DSUM": {
+      "signature": "DSUM(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "مقادیر فیلدی را که معیارها را برآورده می کند جمع می کند."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "میانگین مقادیری که معیارها را برآورده می کنند."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "تعداد سلول هایی را که معیارها را برآورده می کنند می شمارد."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "سلول های غیر خالی را که معیارها را برآورده می کنند، شمارش می کند."
+    },
+    "DGET": {
+      "signature": "DGET(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "تنها مقداری را برمی‌گرداند که با معیارها مطابقت دارد."
+    },
+    "DMAX": {
+      "signature": "DMAX(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "حداکثر ارزش آنهایی که معیارها را برآورده می کنند."
+    },
+    "DMIN": {
+      "signature": "DMIN(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "حداقل ارزش آنهایی که معیارها را دارند."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "محصول ارزش هایی که معیارها را برآورده می کنند."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "انحراف استاندارد یک نمونه فیلتر شده"
+    },
+    "DVAR": {
+      "signature": "DVAR(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "واریانس نمونه فیلتر شده"
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "انحراف معیار جمعیت فیلتر شده"
+    },
+    "DVARP": {
+      "signature": "DVARP(پایگاه داده; فیلد; معیارها)",
+      "category": "پایگاه داده",
+      "description": "واریانس جمعیت فیلتر شده"
+    },
+    "CONVERT": {
+      "signature": "CONVERT(عدد; از_واحد; به_واحد)",
+      "category": "مهندسی",
+      "description": "یک مقدار را بین واحدهای اندازه گیری تبدیل می کند."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(شماره; [موقعیت])",
+      "category": "مهندسی",
+      "description": "یک عدد اعشاری را به باینری تبدیل کنید."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(شماره_دودویی)",
+      "category": "مهندسی",
+      "description": "یک عدد باینری را به اعشار تبدیل کنید."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(تعداد; [موقعیت])",
+      "category": "مهندسی",
+      "description": "یک عدد اعشاری را به هگزادسیمال تبدیل می کند."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(شماره_هگزادسیمال)",
+      "category": "مهندسی",
+      "description": "یک عدد هگزادسیمال را به اعشار تبدیل می کند."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(تعداد; [موقعیت])",
+      "category": "مهندسی",
+      "description": "یک عدد اعشاری را به هشتی تبدیل کنید."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(شماره_اکتال)",
+      "category": "مهندسی",
+      "description": "یک عدد اکتالی را به اعشار تبدیل می کند."
+    },
+    "PMT": {
+      "signature": "PMT(نرخ; nper; va; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "پرداخت دوره ای وام یا سرمایه گذاری."
+    },
+    "PV": {
+      "signature": "PV(نرخ; nper; پرداخت; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "ارزش فعلی یک سری پرداخت."
+    },
+    "FV": {
+      "signature": "FV(نرخ; nper; پرداخت; [va]; [نوع])",
+      "category": "مالی",
+      "description": "ارزش آتی یک سرمایه گذاری یا وام."
+    },
+    "NPER": {
+      "signature": "NPER(نرخ; پرداخت; va; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "تعداد دوره های لازم برای استهلاک یا انباشت."
+    },
+    "RATE": {
+      "signature": "RATE(nper; پرداخت; va; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "نرخ بهره در هر دوره"
+    },
+    "IRR": {
+      "signature": "IRR(مقادیر; [تخمین])",
+      "category": "مالی",
+      "description": "نرخ بازده داخلی یک سری جریان."
+    },
+    "XIRR": {
+      "signature": "XIRR(مقادیر; تاریخ; [تخمین])",
+      "category": "مالی",
+      "description": "نرخ بازده داخلی با تاریخ واقعی."
+    },
+    "NPV": {
+      "signature": "NPV(نرخ; مقدار 1; ...)",
+      "category": "مالی",
+      "description": "ارزش فعلی خالص مجموعه ای از جریان های دوره ای."
+    },
+    "XNPV": {
+      "signature": "XNPV(نرخ;مقادیر;تاریخ)",
+      "category": "مالی",
+      "description": "ارزش فعلی خالص با تاریخ های واقعی."
+    },
+    "IPMT": {
+      "signature": "IPMT(نرخ; دوره; nper; va; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "بخش بهره یک پرداخت خاص."
+    },
+    "PPMT": {
+      "signature": "PPMT(نرخ; دوره; nper; va; [vf]; [نوع])",
+      "category": "مالی",
+      "description": "بخش اصلی یک پرداخت خاص."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(نرخ; nper; va; شروع; پایان; نوع)",
+      "category": "مالی",
+      "description": "سود انباشته شده بین دو دوره"
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(نرخ; nper; va; شروع; پایان; نوع)",
+      "category": "مالی",
+      "description": "اصل بین دو دوره انباشته شده است."
+    },
+    "SLN": {
+      "signature": "SLN(هزینه; مقدار_باقیمانده; عمر_مفید)",
+      "category": "مالی",
+      "description": "استهلاک خطی یک دارایی"
+    },
+    "SYD": {
+      "signature": "SYD(هزینه;باقیمانده;عمر;دوره)",
+      "category": "مالی",
+      "description": "استهلاک بر اساس مجموع ارقام سالها."
+    },
+    "DB": {
+      "signature": "DB(هزینه; باقیمانده; عمر; دوره; [ماه])",
+      "category": "مالی",
+      "description": "استهلاک با روش مانده ثابت نزولی."
+    },
+    "DDB": {
+      "signature": "DDB(هزینه; باقیمانده; عمر; دوره; [عامل])",
+      "category": "مالی",
+      "description": "استهلاک با روش مانده نزولی مضاعف."
+    },
+    "VDB": {
+      "signature": "VDB(هزینه; باقیمانده; عمر; شروع; پایان; [عامل]; [بدون_ تغییر])",
+      "category": "مالی",
+      "description": "استهلاک بین دو دوره با تراز کاهشی."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(نرخ_اسمی; دوره ها)",
+      "category": "مالی",
+      "description": "نرخ بهره موثر سالانه."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(نرخ_موثر; دوره‌ها)",
+      "category": "مالی",
+      "description": "نرخ اسمی سالانه بر اساس نرخ موثر."
+    },
+    "PRICE": {
+      "signature": "PRICE(تسویه;سررسید;نرخ;بازده;بازخرید;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "قیمت اوراق قرضه به ازای هر 100 ارزش اسمی."
+    },
+    "YIELD": {
+      "signature": "YIELD(تسویه;سررسید;نرخ;قیمت;بازپرداخت;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "بازده اوراق قرضه بر اساس قیمت آن."
+    },
+    "DURATION": {
+      "signature": "DURATION(تسویه;سررسید;کوپن;بازده;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "مدت زمان مکالی یک باند."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(تسویه;سررسید;کوپن;بازده;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "مدت زمان پاداش تغییر یافته است."
+    },
+    "DISC": {
+      "signature": "DISC(تسویه;سررسید;قیمت;بازخرید;[پایه])",
+      "category": "مالی",
+      "description": "نرخ تنزیل یک ارزش."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(تسویه;سررسید;سرمایه گذاری;بازپرداخت;[پایه])",
+      "category": "مالی",
+      "description": "نرخ بهره اوراق با تخفیف."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(واقعی; خیالی; [پسوند])",
+      "category": "مختلط",
+      "description": "یک عدد مختلط به عنوان متن بسازید، برای مثال 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(مختلط)",
+      "category": "مختلط",
+      "description": "بخش واقعی یک عدد مختلط"
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(پیچیده)",
+      "category": "مختلط",
+      "description": "ضریب خیالی یک عدد مختلط."
+    },
+    "IMABS": {
+      "signature": "IMABS(مختلط)",
+      "category": "مختلط",
+      "description": "ماژول یا قدر مطلق یک عدد مختلط."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(مختلط)",
+      "category": "مختلط",
+      "description": "استدلال یا زاویه یک عدد مختلط بر حسب رادیان."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(مختلط)",
+      "category": "مختلط",
+      "description": "مزدوج یک عدد مختلط."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complex1; complex2; ...)",
+      "category": "مختلط",
+      "description": "جمع اعداد مختلط"
+    },
+    "IMSUB": {
+      "signature": "IMSUB(complex1; complex2)",
+      "category": "مختلط",
+      "description": "تفریق اعداد مختلط"
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complex1; complex2; ...)",
+      "category": "مختلط",
+      "description": "حاصل ضرب اعداد مختلط"
+    },
+    "IMDIV": {
+      "signature": "IMDIV(complex1; complex2)",
+      "category": "مختلط",
+      "description": "ضریب دو عدد مختلط"
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(مختلط; توان)",
+      "category": "مختلط",
+      "description": "توان عدد صحیح یک عدد مختلط"
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(مختلط)",
+      "category": "مختلط",
+      "description": "جذر یک عدد مختلط"
+    },
+    "IMEXP": {
+      "signature": "IMEXP(مختلط)",
+      "category": "مختلط",
+      "description": "نمایی یک عدد مختلط"
+    },
+    "IMLN": {
+      "signature": "IMLN(مختلط)",
+      "category": "مختلط",
+      "description": "لگاریتم طبیعی یک عدد مختلط"
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(مختلط)",
+      "category": "مختلط",
+      "description": "لگاریتم اعشاری یک عدد مختلط."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(مختلط)",
+      "category": "مختلط",
+      "description": "لگاریتم به پایه 2 یک عدد مختلط."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(مختلط)",
+      "category": "مختلط",
+      "description": "سینوس یک عدد مختلط"
+    },
+    "IMCOS": {
+      "signature": "IMCOS(مختلط)",
+      "category": "مختلط",
+      "description": "کسینوس یک عدد مختلط"
+    },
+    "IMTAN": {
+      "signature": "IMTAN(مختلط)",
+      "category": "مختلط",
+      "description": "مماس یک عدد مختلط."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(مختلط)",
+      "category": "مختلط",
+      "description": "سکنت یک عدد مختلط"
+    },
+    "IMCSC": {
+      "signature": "IMCSC(مختلط)",
+      "category": "مختلط",
+      "description": "همسویی از یک عدد مختلط."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(مختلط)",
+      "category": "مختلط",
+      "description": "کتانژانت یک عدد مختلط."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(مجتمع)",
+      "category": "مختلط",
+      "description": "سینوس هایپربولیک یک عدد مختلط."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(مختلط)",
+      "category": "مختلط",
+      "description": "کسینوس هایپربولیک یک عدد مختلط."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(مختلط)",
+      "category": "مختلط",
+      "description": "مماس هذلولی یک عدد مختلط."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(پیچیده)",
+      "category": "مختلط",
+      "description": "سکانس هذلولی یک عدد مختلط."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(مختلط)",
+      "category": "مختلط",
+      "description": "کوسکانت هذلولی یک عدد مختلط."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(مختلط)",
+      "category": "مختلط",
+      "description": "کوتانژانت هذلولی یک عدد مختلط."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(مجتمع)",
+      "category": "مختلط",
+      "description": "آرکسین یک عدد مختلط"
+    },
+    "IMACOS": {
+      "signature": "IMACOS(مجتمع)",
+      "category": "مختلط",
+      "description": "آرکوزین یک عدد مختلط"
+    },
+    "IMATAN": {
+      "signature": "IMATAN(مجتمع)",
+      "category": "مختلط",
+      "description": "مماس یک عدد مختلط."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(مختلط)",
+      "category": "مختلط",
+      "description": "آرکسین هیپربولیک یک عدد مختلط."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(مختلط)",
+      "category": "مختلط",
+      "description": "آرکوزین هایپربولیک یک عدد مختلط."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(مجتمع)",
+      "category": "مختلط",
+      "description": "مماس هیپربولیک یک عدد مختلط."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "ریاضی",
+      "description": "عدد تصادفی بین 0 و 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(پایین;بالا)",
+      "category": "ریاضی",
+      "description": "عدد صحیح تصادفی بین دو حد"
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "ریاضی",
+      "description": "ارزش پی، 3.14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(شماره 1; ...)",
+      "category": "آمار",
+      "description": "عدم تقارن توزیع با توجه به میانگین آن."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(شماره 1; ...)",
+      "category": "آمار",
+      "description": "کورتوز یک توزیع"
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(محدوده)",
+      "category": "آمار",
+      "description": "سلول های خالی را در یک محدوده می شمارد."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "آمار",
+      "description": "پیش بینی با برازش نمایی."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "آمار",
+      "description": "پیش بینی هایی با حداقل مربعات خطی مناسب هستند."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [آمار])",
+      "category": "آمار",
+      "description": "شیب و قطع خط رگرسیون."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "آمار",
+      "description": "مقدار پیش بینی شده برای x بر اساس رگرسیون خطی."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(ماتریس; k)",
+      "category": "آمار",
+      "description": "صدک شامل افراطی مجموعه."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(ماتریس; چارک)",
+      "category": "آمار",
+      "description": "چارک از جمله افراطی از مجموعه."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(محدوده_حداکثر; محدوده1; معیار1; ...)",
+      "category": "آمار",
+      "description": "حداکثر مقداری که چندین معیار را برآورده می کند."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(مین_محدوده; محدوده1; معیار1; ...)",
+      "category": "آمار",
+      "description": "حداقل مقداری که چندین معیار را برآورده می کند."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; درجه_آزادی)",
+      "category": "آمار",
+      "description": "دم دو طرفه توزیع t."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; درجه_آزادی)",
+      "category": "آمار",
+      "description": "دم سمت راست توزیع t."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(احتمال; درجه_آزادی)",
+      "category": "آمار",
+      "description": "معکوس دو طرفه توزیع t."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; درجه_آزادی)",
+      "category": "آمار",
+      "description": "دم سمت راست مربع چی."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(احتمال; درجه_آزادی)",
+      "category": "آمار",
+      "description": "معکوس دم سمت راست مربع چی."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; درجه_آزادی1; درجه_آزادی2)",
+      "category": "آمار",
+      "description": "دم سمت راست توزیع F."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(احتمال; درجه_آزادی1; درجه_آزادی2)",
+      "category": "آمار",
+      "description": "معکوس دم سمت راست توزیع F."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; بازدید; اندازه)",
+      "category": "آمار",
+      "description": "توزیع فرا هندسی"
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; mean; dev; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع لگنرمال"
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(احتمال; میانگین; برنامه‌نویس)",
+      "category": "آمار",
+      "description": "معکوس توزیع لگ نرمال"
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(تعداد_شکست; تعداد_موفقیت; احتمال)",
+      "category": "آمار",
+      "description": "توزیع دوجمله ای منفی"
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; آلفا; بتا; تجمعی)",
+      "category": "آمار",
+      "description": "توزیع وایبول"
+    },
+    "GAMMA": {
+      "signature": "GAMMA(شماره)",
+      "category": "آمار",
+      "description": "تابع گامای یک عدد"
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(شماره)",
+      "category": "آمار",
+      "description": "لگاریتم طبیعی تابع گاما."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(احتمال; آلفا; بتا)",
+      "category": "آمار",
+      "description": "معکوس توزیع بتا."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; احتمال; آلفا)",
+      "category": "آمار",
+      "description": "کوچکترین مقداری که دوجمله ای تجمعی آن بیشتر از آلفا باشد."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(احتمال; آلفا; بتا)",
+      "category": "آمار",
+      "description": "معکوس توزیع گاما"
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(آلفا; توسعه دهنده; اندازه)",
+      "category": "آمار",
+      "description": "حاشیه اطمینان برای میانگین با انحراف شناخته شده."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(آلفا; توسعه دهنده; اندازه)",
+      "category": "آمار",
+      "description": "حاشیه اطمینان با استفاده از توزیع t."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(text1; text2)",
+      "category": "متن",
+      "description": "درست است اگر دو متن یکسان باشند، به حروف بزرگ و کوچک حساس باشند."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر آرگومان در تماس حذف شده باشد درست است."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(مرجع)",
+      "category": "اطلاعات",
+      "description": "فرمول سلول مشخص شده را به صورت متن برمی گرداند."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(تعداد)",
+      "category": "ریاضی",
+      "description": "به نزدیکترین عدد صحیح گرد کنید."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(عدد)",
+      "category": "ریاضی",
+      "description": "به نزدیکترین عدد صحیح فرد گرد کنید."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(شماره; [شکل]; [حالت])",
+      "category": "ریاضی",
+      "description": "با علامت قابل تنظیم تا مضرب نشان داده شده به بالا گرد می شود."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(شماره; [شکل]; [حالت])",
+      "category": "ریاضی",
+      "description": "با علامت قابل تنظیم به مضرب نشان داده شده به پایین گرد می شود."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(نرخ; دوره; nper; va)",
+      "category": "مالی",
+      "description": "سود پرداختی در دوره ای با استهلاک ثابت اصل."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(تعداد; رفرات; [ترتیب])",
+      "category": "آمار",
+      "description": "موقعیت یک عدد در لیست، بدون وقفه به دلیل کراوات."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(تسویه حساب;انقضا;تخفیف)",
+      "category": "مالی",
+      "description": "قیمت اسناد خزانه."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(تسویه;سررسید;قیمت)",
+      "category": "مالی",
+      "description": "بازده اسکناس خزانه."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(تسویه حساب;انقضا;تخفیف;بازپرداخت;[پایه])",
+      "category": "مالی",
+      "description": "قیمت اوراق بهادار با تخفیف"
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(تسویه;سررسید;قیمت;بازپرداخت;[پایه])",
+      "category": "مالی",
+      "description": "بازگشت با اوراق بهادار با تخفیف."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(تسویه;سررسید;سرمایه گذاری;تخفیف;[اساس])",
+      "category": "مالی",
+      "description": "مبلغ دریافتی در سررسید سرمایه گذاری با تخفیف."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(قیمت; کسری)",
+      "category": "مالی",
+      "description": "قیمت بیان شده در کسری را به اعشار تبدیل می کند."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(قیمت; کسری)",
+      "category": "مالی",
+      "description": "قیمت اعشاری را به کسری تبدیل کنید."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "ریاضی",
+      "description": "ترکیبات با تکرار."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "ریاضی",
+      "description": "جایگشت با تکرار."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(مقدار1; ...)",
+      "category": "ریاضی",
+      "description": "ضریب چند جمله ای"
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(شماره)",
+      "category": "ریاضی",
+      "description": "جذر پی ضربدر عدد."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; ضرایب)",
+      "category": "ریاضی",
+      "description": "مجموع یک سری قدرت."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "ریاضی",
+      "description": "مجموع x مجذور منهای y مجذور."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "ریاضی",
+      "description": "مجموع x مجذور به علاوه y مجذور."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "ریاضی",
+      "description": "مجموع (x منهای y) مجذور."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(شماره; [شکل])",
+      "category": "ریاضی",
+      "description": "با یک علامت دقیق گرد کنید."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(شماره; [شکل])",
+      "category": "ریاضی",
+      "description": "با یک علامت دقیق به سمت پایین گرد کنید."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(شماره; [شکل])",
+      "category": "ریاضی",
+      "description": "ISO گرد کردن"
+    },
+    "BASE": {
+      "signature": "BASE(تعداد; پایه; [طول])",
+      "category": "ریاضی",
+      "description": "یک عدد را در پایه دیگر به متن تبدیل کنید."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(متن; پایه)",
+      "category": "ریاضی",
+      "description": "تبدیل متن بر اساس اعداد اعشاری."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(متن; بایت)",
+      "category": "متن",
+      "description": "اولین بایت های یک متن"
+    },
+    "MIDB": {
+      "signature": "MIDB(متن; شروع; بایت)",
+      "category": "متن",
+      "description": "بایت های متوسط ​​یک متن"
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(متن; بایت)",
+      "category": "متن",
+      "description": "آخرین بایت یک متن"
+    },
+    "FINDB": {
+      "signature": "FINDB(متن_جستجو; متن; [شروع])",
+      "category": "متن",
+      "description": "موقعیت بر حسب بایت، حساس به حروف کوچک و بزرگ."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(search_text; متن; [شروع])",
+      "category": "متن",
+      "description": "موقعیت بر حسب بایت، به حروف بزرگ و کوچک حساس نیست."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(متن; شروع; بایت; جدید)",
+      "category": "متن",
+      "description": "بایت های یک متن را جایگزین می کند."
+    },
+    "LENB": {
+      "signature": "LENB(متن)",
+      "category": "متن",
+      "description": "طول بر حسب بایت"
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(شروع; پایان; [آخر هفته]; [تعطیلات])",
+      "category": "تاریخ و زمان",
+      "description": "روزهای هفته با آخر هفته شخصی."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(شروع; روز; [آخر هفته]; [تعطیلات])",
+      "category": "تاریخ و زمان",
+      "description": "تاریخ کار با آخر هفته شخصی."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(مشاهده شده; مورد انتظار)",
+      "category": "آمار",
+      "description": "تست مربع کای برای استقلال."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "آمار",
+      "description": "گامای لگاریتمی با دقت."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "آمار",
+      "description": "تبدیل فیشر z."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "آمار",
+      "description": "معکوس تبدیل فیشر."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(آرایه; k)",
+      "category": "آمار",
+      "description": "صدک با درون یابی انحصاری."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(آرایه; چارک)",
+      "category": "آمار",
+      "description": "چارک با درون یابی انحصاری."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(آرایه; x; [رقم])",
+      "category": "آمار",
+      "description": "رتبه صدک انحصاری"
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(مقدار1; ...)",
+      "category": "آمار",
+      "description": "همه مدها در یک ست"
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "مد منحصر به فرد یک ست."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "آمار",
+      "description": "برازش نمایی با رگرسیون."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "عدم تقارن جمعیت"
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(مقدار; آرایه; [سفارش])",
+      "category": "آمار",
+      "description": "رتبه متوسط، با روابط مشترک."
+    },
+    "KURT": {
+      "signature": "KURT(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "کورتوز یک نمونه"
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(ماتریس;درصد)",
+      "category": "آمار",
+      "description": "نیمی از یک لباس برش خورده است."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(مقدار; [چندگانه]; [حالت])",
+      "category": "ریاضی",
+      "description": "به مضرب گرد کنید."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(مقدار; [چندگانه]; [حالت])",
+      "category": "ریاضی",
+      "description": "به مضرب گرد کنید."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(مقدار; میانگین; انحراف)",
+      "category": "آمار",
+      "description": "مقدار نرمال شده یک توزیع"
+    },
+    "PEARSON": {
+      "signature": "PEARSON(آرایه 1; آرایه 2)",
+      "category": "آمار",
+      "description": "ضریب همبستگی پیرسون."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(صدور; اولین_کوپن; تسویه حساب; نرخ; اسمی; فراوانی; [پایه]; [روش])",
+      "category": "مالی",
+      "description": "سود انباشته شده در اوراق قرضه"
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(نسخه; سررسید; نرخ; اسمی; [پایه])",
+      "category": "مالی",
+      "description": "سود انباشته در سررسید"
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(تسویه;سررسید;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "کوپن پیش تسویه حساب"
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(تسویه;سررسید;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "کوپن زیر تسویه حساب."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(تسویه;سررسید;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "تعداد کوپن های معلق"
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(تسویه;انقضا;دفعات;[پایه])",
+      "category": "مالی",
+      "description": "روزهای دوره کوپن."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(تسویه;انقضا;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "روز از کوپن قبلی."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(تسویه;انقضا;فراوانی;[پایه])",
+      "category": "مالی",
+      "description": "چند روز تا کوپن بعدی"
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(تسویه;سررسید;تخفیف)",
+      "category": "مالی",
+      "description": "بازدهی معادل یک حرف."
+    },
+    "MIRR": {
+      "signature": "MIRR(ارزش‌ها; نرخ_مالی; نرخ_سرمایه‌گذاری مجدد)",
+      "category": "مالی",
+      "description": "نرخ بازده داخلی اصلاح شده"
+    },
+    "PDURATION": {
+      "signature": "PDURATION(نرخ; va; vf)",
+      "category": "مالی",
+      "description": "دوره های رسیدن به ارزش آتی"
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "مالی",
+      "description": "نرخ بازده در هر دوره"
+    },
+    "AREAS": {
+      "signature": "AREAS(مرجع)",
+      "category": "جستجو",
+      "description": "تعداد حوزه های یک مرجع."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "مهندسی",
+      "description": "تابع بسل از نوع اول."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "مهندسی",
+      "description": "تابع بسل اصلاح شده از نوع اول."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "مهندسی",
+      "description": "تابع بسل اصلاح شده از نوع دوم."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "مهندسی",
+      "description": "تابع بسل از نوع دوم."
+    },
+    "ERF": {
+      "signature": "ERF(حد_پایین; [حد_بالا])",
+      "category": "مهندسی",
+      "description": "تابع خطا."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(تعداد)",
+      "category": "ریاضی",
+      "description": "فاکتوریل دوگانه: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(بعد)",
+      "category": "ریاضی",
+      "description": "ماتریس هویت با اندازه مشخص شده"
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "آمار",
+      "description": "توزیع نرمال استاندارد تجمعی منهای 0.5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(تعداد; [مکان])",
+      "category": "مهندسی",
+      "description": "یک عدد باینری را به هگزادسیمال تبدیل کنید."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(تعداد; [مکان])",
+      "category": "مهندسی",
+      "description": "یک عدد باینری را به هشتی تبدیل کنید."
+    },
+    "ASC": {
+      "signature": "ASC(متن)",
+      "category": "متن",
+      "description": "کاراکترهای تمام عرض را به نیم عرض تبدیل می کند."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(رجوع)",
+      "category": "اطلاعات",
+      "description": "اگر سلول حاوی فرمول باشد درست است."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "مهندسی",
+      "description": "تابع خطا."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "مهندسی",
+      "description": "تابع خطای مکمل"
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "مهندسی",
+      "description": "تابع خطای مکمل"
+    },
+    "DELTA": {
+      "signature": "DELTA(شماره 1; [شماره2])",
+      "category": "مهندسی",
+      "description": "اگر دو عدد مساوی باشند درست است."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(شماره; [مرحله])",
+      "category": "مهندسی",
+      "description": "اگر عدد بزرگتر یا مساوی با پله باشد درست است."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(هدف; مقادیر; زمان بندی; [فصلی]; ...)",
+      "category": "آمار",
+      "description": "پیش بینی با هموارسازی نمایی ساده شده."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(هدف; مقادیر; زمان بندی; [اطمینان]; ...)",
+      "category": "آمار",
+      "description": "فاصله اطمینان پیش بینی"
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(مقادیر; زمان بندی; ...)",
+      "category": "آمار",
+      "description": "دوره فصلی شناسایی شد."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(مقادیر; زمان بندی; نوع; ...)",
+      "category": "آمار",
+      "description": "آمار مدل پیش بینی."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(اصلی; برنامه)",
+      "category": "مالی",
+      "description": "ارزش آتی با اعمال یک سری نرخ ها."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(متن)",
+      "category": "ریاضی",
+      "description": "تبدیل یک عدد رومی به یک عدد عربی."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(num1;[num2];...)",
+      "category": "آمار",
+      "description": "میانگین حسابی اعداد."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "میانگین با متن 0 و بولی 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(prob; آلفا; بتا; [A]; [B])",
+      "category": "آمار",
+      "description": "معکوس توزیع بتا."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(آزمون; آزمایش; آلفا)",
+      "category": "آمار",
+      "description": "کوچکترین k که دوجمله ای تجمعی آن به آلفا می رسد."
+    },
+    "BITAND": {
+      "signature": "BITAND(num1;num2)",
+      "category": "مهندسی",
+      "description": "ربط ذره ذره."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(تعداد; شیفت)",
+      "category": "مهندسی",
+      "description": "بیت ها را به چپ جابجا می کند."
+    },
+    "BITOR": {
+      "signature": "BITOR(num1;num2)",
+      "category": "مهندسی",
+      "description": "تفکیک بیتی."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(تعداد; شیفت)",
+      "category": "مهندسی",
+      "description": "بیت ها را به سمت راست تغییر دهید."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "مهندسی",
+      "description": "یا انحصاری بیتی."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; درجه)",
+      "category": "آمار",
+      "description": "دم سمت راست مربع چی."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(مدرک;درجه)",
+      "category": "آمار",
+      "description": "معکوس دم سمت راست مربع چی."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(متن1; ...)",
+      "category": "متن",
+      "description": "چندین متن را در یک متن بپیوندید."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "آمار",
+      "description": "فاصله اطمینان عادی"
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "آمار",
+      "description": "فاصله اطمینان با توزیع t."
+    },
+    "COUNT": {
+      "signature": "COUNT(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "اعداد را بشمار"
+    },
+    "COUNTA": {
+      "signature": "COUNTA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "شمارش سلول های غیر خالی"
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(محدوده)",
+      "category": "آمار",
+      "description": "سلول های خالی را بشمارید."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(قیمت; کسری)",
+      "category": "مالی",
+      "description": "قیمت اعشاری به کسری."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(قیمت; کسری)",
+      "category": "مالی",
+      "description": "قیمت کسری تا اعشاری."
+    },
+    "EVEN": {
+      "signature": "EVEN(تعداد)",
+      "category": "ریاضی",
+      "description": "تا نزدیکترین عدد صحیح جمع کنید."
+    },
+    "EXACT": {
+      "signature": "EXACT(text1; text2)",
+      "category": "متن",
+      "description": "دو متن را با حروف بزرگ مقایسه کنید."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; درجه 1; درجه 2)",
+      "category": "آمار",
+      "description": "دم سمت راست توزیع F."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(مشکلات; درجه 1; درجه 2)",
+      "category": "آمار",
+      "description": "معکوس دم راست F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; آشنایان_y; آشنایان_x)",
+      "category": "آمار",
+      "description": "پیش بینی خطی"
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; آشنایان_y; آشنایان_x)",
+      "category": "آمار",
+      "description": "پیش بینی خطی؛ معادل FORECAST."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(رجوع)",
+      "category": "اطلاعات",
+      "description": "متن فرمول سلول را برمی گرداند."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(اصلی;نرخ ها)",
+      "category": "مالی",
+      "description": "ارزش آتی با نرخ های متغیر."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(مشکل; آلفا; بتا)",
+      "category": "آمار",
+      "description": "معکوس توزیع گاما"
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "آمار",
+      "description": "لگاریتم تابع گاما"
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "آمار",
+      "description": "رشد تصاعدی."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [متن])",
+      "category": "جستجو",
+      "description": "یک پیوند به یک آدرس ایجاد کنید."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; موفقیت; جمعیت; [انباشت])",
+      "category": "آمار",
+      "description": "توزیع فرا هندسی"
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(مقدار)",
+      "category": "اطلاعات",
+      "description": "اگر مقدار متن نباشد درست است."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(استدلال)",
+      "category": "اطلاعات",
+      "description": "اگر آرگومان (LAMBDA) وجود نداشته باشد درست است."
+    },
+    "LEN": {
+      "signature": "LEN(متن)",
+      "category": "متن",
+      "description": "طول متن"
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "آمار",
+      "description": "ضرایب رگرسیون خطی"
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; mean; dev; [انباشت])",
+      "category": "آمار",
+      "description": "توزیع لگنرمال"
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(prob; mean; dev)",
+      "category": "آمار",
+      "description": "معکوس توزیع لگ نرمال"
+    },
+    "MAX": {
+      "signature": "MAX(تعداد 1; ...)",
+      "category": "آمار",
+      "description": "حداکثر مقدار."
+    },
+    "MAXA": {
+      "signature": "MAXA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "حداکثر با متن 0 و بولی 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(محدوده_حداکثر; محدوده1; معیار1; ...)",
+      "category": "آمار",
+      "description": "حداکثر با شرایط."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(آرایه)",
+      "category": "ماتریس",
+      "description": "تعیین کننده یک ماتریس"
+    },
+    "MIN": {
+      "signature": "MIN(تعداد 1; ...)",
+      "category": "آمار",
+      "description": "حداقل ارزش."
+    },
+    "MINA": {
+      "signature": "MINA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "حداقل با متن 0 و بولی 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(مین_محدوده; محدوده1; معیار1; ...)",
+      "category": "آمار",
+      "description": "حداقل با شرایط"
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(آرایه)",
+      "category": "ماتریس",
+      "description": "ماتریس معکوس"
+    },
+    "MMULT": {
+      "signature": "MMULT(array1; array2)",
+      "category": "ماتریس",
+      "description": "محصول ماتریس ها"
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [accum])",
+      "category": "آمار",
+      "description": "توزیع دوجمله ای منفی"
+    },
+    "ODD": {
+      "signature": "ODD(عدد)",
+      "category": "ریاضی",
+      "description": "تا نزدیکترین عدد صحیح فرد گرد کنید."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(آرایه; k)",
+      "category": "آمار",
+      "description": "صدک فراگیر."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(تسویه;سررسید;تخفیف;بازپرداخت;[پایه])",
+      "category": "مالی",
+      "description": "قیمت عنوان با تخفیف"
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(آرایه; چارک)",
+      "category": "آمار",
+      "description": "چارک فراگیر."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "ریاضی",
+      "description": "عدد تصادفی بین 0 و 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(حداکثر; حداکثر)",
+      "category": "ریاضی",
+      "description": "عدد صحیح تصادفی بین دو مقدار"
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(تعداد; رجوع; [سفارش])",
+      "category": "آمار",
+      "description": "موقعیت یک عدد در لیست"
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(تسویه;سررسید;سرمایه گذاری;تخفیف;[پایه])",
+      "category": "مالی",
+      "description": "مبلغ دریافتی در سررسید"
+    },
+    "ROMAN": {
+      "signature": "ROMAN(شماره; [شکل])",
+      "category": "ریاضی",
+      "description": "یک عدد عربی را به رومی تبدیل کنید."
+    },
+    "SKEW": {
+      "signature": "SKEW(num1;...)",
+      "category": "آمار",
+      "description": "عدم تقارن توزیع"
+    },
+    "STDEVA": {
+      "signature": "STDEVA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "انحراف معیار با متن 0."
+    },
+    "SUM": {
+      "signature": "SUM(num1;...)",
+      "category": "ریاضی",
+      "description": "مجموع اعداد."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(num1;...)",
+      "category": "ریاضی",
+      "description": "مجموع مربع ها"
+    },
+    "T": {
+      "signature": "T(مقدار)",
+      "category": "متن",
+      "description": "متن را برمی‌گرداند یا اگر متن نباشد خالی است."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; درجه)",
+      "category": "آمار",
+      "description": "دم دوطرفه توزیع t."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; درجه)",
+      "category": "آمار",
+      "description": "دم سمت راست توزیع t."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(مشکل;درجه)",
+      "category": "آمار",
+      "description": "معکوس دو طرفه توزیع t."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(تسویه;سررسید;تخفیف)",
+      "category": "مالی",
+      "description": "قیمت اسناد خزانه."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(تسویه;انقضا;قیمت)",
+      "category": "مالی",
+      "description": "بازده اسکناس خزانه."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "آمار",
+      "description": "روند خطی با حداقل مربعات."
+    },
+    "VARA": {
+      "signature": "VARA(مقدار 1; ...)",
+      "category": "آمار",
+      "description": "واریانس با متن 0 و بولی 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; آلفا; بتا; [accum])",
+      "category": "آمار",
+      "description": "توزیع وایبول"
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(تسویه;سررسید;قیمت;بازخرید;[پایه])",
+      "category": "مالی",
+      "description": "بازده یک اوراق بهادار با تخفیف."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(تعداد; [مکان])",
+      "category": "مهندسی",
+      "description": "هگزادسیمال را به هشتی تبدیل کنید."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(تعداد; [مکان])",
+      "category": "مهندسی",
+      "description": "اکتال را به هگزادسیمال تبدیل کنید."
+    }
+  }
 }

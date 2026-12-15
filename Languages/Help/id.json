@@ -1,4 +1,2526 @@
 {
   "shortcuts": "BERKAS\n  Ctrl+N            Buku kerja baru\n  Ctrl+O            Buka\n  Ctrl+S            Simpan\n  Ctrl+Shift+S      Simpan sebagai\n  Ctrl+P            Cetak\n  Ctrl+Alt+P        Ekspor ke PDF\n  Ctrl+W            Tutup\n\nEDIT\n  Ctrl+Z / Ctrl+Y   Urungkan / Ulangi\n  Ctrl+C / X / V    Salin, potong, tempel\n  Ctrl+Alt+V        Tempel khusus\n  Ctrl+B / I / U    Tebal, miring, garis bawah\n  Ctrl+1            Format sel\n  Ctrl+Shift+P      Format sel (Huruf)\n  Ctrl+Shift+F      Format sel (Huruf)\n  Ctrl+K            Sisipkan hyperlink\n  Ctrl+F / Ctrl+H   Cari\n  Ctrl+G atau F5    Ke sel\n  F2                Edit sel\n  Backspace         Edit sel kosong\n  Delete            Hapus isi\n  Alt+Enter         Pindah baris dalam sel\n  F4                Referensi absolut / daftar validasi\n  Alt+Panah bawah   Buka daftar validasi\n  Ctrl+`            Tampilkan atau sembunyikan rumus\n  Ctrl+'            Salin rumus dari sel di atas\n  Ctrl+Shift+'      Salin nilai dari sel di atas\n  Ctrl+A            Pilih seluruh lembar terpakai\n  Ctrl+D / Ctrl+R   Isi ke bawah / kanan\n  Ctrl+;            Sisipkan tanggal\n  Ctrl+Shift+;      Sisipkan waktu\n\nFORMAT\n  Ctrl+Shift+1..6   Format angka cepat\n  Ctrl+Shift+$ % # @ ! ^   Mata uang, persen, tanggal, waktu, angka, ilmiah\n  Ctrl+Shift+~      Format umum\n  Ctrl+Shift+&      Batas\n  Ctrl+Shift+_      Tanpa batas\n  Ctrl+Shift+. / ,  Perbesar / perkecil huruf\n\nPERHITUNGAN\n  Alt+=             Jumlah otomatis\n  F9                Hitung ulang\n  Ctrl+Shift+F9     Hitung ulang seluruh buku kerja\n  Ctrl+Alt+F9       Hitung ulang seluruh buku kerja\n\nBARIS, KOLOM, DAN PILIHAN\n  Ctrl+Home         Ke A1\n  Ctrl+End          Ke sel terakhir yang digunakan\n  Shift+Panah       Perluas pilihan\n  Ctrl+Panah        Ke tepi data\n  Shift+Spasi       Pilih baris\n  Ctrl+Spasi        Pilih kolom\n  Ctrl+Shift+Spasi  Pilih seluruh lembar\n  Ctrl+Shift+8      Pilih wilayah saat ini\n  Ctrl+Shift++      Sisipkan baris\n  Ctrl+Alt+-        Hapus baris\n  Ctrl+0 / Ctrl+9   Sembunyikan kolom / baris (dengan Shift, tampilkan)\n\nLEMBAR, BAGAN, DAN DATA\n  Shift+F11         Lembar baru\n  F11 atau Alt+F1   Sisipkan bagan\n  Ctrl+PageDown / PageUp  Lembar berikutnya / sebelumnya\n  Ctrl+Shift+L      Filter otomatis\n  Ctrl+Shift+7      Semua batas\n\nPerekam tindakan ada di Tampilan > Otomatiskan > Tindakan... (tanpa pintasan).",
-  "recorder": "PEREKAM TINDAKAN\n\nUntuk apa\n  Otomatiskan tugas berulang tanpa menulis kode: rekam apa yang Anda lakukan\n  sekali dan ulangi di area yang sama atau digeser ke sel lain.\n\nDi mana\n  Tampilan > Otomatiskan > Tindakan...\n\nCara menggunakan\n  1. Klik Rekam.\n  2. Lakukan yang ingin diulang: masukkan nilai, terapkan format,\n     urutkan, isi, ubah lebar, filter, atau gabungkan sel.\n  3. Klik Hentikan.\n  4. Pilih sel atau area untuk hasilnya.\n  5. Klik Jalankan.\n\nRentang relatif\n  Centang \"Rentang relatif terhadap sel aktif\" agar langkah diterapkan\n  dari sel saat ini, bukan posisi awal.\n  Contoh: rekam format di B2 dan jalankan di H20: diterapkan ke H20.\n\nYang direkam\n  - Nilai dan rumus.\n  - Format seragam rentang (huruf, warna, batas, angka).\n  - Urutkan dan isi ke bawah/kanan.\n  - Lebar kolom dan tinggi baris.\n  - Filter: referensi dan baris tersembunyi.\n  - Gabungkan dan pisahkan sel.\n\nBatas dan keamanan\n  - Maksimal 200 langkah dan 50.000 sel per langkah.\n  - Tidak menjalankan kode, makro, berkas, jaringan, atau proses.\n  - Tidak ada yang direkam saat menjalankan ulang.\n  - Disimpan di samping buku kerja di <buku>.mxactions.xml.\n\nTips\n  - Rekam dulu di lembar uji.\n  - Untuk mengulang di beberapa area, gunakan rentang relatif.\n  - Jika terjadi kesalahan, Urungkan (Ctrl+Z) membatalkan seluruh pengulangan."
+  "recorder": "PEREKAM TINDAKAN\n\nUntuk apa\n  Otomatiskan tugas berulang tanpa menulis kode: rekam apa yang Anda lakukan\n  sekali dan ulangi di area yang sama atau digeser ke sel lain.\n\nDi mana\n  Tampilan > Otomatiskan > Tindakan...\n\nCara menggunakan\n  1. Klik Rekam.\n  2. Lakukan yang ingin diulang: masukkan nilai, terapkan format,\n     urutkan, isi, ubah lebar, filter, atau gabungkan sel.\n  3. Klik Hentikan.\n  4. Pilih sel atau area untuk hasilnya.\n  5. Klik Jalankan.\n\nRentang relatif\n  Centang \"Rentang relatif terhadap sel aktif\" agar langkah diterapkan\n  dari sel saat ini, bukan posisi awal.\n  Contoh: rekam format di B2 dan jalankan di H20: diterapkan ke H20.\n\nYang direkam\n  - Nilai dan rumus.\n  - Format seragam rentang (huruf, warna, batas, angka).\n  - Urutkan dan isi ke bawah/kanan.\n  - Lebar kolom dan tinggi baris.\n  - Filter: referensi dan baris tersembunyi.\n  - Gabungkan dan pisahkan sel.\n\nBatas dan keamanan\n  - Maksimal 200 langkah dan 50.000 sel per langkah.\n  - Tidak menjalankan kode, makro, berkas, jaringan, atau proses.\n  - Tidak ada yang direkam saat menjalankan ulang.\n  - Disimpan di samping buku kerja di <buku>.mxactions.xml.\n\nTips\n  - Rekam dulu di lembar uji.\n  - Untuk mengulang di beberapa area, gunakan rentang relatif.\n  - Jika terjadi kesalahan, Urungkan (Ctrl+Z) membatalkan seluruh pengulangan.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(angka)",
+      "category": "Matematika",
+      "description": "Sinus suatu sudut dinyatakan dalam radian."
+    },
+    "COS": {
+      "signature": "COS(angka)",
+      "category": "Matematika",
+      "description": "Kosinus suatu sudut dinyatakan dalam radian."
+    },
+    "TAN": {
+      "signature": "TAN(angka)",
+      "category": "Matematika",
+      "description": "Garis singgung suatu sudut dinyatakan dalam radian."
+    },
+    "ASIN": {
+      "signature": "ASIN(angka)",
+      "category": "Matematika",
+      "description": "Sudut yang sinusnya adalah bilangan yang ditunjukkan; angkanya harus antara -1 dan 1."
+    },
+    "ACOS": {
+      "signature": "ACOS(angka)",
+      "category": "Matematika",
+      "description": "Sudut yang kosinusnya adalah bilangan yang ditunjukkan; angkanya harus antara -1 dan 1."
+    },
+    "ATAN": {
+      "signature": "ATAN(angka)",
+      "category": "Matematika",
+      "description": "Sudut yang garis singgungnya adalah bilangan yang ditunjukkan."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(koordinat_x; koordinat_y)",
+      "category": "Matematika",
+      "description": "Sudut garis dari titik asal ke titik yang ditunjukkan."
+    },
+    "SINH": {
+      "signature": "SINH(angka)",
+      "category": "Matematika",
+      "description": "Sinus hiperbolik suatu bilangan."
+    },
+    "COSH": {
+      "signature": "COSH(angka)",
+      "category": "Matematika",
+      "description": "Kosinus hiperbolik suatu bilangan."
+    },
+    "TANH": {
+      "signature": "TANH(angka)",
+      "category": "Matematika",
+      "description": "Garis singgung hiperbolik suatu bilangan."
+    },
+    "ASINH": {
+      "signature": "ASINH(angka)",
+      "category": "Matematika",
+      "description": "Kebalikan dari sinus hiperbolik."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(angka)",
+      "category": "Matematika",
+      "description": "Kebalikan dari kosinus hiperbolik; Angkanya harus lebih besar atau sama dengan 1."
+    },
+    "ATANH": {
+      "signature": "ATANH(angka)",
+      "category": "Matematika",
+      "description": "Kebalikan dari garis singgung hiperbolik; angkanya harus antara -1 dan 1."
+    },
+    "SEC": {
+      "signature": "SEC(angka)",
+      "category": "Matematika",
+      "description": "Garis potong suatu sudut: satu dibagi kosinus."
+    },
+    "CSC": {
+      "signature": "CSC(angka)",
+      "category": "Matematika",
+      "description": "Kosekan suatu sudut: satu dibagi sinus."
+    },
+    "COT": {
+      "signature": "COT(angka)",
+      "category": "Matematika",
+      "description": "Kotangen suatu sudut: satu dibagi garis singgung."
+    },
+    "SECH": {
+      "signature": "SECH(angka)",
+      "category": "Matematika",
+      "description": "Garis potong hiperbolik: satu dibagi dengan kosinus hiperbolik."
+    },
+    "CSCH": {
+      "signature": "CSCH(angka)",
+      "category": "Matematika",
+      "description": "Kosekan hiperbolik: satu dibagi sinus hiperbolik."
+    },
+    "COTH": {
+      "signature": "COTH(angka)",
+      "category": "Matematika",
+      "description": "Kotangen hiperbolik: satu dibagi dengan garis singgung hiperbolik."
+    },
+    "ASECH": {
+      "signature": "ASECH(nilai)",
+      "category": "Matematika",
+      "description": "Arcosecant hiperbolik terbalik."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(nilai)",
+      "category": "Matematika",
+      "description": "Arcsinus hiperbolik terbalik."
+    },
+    "ACOT": {
+      "signature": "ACOT(angka)",
+      "category": "Matematika",
+      "description": "Kebalikan dari kotangen."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(angka)",
+      "category": "Matematika",
+      "description": "Kebalikan dari kotangen hiperbolik; nilai absolutnya harus lebih besar dari 1."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(radian)",
+      "category": "Matematika",
+      "description": "Ubah radian menjadi derajat sexagesimal."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(derajat)",
+      "category": "Matematika",
+      "description": "Ubah derajat seksagesimal menjadi radian."
+    },
+    "ABS": {
+      "signature": "ABS(angka)",
+      "category": "Matematika",
+      "description": "Nilai mutlak suatu bilangan, tanpa tanda."
+    },
+    "SIGN": {
+      "signature": "SIGN(angka)",
+      "category": "Matematika",
+      "description": "Mengembalikan 1 jika angkanya positif, -1 jika negatif, dan 0 jika angkanya nol."
+    },
+    "INT": {
+      "signature": "INT(angka)",
+      "category": "Matematika",
+      "description": "Bagian bilangan bulat dari suatu bilangan, dibulatkan ke bawah."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(angka; [desimal])",
+      "category": "Matematika",
+      "description": "Hapus desimal tanpa pembulatan."
+    },
+    "ROUND": {
+      "signature": "ROUND(angka; desimal)",
+      "category": "Matematika",
+      "description": "Bulatkan ke angka desimal yang ditunjukkan."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(angka; desimal)",
+      "category": "Matematika",
+      "description": "Selalu kumpulkan."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(angka; desimal)",
+      "category": "Matematika",
+      "description": "Selalu membulatkan ke bawah."
+    },
+    "MROUND": {
+      "signature": "MROUND(angka; kelipatan)",
+      "category": "Matematika",
+      "description": "Bulatkan ke kelipatan terdekat."
+    },
+    "CEILING": {
+      "signature": "CEILING(angka; gambar)",
+      "category": "Matematika",
+      "description": "Bulatkan ke kelipatan terdekat yang lebih tinggi."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(angka; gambar)",
+      "category": "Matematika",
+      "description": "Bulatkan ke kelipatan bawah terdekat."
+    },
+    "MOD": {
+      "signature": "MOD(angka; pembagi)",
+      "category": "Matematika",
+      "description": "Sisa pembagian suatu bilangan dengan bilangan lainnya."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(bilangan; pembagi)",
+      "category": "Matematika",
+      "description": "Seluruh bagian dari sebuah divisi."
+    },
+    "POWER": {
+      "signature": "POWER(angka; eksponen)",
+      "category": "Matematika",
+      "description": "Naikkan angka menjadi pangkat."
+    },
+    "SQRT": {
+      "signature": "SQRT(angka)",
+      "category": "Matematika",
+      "description": "Akar kuadrat suatu bilangan."
+    },
+    "EXP": {
+      "signature": "EXP(angka)",
+      "category": "Matematika",
+      "description": "Angka e dipangkatkan."
+    },
+    "LN": {
+      "signature": "LN(angka)",
+      "category": "Matematika",
+      "description": "Logaritma natural suatu bilangan."
+    },
+    "LOG": {
+      "signature": "LOG(angka; [basis])",
+      "category": "Matematika",
+      "description": "Logaritma dalam basis yang ditunjukkan; jika dihilangkan, basis 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(angka)",
+      "category": "Matematika",
+      "description": "Logaritma desimal suatu bilangan."
+    },
+    "FACT": {
+      "signature": "FACT(angka)",
+      "category": "Matematika",
+      "description": "Faktorial dari bilangan bulat non-negatif."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(angka; ukuran)",
+      "category": "Matematika",
+      "description": "Jumlah kombinasi tanpa pengulangan."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(angka; ukuran)",
+      "category": "Matematika",
+      "description": "Banyaknya permutasi tanpa pengulangan."
+    },
+    "GCD": {
+      "signature": "GCD(nomor1; nomor2)",
+      "category": "Matematika",
+      "description": "Faktor persekutuan terbesar dari dua bilangan atau lebih."
+    },
+    "LCM": {
+      "signature": "LCM(nomor 1; nomor 2)",
+      "category": "Matematika",
+      "description": "Kelipatan persekutuan terkecil dari dua bilangan atau lebih."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(nomor1; [nomor2]; ...)",
+      "category": "Matematika",
+      "description": "Lipat gandakan semua angka yang ditunjukkan."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(array1; array2; ...)",
+      "category": "Matematika",
+      "description": "Kalikan elemen-elemen matriks yang bersesuaian dan jumlahkan hasilnya."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(rentang; kriteria; [jumlah_rentang])",
+      "category": "Matematika",
+      "description": "Tambahkan sel yang memenuhi kriteria."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(jumlah_rentang; rentang1; kriteria1; ...)",
+      "category": "Matematika",
+      "description": "Tambahkan sel yang memenuhi beberapa kriteria sekaligus."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(rentang; kriteria)",
+      "category": "Statistik",
+      "description": "Menghitung sel yang memenuhi kriteria."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(rentang1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Menghitung sel yang memenuhi beberapa kriteria sekaligus."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(rentang; kriteria; [rentang_rata-rata])",
+      "category": "Statistik",
+      "description": "Rata-rata sel yang memenuhi kriteria."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(rentang_rata-rata; rentang1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Rata-rata sel yang memenuhi berbagai kriteria."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(jumlah_fungsi; ref1; ...)",
+      "category": "Matematika",
+      "description": "Menerapkan fungsi agregasi ke baris daftar yang terlihat."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(jumlah_fungsi; opsi; ref1; ...)",
+      "category": "Matematika",
+      "description": "Tambahkan data dengan mengabaikan kesalahan dan baris tersembunyi."
+    },
+    "STDEV": {
+      "signature": "STDEV(nomor1; [nomor2]; ...)",
+      "category": "Statistik",
+      "description": "Deviasi standar suatu sampel."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(nomor1; [nomor2]; ...)",
+      "category": "Statistik",
+      "description": "Deviasi standar dari populasi lengkap."
+    },
+    "VAR": {
+      "signature": "VAR(angka1; [angka2]; ...)",
+      "category": "Statistik",
+      "description": "Varians suatu sampel."
+    },
+    "VARP": {
+      "signature": "VARP(nomor1; [nomor2]; ...)",
+      "category": "Statistik",
+      "description": "Varians dari populasi lengkap."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(nomor1; [nomor2]; ...)",
+      "category": "Statistik",
+      "description": "Nilai sentral dari sekumpulan angka."
+    },
+    "MODE": {
+      "signature": "MODE(nomor1; [nomor2]; ...)",
+      "category": "Statistik",
+      "description": "Nilai yang paling sering diulang."
+    },
+    "LARGE": {
+      "signature": "LARGE(array; k)",
+      "category": "Statistik",
+      "description": "Nilai terbesar ke-K dari suatu himpunan."
+    },
+    "SMALL": {
+      "signature": "SMALL(matriks; k)",
+      "category": "Statistik",
+      "description": "Nilai terkecil ke-k suatu himpunan."
+    },
+    "RANK": {
+      "signature": "RANK(angka; ref; [urutan])",
+      "category": "Statistik",
+      "description": "Posisi nomor dalam daftar."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(matriks; k)",
+      "category": "Statistik",
+      "description": "Nilai yang menyisakan persentase yang ditunjukkan di bawah."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(matriks; kuartil)",
+      "category": "Statistik",
+      "description": "Kuartil kumpulan data."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(array; nilai)",
+      "category": "Statistik",
+      "description": "Persentase nilai yang kurang dari atau sama dengan yang ditunjukkan."
+    },
+    "CORREL": {
+      "signature": "CORREL(matriks1; matriks2)",
+      "category": "Statistik",
+      "description": "Koefisien korelasi antara dua himpunan."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(matriks1; matriks2)",
+      "category": "Statistik",
+      "description": "Kovarian sampel."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(matriks1; matriks2)",
+      "category": "Statistik",
+      "description": "Kovarian suatu populasi."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(data_y; data_x)",
+      "category": "Statistik",
+      "description": "Kemiringan garis regresi linier."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "Statistik",
+      "description": "Titik potong garis regresi dengan sumbu Y."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "Statistik",
+      "description": "Koefisien determinasi regresi."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "Statistik",
+      "description": "Kesalahan umum estimasi dalam regresi."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; mean; standard_dev; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi normal untuk mean dan deviasi yang ditunjukkan."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(probabilitas; rata-rata; standard_dev)",
+      "category": "Statistik",
+      "description": "Nilai distribusi normal untuk suatu probabilitas."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; akumulasi)",
+      "category": "Statistik",
+      "description": "Distribusi normal standar."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(probabilitas)",
+      "category": "Statistik",
+      "description": "Nilai standar normal untuk suatu probabilitas."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; derajat_kebebasan; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi t siswa."
+    },
+    "T.INV": {
+      "signature": "T.INV(probabilitas; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Nilai distribusi t untuk suatu probabilitas."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; derajat_kebebasan; akumulasi)",
+      "category": "Statistik",
+      "description": "Distribusi chi kuadrat."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(probabilitas; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Nilai chi kuadrat untuk suatu probabilitas."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; derajat_kebebasan1; derajat_kebebasan2; akumulasi)",
+      "category": "Statistik",
+      "description": "Distribusi F Fisher."
+    },
+    "F.INV": {
+      "signature": "F.INV(probabilitas; derajat_kebebasan1; derajat_kebebasan2)",
+      "category": "Statistik",
+      "description": "Nilai distribusi F untuk suatu probabilitas."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(jumlah_kesuksesan; percobaan; probabilitas; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi binomial."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; rata-rata; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi racun."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi eksponensial."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alfa; beta; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi gamma."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alfa; beta; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi beta."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(nomor1; ...)",
+      "category": "Statistik",
+      "description": "Rata-rata geometrik dari himpunan bilangan positif."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(nomor1; ...)",
+      "category": "Statistik",
+      "description": "Rata-rata harmonik dari sekumpulan bilangan."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(nomor1; ...)",
+      "category": "Statistik",
+      "description": "Penyimpangan rata-rata mutlak dari rata-rata."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(nomor1; ...)",
+      "category": "Statistik",
+      "description": "Jumlah kuadrat simpangan."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(array1; array2; antrian; ketik)",
+      "category": "Statistik",
+      "description": "Uji t Student untuk membandingkan dua sampel."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(array1; matriks2)",
+      "category": "Statistik",
+      "description": "Uji F untuk membandingkan varians."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(array; nilai)",
+      "category": "Statistik",
+      "description": "Satu sampel uji Z."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(data; grup)",
+      "category": "Statistik",
+      "description": "Hitung berapa banyak nilai yang jatuh di setiap interval."
+    },
+    "TRIM": {
+      "signature": "TRIM(teks)",
+      "category": "Teks",
+      "description": "Hapus spasi tambahan di awal, akhir, dan antar kata."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(teks)",
+      "category": "Teks",
+      "description": "Menghapus karakter kontrol yang tidak dapat dicetak."
+    },
+    "CODE": {
+      "signature": "CODE(teks)",
+      "category": "Teks",
+      "description": "Kode numerik dari karakter pertama."
+    },
+    "CHAR": {
+      "signature": "CHAR(angka)",
+      "category": "Teks",
+      "description": "Karakter yang sesuai dengan kode numerik."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(teks1; [teks2]; ...)",
+      "category": "Teks",
+      "description": "Gabungkan teks dan rentang menjadi satu string."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(pembatas; abaikan_kosong; teks1; ...)",
+      "category": "Teks",
+      "description": "Gabungkan teks dengan memisahkannya menggunakan pembatas."
+    },
+    "LEFT": {
+      "signature": "LEFT(teks; karakter)",
+      "category": "Teks",
+      "description": "Karakter pertama suatu teks, dimulai dari kiri."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(teks; karakter)",
+      "category": "Teks",
+      "description": "Karakter terakhir dari sebuah teks."
+    },
+    "MID": {
+      "signature": "MID(teks; posisi; karakter)",
+      "category": "Teks",
+      "description": "Karakter perantara dari suatu posisi."
+    },
+    "FIND": {
+      "signature": "FIND(teks_pencarian; dalam; [posisi])",
+      "category": "Teks",
+      "description": "Posisi suatu teks, membedakan huruf besar dan huruf kecil."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(teks_pencarian; dalam; [posisi])",
+      "category": "Teks",
+      "description": "Posisi teks tidak sensitif terhadap huruf kapital; mendukung wildcard."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(teks; lama; baru; [n])",
+      "category": "Teks",
+      "description": "Mengganti satu teks dengan teks lainnya, opsional hanya untuk yang kesekian kalinya."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(teks; posisi; karakter; baru)",
+      "category": "Teks",
+      "description": "Mengganti karakter dari satu teks dengan teks lainnya dari suatu posisi."
+    },
+    "UPPER": {
+      "signature": "UPPER(teks)",
+      "category": "Teks",
+      "description": "Mengonversi teks menjadi huruf besar."
+    },
+    "LOWER": {
+      "signature": "LOWER(teks)",
+      "category": "Teks",
+      "description": "Mengonversi teks menjadi huruf kecil."
+    },
+    "PROPER": {
+      "signature": "PROPER(teks)",
+      "category": "Teks",
+      "description": "Menggunakan huruf kapital pada huruf pertama setiap kata."
+    },
+    "REPT": {
+      "signature": "REPT(teks; kali)",
+      "category": "Teks",
+      "description": "Ulangi teks sebanyak yang ditunjukkan."
+    },
+    "TEXT": {
+      "signature": "TEXT(nilai; format)",
+      "category": "Teks",
+      "description": "Mengonversi angka atau tanggal menjadi teks dalam format yang ditunjukkan."
+    },
+    "VALUE": {
+      "signature": "VALUE(teks)",
+      "category": "Teks",
+      "description": "Mengonversi teks yang mewakili angka menjadi angka."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(teks; pembatas; [n])",
+      "category": "Teks",
+      "description": "Bagian teks sebelum pembatas."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(teks; pembatas; [n])",
+      "category": "Teks",
+      "description": "Bagian teks setelah pembatas."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(teks; pembatas)",
+      "category": "Teks",
+      "description": "Membagi teks menjadi beberapa sel menggunakan pembatas."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(teks; [pemisah_desimal]; [pemisah_ribu])",
+      "category": "Teks",
+      "description": "Ubah teks menjadi angka yang menunjukkan pemisah."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(angka)",
+      "category": "Teks",
+      "description": "Karakter unicode dari kode yang ditunjukkan."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(teks)",
+      "category": "Teks",
+      "description": "Kode unicode dari karakter pertama."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(angka; [desimal])",
+      "category": "Teks",
+      "description": "Mengonversi angka menjadi teks dalam format mata uang."
+    },
+    "FIXED": {
+      "signature": "FIXED(angka; [desimal]; [tanpa pemisah_])",
+      "category": "Teks",
+      "description": "Membulatkan dan memformat angka dengan pemisah ribuan opsional."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(nilai; [format])",
+      "category": "Teks",
+      "description": "Konversikan nilai apa pun menjadi teks."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(array; [format])",
+      "category": "Teks",
+      "description": "Mengonversi array menjadi representasi teks."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(teks; pola; [huruf besar])",
+      "category": "Teks",
+      "description": "Memeriksa apakah teks cocok dengan ekspresi reguler."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(teks; pola; [mode]; [tutup])",
+      "category": "Teks",
+      "description": "Mengekstrak kecocokan atau grup dari ekspresi reguler."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(teks; pola; penggantian; [kejadian])",
+      "category": "Teks",
+      "description": "Menggantikan kecocokan dari ekspresi reguler."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "Tanggal dan waktu",
+      "description": "Tanggal sistem saat ini, tidak ada waktu."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "Tanggal dan waktu",
+      "description": "Tanggal dan waktu sistem saat ini."
+    },
+    "DATE": {
+      "signature": "DATE(tahun; bulan; hari)",
+      "category": "Tanggal dan waktu",
+      "description": "Buatlah tanggal dari komponen-komponennya."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(teks)",
+      "category": "Tanggal dan waktu",
+      "description": "Mengonversi teks dengan tanggal menjadi nomor seri."
+    },
+    "DAY": {
+      "signature": "DAY(tanggal)",
+      "category": "Tanggal dan waktu",
+      "description": "Hari di bulan suatu tanggal."
+    },
+    "MONTH": {
+      "signature": "MONTH(tanggal)",
+      "category": "Tanggal dan waktu",
+      "description": "Bulan suatu tanggal, dari 1 hingga 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(tanggal)",
+      "category": "Tanggal dan waktu",
+      "description": "Tahun suatu kencan."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(tanggal; [ketik])",
+      "category": "Tanggal dan waktu",
+      "description": "Hari dalam seminggu dari suatu kencan."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(tanggal; [ketik])",
+      "category": "Tanggal dan waktu",
+      "description": "Nomor minggu dalam setahun."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(tanggal)",
+      "category": "Tanggal dan waktu",
+      "description": "Nomor minggu menurut standar ISO 8601."
+    },
+    "EDATE": {
+      "signature": "EDATE(tanggal; bulan)",
+      "category": "Tanggal dan waktu",
+      "description": "Tanggal digeser beberapa bulan."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(tanggal; bulan)",
+      "category": "Tanggal dan waktu",
+      "description": "Hari terakhir bulan pengungsian."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(tanggal; hari; [hari libur])",
+      "category": "Tanggal dan waktu",
+      "description": "Tanggal kerja ditambah hari, tidak termasuk akhir pekan."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(tanggal_mulai; tanggal_akhir; [hari libur])",
+      "category": "Tanggal dan waktu",
+      "description": "Hari kerja antara dua tanggal."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(tanggal_mulai; tanggal_akhir; [dasar])",
+      "category": "Tanggal dan waktu",
+      "description": "Bagian tahun antara dua tanggal."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(tanggal_mulai; tanggal_akhir; satuan)",
+      "category": "Tanggal dan waktu",
+      "description": "Perbedaan antara tanggal dalam hari, bulan atau tahun."
+    },
+    "DAYS": {
+      "signature": "DAYS(tanggal_akhir; tanggal_mulai)",
+      "category": "Tanggal dan waktu",
+      "description": "Jumlah hari antara dua tanggal."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(tanggal_mulai; tanggal_akhir; [metode])",
+      "category": "Tanggal dan waktu",
+      "description": "Hari antara tanggal dengan tahun 360 hari."
+    },
+    "TIME": {
+      "signature": "TIME(jam; menit; detik)",
+      "category": "Tanggal dan waktu",
+      "description": "Bangun satu jam dari komponen-komponennya."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(teks)",
+      "category": "Tanggal dan waktu",
+      "description": "Mengubah teks seiring waktu menjadi nomor seri."
+    },
+    "HOUR": {
+      "signature": "HOUR(jam)",
+      "category": "Tanggal dan waktu",
+      "description": "Waktu dari nilai datetime."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(jam)",
+      "category": "Tanggal dan waktu",
+      "description": "Menit dari nilai datetime."
+    },
+    "SECOND": {
+      "signature": "SECOND(jam)",
+      "category": "Tanggal dan waktu",
+      "description": "Detik nilai tanggal dan waktu."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(nilai; tabel; indeks; [perkiraan])",
+      "category": "Pencarian",
+      "description": "Mencari nilai di kolom pertama tabel."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(nilai; tabel; indeks; [perkiraan])",
+      "category": "Pencarian",
+      "description": "Mencari nilai di baris pertama tabel."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(nilai; vektor; [hasil])",
+      "category": "Pencarian",
+      "description": "Mencari nilai dalam vektor dan mengembalikan nilai dari posisi lain."
+    },
+    "INDEX": {
+      "signature": "INDEX(array; baris; [kolom])",
+      "category": "Pencarian",
+      "description": "Mengembalikan nilai posisi dalam array."
+    },
+    "MATCH": {
+      "signature": "MATCH(nilai; larik; [tipe])",
+      "category": "Pencarian",
+      "description": "Posisi nilai dalam array."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(nilai; array_pencarian; array_kembali; [tidak_ditemukan])",
+      "category": "Pencarian",
+      "description": "Mencari nilai dan mengembalikan nilai yang sesuai dari array lain."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(nilai; larik; [mode]; [pencarian])",
+      "category": "Pencarian",
+      "description": "Posisi suatu nilai memungkinkan pencocokan tepat atau perkiraan."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(ref; baris; kolom; [tinggi]; [lebar])",
+      "category": "Pencarian",
+      "description": "Mengembalikan rentang offset dari yang lain."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "Pencarian",
+      "description": "Ubah teks menjadi referensi."
+    },
+    "ROW": {
+      "signature": "ROW([ref])",
+      "category": "Pencarian",
+      "description": "Nomor baris referensi."
+    },
+    "ROWS": {
+      "signature": "ROWS(array)",
+      "category": "Pencarian",
+      "description": "Jumlah baris dalam suatu rentang atau matriks."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([ref])",
+      "category": "Pencarian",
+      "description": "Nomor kolom referensi."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(array)",
+      "category": "Pencarian",
+      "description": "Jumlah kolom dalam suatu rentang atau matriks."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(indeks; nilai1; [nilai2]; ...)",
+      "category": "Pencarian",
+      "description": "Pilih nilai dari daftar berdasarkan posisinya."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(baris; kolom; [abs]; [a1]; [lembar])",
+      "category": "Pencarian",
+      "description": "Membangun referensi sel sebagai teks."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(array)",
+      "category": "Pencarian",
+      "description": "Tukar baris dan kolom matriks."
+    },
+    "IF": {
+      "signature": "IF(uji; nilai_jika_benar; [nilai_jika_salah])",
+      "category": "Logika",
+      "description": "Mengembalikan satu nilai atau lainnya bergantung pada apakah suatu kondisi terpenuhi."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(nilai; nilai_jika_kesalahan)",
+      "category": "Logika",
+      "description": "Mengembalikan alternatif ketika nilainya gagal."
+    },
+    "IFNA": {
+      "signature": "IFNA(nilai; nilai_jika_tidak_tersedia)",
+      "category": "Logika",
+      "description": "Mengembalikan alternatif hanya ketika kesalahannya #N/A."
+    },
+    "AND": {
+      "signature": "AND(kondisi1; [kondisi2]; ...)",
+      "category": "Logika",
+      "description": "Benar jika semua kondisi benar."
+    },
+    "OR": {
+      "signature": "OR(kondisi1; [kondisi2]; ...)",
+      "category": "Logika",
+      "description": "Benar jika kondisi apa pun benar."
+    },
+    "NOT": {
+      "signature": "NOT(kondisi)",
+      "category": "Logika",
+      "description": "Membalikkan nilai logis."
+    },
+    "XOR": {
+      "signature": "XOR(kondisi1; [kondisi2]; ...)",
+      "category": "Logika",
+      "description": "Benar jika sejumlah kondisi ganjil benar."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "Logika",
+      "description": "Mengembalikan nilai logika benar."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "Logika",
+      "description": "Mengembalikan nilai logika salah."
+    },
+    "IFS": {
+      "signature": "IFS(kondisi1; nilai1; ...)",
+      "category": "Logika",
+      "description": "Mengevaluasi beberapa kondisi dan mengembalikan nilai pertama yang cocok."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(ekspresi; nilai1; hasil1; ...; [default])",
+      "category": "Logika",
+      "description": "Membandingkan ekspresi dengan beberapa nilai dan mengembalikan hasil yang sesuai."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika selnya kosong."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya numerik."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya berupa teks."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya ada kesalahan."
+    },
+    "ISERR": {
+      "signature": "ISERR(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya merupakan kesalahan selain #N/A."
+    },
+    "ISNA": {
+      "signature": "ISNA(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika kesalahannya #N/A."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya logis."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(angka)",
+      "category": "Informasi",
+      "description": "Benar jika bilangannya genap."
+    },
+    "ISODD": {
+      "signature": "ISODD(angka)",
+      "category": "Informasi",
+      "description": "Benar jika angkanya ganjil."
+    },
+    "ISREF": {
+      "signature": "ISREF(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya menjadi referensi."
+    },
+    "TYPE": {
+      "signature": "TYPE(nilai)",
+      "category": "Informasi",
+      "description": "Kode tipe data nilai."
+    },
+    "N": {
+      "signature": "N(nilai)",
+      "category": "Informasi",
+      "description": "Mengonversi nilai menjadi angka."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "Informasi",
+      "description": "Mengembalikan kesalahan #N/A."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(nilai)",
+      "category": "Informasi",
+      "description": "Nomor yang mengidentifikasi jenis kesalahan."
+    },
+    "CELL": {
+      "signature": "CELL(info_type; [referensi])",
+      "category": "Informasi",
+      "description": "Informasi tentang format, posisi, atau konten sel."
+    },
+    "INFO": {
+      "signature": "INFO(info_tipe)",
+      "category": "Informasi",
+      "description": "Informasi tentang lingkungan kerja."
+    },
+    "SHEET": {
+      "signature": "SHEET([nilai])",
+      "category": "Informasi",
+      "description": "Nomor lembar yang ditunjukkan."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([ref])",
+      "category": "Informasi",
+      "description": "Jumlah halaman dalam buku."
+    },
+    "LET": {
+      "signature": "LET(nama1; nilai1; ...; perhitungan)",
+      "category": "Matriks",
+      "description": "Tetapkan nama ke nilai perantara untuk menyederhanakan rumus."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(parameter1; ...; perhitungan)",
+      "category": "Matriks",
+      "description": "Buat fungsi yang dapat digunakan kembali dengan parameternya sendiri."
+    },
+    "FILTER": {
+      "signature": "FILTER(array; sertakan; [jika_kosong])",
+      "category": "Matriks",
+      "description": "Mengembalikan baris yang memenuhi suatu kondisi."
+    },
+    "SORT": {
+      "signature": "SORT(array; [indeks]; [urutan])",
+      "category": "Matriks",
+      "description": "Mengurutkan baris matriks."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(array; by_array1; order1; ...)",
+      "category": "Larik",
+      "description": "Mengurutkan array berdasarkan satu atau lebih kunci."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(array; [per_kolom]; [hanya_sekali])",
+      "category": "Matriks",
+      "description": "Mengembalikan nilai tanpa mengulangi."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(baris; [kolom]; [mulai]; [langkah])",
+      "category": "Matriks",
+      "description": "Menghasilkan urutan angka."
+    },
+    "MAP": {
+      "signature": "MAP(array; LAMBDA(nilai))",
+      "category": "Matriks",
+      "description": "Menerapkan fungsi ke setiap elemen array."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(akumulator_awal; larik; LAMBDA(akumulator; nilai))",
+      "category": "Matriks",
+      "description": "Mengurangi array menjadi satu nilai dengan mengakumulasi."
+    },
+    "SCAN": {
+      "signature": "SCAN(awal; array; LAMBDA(akumulator; nilai))",
+      "category": "Matriks",
+      "description": "Mengembalikan akumulasi setelah setiap elemen array."
+    },
+    "BYROW": {
+      "signature": "BYROW(matriks; LAMBDA(baris))",
+      "category": "Matriks",
+      "description": "Menerapkan fungsi ke setiap baris dan mengembalikan kolom."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(array; LAMBDA(kolom))",
+      "category": "Matriks",
+      "description": "Menerapkan fungsi ke setiap kolom dan mengembalikan satu baris."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(baris; kolom; LAMBDA(baris; kolom))",
+      "category": "Matriks",
+      "description": "Hasilkan matriks dengan menghitung setiap sel."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([baris]; [kolom]; [min]; [maks]; [bilangan bulat])",
+      "category": "Matriks",
+      "description": "Menghasilkan array angka acak."
+    },
+    "TOROW": {
+      "signature": "TOROW(array)",
+      "category": "Matriks",
+      "description": "Tempatkan array dalam satu baris."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(array)",
+      "category": "Matriks",
+      "description": "Tempatkan matriks dalam satu kolom."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(vektor; kolom)",
+      "category": "Matriks",
+      "description": "Menyebarkan vektor ke dalam baris dengan ukuran tetap."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(vektor; baris)",
+      "category": "Matriks",
+      "description": "Menyebarkan vektor ke dalam kolom dengan ukuran tetap."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(array; baris1; ...)",
+      "category": "Matriks",
+      "description": "Mengembalikan baris yang ditunjukkan dalam array."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(array; kolom1; ...)",
+      "category": "Matriks",
+      "description": "Mengembalikan kolom matriks yang ditunjukkan."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(array; baris; [kolom]; [padding])",
+      "category": "Matriks",
+      "description": "Memperluas array ke ukuran yang ditunjukkan."
+    },
+    "TAKE": {
+      "signature": "TAKE(array; baris; [kolom])",
+      "category": "Matriks",
+      "description": "Ambil baris dan kolom pertama atau terakhir."
+    },
+    "DROP": {
+      "signature": "DROP(array; baris; [kolom])",
+      "category": "Matriks",
+      "description": "Hapus baris dan kolom pertama atau terakhir."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(array1; array2; ...)",
+      "category": "Matriks",
+      "description": "Gabungkan matriks secara berdampingan."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(array1; array2; ...)",
+      "category": "Matriks",
+      "description": "Bergabunglah dengan matriks satu di bawah yang lain."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(rentang; [baris]; [kolom])",
+      "category": "Matriks",
+      "description": "Menghapus baris dan kolom kosong dari tepi rentang."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(bagian; total)",
+      "category": "Matriks",
+      "description": "Bagian yang mewakili bagian dari total."
+    },
+    "DSUM": {
+      "signature": "DSUM(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Menjumlahkan nilai suatu bidang yang memenuhi kriteria."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Rata-rata nilai yang memenuhi kriteria."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Menghitung jumlah sel yang memenuhi kriteria."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Menghitung sel tidak kosong yang memenuhi kriteria."
+    },
+    "DGET": {
+      "signature": "DGET(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Mengembalikan satu-satunya nilai yang memenuhi kriteria."
+    },
+    "DMAX": {
+      "signature": "DMAX(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Nilai maksimum yang memenuhi kriteria."
+    },
+    "DMIN": {
+      "signature": "DMIN(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Nilai minimal yang memenuhi kriteria."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Produk nilai yang memenuhi kriteria."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Deviasi standar sampel yang disaring."
+    },
+    "DVAR": {
+      "signature": "DVAR(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Varians sampel yang difilter."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Deviasi standar dari populasi yang disaring."
+    },
+    "DVARP": {
+      "signature": "DVARP(database; bidang; kriteria)",
+      "category": "Basis data",
+      "description": "Varians dari populasi yang disaring."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(angka; dari_unit; ke_unit)",
+      "category": "Teknik",
+      "description": "Mengonversi nilai antar satuan pengukuran."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(nomor; [posisi])",
+      "category": "Teknik",
+      "description": "Ubah bilangan desimal menjadi biner."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(bilangan_biner)",
+      "category": "Teknik",
+      "description": "Ubah bilangan biner menjadi desimal."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(nomor; [posisi])",
+      "category": "Teknik",
+      "description": "Mengonversi angka desimal menjadi heksadesimal."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(angka_heksadesimal)",
+      "category": "Teknik",
+      "description": "Mengonversi bilangan heksadesimal menjadi desimal."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(angka; [posisi])",
+      "category": "Teknik",
+      "description": "Mengubah bilangan desimal menjadi oktal."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(bilangan_oktal)",
+      "category": "Teknik",
+      "description": "Mengonversi bilangan oktal menjadi desimal."
+    },
+    "PMT": {
+      "signature": "PMT(tarif; nper; va; [vf]; [ketik])",
+      "category": "Keuangan",
+      "description": "Pembayaran pinjaman atau investasi secara berkala."
+    },
+    "PV": {
+      "signature": "PV(tarif; nper; pembayaran; [vf]; [tipe])",
+      "category": "Keuangan",
+      "description": "Nilai sekarang dari serangkaian pembayaran."
+    },
+    "FV": {
+      "signature": "FV(tarif; nper; pembayaran; [va]; [tipe])",
+      "category": "Keuangan",
+      "description": "Nilai masa depan dari investasi atau pinjaman."
+    },
+    "NPER": {
+      "signature": "NPER(tarif; pembayaran; va; [vf]; [tipe])",
+      "category": "Keuangan",
+      "description": "Jumlah periode yang diperlukan untuk diamortisasi atau diakumulasi."
+    },
+    "RATE": {
+      "signature": "RATE(nper; pembayaran; va; [vf]; [tipe])",
+      "category": "Keuangan",
+      "description": "Suku bunga per periode."
+    },
+    "IRR": {
+      "signature": "IRR(nilai; [perkiraan])",
+      "category": "Keuangan",
+      "description": "Tingkat pengembalian internal dari serangkaian arus."
+    },
+    "XIRR": {
+      "signature": "XIRR(nilai; tanggal; [perkiraan])",
+      "category": "Keuangan",
+      "description": "Tingkat pengembalian internal dengan tanggal sebenarnya."
+    },
+    "NPV": {
+      "signature": "NPV(nilai; nilai1; ...)",
+      "category": "Keuangan",
+      "description": "Nilai sekarang bersih dari serangkaian aliran periodik."
+    },
+    "XNPV": {
+      "signature": "XNPV(nilai; nilai; tanggal)",
+      "category": "Keuangan",
+      "description": "Nilai sekarang bersih dengan tanggal sebenarnya."
+    },
+    "IPMT": {
+      "signature": "IPMT(nilai; titik; nper; va; [vf]; [tipe])",
+      "category": "Keuangan",
+      "description": "Bagian bunga dari pembayaran tertentu."
+    },
+    "PPMT": {
+      "signature": "PPMT(nilai; titik; nper; va; [vf]; [tipe])",
+      "category": "Keuangan",
+      "description": "Bagian pokok dari pembayaran tertentu."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(rate; nper; va; start; end; type)",
+      "category": "Keuangan",
+      "description": "Bunga terakumulasi antara dua periode."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(nilai; nper; va; mulai; akhir; ketik)",
+      "category": "Keuangan",
+      "description": "Pokok terakumulasi antara dua periode."
+    },
+    "SLN": {
+      "signature": "SLN(biaya; nilai_sisa; masa manfaat_)",
+      "category": "Keuangan",
+      "description": "Depresiasi linear suatu aset."
+    },
+    "SYD": {
+      "signature": "SYD(biaya; sisa; umur; periode)",
+      "category": "Keuangan",
+      "description": "Penyusutan berdasarkan jumlah digit tahun."
+    },
+    "DB": {
+      "signature": "DB(biaya; sisa; umur; periode; [bulan])",
+      "category": "Keuangan",
+      "description": "Penyusutan dengan metode saldo menurun tetap."
+    },
+    "DDB": {
+      "signature": "DDB(biaya; sisa; umur; periode; [faktor])",
+      "category": "Keuangan",
+      "description": "Penyusutan dengan metode saldo menurun ganda."
+    },
+    "VDB": {
+      "signature": "VDB(biaya; sisa; umur; awal; akhir; [faktor]; [tidak ada perubahan])",
+      "category": "Keuangan",
+      "description": "Penyusutan antara dua periode dengan saldo menurun."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(nilai_nominal; titik)",
+      "category": "Keuangan",
+      "description": "Suku bunga efektif tahunan."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(tarif_efektif; titik)",
+      "category": "Keuangan",
+      "description": "Tarif nominal tahunan berdasarkan tarif efektif."
+    },
+    "PRICE": {
+      "signature": "PRICE(penyelesaian; jatuh tempo; tingkat; hasil; penebusan; frekuensi; [dasar])",
+      "category": "Keuangan",
+      "description": "Harga obligasi per 100 nilai nominal."
+    },
+    "YIELD": {
+      "signature": "YIELD(penyelesaian; jatuh tempo; tarif; harga; penggantian; frekuensi; [dasar])",
+      "category": "Keuangan",
+      "description": "Hasil suatu obligasi berdasarkan harganya."
+    },
+    "DURATION": {
+      "signature": "DURATION(penyelesaian; jatuh tempo; kupon; hasil; frekuensi; [dasar])",
+      "category": "Keuangan",
+      "description": "Durasi obligasi Macaulay."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(penyelesaian; jatuh tempo; kupon; hasil; frekuensi; [dasar])",
+      "category": "Keuangan",
+      "description": "Durasi bonus yang dimodifikasi."
+    },
+    "DISC": {
+      "signature": "DISC(penyelesaian; jatuh tempo; harga; penebusan; [dasar])",
+      "category": "Keuangan",
+      "description": "Tingkat diskon suatu nilai."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(penyelesaian; jatuh tempo; investasi; penggantian; [dasar])",
+      "category": "Keuangan",
+      "description": "Tingkat bunga sekuritas yang didiskontokan."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(nyata; imajiner; [akhiran])",
+      "category": "Kompleks",
+      "description": "Buatlah bilangan kompleks sebagai teks, misalnya 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(kompleks)",
+      "category": "Kompleks",
+      "description": "Bagian nyata dari bilangan kompleks."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(kompleks)",
+      "category": "Kompleks",
+      "description": "Koefisien imajiner suatu bilangan kompleks."
+    },
+    "IMABS": {
+      "signature": "IMABS(kompleks)",
+      "category": "Kompleks",
+      "description": "Modul atau nilai absolut suatu bilangan kompleks."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(kompleks)",
+      "category": "Kompleks",
+      "description": "Argumen atau sudut bilangan kompleks dalam radian."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(kompleks)",
+      "category": "Kompleks",
+      "description": "Konjugasi bilangan kompleks."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(kompleks1; kompleks2; ...)",
+      "category": "Kompleks",
+      "description": "Penjumlahan bilangan kompleks."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(kompleks1; kompleks2)",
+      "category": "Kompleks",
+      "description": "Pengurangan bilangan kompleks."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(kompleks1; kompleks2; ...)",
+      "category": "Kompleks",
+      "description": "Produk bilangan kompleks."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(kompleks1; kompleks2)",
+      "category": "Kompleks",
+      "description": "Hasil bagi dua bilangan kompleks."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(kompleks; eksponen)",
+      "category": "Kompleks",
+      "description": "Pangkat bilangan bulat dari bilangan kompleks."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(kompleks)",
+      "category": "Kompleks",
+      "description": "Akar kuadrat dari bilangan kompleks."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(kompleks)",
+      "category": "Kompleks",
+      "description": "Eksponensial bilangan kompleks."
+    },
+    "IMLN": {
+      "signature": "IMLN(kompleks)",
+      "category": "Kompleks",
+      "description": "Logaritma natural bilangan kompleks."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(kompleks)",
+      "category": "Kompleks",
+      "description": "Logaritma desimal bilangan kompleks."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(kompleks)",
+      "category": "Kompleks",
+      "description": "Logaritma ke basis 2 bilangan kompleks."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(kompleks)",
+      "category": "Kompleks",
+      "description": "Sinus bilangan kompleks."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(kompleks)",
+      "category": "Kompleks",
+      "description": "Kosinus bilangan kompleks."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(kompleks)",
+      "category": "Kompleks",
+      "description": "Garis singgung suatu bilangan kompleks."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(kompleks)",
+      "category": "Kompleks",
+      "description": "Garis potong dari bilangan kompleks."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(kompleks)",
+      "category": "Kompleks",
+      "description": "Kosekan dari bilangan kompleks."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(kompleks)",
+      "category": "Kompleks",
+      "description": "Kotangen bilangan kompleks."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(kompleks)",
+      "category": "Kompleks",
+      "description": "Sinus hiperbolik dari bilangan kompleks."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(kompleks)",
+      "category": "Kompleks",
+      "description": "Kosinus hiperbolik dari bilangan kompleks."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(kompleks)",
+      "category": "Kompleks",
+      "description": "Garis singgung hiperbolik suatu bilangan kompleks."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(kompleks)",
+      "category": "Kompleks",
+      "description": "Garis potong hiperbolik dari bilangan kompleks."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(kompleks)",
+      "category": "Kompleks",
+      "description": "Kosekan hiperbolik dari bilangan kompleks."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(kompleks)",
+      "category": "Kompleks",
+      "description": "Kotangen hiperbolik dari bilangan kompleks."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(kompleks)",
+      "category": "Kompleks",
+      "description": "Arcsinus bilangan kompleks."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(kompleks)",
+      "category": "Kompleks",
+      "description": "Arccosine dari bilangan kompleks."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(kompleks)",
+      "category": "Kompleks",
+      "description": "Arctangen suatu bilangan kompleks."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(kompleks)",
+      "category": "Kompleks",
+      "description": "Busur hiperbolik dari bilangan kompleks."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(kompleks)",
+      "category": "Kompleks",
+      "description": "Arccosine hiperbolik dari bilangan kompleks."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(kompleks)",
+      "category": "Kompleks",
+      "description": "Arctangen hiperbolik dari bilangan kompleks."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "Matematika",
+      "description": "Angka acak antara 0 dan 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(bawah; atas)",
+      "category": "Matematika",
+      "description": "Bilangan bulat acak antara dua batas."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "Matematika",
+      "description": "Nilai Pi, 3,14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(angka1; ...)",
+      "category": "Statistik",
+      "description": "Asimetri suatu distribusi terhadap meannya."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(nomor 1; ...)",
+      "category": "Statistik",
+      "description": "Kurtosis suatu distribusi."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(rentang)",
+      "category": "Statistik",
+      "description": "Menghitung sel kosong dalam suatu rentang."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "Statistik",
+      "description": "Prediksi dengan kecocokan eksponensial."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "Statistik",
+      "description": "Prediksi dengan kecocokan kuadrat terkecil linier."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [statistik])",
+      "category": "Statistik",
+      "description": "Kemiringan dan perpotongan garis regresi."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "Statistik",
+      "description": "Nilai prediksi x berdasarkan regresi linier."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(matriks; k)",
+      "category": "Statistik",
+      "description": "Persentil termasuk titik ekstrem dari himpunan."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(matriks; kuartil)",
+      "category": "Statistik",
+      "description": "Kuartil termasuk titik ekstrem dari himpunan."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_range; range1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Nilai maksimum yang memenuhi beberapa kriteria."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; range1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Nilai minimum yang memenuhi beberapa kriteria."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Ekor distribusi t dua sisi."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Ekor kanan dari distribusi t."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(probabilitas; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Kebalikan bilateral dari distribusi t."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Ekor kanan chi persegi."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(probabilitas; derajat_kebebasan)",
+      "category": "Statistik",
+      "description": "Kebalikan dari ekor kanan chi persegi."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; derajat_kebebasan1; derajat_kebebasan2)",
+      "category": "Statistik",
+      "description": "Ekor kanan dari distribusi F."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(probabilitas; derajat_kebebasan1; derajat_kebebasan2)",
+      "category": "Statistik",
+      "description": "Kebalikan dari ekor kanan distribusi F."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; hit; ukuran)",
+      "category": "Statistik",
+      "description": "Distribusi hipergeometri."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; mean; dev; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi lognormal."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(probabilitas; mean; dev)",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi lognormal."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(jumlah_kegagalan; jumlah_kesuksesan; probabilitas)",
+      "category": "Statistik",
+      "description": "Distribusi binomial negatif."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alfa; beta; kumulatif)",
+      "category": "Statistik",
+      "description": "Distribusi Weibull."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(angka)",
+      "category": "Statistik",
+      "description": "Fungsi gamma suatu bilangan."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(angka)",
+      "category": "Statistik",
+      "description": "Logaritma natural dari fungsi gamma."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(probabilitas; alfa; beta)",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi beta."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; probabilitas; alfa)",
+      "category": "Statistik",
+      "description": "Nilai terkecil yang binomial kumulatifnya melebihi alfa."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(probabilitas; alfa; beta)",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi gamma."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alfa; dev; ukuran)",
+      "category": "Statistik",
+      "description": "Margin kepercayaan untuk mean dengan deviasi yang diketahui."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alfa; dev; ukuran)",
+      "category": "Statistik",
+      "description": "Margin kepercayaan menggunakan distribusi t."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(teks1; teks2)",
+      "category": "Teks",
+      "description": "Benar jika dua teks identik, peka huruf besar-kecil."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika argumennya dihilangkan dalam panggilan."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(referensi)",
+      "category": "Informasi",
+      "description": "Mengembalikan rumus sel yang ditunjukkan sebagai teks."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(angka)",
+      "category": "Matematika",
+      "description": "Bulatkan ke bilangan bulat genap terdekat."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(angka)",
+      "category": "Matematika",
+      "description": "Bulatkan ke bilangan bulat ganjil terdekat."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(angka; [gambar]; [mode])",
+      "category": "Matematika",
+      "description": "Membulatkan ke kelipatan yang ditunjukkan, dengan tanda yang dapat dikonfigurasi."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(angka; [gambar]; [mode])",
+      "category": "Matematika",
+      "description": "Membulatkan ke bawah ke kelipatan yang ditunjukkan, dengan tanda yang dapat dikonfigurasi."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(tarif; periode; nper; va)",
+      "category": "Keuangan",
+      "description": "Bunga dibayarkan dalam suatu periode dengan amortisasi pokok yang konstan."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(angka; ref; [urutan])",
+      "category": "Statistik",
+      "description": "Kedudukan suatu bilangan dalam suatu daftar, tanpa jeda karena ikatan."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(penyelesaian; masa berlaku; diskon)",
+      "category": "Keuangan",
+      "description": "Harga tagihan Treasury."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(penyelesaian; jatuh tempo; harga)",
+      "category": "Keuangan",
+      "description": "Hasil dari tagihan Treasury."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(penyelesaian; masa berlaku; diskon; pengembalian dana; [dasar])",
+      "category": "Keuangan",
+      "description": "Harga sekuritas yang didiskon."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(penyelesaian; jatuh tempo; harga; penggantian; [dasar])",
+      "category": "Keuangan",
+      "description": "Kembalikan keamanan yang didiskon."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(penyelesaian; jatuh tempo; investasi; diskon; [basis])",
+      "category": "Keuangan",
+      "description": "Jumlah yang diterima pada saat jatuh tempo investasi yang didiskontokan."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(harga; pecahan)",
+      "category": "Keuangan",
+      "description": "Mengonversi harga yang dinyatakan dalam pecahan menjadi desimal."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(harga; pecahan)",
+      "category": "Keuangan",
+      "description": "Ubah harga desimal menjadi pecahan."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "Matematika",
+      "description": "Kombinasi dengan pengulangan."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "Matematika",
+      "description": "Permutasi dengan pengulangan."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(nilai1; ...)",
+      "category": "Matematika",
+      "description": "Koefisien multinomial."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(angka)",
+      "category": "Matematika",
+      "description": "Akar kuadrat pi dikalikan angkanya."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; koefisien)",
+      "category": "Matematika",
+      "description": "Jumlah serangkaian kekuatan."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(matriks_x; matriks_y)",
+      "category": "Matematika",
+      "description": "Jumlah x kuadrat dikurangi y kuadrat."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(matriks_x; matriks_y)",
+      "category": "Matematika",
+      "description": "Jumlah x kuadrat ditambah y kuadrat."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(matriks_x; matriks_y)",
+      "category": "Matematika",
+      "description": "Jumlah (x dikurangi y) kuadrat."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(angka; [gambar])",
+      "category": "Matematika",
+      "description": "Bulatkan dengan tanda yang tepat."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(angka; [gambar])",
+      "category": "Matematika",
+      "description": "Bulatkan ke bawah dengan tanda yang tepat."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(angka; [gambar])",
+      "category": "Matematika",
+      "description": "ISO dibulatkan."
+    },
+    "BASE": {
+      "signature": "BASE(angka; alas; [panjang])",
+      "category": "Matematika",
+      "description": "Ubah angka menjadi teks di basis lain."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(teks; dasar)",
+      "category": "Matematika",
+      "description": "Konversi teks berdasarkan angka desimal."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(teks; byte)",
+      "category": "Teks",
+      "description": "Byte pertama dari sebuah teks."
+    },
+    "MIDB": {
+      "signature": "MIDB(teks; mulai; byte)",
+      "category": "Teks",
+      "description": "Byte perantara suatu teks."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(teks; byte)",
+      "category": "Teks",
+      "description": "Byte terakhir dari sebuah teks."
+    },
+    "FINDB": {
+      "signature": "FINDB(teks_penelusuran; teks; [mulai])",
+      "category": "Teks",
+      "description": "Posisi dalam byte, peka huruf besar-kecil."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(teks_penelusuran; teks; [mulai])",
+      "category": "Teks",
+      "description": "Posisi dalam byte, tidak peka huruf besar-kecil."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(teks; mulai; byte; baru)",
+      "category": "Teks",
+      "description": "Menggantikan byte teks."
+    },
+    "LENB": {
+      "signature": "LENB(teks)",
+      "category": "Teks",
+      "description": "Panjangnya dalam byte."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(mulai; akhir; [akhir pekan]; [hari libur])",
+      "category": "Tanggal dan waktu",
+      "description": "Hari kerja dengan akhir pekan yang dipersonalisasi."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(mulai; hari; [akhir pekan]; [hari libur])",
+      "category": "Tanggal dan waktu",
+      "description": "Tanggal kerja dengan akhir pekan yang dipersonalisasi."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(diamati; diharapkan)",
+      "category": "Statistik",
+      "description": "Uji chi square untuk kemandirian."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "Statistik",
+      "description": "Logaritma gamma dengan presisi."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "Statistik",
+      "description": "Transformasi Fisher z."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "Statistik",
+      "description": "Kebalikan dari transformasi Fisher."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(array; k)",
+      "category": "Statistik",
+      "description": "Persentil dengan interpolasi eksklusif."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(array; kuartil)",
+      "category": "Statistik",
+      "description": "Kuartil dengan interpolasi eksklusif."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(array; x; [digit])",
+      "category": "Statistik",
+      "description": "Peringkat persentil eksklusif."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Semua mode dalam satu set."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Busana unik dari satu set."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(nilai_y; nilai_x; [konstan])",
+      "category": "Statistik",
+      "description": "Kesesuaian eksponensial dengan regresi."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Asimetri populasi."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(nilai; larik; [urutan])",
+      "category": "Statistik",
+      "description": "Pangkat rata-rata, dengan ikatan bersama."
+    },
+    "KURT": {
+      "signature": "KURT(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Kurtosis sampel."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(matriks; persentase)",
+      "category": "Statistik",
+      "description": "Memotong separuh pakaian."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(nilai; [banyak]; [mode])",
+      "category": "Matematika",
+      "description": "Bulatkan ke bawah ke kelipatan."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(nilai; [banyak]; [mode])",
+      "category": "Matematika",
+      "description": "Bulatkan ke kelipatannya."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(nilai; mean; deviasi)",
+      "category": "Statistik",
+      "description": "Nilai distribusi yang dinormalisasi."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(array1; array2)",
+      "category": "Statistik",
+      "description": "Koefisien korelasi Pearson."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(penerbitan; kupon_pertama; penyelesaian; tarif; nominal; frekuensi; [basis]; [metode])",
+      "category": "Keuangan",
+      "description": "Akumulasi bunga obligasi."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(penerbitan; jatuh tempo; suku bunga; nominal; [dasar])",
+      "category": "Keuangan",
+      "description": "Akumulasi bunga pada saat jatuh tempo."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(penyelesaian; jatuh tempo; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Kupon pra-penyelesaian."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(penyelesaian; jatuh tempo; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Kupon setelah penyelesaian."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(penyelesaian; jatuh tempo; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Jumlah kupon yang tertunda."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(penyelesaian; masa berlaku; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Hari periode kupon."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(penyelesaian; kedaluwarsa; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Hari sejak kupon sebelumnya."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(penyelesaian; kedaluwarsa; frekuensi; [basis])",
+      "category": "Keuangan",
+      "description": "Beberapa hari hingga kupon berikutnya."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(penyelesaian; jatuh tempo; diskon)",
+      "category": "Keuangan",
+      "description": "Hasil yang setara dengan sebuah surat."
+    },
+    "MIRR": {
+      "signature": "MIRR(nilai; tingkat_pembiayaan; tingkat_investasi kembali)",
+      "category": "Keuangan",
+      "description": "Tingkat pengembalian internal yang dimodifikasi."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(nilai; va; vf)",
+      "category": "Keuangan",
+      "description": "Periode untuk mencapai nilai masa depan."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "Keuangan",
+      "description": "Tingkat pengembalian per periode."
+    },
+    "AREAS": {
+      "signature": "AREAS(referensi)",
+      "category": "Pencarian",
+      "description": "Jumlah area referensi."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "Teknik",
+      "description": "Fungsi Bessel jenis pertama."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "Teknik",
+      "description": "Modifikasi fungsi Bessel jenis pertama."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "Teknik",
+      "description": "Modifikasi fungsi Bessel jenis kedua."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "Teknik",
+      "description": "Fungsi Bessel jenis kedua."
+    },
+    "ERF": {
+      "signature": "ERF(batas_bawah; [batas_atas])",
+      "category": "Teknik",
+      "description": "Fungsi kesalahan."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(angka)",
+      "category": "Matematika",
+      "description": "Faktorial ganda: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(dimensi)",
+      "category": "Matematika",
+      "description": "Matriks identitas dengan ukuran yang ditunjukkan."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "Statistik",
+      "description": "Distribusi normal standar kumulatif dikurangi 0,5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(angka; [tempat])",
+      "category": "Teknik",
+      "description": "Ubah bilangan biner menjadi heksadesimal."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(nomor; [tempat])",
+      "category": "Teknik",
+      "description": "Ubah bilangan biner menjadi oktal."
+    },
+    "ASC": {
+      "signature": "ASC(teks)",
+      "category": "Teks",
+      "description": "Mengonversi karakter lebar penuh menjadi lebar setengah."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(ref)",
+      "category": "Informasi",
+      "description": "Benar jika sel berisi rumus."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "Teknik",
+      "description": "Fungsi kesalahan."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "Teknik",
+      "description": "Fungsi kesalahan komplementer."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "Teknik",
+      "description": "Fungsi kesalahan komplementer."
+    },
+    "DELTA": {
+      "signature": "DELTA(nomor1; [nomor2])",
+      "category": "Teknik",
+      "description": "Benar jika dua bilangan sama."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(angka; [langkah])",
+      "category": "Teknik",
+      "description": "Benar jika angkanya lebih besar atau sama dengan langkahnya."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(target; nilai; kronologi; [musiman]; ...)",
+      "category": "Statistik",
+      "description": "Peramalan dengan pemulusan eksponensial yang disederhanakan."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(target; nilai; kronologi; [keyakinan]; ...)",
+      "category": "Statistik",
+      "description": "Perkiraan interval kepercayaan."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(nilai; kronologi; ...)",
+      "category": "Statistik",
+      "description": "Periode musiman terdeteksi."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(nilai; kronologi; jenis; ...)",
+      "category": "Statistik",
+      "description": "Statistik model perkiraan."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(utama; program)",
+      "category": "Keuangan",
+      "description": "Nilai masa depan menerapkan serangkaian tarif."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(teks)",
+      "category": "Matematika",
+      "description": "Ubah angka romawi menjadi angka arab."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(angka1; [angka2]; ...)",
+      "category": "Statistik",
+      "description": "Rata-rata aritmatika angka."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Rata-rata dengan teks sebagai 0 dan boolean sebagai 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(masalah; alfa; beta; [A]; [B])",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi beta."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(tes; masalah; alfa)",
+      "category": "Statistik",
+      "description": "K terkecil yang binomial kumulatifnya mencapai alfa."
+    },
+    "BITAND": {
+      "signature": "BITAND(angka1; angka2)",
+      "category": "Teknik",
+      "description": "Konjungsi sedikit demi sedikit."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(angka; shift)",
+      "category": "Teknik",
+      "description": "Menggeser bit ke kiri."
+    },
+    "BITOR": {
+      "signature": "BITOR(nomor1; nomor2)",
+      "category": "Teknik",
+      "description": "Disjungsi bitwise."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(angka; shift)",
+      "category": "Teknik",
+      "description": "Geser bit ke kanan."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(nomor1; nomor2)",
+      "category": "Teknik",
+      "description": "Atau eksklusif bitwise."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; derajat)",
+      "category": "Statistik",
+      "description": "Ekor kanan chi persegi."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(masalah; derajat)",
+      "category": "Statistik",
+      "description": "Kebalikan dari ekor kanan chi kuadrat."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(teks1; ...)",
+      "category": "Teks",
+      "description": "Gabungkan beberapa teks menjadi satu."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "Statistik",
+      "description": "Interval kepercayaan normal."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "Statistik",
+      "description": "Interval kepercayaan dengan distribusi t."
+    },
+    "COUNT": {
+      "signature": "COUNT(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Hitung jumlahnya."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Hitung sel yang tidak kosong."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(rentang)",
+      "category": "Statistik",
+      "description": "Hitung sel yang kosong."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(harga; pecahan)",
+      "category": "Keuangan",
+      "description": "Harga desimal ke pecahan."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(harga; pecahan)",
+      "category": "Keuangan",
+      "description": "Harga pecahan ke desimal."
+    },
+    "EVEN": {
+      "signature": "EVEN(angka)",
+      "category": "Matematika",
+      "description": "Bulatkan ke bilangan bulat genap terdekat."
+    },
+    "EXACT": {
+      "signature": "EXACT(teks1; teks2)",
+      "category": "Teks",
+      "description": "Bandingkan dua teks yang membedakan huruf kapital."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; derajat1; derajat2)",
+      "category": "Statistik",
+      "description": "Ekor kanan dari distribusi F."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(masalah; derajat1; derajat2)",
+      "category": "Statistik",
+      "description": "Kebalikan dari ekor kanan F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; kenalan_y; kenalan_x)",
+      "category": "Statistik",
+      "description": "Prediksi linier."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; kenalan_y; kenalan_x)",
+      "category": "Statistik",
+      "description": "Prediksi linier; setara dengan PERAMALAN."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(ref)",
+      "category": "Informasi",
+      "description": "Mengembalikan teks rumus sel."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(utama; tarif)",
+      "category": "Keuangan",
+      "description": "Nilai masa depan dengan tingkat variabel."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(masalah; alfa; beta)",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi gamma."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "Statistik",
+      "description": "Logaritma fungsi gamma."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_baru]; [const])",
+      "category": "Statistik",
+      "description": "Pertumbuhan eksponensial."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [teks])",
+      "category": "Pencarian",
+      "description": "Buat tautan ke suatu alamat."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; keberhasilan; populasi; [akumulasi])",
+      "category": "Statistik",
+      "description": "Distribusi hipergeometri."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(nilai)",
+      "category": "Informasi",
+      "description": "Benar jika nilainya bukan teks."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(argumen)",
+      "category": "Informasi",
+      "description": "Benar jika argumen (LAMBDA) tidak ada."
+    },
+    "LEN": {
+      "signature": "LEN(teks)",
+      "category": "Teks",
+      "description": "Panjang teks."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [konst]; [status])",
+      "category": "Statistik",
+      "description": "Koefisien regresi linier."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; mean; dev; [akumulasi])",
+      "category": "Statistik",
+      "description": "Distribusi lognormal."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(masalah; berarti; dev)",
+      "category": "Statistik",
+      "description": "Kebalikan dari distribusi lognormal."
+    },
+    "MAX": {
+      "signature": "MAX(angka1; ...)",
+      "category": "Statistik",
+      "description": "Nilai maksimal."
+    },
+    "MAXA": {
+      "signature": "MAXA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Maksimum dengan teks sebagai 0 dan boolean sebagai 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(max_range; range1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Maksimal dengan syarat."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(array)",
+      "category": "Matriks",
+      "description": "Penentu suatu matriks."
+    },
+    "MIN": {
+      "signature": "MIN(angka1; ...)",
+      "category": "Statistik",
+      "description": "Nilai minimal."
+    },
+    "MINA": {
+      "signature": "MINA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Minimum dengan teks sebagai 0 dan boolean sebagai 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_range; range1; kriteria1; ...)",
+      "category": "Statistik",
+      "description": "Minimal dengan syarat."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(array)",
+      "category": "Matriks",
+      "description": "Matriks terbalik."
+    },
+    "MMULT": {
+      "signature": "MMULT(array1; array2)",
+      "category": "Matriks",
+      "description": "Produk matriks."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [akum])",
+      "category": "Statistik",
+      "description": "Distribusi binomial negatif."
+    },
+    "ODD": {
+      "signature": "ODD(angka)",
+      "category": "Matematika",
+      "description": "Bulatkan ke bilangan bulat ganjil terdekat."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(array; k)",
+      "category": "Statistik",
+      "description": "Persentil inklusif."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(penyelesaian; jatuh tempo; diskon; pengembalian dana; [dasar])",
+      "category": "Keuangan",
+      "description": "Harga judul yang didiskon."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(array; kuartil)",
+      "category": "Statistik",
+      "description": "Kuartil inklusif."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "Matematika",
+      "description": "Angka acak antara 0 dan 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(min; maks)",
+      "category": "Matematika",
+      "description": "Bilangan bulat acak antara dua nilai."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(angka; ref; [pesanan])",
+      "category": "Statistik",
+      "description": "Posisi nomor dalam daftar."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(penyelesaian; jatuh tempo; investasi; diskon; [dasar])",
+      "category": "Keuangan",
+      "description": "Jumlah yang diterima pada saat jatuh tempo."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(angka; [bentuk])",
+      "category": "Matematika",
+      "description": "Ubah angka Arab menjadi angka Romawi."
+    },
+    "SKEW": {
+      "signature": "SKEW(angka1; ...)",
+      "category": "Statistik",
+      "description": "Asimetri distribusi."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Deviasi standar dengan teks 0."
+    },
+    "SUM": {
+      "signature": "SUM(angka1; ...)",
+      "category": "Matematika",
+      "description": "Jumlah angka."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(angka1; ...)",
+      "category": "Matematika",
+      "description": "Jumlah kuadratnya."
+    },
+    "T": {
+      "signature": "T(nilai)",
+      "category": "Teks",
+      "description": "Mengembalikan teks atau kosong jika bukan teks."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; derajat)",
+      "category": "Statistik",
+      "description": "Ekor bilateral dari distribusi t."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; derajat)",
+      "category": "Statistik",
+      "description": "Ekor kanan dari distribusi t."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(masalah; derajat)",
+      "category": "Statistik",
+      "description": "Kebalikan bilateral dari distribusi t."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(penyelesaian; jatuh tempo; diskon)",
+      "category": "Keuangan",
+      "description": "Harga tagihan Treasury."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(penyelesaian; masa berlaku; harga)",
+      "category": "Keuangan",
+      "description": "Hasil dari tagihan Treasury."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_baru]; [const])",
+      "category": "Statistik",
+      "description": "Tren linier dengan kuadrat terkecil."
+    },
+    "VARA": {
+      "signature": "VARA(nilai1; ...)",
+      "category": "Statistik",
+      "description": "Varians dengan teks 0 dan boolean 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alfa; beta; [akum])",
+      "category": "Statistik",
+      "description": "Distribusi Weibull."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(penyelesaian; jatuh tempo; harga; penebusan; [dasar])",
+      "category": "Keuangan",
+      "description": "Hasil sekuritas yang didiskon."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(angka; [tempat])",
+      "category": "Teknik",
+      "description": "Konversi heksadesimal ke oktal."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(angka; [tempat])",
+      "category": "Teknik",
+      "description": "Konversi oktal ke heksadesimal."
+    }
+  }
 }

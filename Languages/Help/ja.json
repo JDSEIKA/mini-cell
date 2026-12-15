@@ -1,4 +1,2526 @@
 {
   "shortcuts": "ファイル\n  Ctrl+N            新しいブック\n  Ctrl+O            開く\n  Ctrl+S            保存\n  Ctrl+Shift+S      名前を付けて保存\n  Ctrl+P            印刷\n  Ctrl+Alt+P        PDF にエクスポート\n  Ctrl+W            閉じる\n\n編集\n  Ctrl+Z / Ctrl+Y   元に戻す / やり直す\n  Ctrl+C / X / V    コピー、切り取り、貼り付け\n  Ctrl+Alt+V        形式を選択して貼り付け\n  Ctrl+B / I / U    太字、斜体、下線\n  Ctrl+1            セルの書式設定\n  Ctrl+Shift+P      セルの書式設定（フォント）\n  Ctrl+Shift+F      セルの書式設定（フォント）\n  Ctrl+K            ハイパーリンクの挿入\n  Ctrl+F / Ctrl+H   検索\n  Ctrl+G または F5  セルへ移動\n  F2                セルを編集\n  Backspace         空白セルを編集\n  Del               内容をクリア\n  Alt+Enter         セル内改行\n  F4                絶対参照 / 入力規則リスト\n  Alt+下矢印        入力規則リストを開く\n  Ctrl+`            数式の表示 / 非表示\n  Ctrl+'            上のセルの数式をコピー\n  Ctrl+Shift+'      上のセルの値をコピー\n  Ctrl+A            使用中のシート全体を選択\n  Ctrl+D / Ctrl+R   下 / 右へフィル\n  Ctrl+;            日付を挿入\n  Ctrl+Shift+;      時刻を挿入\n\n書式\n  Ctrl+Shift+1..6   クイック数値書式\n  Ctrl+Shift+$ % # @ ! ^   通貨、パーセント、日付、時刻、数値、指数\n  Ctrl+Shift+~      標準書式\n  Ctrl+Shift+&      罫線\n  Ctrl+Shift+_      罫線なし\n  Ctrl+Shift+. / ,  フォントを拡大 / 縮小\n\n計算\n  Alt+=             オート SUM\n  F9                再計算\n  Ctrl+Shift+F9     ブック全体を再計算\n  Ctrl+Alt+F9       ブック全体を再計算\n\n行、列、選択\n  Ctrl+Home         A1 へ移動\n  Ctrl+End          最後に使用したセルへ移動\n  Shift+方向キー    選択範囲を拡張\n  Ctrl+方向キー     データの端へ移動\n  Shift+スペース    行を選択\n  Ctrl+スペース     列を選択\n  Ctrl+Shift+スペース シート全体を選択\n  Ctrl+Shift+8      現在の領域を選択\n  Ctrl+Shift++      行を挿入\n  Ctrl+Alt+-        行を削除\n  Ctrl+0 / Ctrl+9   列 / 行を非表示（Shift で表示）\n\nシート、グラフ、データ\n  Shift+F11         新しいシート\n  F11 または Alt+F1 グラフを挿入\n  Ctrl+PageDown / PageUp  次の / 前のシート\n  Ctrl+Shift+L      オートフィルター\n  Ctrl+Shift+7      すべての罫線\n\nアクション レコーダーは [表示] > [自動化] > [アクション...] にあります（ショートカットなし）。",
-  "recorder": "アクション レコーダー\n\n用途\n  コードを書かずに繰り返し作業を自動化します。一度行った操作を\n  記録し、同じ範囲または別のセルにずらして再生します。\n\n場所\n  表示 > 自動化 > アクション...\n\n使い方\n  1. [記録] をクリックします。\n  2. 繰り返したい操作を行います: 値を入力、書式を適用、\n     並べ替え、フィル、列幅の変更、フィルター、セルの結合。\n  3. [停止] をクリックします。\n  4. 結果を置くセルまたは範囲を選択します。\n  5. [実行] をクリックします。\n\n相対範囲\n  [アクティブ セルを基準にする] をオンにすると、手順は元の位置ではなく\n  現在のセルから適用されます。\n  例: B2 で書式を記録し H20 で実行すると、H20 に適用されます。\n\n記録される内容\n  - 値と数式。\n  - 範囲の均一な書式（フォント、色、罫線、数値）。\n  - 並べ替えと下方向/右方向へのフィル。\n  - 列幅と行の高さ。\n  - フィルター: 参照と非表示の行。\n  - セルの結合と解除。\n\n制限と安全\n  - 最大 200 ステップ、1 ステップあたり最大 50,000 セル。\n  - コード、マクロ、ファイル、ネットワーク、プロセスは実行しません。\n  - 再生中は何も記録されません。\n  - ブックの隣に <ブック>.mxactions.xml として保存されます。\n\nヒント\n  - まずテスト シートで記録します。\n  - 複数の範囲で繰り返すには相対範囲を使用します。\n  - 問題が発生した場合、元に戻す (Ctrl+Z) で再生全体を取り消せます。"
+  "recorder": "アクション レコーダー\n\n用途\n  コードを書かずに繰り返し作業を自動化します。一度行った操作を\n  記録し、同じ範囲または別のセルにずらして再生します。\n\n場所\n  表示 > 自動化 > アクション...\n\n使い方\n  1. [記録] をクリックします。\n  2. 繰り返したい操作を行います: 値を入力、書式を適用、\n     並べ替え、フィル、列幅の変更、フィルター、セルの結合。\n  3. [停止] をクリックします。\n  4. 結果を置くセルまたは範囲を選択します。\n  5. [実行] をクリックします。\n\n相対範囲\n  [アクティブ セルを基準にする] をオンにすると、手順は元の位置ではなく\n  現在のセルから適用されます。\n  例: B2 で書式を記録し H20 で実行すると、H20 に適用されます。\n\n記録される内容\n  - 値と数式。\n  - 範囲の均一な書式（フォント、色、罫線、数値）。\n  - 並べ替えと下方向/右方向へのフィル。\n  - 列幅と行の高さ。\n  - フィルター: 参照と非表示の行。\n  - セルの結合と解除。\n\n制限と安全\n  - 最大 200 ステップ、1 ステップあたり最大 50,000 セル。\n  - コード、マクロ、ファイル、ネットワーク、プロセスは実行しません。\n  - 再生中は何も記録されません。\n  - ブックの隣に <ブック>.mxactions.xml として保存されます。\n\nヒント\n  - まずテスト シートで記録します。\n  - 複数の範囲で繰り返すには相対範囲を使用します。\n  - 問題が発生した場合、元に戻す (Ctrl+Z) で再生全体を取り消せます。",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(数値)",
+      "category": "数学",
+      "description": "ラジアンで表される角度の正弦。"
+    },
+    "COS": {
+      "signature": "COS(数値)",
+      "category": "数学",
+      "description": "ラジアンで表される角度のコサイン。"
+    },
+    "TAN": {
+      "signature": "TAN(数値)",
+      "category": "数学",
+      "description": "ラジアンで表される角度のタンジェント。"
+    },
+    "ASIN": {
+      "signature": "ASIN(数値)",
+      "category": "数学",
+      "description": "正弦が指定された数値となる角度。数値は -1 から 1 までの範囲にする必要があります。"
+    },
+    "ACOS": {
+      "signature": "ACOS(数値)",
+      "category": "数学",
+      "description": "コサインが指定された数値となる角度。数値は -1 から 1 までの範囲にする必要があります。"
+    },
+    "ATAN": {
+      "signature": "ATAN(数字)",
+      "category": "数学",
+      "description": "正接が指定された数値となる角度。"
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x 座標; y 座標)",
+      "category": "数学",
+      "description": "原点から指定された点までの線の角度。"
+    },
+    "SINH": {
+      "signature": "SINH(数字)",
+      "category": "数学",
+      "description": "数値の双曲線正弦。"
+    },
+    "COSH": {
+      "signature": "COSH(数値)",
+      "category": "数学",
+      "description": "数値の双曲線余弦。"
+    },
+    "TANH": {
+      "signature": "TANH(数値)",
+      "category": "数学",
+      "description": "数値の双曲線正接。"
+    },
+    "ASINH": {
+      "signature": "ASINH(数字)",
+      "category": "数学",
+      "description": "双曲線正弦の逆数。"
+    },
+    "ACOSH": {
+      "signature": "ACOSH(数値)",
+      "category": "数学",
+      "description": "双曲線余弦の逆数。数値は 1 以上である必要があります。"
+    },
+    "ATANH": {
+      "signature": "ATANH(数値)",
+      "category": "数学",
+      "description": "双曲線正接の逆関数。数値は -1 から 1 までの範囲にする必要があります。"
+    },
+    "SEC": {
+      "signature": "SEC(数値)",
+      "category": "数学",
+      "description": "角度の正割: コサインで割ったもの。"
+    },
+    "CSC": {
+      "signature": "CSC(番号)",
+      "category": "数学",
+      "description": "角度のコセカント: 1 をサインで割ったもの。"
+    },
+    "COT": {
+      "signature": "COT(数値)",
+      "category": "数学",
+      "description": "角度の余接: 角度を接線で割ったもの。"
+    },
+    "SECH": {
+      "signature": "SECH(数値)",
+      "category": "数学",
+      "description": "双曲線セカント: 双曲線余弦で割ったもの。"
+    },
+    "CSCH": {
+      "signature": "CSCH(番号)",
+      "category": "数学",
+      "description": "双曲線余割: 双曲線正弦で割ったもの。"
+    },
+    "COTH": {
+      "signature": "COTH(数値)",
+      "category": "数学",
+      "description": "双曲線余接: 双曲線正接で割ったもの。"
+    },
+    "ASECH": {
+      "signature": "ASECH(値)",
+      "category": "数学",
+      "description": "逆双曲線アークセカント。"
+    },
+    "ACSCH": {
+      "signature": "ACSCH(値)",
+      "category": "数学",
+      "description": "逆双曲線逆正弦。"
+    },
+    "ACOT": {
+      "signature": "ACOT(数値)",
+      "category": "数学",
+      "description": "コタンジェントの逆数。"
+    },
+    "ACOTH": {
+      "signature": "ACOTH(数値)",
+      "category": "数学",
+      "description": "双曲線余接の逆関数。絶対値は 1 より大きくなければなりません。"
+    },
+    "DEGREES": {
+      "signature": "DEGREES(ラジアン)",
+      "category": "数学",
+      "description": "ラジアンを 60 進度に変換します。"
+    },
+    "RADIANS": {
+      "signature": "RADIANS(度)",
+      "category": "数学",
+      "description": "60 進度をラジアンに変換します。"
+    },
+    "ABS": {
+      "signature": "ABS(数値)",
+      "category": "数学",
+      "description": "符号なしの数値の絶対値。"
+    },
+    "SIGN": {
+      "signature": "SIGN(数字)",
+      "category": "数学",
+      "description": "数値が正の場合は 1、負の場合は -1、ゼロの場合は 0 を返します。"
+    },
+    "INT": {
+      "signature": "INT(数値)",
+      "category": "数学",
+      "description": "数値の整数部分を切り捨てたもの。"
+    },
+    "TRUNC": {
+      "signature": "TRUNC(数値; [小数点])",
+      "category": "数学",
+      "description": "四捨五入せずに小数点を削除します。"
+    },
+    "ROUND": {
+      "signature": "ROUND(数値; 小数点)",
+      "category": "数学",
+      "description": "指定された小数点以下の桁数に丸めます。"
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(数値; 小数点)",
+      "category": "数学",
+      "description": "常に切り上げます。"
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(数値; 小数点)",
+      "category": "数学",
+      "description": "常に切り捨てます。"
+    },
+    "MROUND": {
+      "signature": "MROUND(数値; 倍数)",
+      "category": "数学",
+      "description": "最も近い倍数に丸めます。"
+    },
+    "CEILING": {
+      "signature": "CEILING(数字; 数字)",
+      "category": "数学",
+      "description": "より高い倍数に最も近い値に丸めます。"
+    },
+    "FLOOR": {
+      "signature": "FLOOR(数字; 数字)",
+      "category": "数学",
+      "description": "最も近い下位の倍数に丸めます。"
+    },
+    "MOD": {
+      "signature": "MOD(数値; 除数)",
+      "category": "数学",
+      "description": "ある数値を別の数値で割った余り。"
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(数値; 除数)",
+      "category": "数学",
+      "description": "部門の一部全体。"
+    },
+    "POWER": {
+      "signature": "POWER(数値; 指数)",
+      "category": "数学",
+      "description": "数値をべき乗します。"
+    },
+    "SQRT": {
+      "signature": "SQRT(数値)",
+      "category": "数学",
+      "description": "数値の平方根。"
+    },
+    "EXP": {
+      "signature": "EXP(数値)",
+      "category": "数学",
+      "description": "数値 e を指定乗したもの。"
+    },
+    "LN": {
+      "signature": "LN(番号)",
+      "category": "数学",
+      "description": "数値の自然対数。"
+    },
+    "LOG": {
+      "signature": "LOG(数値; [ベース])",
+      "category": "数学",
+      "description": "示された底の対数。省略した場合は基数 10。"
+    },
+    "LOG10": {
+      "signature": "LOG10(数値)",
+      "category": "数学",
+      "description": "数値の 10 進対数。"
+    },
+    "FACT": {
+      "signature": "FACT(数値)",
+      "category": "数学",
+      "description": "負でない整数の階乗。"
+    },
+    "COMBIN": {
+      "signature": "COMBIN(数値; サイズ)",
+      "category": "数学",
+      "description": "繰り返しのない組み合わせの数。"
+    },
+    "PERMUT": {
+      "signature": "PERMUT(数; サイズ)",
+      "category": "数学",
+      "description": "繰り返しのない順列の数。"
+    },
+    "GCD": {
+      "signature": "GCD(数値1; 数値2)",
+      "category": "数学",
+      "description": "2 つ以上の数値の最大公約数。"
+    },
+    "LCM": {
+      "signature": "LCM(数値1; 数値2)",
+      "category": "数学",
+      "description": "2 つ以上の数値の最小公倍数。"
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(数値1; [数値2]; ...)",
+      "category": "数学",
+      "description": "示されたすべての数値を掛けます。"
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(配列1; 配列2; ...)",
+      "category": "数学",
+      "description": "行列の対応する要素を乗算し、結果を加算します。"
+    },
+    "SUMIF": {
+      "signature": "SUMIF(範囲; 基準; [合計範囲])",
+      "category": "数学",
+      "description": "基準を満たすセルを追加します。"
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(合計範囲; 範囲1; 基準1; ...)",
+      "category": "数学",
+      "description": "複数の条件を満たすセルを一度に追加します。"
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(範囲; 基準)",
+      "category": "統計",
+      "description": "基準を満たすセルをカウントします。"
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "複数の基準を満たすセルを一度にカウントします。"
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(範囲; 基準; [平均範囲])",
+      "category": "統計",
+      "description": "基準を満たすセルの平均。"
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(平均範囲; 範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "さまざまな基準を満たすセルの平均。"
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(関数番号; ref1; ...)",
+      "category": "数学",
+      "description": "リストの表示されている行に集計関数を適用します。"
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(関数番号; オプション; ref1; ...)",
+      "category": "数学",
+      "description": "エラーや非表示の行を無視してデータを追加します。"
+    },
+    "STDEV": {
+      "signature": "STDEV(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "サンプルの標準偏差。"
+    },
+    "STDEVP": {
+      "signature": "STDEVP(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "完全な母集団の標準偏差。"
+    },
+    "VAR": {
+      "signature": "VAR(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "サンプルの分散。"
+    },
+    "VARP": {
+      "signature": "VARP(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "完全な母集団の分散。"
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "一連の数値の中心値。"
+    },
+    "MODE": {
+      "signature": "MODE(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "最も多く繰り返される値。"
+    },
+    "LARGE": {
+      "signature": "LARGE(配列; k)",
+      "category": "統計",
+      "description": "セットの K 番目に大きい値。"
+    },
+    "SMALL": {
+      "signature": "SMALL(行列; k)",
+      "category": "統計",
+      "description": "セットの K 番目に小さい値。"
+    },
+    "RANK": {
+      "signature": "RANK(数値; 参照; [順序])",
+      "category": "統計",
+      "description": "リスト内の数値の位置。"
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(行列; k)",
+      "category": "統計",
+      "description": "以下に示されたパーセンテージを残す値。"
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(行列; 四分位数)",
+      "category": "統計",
+      "description": "データセットの四分位数。"
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(配列; 値)",
+      "category": "統計",
+      "description": "示された値以下の値の割合。"
+    },
+    "CORREL": {
+      "signature": "CORREL(行列 1; 行列 2)",
+      "category": "統計",
+      "description": "2 つのセット間の相関係数。"
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(行列 1; 行列 2)",
+      "category": "統計",
+      "description": "サンプルの共分散。"
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(行列1;行列2)",
+      "category": "統計",
+      "description": "母集団の共分散。"
+    },
+    "SLOPE": {
+      "signature": "SLOPE(データ_y; データ_x)",
+      "category": "統計",
+      "description": "線形回帰直線の傾き。"
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_データ; x_データ)",
+      "category": "統計",
+      "description": "回帰直線の点を Y 軸で切ります。"
+    },
+    "RSQ": {
+      "signature": "RSQ(データ_y; データ_x)",
+      "category": "統計",
+      "description": "回帰決定係数。"
+    },
+    "STEYX": {
+      "signature": "STEYX(データ_y; データ_x)",
+      "category": "統計",
+      "description": "回帰における典型的な推定誤差。"
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; 平均; standard_dev; 累積)",
+      "category": "統計",
+      "description": "示された平均と偏差の正規分布。"
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(確率; 平均; 標準偏差)",
+      "category": "統計",
+      "description": "確率の正規分布の値。"
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; 累積)",
+      "category": "統計",
+      "description": "標準正規分布。"
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(確率)",
+      "category": "統計",
+      "description": "確率の標準正規の値。"
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; 自由度; 累積)",
+      "category": "統計",
+      "description": "学生の t 分布。"
+    },
+    "T.INV": {
+      "signature": "T.INV(確率;自由度)",
+      "category": "統計",
+      "description": "確率の t 分布の値。"
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; 自由度; 累積)",
+      "category": "統計",
+      "description": "カイ二乗分布。"
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(確率;自由度)",
+      "category": "統計",
+      "description": "確率のカイ二乗値。"
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; 自由度 1; 自由度 2; 累積)",
+      "category": "統計",
+      "description": "フィッシャーの F 分布。"
+    },
+    "F.INV": {
+      "signature": "F.INV(確率; 自由度1; 自由度2)",
+      "category": "統計",
+      "description": "確率の F 分布の値。"
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(成功数; 試行回数; 確率; 累積)",
+      "category": "統計",
+      "description": "二項分布。"
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; 平均; 累積)",
+      "category": "統計",
+      "description": "ポアソン分布。"
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; ラムダ; 累積)",
+      "category": "統計",
+      "description": "指数分布。"
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; アルファ; ベータ; 累積)",
+      "category": "統計",
+      "description": "ガンマ分布。"
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; アルファ; ベータ; 累積)",
+      "category": "統計",
+      "description": "ベータ版の配布。"
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(数値1; ...)",
+      "category": "統計",
+      "description": "一連の正の数値の幾何平均。"
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(数値1; ...)",
+      "category": "統計",
+      "description": "一連の数値の調和平均。"
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(数値1; ...)",
+      "category": "統計",
+      "description": "平均からの絶対平均偏差。"
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(数値1; ...)",
+      "category": "統計",
+      "description": "偏差の二乗の合計。"
+    },
+    "T.TEST": {
+      "signature": "T.TEST(配列1; 配列2; キュー; タイプ)",
+      "category": "統計",
+      "description": "2 つのサンプルを比較するスチューデントの t 検定。"
+    },
+    "F.TEST": {
+      "signature": "F.TEST(配列1;行列2)",
+      "category": "統計",
+      "description": "分散を比較するための F 検定。"
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(配列; 値)",
+      "category": "統計",
+      "description": "1 つのサンプル Z テスト。"
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(データ; グループ)",
+      "category": "統計",
+      "description": "各間隔に含まれる値の数を数えます。"
+    },
+    "TRIM": {
+      "signature": "TRIM(テキスト)",
+      "category": "テキスト",
+      "description": "単語の先頭、末尾、単語間の余分なスペースを削除します。"
+    },
+    "CLEAN": {
+      "signature": "CLEAN(テキスト)",
+      "category": "テキスト",
+      "description": "印刷不可能な制御文字を削除します。"
+    },
+    "CODE": {
+      "signature": "CODE(テキスト)",
+      "category": "テキスト",
+      "description": "最初の文字の数値コード。"
+    },
+    "CHAR": {
+      "signature": "CHAR(数字)",
+      "category": "テキスト",
+      "description": "数値コードに対応する文字。"
+    },
+    "CONCAT": {
+      "signature": "CONCAT(テキスト1; [テキスト2]; ...)",
+      "category": "テキスト",
+      "description": "テキストと範囲を単一の文字列に結合します。"
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(デリミタ;ignore_empties;text1;...)",
+      "category": "テキスト",
+      "description": "テキストを区切り文字で区切って結合します。"
+    },
+    "LEFT": {
+      "signature": "LEFT(テキスト; 文字)",
+      "category": "テキスト",
+      "description": "テキストの最初の文字は左から始まります。"
+    },
+    "RIGHT": {
+      "signature": "RIGHT(テキスト; 文字)",
+      "category": "テキスト",
+      "description": "テキストの最後の文字。"
+    },
+    "MID": {
+      "signature": "MID(テキスト; 位置; 文字)",
+      "category": "テキスト",
+      "description": "位置からの中間文字。"
+    },
+    "FIND": {
+      "signature": "FIND(検索テキスト; 内; [位置])",
+      "category": "テキスト",
+      "description": "テキストの位置、大文字と小文字を区別します。"
+    },
+    "SEARCH": {
+      "signature": "SEARCH(検索テキスト; 内; [位置])",
+      "category": "テキスト",
+      "description": "大文字を区別しないテキストの位置。ワイルドカードをサポートします。"
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(テキスト; 古い; 新しい; [n])",
+      "category": "テキスト",
+      "description": "あるテキストを別のテキストに置き換えます (オプションで n 回目のみ)。"
+    },
+    "REPLACE": {
+      "signature": "REPLACE(テキスト; 位置; 文字; 新しい)",
+      "category": "テキスト",
+      "description": "あるテキストの文字を、ある位置の別のテキストに置き換えます。"
+    },
+    "UPPER": {
+      "signature": "UPPER(テキスト)",
+      "category": "テキスト",
+      "description": "テキストを大文字に変換します。"
+    },
+    "LOWER": {
+      "signature": "LOWER(テキスト)",
+      "category": "テキスト",
+      "description": "テキストを小文字に変換します。"
+    },
+    "PROPER": {
+      "signature": "PROPER(テキスト)",
+      "category": "テキスト",
+      "description": "各単語の最初の文字を大文字にします。"
+    },
+    "REPT": {
+      "signature": "REPT(テキスト; 回)",
+      "category": "テキスト",
+      "description": "指定された回数だけテキストを繰り返します。"
+    },
+    "TEXT": {
+      "signature": "TEXT(値; 形式)",
+      "category": "テキスト",
+      "description": "数値または日付を指定された形式のテキストに変換します。"
+    },
+    "VALUE": {
+      "signature": "VALUE(テキスト)",
+      "category": "テキスト",
+      "description": "数値を表すテキストを数値に変換します。"
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(テキスト; 区切り文字; [n])",
+      "category": "テキスト",
+      "description": "区切り文字の前のテキストの一部。"
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(テキスト; 区切り文字; [n])",
+      "category": "テキスト",
+      "description": "区切り文字の後のテキストの一部。"
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(テキスト; 区切り文字)",
+      "category": "テキスト",
+      "description": "区切り文字を使用してテキストを複数のセルに分割します。"
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(テキスト; [小数点区切り文字]; [千の位区切り文字])",
+      "category": "テキスト",
+      "description": "テキストを区切り文字を示す数値に変換します。"
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(数値)",
+      "category": "テキスト",
+      "description": "指定されたコードの Unicode 文字。"
+    },
+    "UNICODE": {
+      "signature": "UNICODE(テキスト)",
+      "category": "テキスト",
+      "description": "最初の文字の Unicode コード。"
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(数値; [小数点])",
+      "category": "テキスト",
+      "description": "数値を通貨形式のテキストに変換します。"
+    },
+    "FIXED": {
+      "signature": "FIXED(数値; [小数点]; [区切り文字なし])",
+      "category": "テキスト",
+      "description": "オプションで桁区切り記号を使用して数値を四捨五入し、フォーマットします。"
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(値; [形式])",
+      "category": "テキスト",
+      "description": "任意の値をテキストに変換します。"
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(配列; [形式])",
+      "category": "テキスト",
+      "description": "配列をテキスト表現に変換します。"
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(テキスト; パターン; [大文字])",
+      "category": "テキスト",
+      "description": "テキストが正規表現と一致するかどうかを確認します。"
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(テキスト; パターン; [モード]; [キャップ])",
+      "category": "テキスト",
+      "description": "正規表現から一致またはグループを抽出します。"
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(テキスト; パターン; 置換; [出現])",
+      "category": "テキスト",
+      "description": "正規表現の一致を置き換えます。"
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "日付と時刻",
+      "description": "現在のシステム日付。時間はありません。"
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "日付と時刻",
+      "description": "現在のシステムの日付と時刻。"
+    },
+    "DATE": {
+      "signature": "DATE(年; 月; 日)",
+      "category": "日付と時刻",
+      "description": "構成要素から日付を構築します。"
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(テキスト)",
+      "category": "日付と時刻",
+      "description": "日付を含むテキストをシリアル番号に変換します。"
+    },
+    "DAY": {
+      "signature": "DAY(日付)",
+      "category": "日付と時刻",
+      "description": "日付の月の日。"
+    },
+    "MONTH": {
+      "signature": "MONTH(日付)",
+      "category": "日付と時刻",
+      "description": "日付の月 (1 から 12)。"
+    },
+    "YEAR": {
+      "signature": "YEAR(日付)",
+      "category": "日付と時刻",
+      "description": "日付の年。"
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(日付; [タイプ])",
+      "category": "日付と時刻",
+      "description": "日付の曜日。"
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(日付; [タイプ])",
+      "category": "日付と時刻",
+      "description": "その年の週番号。"
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(日付)",
+      "category": "日付と時刻",
+      "description": "ISO 8601 標準に基づく週番号。"
+    },
+    "EDATE": {
+      "signature": "EDATE(日付; 月)",
+      "category": "日付と時刻",
+      "description": "日付が月単位でずれています。"
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(日付; 月)",
+      "category": "日付と時刻",
+      "description": "移動された月の最終日。"
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(日付; 日数; [休日])",
+      "category": "日付と時刻",
+      "description": "稼働日には日数を加算し、週末はカウントしません。"
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(開始日; 終了日; [休日])",
+      "category": "日付と時刻",
+      "description": "2 つの日付間の営業日。"
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(開始日; 終了日; [基準])",
+      "category": "日付と時刻",
+      "description": "2 つの日付の間の年の分数。"
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(開始日; 終了日; 単位)",
+      "category": "日付と時刻",
+      "description": "日、月、年単位の日付間の差異。"
+    },
+    "DAYS": {
+      "signature": "DAYS(終了日; 開始日)",
+      "category": "日付と時刻",
+      "description": "2 つの日付間の日数。"
+    },
+    "DAYS360": {
+      "signature": "DAYS360(開始日; 終了日; [メソッド])",
+      "category": "日付と時刻",
+      "description": "1 年を 360 日とする日付間の日数。"
+    },
+    "TIME": {
+      "signature": "TIME(時; 分; 秒)",
+      "category": "日付と時刻",
+      "description": "コンポーネントから 1 時間で構築します。"
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(テキスト)",
+      "category": "日付と時刻",
+      "description": "時刻付きのテキストをシリアル番号に変換します。"
+    },
+    "HOUR": {
+      "signature": "HOUR(時間)",
+      "category": "日付と時刻",
+      "description": "日時値の時刻。"
+    },
+    "MINUTE": {
+      "signature": "MINUTE(時間)",
+      "category": "日付と時刻",
+      "description": "日時値の分。"
+    },
+    "SECOND": {
+      "signature": "SECOND(時)",
+      "category": "日付と時刻",
+      "description": "日付と時刻の値の秒。"
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(値; テーブル; インデックス; [近似値])",
+      "category": "検索",
+      "description": "テーブルの最初の列の値を検索します。"
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(値; テーブル; インデックス; [近似])",
+      "category": "検索",
+      "description": "テーブルの最初の行の値を検索します。"
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(値; ベクトル; [結果])",
+      "category": "検索",
+      "description": "ベクトル内の値を検索し、別の位置から値を返します。"
+    },
+    "INDEX": {
+      "signature": "INDEX(配列; 行; [列])",
+      "category": "検索",
+      "description": "配列内の位置の値を返します。"
+    },
+    "MATCH": {
+      "signature": "MATCH(値; 配列; [型])",
+      "category": "検索",
+      "description": "配列内の値の位置。"
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(値; 検索配列; 戻り配列; [見つからない])",
+      "category": "検索",
+      "description": "値を検索し、別の配列から対応する値を返します。"
+    },
+    "XMATCH": {
+      "signature": "XMATCH(値; 配列; [モード]; [検索])",
+      "category": "検索",
+      "description": "正確またはおおよその一致を可能にする値の位置。"
+    },
+    "OFFSET": {
+      "signature": "OFFSET(参照; 行; 列; [高さ]; [幅])",
+      "category": "検索",
+      "description": "別の範囲からの範囲オフセットを返します。"
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "検索",
+      "description": "テキストを参照に変換します。"
+    },
+    "ROW": {
+      "signature": "ROW([参照])",
+      "category": "検索",
+      "description": "参照の行番号。"
+    },
+    "ROWS": {
+      "signature": "ROWS(配列)",
+      "category": "検索",
+      "description": "範囲または行列内の行の数。"
+    },
+    "COLUMN": {
+      "signature": "COLUMN([参照])",
+      "category": "検索",
+      "description": "参照の列番号。"
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(配列)",
+      "category": "検索",
+      "description": "範囲または行列内の列の数。"
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(インデックス; 値1; [値2]; ...)",
+      "category": "検索",
+      "description": "位置に基づいてリストから値を選択します。"
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(行; 列; [abs]; [a1]; [シート])",
+      "category": "検索",
+      "description": "セル参照をテキストとして構築します。"
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(配列)",
+      "category": "検索",
+      "description": "行列の行と列を交換します。"
+    },
+    "IF": {
+      "signature": "IF(テスト; 真の場合の値; [偽の場合の値])",
+      "category": "論理",
+      "description": "条件が満たされるかどうかに応じて、1 つの値または別の値を返します。"
+    },
+    "IFERROR": {
+      "signature": "IFERROR(値; 値_if_error)",
+      "category": "論理",
+      "description": "値が失敗した場合は代替値を返します。"
+    },
+    "IFNA": {
+      "signature": "IFNA(値; 利用できない場合の値)",
+      "category": "論理",
+      "description": "エラーが #N/A の場合にのみ代替を返します。"
+    },
+    "AND": {
+      "signature": "AND(条件1; [条件2]; ...)",
+      "category": "論理",
+      "description": "すべての条件が true の場合は true。"
+    },
+    "OR": {
+      "signature": "OR(条件1; [条件2]; ...)",
+      "category": "論理",
+      "description": "いずれかの条件が true の場合は true。"
+    },
+    "NOT": {
+      "signature": "NOT(条件)",
+      "category": "論理",
+      "description": "論理値を反転します。"
+    },
+    "XOR": {
+      "signature": "XOR(条件1; [条件2]; ...)",
+      "category": "論理",
+      "description": "奇数の条件が true の場合は true。"
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "論理",
+      "description": "論理値 true を返します。"
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "論理",
+      "description": "論理値 false を返します。"
+    },
+    "IFS": {
+      "signature": "IFS(条件1; 値1; ...)",
+      "category": "論理",
+      "description": "いくつかの条件を評価し、最初に一致する値を返します。"
+    },
+    "SWITCH": {
+      "signature": "SWITCH(式; 値1; 結果1; ...; [デフォルト])",
+      "category": "論理",
+      "description": "式を複数の値と比較し、対応する結果を返します。"
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(値)",
+      "category": "情報",
+      "description": "セルが空の場合は True。"
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(値)",
+      "category": "情報",
+      "description": "値が数値の場合は True。"
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(値)",
+      "category": "情報",
+      "description": "値がテキストの場合は True。"
+    },
+    "ISERROR": {
+      "signature": "ISERROR(値)",
+      "category": "情報",
+      "description": "値がエラーの場合は True。"
+    },
+    "ISERR": {
+      "signature": "ISERR(値)",
+      "category": "情報",
+      "description": "値が #N/A 以外のエラーの場合は True。"
+    },
+    "ISNA": {
+      "signature": "ISNA(値)",
+      "category": "情報",
+      "description": "エラーが #N/A の場合は True。"
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(値)",
+      "category": "情報",
+      "description": "値が論理値の場合は True。"
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(数値)",
+      "category": "情報",
+      "description": "数値が偶数の場合は True。"
+    },
+    "ISODD": {
+      "signature": "ISODD(数値)",
+      "category": "情報",
+      "description": "数値が奇数の場合は true。"
+    },
+    "ISREF": {
+      "signature": "ISREF(値)",
+      "category": "情報",
+      "description": "値が参照の場合は True。"
+    },
+    "TYPE": {
+      "signature": "TYPE(値)",
+      "category": "情報",
+      "description": "値のデータ型のコード。"
+    },
+    "N": {
+      "signature": "N(値)",
+      "category": "情報",
+      "description": "値を数値に変換します。"
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "情報",
+      "description": "エラー #N/A を返します。"
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(値)",
+      "category": "情報",
+      "description": "エラーの種類を識別する番号。"
+    },
+    "CELL": {
+      "signature": "CELL(情報タイプ; [参照])",
+      "category": "情報",
+      "description": "セルの形式、位置、または内容に関する情報。"
+    },
+    "INFO": {
+      "signature": "INFO(情報タイプ)",
+      "category": "情報",
+      "description": "労働環境に関する情報。"
+    },
+    "SHEET": {
+      "signature": "SHEET([値])",
+      "category": "情報",
+      "description": "指定されたシートの番号。"
+    },
+    "SHEETS": {
+      "signature": "SHEETS([参照])",
+      "category": "情報",
+      "description": "本のページ数。"
+    },
+    "LET": {
+      "signature": "LET(名前1; 値1; ...; 計算)",
+      "category": "行列",
+      "description": "式を簡略化するために、中間値に名前を割り当てます。"
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(パラメータ1; ...; 計算)",
+      "category": "行列",
+      "description": "独自のパラメーターを使用して再利用可能な関数を作成します。"
+    },
+    "FILTER": {
+      "signature": "FILTER(配列; インクルード; [if_empty])",
+      "category": "行列",
+      "description": "条件を満たす行を返します。"
+    },
+    "SORT": {
+      "signature": "SORT(配列; [インデックス]; [順序])",
+      "category": "行列",
+      "description": "行列の行を並べ替えます。"
+    },
+    "SORTBY": {
+      "signature": "SORTBY(配列; by_array1; order1; ...)",
+      "category": "配列",
+      "description": "1 つ以上のキーで配列を並べ替えます。"
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(配列; [列ごと]; [1 回のみ])",
+      "category": "行列",
+      "description": "値を繰り返さずに返します。"
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(行; [列]; [開始]; [ステップ])",
+      "category": "行列",
+      "description": "一連の数値を生成します。"
+    },
+    "MAP": {
+      "signature": "MAP(配列; LAMBDA(値))",
+      "category": "行列",
+      "description": "配列の各要素に関数を適用します。"
+    },
+    "REDUCE": {
+      "signature": "REDUCE(初期アキュムレータ; 配列; LAMBDA(アキュムレータ; 値))",
+      "category": "行列",
+      "description": "累積することで配列を単一の値に削減します。"
+    },
+    "SCAN": {
+      "signature": "SCAN(初期値; 配列; LAMBDA(アキュムレータ; 値))",
+      "category": "行列",
+      "description": "配列の各要素の後に累積された値を返します。"
+    },
+    "BYROW": {
+      "signature": "BYROW(行列; LAMBDA(行))",
+      "category": "行列",
+      "description": "各行に関数を適用し、列を返します。"
+    },
+    "BYCOL": {
+      "signature": "BYCOL(配列; LAMBDA(列))",
+      "category": "行列",
+      "description": "各列に関数を適用し、行を返します。"
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(行; 列; LAMBDA(行; 列))",
+      "category": "行列",
+      "description": "各セルを計算して行列を生成します。"
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([行]; [列]; [最小]; [最大]; [整数])",
+      "category": "行列",
+      "description": "乱数の配列を生成します。"
+    },
+    "TOROW": {
+      "signature": "TOROW(配列)",
+      "category": "行列",
+      "description": "配列を単一の行に配置します。"
+    },
+    "TOCOL": {
+      "signature": "TOCOL(配列)",
+      "category": "行列",
+      "description": "行列を 1 つの列に配置します。"
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(ベクトル; 列)",
+      "category": "行列",
+      "description": "ベクトルを固定サイズの行に展開します。"
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(ベクトル; 行)",
+      "category": "行列",
+      "description": "ベクトルを固定サイズの列に分散します。"
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(配列; 行1; ...)",
+      "category": "行列",
+      "description": "配列の指定された行を返します。"
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(配列; 列1; ...)",
+      "category": "行列",
+      "description": "行列の指定された列を返します。"
+    },
+    "EXPAND": {
+      "signature": "EXPAND(配列; 行; [列]; [パディング])",
+      "category": "行列",
+      "description": "配列を指定されたサイズに拡張します。"
+    },
+    "TAKE": {
+      "signature": "TAKE(配列; 行; [列])",
+      "category": "行列",
+      "description": "最初または最後の行と列を取得します。"
+    },
+    "DROP": {
+      "signature": "DROP(配列; 行; [列])",
+      "category": "行列",
+      "description": "最初または最後の行と列を削除します。"
+    },
+    "HSTACK": {
+      "signature": "HSTACK(配列1; 配列2; ...)",
+      "category": "行列",
+      "description": "行列を並べて結合します。"
+    },
+    "VSTACK": {
+      "signature": "VSTACK(配列1; 配列2; ...)",
+      "category": "行列",
+      "description": "行列を上下に結合します。"
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(範囲; [行]; [列])",
+      "category": "行列",
+      "description": "範囲の端から空の行と列を削除します。"
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(サブセット; 合計) の割合",
+      "category": "行列",
+      "description": "合計のサブセットを表す部分。"
+    },
+    "DSUM": {
+      "signature": "DSUM(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "条件を満たすフィールドの値を合計します。"
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(データベース; フィールド; 条件)",
+      "category": "データベース",
+      "description": "基準を満たす値の平均。"
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "条件を満たすセルの数を数えます。"
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "条件を満たす空ではないセルをカウントします。"
+    },
+    "DGET": {
+      "signature": "DGET(データベース; フィールド; 条件)",
+      "category": "データベース",
+      "description": "条件を満たす唯一の値を返します。"
+    },
+    "DMAX": {
+      "signature": "DMAX(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "条件を満たすものの最大値。"
+    },
+    "DMIN": {
+      "signature": "DMIN(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "基準を満たすものの最小値。"
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(データベース; フィールド; 条件)",
+      "category": "データベース",
+      "description": "基準を満たす値の製品。"
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "フィルター処理されたサンプルの標準偏差。"
+    },
+    "DVAR": {
+      "signature": "DVAR(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "フィルタリングされたサンプルの分散。"
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "フィルタリングされた母集団の標準偏差。"
+    },
+    "DVARP": {
+      "signature": "DVARP(データベース; フィールド; 基準)",
+      "category": "データベース",
+      "description": "フィルタリングされた母集団の分散。"
+    },
+    "CONVERT": {
+      "signature": "CONVERT(数値; 単位から; 単位まで)",
+      "category": "工学",
+      "description": "測定単位間の値を変換します。"
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(数値; [位置])",
+      "category": "工学",
+      "description": "10 進数を 2 進数に変換します。"
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(binary_number)",
+      "category": "工学",
+      "description": "2 進数を 10 進数に変換します。"
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(数値; [位置])",
+      "category": "工学",
+      "description": "10 進数を 16 進数に変換します。"
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(16 進数)",
+      "category": "工学",
+      "description": "16 進数を 10 進数に変換します。"
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(数値; [位置])",
+      "category": "工学",
+      "description": "10 進数を 8 進数に変換します。"
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octal_number)",
+      "category": "工学",
+      "description": "8 進数を 10 進数に変換します。"
+    },
+    "PMT": {
+      "signature": "PMT(レート; nper; va; [vf]; [タイプ])",
+      "category": "財務",
+      "description": "ローンまたは投資の定期的な支払い。"
+    },
+    "PV": {
+      "signature": "PV(レート; nper; 支払い; [vf]; [タイプ])",
+      "category": "財務",
+      "description": "一連の支払いの現在価値。"
+    },
+    "FV": {
+      "signature": "FV(レート; nper; 支払い; [va]; [タイプ])",
+      "category": "財務",
+      "description": "投資または融資の将来価値。"
+    },
+    "NPER": {
+      "signature": "NPER(レート; 支払い; va; [vf]; [タイプ])",
+      "category": "財務",
+      "description": "償却または累計に必要な期間の数。"
+    },
+    "RATE": {
+      "signature": "RATE(nper;支払い;va;[vf];[タイプ])",
+      "category": "財務",
+      "description": "期間ごとの金利。"
+    },
+    "IRR": {
+      "signature": "IRR(値; [推定値])",
+      "category": "財務",
+      "description": "一連のフローの内部収益率。"
+    },
+    "XIRR": {
+      "signature": "XIRR(値; 日付; [推定値])",
+      "category": "財務",
+      "description": "実際の日付を含む内部収益率。"
+    },
+    "NPV": {
+      "signature": "NPV(レート; 値1; ...)",
+      "category": "財務",
+      "description": "一連の周期的なフローの正味現在価値。"
+    },
+    "XNPV": {
+      "signature": "XNPV(レート; 値; 日付)",
+      "category": "財務",
+      "description": "実際の日付を含む正味現在価値。"
+    },
+    "IPMT": {
+      "signature": "IPMT(レート; 期間; nper; va; [vf]; [タイプ])",
+      "category": "財務",
+      "description": "特定の支払いの利息部分。"
+    },
+    "PPMT": {
+      "signature": "PPMT(レート; 期間; nper; va; [vf]; [タイプ])",
+      "category": "財務",
+      "description": "特定の支払いの元本部分。"
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(レート; nper; va; 開始; 終了; タイプ)",
+      "category": "財務",
+      "description": "2 つの期間の間に蓄積された利息。"
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(レート; nper; va; 開始; 終了; タイプ)",
+      "category": "財務",
+      "description": "2 つの期間の間に蓄積された元本。"
+    },
+    "SLN": {
+      "signature": "SLN(コスト; 残存価値; 耐用年数)",
+      "category": "財務",
+      "description": "資産の線形減価償却。"
+    },
+    "SYD": {
+      "signature": "SYD(コスト; 残余; 耐用年数; 期間)",
+      "category": "財務",
+      "description": "年の桁の合計による減価償却。"
+    },
+    "DB": {
+      "signature": "DB(コスト; 残存; 耐用年数; 期間; [月])",
+      "category": "財務",
+      "description": "減価償却は定率法によっております。"
+    },
+    "DDB": {
+      "signature": "DDB(コスト; 残差; 寿命; 期間; [係数])",
+      "category": "財務",
+      "description": "減価償却は二倍定率法により行っております。"
+    },
+    "VDB": {
+      "signature": "VDB(コスト; 残差; 寿命; 開始; 終了; [係数]; [変化なし])",
+      "category": "財務",
+      "description": "残高が減少する 2 つの期間間の減価償却。"
+    },
+    "EFFECT": {
+      "signature": "EFFECT(名目レート; 期間)",
+      "category": "財務",
+      "description": "年間実効金利。"
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(実効金利; 期間)",
+      "category": "財務",
+      "description": "実効金利に基づく名目年間金利。"
+    },
+    "PRICE": {
+      "signature": "PRICE(決済; 満期; レート; 利回り; 償還; 頻度; [基準])",
+      "category": "財務",
+      "description": "額面100あたりの債券の価格。"
+    },
+    "YIELD": {
+      "signature": "YIELD(決済; 満期; レート; 価格; 償還; 頻度; [ベース])",
+      "category": "財務",
+      "description": "価格に基づく債券の利回り。"
+    },
+    "DURATION": {
+      "signature": "DURATION(決済; 満期; クーポン; 利回り; 頻度; [ベース])",
+      "category": "財務",
+      "description": "マコーレー債券の期間。"
+    },
+    "MDURATION": {
+      "signature": "MDURATION(決済; 満期; クーポン; 利回り; 頻度; [ベース])",
+      "category": "財務",
+      "description": "ボーナスの期間が変更されました。"
+    },
+    "DISC": {
+      "signature": "DISC(決済; 満期; 価格; 償還; [ベース])",
+      "category": "財務",
+      "description": "値の割引率。"
+    },
+    "INTRATE": {
+      "signature": "INTRATE(決済; 満期; 投資; 償還; [ベース])",
+      "category": "財務",
+      "description": "割引された証券の金利。"
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(実数; 虚数; [接尾辞])",
+      "category": "複素数",
+      "description": "複素数をテキストとして作成します (例: 3+4i)。"
+    },
+    "IMREAL": {
+      "signature": "IMREAL(複合)",
+      "category": "複素数",
+      "description": "複素数の実部。"
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(複雑)",
+      "category": "複素数",
+      "description": "複素数の虚数係数。"
+    },
+    "IMABS": {
+      "signature": "IMABS(複合)",
+      "category": "複素数",
+      "description": "複素数のモジュールまたは絶対値。"
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(複素数)",
+      "category": "複素数",
+      "description": "ラジアン単位の複素数の引数または角度。"
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(複合体)",
+      "category": "複素数",
+      "description": "複素数の共役。"
+    },
+    "IMSUM": {
+      "signature": "IMSUM(複合体1; 複合体2; ...)",
+      "category": "複素数",
+      "description": "複素数の加算。"
+    },
+    "IMSUB": {
+      "signature": "IMSUB(複合体1; 複合体2)",
+      "category": "複素数",
+      "description": "複素数の減算。"
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(複合体1; 複合体2; ...)",
+      "category": "複素数",
+      "description": "複素数の積。"
+    },
+    "IMDIV": {
+      "signature": "IMDIV(複合体1; 複合体2)",
+      "category": "複素数",
+      "description": "2 つの複素数の商。"
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(複素数; 指数)",
+      "category": "複素数",
+      "description": "複素数の整数乗。"
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(複合)",
+      "category": "複素数",
+      "description": "複素数の平方根。"
+    },
+    "IMEXP": {
+      "signature": "IMEXP(複合)",
+      "category": "複素数",
+      "description": "複素数の指数。"
+    },
+    "IMLN": {
+      "signature": "IMLN(複合)",
+      "category": "複素数",
+      "description": "複素数の自然対数。"
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(複合)",
+      "category": "複素数",
+      "description": "複素数の 10 進対数。"
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(複合)",
+      "category": "複素数",
+      "description": "複素数の底 2 の対数。"
+    },
+    "IMSIN": {
+      "signature": "IMSIN(複合)",
+      "category": "複素数",
+      "description": "複素数の正弦。"
+    },
+    "IMCOS": {
+      "signature": "IMCOS(複合)",
+      "category": "複素数",
+      "description": "複素数のコサイン。"
+    },
+    "IMTAN": {
+      "signature": "IMTAN(コンプレックス)",
+      "category": "複素数",
+      "description": "複素数のタンジェント。"
+    },
+    "IMSEC": {
+      "signature": "IMSEC(複合)",
+      "category": "複素数",
+      "description": "複素数の正割。"
+    },
+    "IMCSC": {
+      "signature": "IMCSC(複合)",
+      "category": "複素数",
+      "description": "複素数の余割。"
+    },
+    "IMCOT": {
+      "signature": "IMCOT(複合)",
+      "category": "複素数",
+      "description": "複素数の余接。"
+    },
+    "IMSINH": {
+      "signature": "IMSINH(複合)",
+      "category": "複素数",
+      "description": "複素数の双曲線正弦。"
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(複合)",
+      "category": "複素数",
+      "description": "複素数の双曲線余弦。"
+    },
+    "IMTANH": {
+      "signature": "IMTANH(複合体)",
+      "category": "複素数",
+      "description": "複素数の双曲線正接。"
+    },
+    "IMSECH": {
+      "signature": "IMSECH(複合)",
+      "category": "複素数",
+      "description": "複素数の双曲線正割。"
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(複合)",
+      "category": "複素数",
+      "description": "複素数の双曲線余割。"
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(複合)",
+      "category": "複素数",
+      "description": "複素数の双曲線余接。"
+    },
+    "IMASIN": {
+      "signature": "IMASIN(コンプレックス)",
+      "category": "複素数",
+      "description": "複素数の逆正弦。"
+    },
+    "IMACOS": {
+      "signature": "IMACOS(複合)",
+      "category": "複素数",
+      "description": "複素数の逆余弦。"
+    },
+    "IMATAN": {
+      "signature": "IMATAN(複合)",
+      "category": "複素数",
+      "description": "複素数の逆正接。"
+    },
+    "IMASINH": {
+      "signature": "IMASINH(複合体)",
+      "category": "複素数",
+      "description": "複素数の双曲線逆正弦。"
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(複合体)",
+      "category": "複素数",
+      "description": "複素数の双曲線逆余弦。"
+    },
+    "IMATANH": {
+      "signature": "IMATANH(複合体)",
+      "category": "複素数",
+      "description": "複素数の双曲線逆正接。"
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "数学",
+      "description": "0から1の間の乱数。"
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(下位;上位)",
+      "category": "数学",
+      "description": "2 つの制限間のランダムな整数。"
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "数学",
+      "description": "Pi 値、3.14159265358979。"
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(数値1; ...)",
+      "category": "統計",
+      "description": "平均に対する分布の非対称性。"
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(数値1; ...)",
+      "category": "統計",
+      "description": "分布の尖度。"
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(範囲)",
+      "category": "統計",
+      "description": "範囲内の空のセルをカウントします。"
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "統計",
+      "description": "指数関数的フィットによる予測。"
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "統計",
+      "description": "線形最小二乗法による予測。"
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [統計])",
+      "category": "統計",
+      "description": "回帰直線の傾きと切片。"
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; データ_y; データ_x)",
+      "category": "統計",
+      "description": "線形回帰に基づく x の予測値。"
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(行列; k)",
+      "category": "統計",
+      "description": "セットの極値を含むパーセンタイル。"
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(行列; 四分位数)",
+      "category": "統計",
+      "description": "セットの極値を含む四分位数。"
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(最大範囲; 範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "いくつかの基準を満たす最大値。"
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(最小範囲; 範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "いくつかの基準を満たす最小値。"
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; 自由度)",
+      "category": "統計",
+      "description": "t 分布の両側の裾。"
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; 自由度)",
+      "category": "統計",
+      "description": "t 分布の右端。"
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(確率;自由度)",
+      "category": "統計",
+      "description": "t 分布の両側逆関数。"
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; 自由度)",
+      "category": "統計",
+      "description": "カイスクエアの右端。"
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(確率;自由度)",
+      "category": "統計",
+      "description": "カイ二乗の右裾の逆。"
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; 自由度 1; 自由度 2)",
+      "category": "統計",
+      "description": "F 分布の右端。"
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(確率; 自由度1; 自由度2)",
+      "category": "統計",
+      "description": "F 分布の右裾の逆関数。"
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; ヒット数; サイズ)",
+      "category": "統計",
+      "description": "超幾何分布。"
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; 平均; dev; 累積)",
+      "category": "統計",
+      "description": "対数正規分布。"
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(確率; 平均; 偏差)",
+      "category": "統計",
+      "description": "対数正規分布の逆関数。"
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(失敗数; 成功数; 確率)",
+      "category": "統計",
+      "description": "負の二項分布。"
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; アルファ; ベータ; 累積)",
+      "category": "統計",
+      "description": "ワイブル分布。"
+    },
+    "GAMMA": {
+      "signature": "GAMMA(数値)",
+      "category": "統計",
+      "description": "数値のガンマ関数。"
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(数値)",
+      "category": "統計",
+      "description": "ガンマ関数の自然対数。"
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(確率; アルファ; ベータ)",
+      "category": "統計",
+      "description": "ベータ分布の逆。"
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; 確率; アルファ)",
+      "category": "統計",
+      "description": "累積二項がアルファを超える最小値。"
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(確率; アルファ; ベータ)",
+      "category": "統計",
+      "description": "ガンマ分布の逆数。"
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(アルファ; 開発; サイズ)",
+      "category": "統計",
+      "description": "既知の偏差を伴う平均の信頼余裕。"
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(アルファ; 開発; サイズ)",
+      "category": "統計",
+      "description": "t 分布を使用した信頼余裕。"
+    },
+    "IGUAL": {
+      "signature": "IGUAL(テキスト1; テキスト2)",
+      "category": "テキスト",
+      "description": "2 つのテキストが同一の場合は True (大文字と小文字は区別されます)。"
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(値)",
+      "category": "情報",
+      "description": "呼び出しで引数が省略された場合は true。"
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(参考)",
+      "category": "情報",
+      "description": "指定されたセルの数式をテキストとして返します。"
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(数値)",
+      "category": "数学",
+      "description": "最も近い偶数の整数に丸めます。"
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(数値)",
+      "category": "数学",
+      "description": "最も近い奇数の整数に丸めます。"
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(数値; [数字]; [モード])",
+      "category": "数学",
+      "description": "構成可能な符号を使用して、指定された倍数に切り上げます。"
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(数値; [数字]; [モード])",
+      "category": "数学",
+      "description": "指定された倍数に切り捨てられ、符号は構成可能です。"
+    },
+    "ISPMT": {
+      "signature": "ISPMT(レート; 期間; nper; va)",
+      "category": "財務",
+      "description": "一定の元本返済期間内に支払われる利息。"
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(数値; 参照; [順序])",
+      "category": "統計",
+      "description": "同点による区切りのない、リスト内の数値の位置。"
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(決済; 有効期限; 割引)",
+      "category": "財務",
+      "description": "財務省短期証券の価格。"
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(決済; 満期; 価格)",
+      "category": "財務",
+      "description": "財務省短期証券の利回り。"
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(決済; 有効期限; 割引; 返金; [基本])",
+      "category": "財務",
+      "description": "割引された証券の価格。"
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(決済; 満期; 価格; 償還; [ベース])",
+      "category": "財務",
+      "description": "割引された証券を利用して返品します。"
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(決済; 満期; 投資; 割引; [基準])",
+      "category": "財務",
+      "description": "割引投資の満期時に受け取る金額。"
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(価格; 端数)",
+      "category": "財務",
+      "description": "分数で表された価格を小数に変換します。"
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(価格; 分数)",
+      "category": "財務",
+      "description": "小数点価格を分数に変換します。"
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "数学",
+      "description": "繰り返しとの組み合わせ。"
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "数学",
+      "description": "繰り返しによる順列。"
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(値1; ...)",
+      "category": "数学",
+      "description": "多項係数。"
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(数値)",
+      "category": "数学",
+      "description": "円周率の平方根と数値の積。"
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; 係数)",
+      "category": "数学",
+      "description": "一連の力の合計。"
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_行列; y_行列)",
+      "category": "数学",
+      "description": "x の 2 乗から y の 2 乗を引いた合計。"
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_行列; y_行列)",
+      "category": "数学",
+      "description": "x の 2 乗と y の 2 乗の合計。"
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_行列; y_行列)",
+      "category": "数学",
+      "description": "(x マイナス y) の 2 乗の合計。"
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(数字; [数字])",
+      "category": "数学",
+      "description": "正確なサインで切り上げます。"
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(数値; [数字])",
+      "category": "数学",
+      "description": "正確な符号を使用して切り捨てます。"
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(数値; [数字])",
+      "category": "数学",
+      "description": "ISOの切り上げ。"
+    },
+    "BASE": {
+      "signature": "BASE(数値; ベース; [長さ])",
+      "category": "数学",
+      "description": "数値を別の基数のテキストに変換します。"
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(テキスト; ベース)",
+      "category": "数学",
+      "description": "テキストを 10 進数に基づいて変換します。"
+    },
+    "LEFTB": {
+      "signature": "LEFTB(テキスト; バイト)",
+      "category": "テキスト",
+      "description": "テキストの最初のバイト。"
+    },
+    "MIDB": {
+      "signature": "MIDB(テキスト; 開始; バイト)",
+      "category": "テキスト",
+      "description": "テキストの中間バイト。"
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(テキスト; バイト)",
+      "category": "テキスト",
+      "description": "テキストの最後のバイト。"
+    },
+    "FINDB": {
+      "signature": "FINDB(検索テキスト; テキスト; [開始])",
+      "category": "テキスト",
+      "description": "位置はバイト単位で、大文字と小文字が区別されます。"
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(検索テキスト; テキスト; [開始])",
+      "category": "テキスト",
+      "description": "位置はバイト単位で、大文字と小文字は区別されません。"
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(テキスト; 開始; バイト; 新しい)",
+      "category": "テキスト",
+      "description": "テキストのバイトを置換します。"
+    },
+    "LENB": {
+      "signature": "LENB(テキスト)",
+      "category": "テキスト",
+      "description": "バイト単位の長さ。"
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(開始; 終了; [週末]; [休日])",
+      "category": "日付と時刻",
+      "description": "平日とパーソナライズされた週末。"
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(開始; 日数; [週末]; [休日])",
+      "category": "日付と時刻",
+      "description": "パーソナライズされた週末を含む勤務日。"
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(観測値; 期待値)",
+      "category": "統計",
+      "description": "独立性のためのカイ二乗テスト。"
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "統計",
+      "description": "正確な対数ガンマ。"
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "統計",
+      "description": "フィッシャーZの変身。"
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "統計",
+      "description": "フィッシャー変換の逆。"
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(配列; k)",
+      "category": "統計",
+      "description": "排他的補間によるパーセンタイル。"
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(配列; 四分位数)",
+      "category": "統計",
+      "description": "排他的補間による四分位数。"
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(配列; x; [桁])",
+      "category": "統計",
+      "description": "排他的なパーセンタイル ランク。"
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(値1; ...)",
+      "category": "統計",
+      "description": "すべてのファッションをワンセットで。"
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(値1; ...)",
+      "category": "統計",
+      "description": "セットのユニークなファッション。"
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "統計",
+      "description": "回帰による指数関数的適合。"
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(値1; ...)",
+      "category": "統計",
+      "description": "人口の非対称性。"
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(値; 配列; [順序])",
+      "category": "統計",
+      "description": "ランクは平均的で、絆は共有されています。"
+    },
+    "KURT": {
+      "signature": "KURT(値1; ...)",
+      "category": "統計",
+      "description": "サンプルの尖度。"
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(行列; パーセンテージ)",
+      "category": "統計",
+      "description": "衣装の半分をトリミングしました。"
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(値; [倍数]; [モード])",
+      "category": "数学",
+      "description": "倍数に切り捨てます。"
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(値; [倍数]; [モード])",
+      "category": "数学",
+      "description": "倍数に切り上げます。"
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(値; 平均; 偏差)",
+      "category": "統計",
+      "description": "分布の正規化された値。"
+    },
+    "PEARSON": {
+      "signature": "PEARSON(配列1; 配列2)",
+      "category": "統計",
+      "description": "ピアソン相関係数。"
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(発行; 最初のクーポン; 決済; レート; 名目; 頻度; [ベース]; [方法])",
+      "category": "財務",
+      "description": "債券の累積利息。"
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(銘柄; 満期; レート; 名目; [ベース])",
+      "category": "財務",
+      "description": "満期時の累積利息。"
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(決済; 満期; 頻度; [ベース])",
+      "category": "財務",
+      "description": "事前決済クーポン。"
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(決済; 満期; 頻度; [ベース])",
+      "category": "財務",
+      "description": "決済後のクーポン。"
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(決済; 満期; 頻度; [ベース])",
+      "category": "財務",
+      "description": "保留中のクーポンの数。"
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(決済; 有効期限; 頻度; [基準])",
+      "category": "財務",
+      "description": "クーポン期間日。"
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(決済; 有効期限; 頻度; [ベース])",
+      "category": "財務",
+      "description": "前回のクーポンからの日数。"
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(決済; 有効期限; 頻度; [ベース])",
+      "category": "財務",
+      "description": "次のクーポンまでの日数。"
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(決済; 満期; 割引)",
+      "category": "財務",
+      "description": "手紙の同等の収量。"
+    },
+    "MIRR": {
+      "signature": "MIRR(値; 資金調達率; 再投資率)",
+      "category": "財務",
+      "description": "内部収益率を修正しました。"
+    },
+    "PDURATION": {
+      "signature": "PDURATION(率; va; vf)",
+      "category": "財務",
+      "description": "将来の値に到達するまでの期間。"
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "財務",
+      "description": "期間ごとの収益率。"
+    },
+    "AREAS": {
+      "signature": "AREAS(参考)",
+      "category": "検索",
+      "description": "参照の領域の数。"
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "工学",
+      "description": "第一種ベッセル関数。"
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "工学",
+      "description": "第 1 種修正ベッセル関数。"
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "工学",
+      "description": "第 2 種修正ベッセル関数。"
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "工学",
+      "description": "第 2 種ベッセル関数。"
+    },
+    "ERF": {
+      "signature": "ERF(下限; [上限])",
+      "category": "工学",
+      "description": "エラー関数。"
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(数値)",
+      "category": "数学",
+      "description": "二重階乗: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(次元)",
+      "category": "数学",
+      "description": "指定されたサイズの単位行列。"
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "統計",
+      "description": "累積標準正規分布から 0.5 を引いたもの。"
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(数値; [場所])",
+      "category": "工学",
+      "description": "2 進数を 16 進数に変換します。"
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(数値; [場所])",
+      "category": "工学",
+      "description": "2 進数を 8 進数に変換します。"
+    },
+    "ASC": {
+      "signature": "ASC(テキスト)",
+      "category": "テキスト",
+      "description": "全角文字を半角に変換します。"
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(参照)",
+      "category": "情報",
+      "description": "セルに数式が含まれている場合は True。"
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "工学",
+      "description": "エラー関数。"
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "工学",
+      "description": "相補誤差関数。"
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "工学",
+      "description": "相補誤差関数。"
+    },
+    "DELTA": {
+      "signature": "DELTA(数値1; [数値2])",
+      "category": "工学",
+      "description": "2 つの数値が等しい場合は True。"
+    },
+    "GESTEP": {
+      "signature": "GESTEP(数値; [ステップ])",
+      "category": "工学",
+      "description": "数値がステップ以上の場合は True。"
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(ターゲット; 値; 年表; [季節性]; ...)",
+      "category": "統計",
+      "description": "単純化された指数平滑法による予測。"
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(ターゲット; 値; 年表; [信頼度]; ...)",
+      "category": "統計",
+      "description": "予測信頼区間。"
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(値; 年表; ...)",
+      "category": "統計",
+      "description": "季節期間が検出されました。"
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(値; 年表; タイプ; ...)",
+      "category": "統計",
+      "description": "予測モデルの統計。"
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(メイン;プログラム)",
+      "category": "財務",
+      "description": "一連のレートを適用した将来価値。"
+    },
+    "ARABIC": {
+      "signature": "ARABIC(テキスト)",
+      "category": "数学",
+      "description": "ローマ数字をアラビア数字に変換します。"
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(数値1; [数値2]; ...)",
+      "category": "統計",
+      "description": "数値の算術平均。"
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(値1; ...)",
+      "category": "統計",
+      "description": "テキストを 0、ブール値を 1/0 とした平均。"
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(確率; アルファ; ベータ; [A]; [B])",
+      "category": "統計",
+      "description": "ベータ分布の逆。"
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(テスト; 確率; アルファ)",
+      "category": "統計",
+      "description": "累積二項がアルファに達する最小の k。"
+    },
+    "BITAND": {
+      "signature": "BITAND(数値1; 数値2)",
+      "category": "工学",
+      "description": "少しずつ接続詞。"
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(数値; シフト)",
+      "category": "工学",
+      "description": "ビットを左にシフトします。"
+    },
+    "BITOR": {
+      "signature": "BITOR(数値1; 数値2)",
+      "category": "工学",
+      "description": "ビットごとの論理和。"
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(数値; シフト)",
+      "category": "工学",
+      "description": "ビットを右にシフトします。"
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "工学",
+      "description": "またはビットごとに排他的。"
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; 度)",
+      "category": "統計",
+      "description": "カイスクエアの右尾。"
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(確率; 度)",
+      "category": "統計",
+      "description": "カイ二乗の右裾の逆数。"
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(text1; ...)",
+      "category": "テキスト",
+      "description": "複数のテキストを 1 つに結合します。"
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(アルファ; 開発; n)",
+      "category": "統計",
+      "description": "通常の信頼区間。"
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(アルファ; 開発; n)",
+      "category": "統計",
+      "description": "t 分布による信頼区間。"
+    },
+    "COUNT": {
+      "signature": "COUNT(値1; ...)",
+      "category": "統計",
+      "description": "数字を数えます。"
+    },
+    "COUNTA": {
+      "signature": "COUNTA(値1; ...)",
+      "category": "統計",
+      "description": "空でないセルを数えます。"
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(範囲)",
+      "category": "統計",
+      "description": "空のセルを数えます。"
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(価格; 端数)",
+      "category": "財務",
+      "description": "小数点から端数までの価格。"
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(価格; 端数)",
+      "category": "財務",
+      "description": "分数から小数までの価格。"
+    },
+    "EVEN": {
+      "signature": "EVEN(数値)",
+      "category": "数学",
+      "description": "最も近い偶数に切り上げます。"
+    },
+    "EXACT": {
+      "signature": "EXACT(テキスト1; テキスト2)",
+      "category": "テキスト",
+      "description": "大文字を区別して 2 つのテキストを比較します。"
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; 度 1; 度 2)",
+      "category": "統計",
+      "description": "F 分布の右端。"
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(確率; 度1; 度2)",
+      "category": "統計",
+      "description": "右テールの逆 F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; 知人_y; 知人_x)",
+      "category": "統計",
+      "description": "線形予測。"
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; 知人_y; 知人_x)",
+      "category": "統計",
+      "description": "線形予測。 FORECAST と同等。"
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(参照)",
+      "category": "情報",
+      "description": "セルの数式テキストを返します。"
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(メイン; 料金)",
+      "category": "財務",
+      "description": "変動金利による将来価値。"
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(確率; アルファ; ベータ)",
+      "category": "統計",
+      "description": "ガンマ分布の逆数。"
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "統計",
+      "description": "ガンマ関数の対数。"
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "統計",
+      "description": "指数関数的な成長。"
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [テキスト])",
+      "category": "検索",
+      "description": "アドレスへのリンクを作成します。"
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; 成功; 人口; [累積])",
+      "category": "統計",
+      "description": "超幾何分布。"
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(値)",
+      "category": "情報",
+      "description": "値がテキストでない場合は True。"
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(引数)",
+      "category": "情報",
+      "description": "引数 (LAMBDA) が欠落している場合は True。"
+    },
+    "LEN": {
+      "signature": "LEN(テキスト)",
+      "category": "テキスト",
+      "description": "テキストの長さ。"
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "統計",
+      "description": "線形回帰係数。"
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; 平均; dev; [累積])",
+      "category": "統計",
+      "description": "対数正規分布。"
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(確率; 平均; 開発)",
+      "category": "統計",
+      "description": "対数正規分布の逆関数。"
+    },
+    "MAX": {
+      "signature": "MAX(数値1; ...)",
+      "category": "統計",
+      "description": "最大値。"
+    },
+    "MAXA": {
+      "signature": "MAXA(値1; ...)",
+      "category": "統計",
+      "description": "テキストを 0、ブール値を 1/0 とした場合の最大値。"
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(最大範囲; 範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "条件付きで最大。"
+    },
+    "MDETERM": {
+      "signature": "MDETERM(配列)",
+      "category": "行列",
+      "description": "行列の行列式。"
+    },
+    "MIN": {
+      "signature": "MIN(数値1; ...)",
+      "category": "統計",
+      "description": "最小値。"
+    },
+    "MINA": {
+      "signature": "MINA(値1; ...)",
+      "category": "統計",
+      "description": "テキストが 0、ブール値が 1/0 の最小値。"
+    },
+    "MINIFS": {
+      "signature": "MINIFS(最小範囲; 範囲1; 基準1; ...)",
+      "category": "統計",
+      "description": "条件付きで最低。"
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(配列)",
+      "category": "行列",
+      "description": "逆行列。"
+    },
+    "MMULT": {
+      "signature": "MMULT(配列1; 配列2)",
+      "category": "行列",
+      "description": "行列の積。"
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [累積])",
+      "category": "統計",
+      "description": "負の二項分布。"
+    },
+    "ODD": {
+      "signature": "ODD(数値)",
+      "category": "数学",
+      "description": "最も近い奇数に切り上げます。"
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(配列; k)",
+      "category": "統計",
+      "description": "包括的なパーセンタイル。"
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(決済; 満期; 割引; 返金; [基本])",
+      "category": "財務",
+      "description": "割引されたタイトルの価格。"
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(配列; 四分位数)",
+      "category": "統計",
+      "description": "包括的な四分位。"
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "数学",
+      "description": "0から1の間の乱数。"
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(最小値; 最大値)",
+      "category": "数学",
+      "description": "2 つの値の間のランダムな整数。"
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(数値; 参照; [順序])",
+      "category": "統計",
+      "description": "リスト内の数値の位置。"
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(決済; 満期; 投資; 割引; [ベース])",
+      "category": "財務",
+      "description": "満期時に受け取る金額。"
+    },
+    "ROMAN": {
+      "signature": "ROMAN(数値; [形状])",
+      "category": "数学",
+      "description": "アラビア数字をローマ数字に変換します。"
+    },
+    "SKEW": {
+      "signature": "SKEW(数値1; ...)",
+      "category": "統計",
+      "description": "分布の非対称性。"
+    },
+    "STDEVA": {
+      "signature": "STDEVA(値1; ...)",
+      "category": "統計",
+      "description": "テキストの標準偏差は 0。"
+    },
+    "SUM": {
+      "signature": "SUM(数値1; ...)",
+      "category": "数学",
+      "description": "数値の合計。"
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(num1;...)",
+      "category": "数学",
+      "description": "平方和。"
+    },
+    "T": {
+      "signature": "T(値)",
+      "category": "テキスト",
+      "description": "テキストを返すか、テキストでない場合は空を返します。"
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; 度)",
+      "category": "統計",
+      "description": "t 分布の両側尾部。"
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; 度)",
+      "category": "統計",
+      "description": "t 分布の右端。"
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(確率;度)",
+      "category": "統計",
+      "description": "t 分布の両側逆関数。"
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(決済; 満期; 割引)",
+      "category": "財務",
+      "description": "財務省短期証券の価格。"
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(決済; 有効期限; 価格)",
+      "category": "財務",
+      "description": "財務省短期証券の利回り。"
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "統計",
+      "description": "最小二乗法による線形トレンド。"
+    },
+    "VARA": {
+      "signature": "VARA(値1; ...)",
+      "category": "統計",
+      "description": "テキスト 0 とブール値 1/0 の分散。"
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; アルファ; ベータ; [累積])",
+      "category": "統計",
+      "description": "ワイブル分布。"
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(決済; 満期; 価格; 償還; [基準])",
+      "category": "財務",
+      "description": "割引された証券の利回り。"
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(数値; [場所])",
+      "category": "工学",
+      "description": "16 進数を 8 進数に変換します。"
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(数値; [場所])",
+      "category": "工学",
+      "description": "8 進数を 16 進数に変換します。"
+    }
+  }
 }

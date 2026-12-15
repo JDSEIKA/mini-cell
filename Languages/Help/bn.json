@@ -1,4 +1,2526 @@
 {
   "shortcuts": "ফাইল\n  Ctrl+N            নতুন ওয়ার্কবুক\n  Ctrl+O            খুলুন\n  Ctrl+S            সংরক্ষণ\n  Ctrl+Shift+S      অন্য নামে সংরক্ষণ\n  Ctrl+P            মুদ্রণ\n  Ctrl+Alt+P        PDF-এ রপ্তানি\n  Ctrl+W            বন্ধ করুন\n\nসম্পাদনা\n  Ctrl+Z / Ctrl+Y   পূর্বাবস্থা / পুনরায়\n  Ctrl+C / X / V    অনুলিপি, কাট, পেস্ট\n  Ctrl+Alt+V        বিশেষ পেস্ট\n  Ctrl+B / I / U    বোল্ড, ইটালিক, আন্ডারলাইন\n  Ctrl+1            ঘর ফরম্যাট\n  Ctrl+Shift+P      ঘর ফরম্যাট (ফন্ট)\n  Ctrl+Shift+F      ঘর ফরম্যাট (ফন্ট)\n  Ctrl+K            হাইপারলিংক ঢোকান\n  Ctrl+F / Ctrl+H   খুঁজুন\n  Ctrl+G বা F5      ঘরে যান\n  F2                ঘর সম্পাদনা\n  Backspace         খালি ঘর সম্পাদনা\n  Del               বিষয়বস্তু মুছুন\n  Alt+Enter         ঘরের ভিতরে নতুন লাইন\n  F4                পরম রেফারেন্স / যাচাইকরণ তালিকা\n  Alt+নিচের তীর     যাচাইকরণ তালিকা খুলুন\n  Ctrl+`            সূত্র দেখান বা লুকান\n  Ctrl+'            উপরের ঘর থেকে সূত্র অনুলিপি\n  Ctrl+Shift+'      উপরের ঘর থেকে মান অনুলিপি\n  Ctrl+A            ব্যবহৃত সম্পূর্ণ শিট নির্বাচন\n  Ctrl+D / Ctrl+R   নিচে / ডানে পূরণ\n  Ctrl+;            তারিখ ঢোকান\n  Ctrl+Shift+;      সময় ঢোকান\n\nফরম্যাট\n  Ctrl+Shift+1..6   দ্রুত সংখ্যা ফরম্যাট\n  Ctrl+Shift+$ % # @ ! ^   মুদ্রা, শতাংশ, তারিখ, সময়, সংখ্যা, বৈজ্ঞানিক\n  Ctrl+Shift+~      সাধারণ ফরম্যাট\n  Ctrl+Shift+&      সীমানা\n  Ctrl+Shift+_      সীমানা নেই\n  Ctrl+Shift+. / ,  ফন্ট বড় / ছোট করুন\n\nগণনা\n  Alt+=             স্বয়ংক্রিয় যোগ\n  F9                পুনর্গণনা\n  Ctrl+Shift+F9     সম্পূর্ণ ওয়ার্কবুক পুনর্গণনা\n  Ctrl+Alt+F9       সম্পূর্ণ ওয়ার্কবুক পুনর্গণনা\n\nসারি, কলাম ও নির্বাচন\n  Ctrl+Home         A1-এ যান\n  Ctrl+End          শেষ ব্যবহৃত ঘরে যান\n  Shift+তীর         নির্বাচন প্রসারিত\n  Ctrl+তীর          ডেটার প্রান্তে যান\n  Shift+স্পেস       সারি নির্বাচন\n  Ctrl+স্পেস        কলাম নির্বাচন\n  Ctrl+Shift+স্পেস  সম্পূর্ণ শিট নির্বাচন\n  Ctrl+Shift+8      বর্তমান অঞ্চল নির্বাচন\n  Ctrl+Shift++      সারি ঢোকান\n  Ctrl+Alt+-        সারি মুছুন\n  Ctrl+0 / Ctrl+9   কলাম / সারি লুকান (Shift-এর সাথে দেখান)\n\nশিট, চার্ট ও ডেটা\n  Shift+F11         নতুন শিট\n  F11 বা Alt+F1     চার্ট ঢোকান\n  Ctrl+PageDown / PageUp  পরের / আগের শিট\n  Ctrl+Shift+L      স্বয়ংক্রিয় ফিল্টার\n  Ctrl+Shift+7      সব সীমানা\n\nঅ্যাকশন রেকর্ডার দেখুন > স্বয়ংক্রিয়করণ > অ্যাকশন... (কোনো শর্টকাট নেই)।",
-  "recorder": "অ্যাকশন রেকর্ডার\n\nকী কাজে\n  কোড না লিখে পুনরাবৃত্ত কাজ স্বয়ংক্রিয় করুন: একবার যা করেন তা রেকর্ড করুন\n  এবং একই অঞ্চলে বা অন্য ঘরে সরিয়ে পুনরাবৃত্তি করুন।\n\nকোথায়\n  দেখুন > স্বয়ংক্রিয়করণ > অ্যাকশন...\n\nকীভাবে ব্যবহার করবেন\n  1. রেকর্ড ক্লিক করুন।\n  2. যা পুনরাবৃত্তি করতে চান তা করুন: মান লিখুন, ফরম্যাট প্রয়োগ করুন,\n     সাজান, পূরণ করুন, প্রস্থ বদলান, ফিল্টার করুন বা ঘর একত্র করুন।\n  3. থামুন ক্লিক করুন।\n  4. ফলাফলের জন্য ঘর বা অঞ্চল বাছুন।\n  5. চালান ক্লিক করুন।\n\nআপেক্ষিক পরিসর\n  \"সক্রিয় ঘরের সাপেক্ষে পরিসর\" চিহ্নিত করুন যাতে ধাপগুলো মূল অবস্থান নয়,\n  বর্তমান ঘর থেকে প্রয়োগ হয়।\n  উদাহরণ: B2-এ ফরম্যাট রেকর্ড করে H20-এ চালান: H20-এ প্রয়োগ হবে।\n\nকী রেকর্ড হয়\n  - মান ও সূত্র।\n  - পরিসরের একরূপ ফরম্যাট (ফন্ট, রঙ, সীমানা, সংখ্যা)।\n  - সাজানো ও নিচে/ডানে পূরণ।\n  - কলামের প্রস্থ ও সারির উচ্চতা।\n  - ফিল্টার: রেফারেন্স ও লুকানো সারি।\n  - ঘর একত্র ও পৃথক করা।\n\nসীমা ও নিরাপত্তা\n  - সর্বোচ্চ ২০০ ধাপ ও প্রতি ধাপে ৫০,০০০ ঘর।\n  - কোড, ম্যাক্রো, ফাইল, নেটওয়ার্ক বা প্রক্রিয়া চালায় না।\n  - পুনরাবৃত্তির সময় কিছু রেকর্ড হয় না।\n  - ওয়ার্কবুকের পাশে <ওয়ার্কবুক>.mxactions.xml-এ সংরক্ষিত হয়।\n\nপরামর্শ\n  - আগে পরীক্ষা শিটে রেকর্ড করুন।\n  - একাধিক অঞ্চলে পুনরাবৃত্তি করতে আপেক্ষিক পরিসর ব্যবহার করুন।\n  - কিছু ভুল হলে পূর্বাবস্থা (Ctrl+Z) সম্পূর্ণ পুনরাবৃত্তি বাতিল করে।"
+  "recorder": "অ্যাকশন রেকর্ডার\n\nকী কাজে\n  কোড না লিখে পুনরাবৃত্ত কাজ স্বয়ংক্রিয় করুন: একবার যা করেন তা রেকর্ড করুন\n  এবং একই অঞ্চলে বা অন্য ঘরে সরিয়ে পুনরাবৃত্তি করুন।\n\nকোথায়\n  দেখুন > স্বয়ংক্রিয়করণ > অ্যাকশন...\n\nকীভাবে ব্যবহার করবেন\n  1. রেকর্ড ক্লিক করুন।\n  2. যা পুনরাবৃত্তি করতে চান তা করুন: মান লিখুন, ফরম্যাট প্রয়োগ করুন,\n     সাজান, পূরণ করুন, প্রস্থ বদলান, ফিল্টার করুন বা ঘর একত্র করুন।\n  3. থামুন ক্লিক করুন।\n  4. ফলাফলের জন্য ঘর বা অঞ্চল বাছুন।\n  5. চালান ক্লিক করুন।\n\nআপেক্ষিক পরিসর\n  \"সক্রিয় ঘরের সাপেক্ষে পরিসর\" চিহ্নিত করুন যাতে ধাপগুলো মূল অবস্থান নয়,\n  বর্তমান ঘর থেকে প্রয়োগ হয়।\n  উদাহরণ: B2-এ ফরম্যাট রেকর্ড করে H20-এ চালান: H20-এ প্রয়োগ হবে।\n\nকী রেকর্ড হয়\n  - মান ও সূত্র।\n  - পরিসরের একরূপ ফরম্যাট (ফন্ট, রঙ, সীমানা, সংখ্যা)।\n  - সাজানো ও নিচে/ডানে পূরণ।\n  - কলামের প্রস্থ ও সারির উচ্চতা।\n  - ফিল্টার: রেফারেন্স ও লুকানো সারি।\n  - ঘর একত্র ও পৃথক করা।\n\nসীমা ও নিরাপত্তা\n  - সর্বোচ্চ ২০০ ধাপ ও প্রতি ধাপে ৫০,০০০ ঘর।\n  - কোড, ম্যাক্রো, ফাইল, নেটওয়ার্ক বা প্রক্রিয়া চালায় না।\n  - পুনরাবৃত্তির সময় কিছু রেকর্ড হয় না।\n  - ওয়ার্কবুকের পাশে <ওয়ার্কবুক>.mxactions.xml-এ সংরক্ষিত হয়।\n\nপরামর্শ\n  - আগে পরীক্ষা শিটে রেকর্ড করুন।\n  - একাধিক অঞ্চলে পুনরাবৃত্তি করতে আপেক্ষিক পরিসর ব্যবহার করুন।\n  - কিছু ভুল হলে পূর্বাবস্থা (Ctrl+Z) সম্পূর্ণ পুনরাবৃত্তি বাতিল করে।",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "রেডিয়ানে প্রকাশ করা একটি কোণের সাইন।"
+    },
+    "COS": {
+      "signature": "COS(সংখ্যা)",
+      "category": "গণিত",
+      "description": "রেডিয়ানে প্রকাশ করা একটি কোণের কোসাইন।"
+    },
+    "TAN": {
+      "signature": "TAN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "রেডিয়ানে প্রকাশ করা একটি কোণের স্পর্শক।"
+    },
+    "ASIN": {
+      "signature": "ASIN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "কোণ যার সাইন নির্দেশিত সংখ্যা; সংখ্যা অবশ্যই -1 এবং 1 এর মধ্যে হতে হবে।"
+    },
+    "ACOS": {
+      "signature": "ACOS(সংখ্যা)",
+      "category": "গণিত",
+      "description": "কোণ যার কোসাইন নির্দেশিত সংখ্যা; সংখ্যা অবশ্যই -1 এবং 1 এর মধ্যে হতে হবে।"
+    },
+    "ATAN": {
+      "signature": "ATAN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "কোণ যার স্পর্শক নির্দেশিত সংখ্যা।"
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_coordinate; y_coordinate)",
+      "category": "গণিত",
+      "description": "রেখার উৎপত্তি থেকে নির্দেশিত বিন্দু পর্যন্ত কোণ।"
+    },
+    "SINH": {
+      "signature": "SINH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার হাইপারবোলিক সাইন।"
+    },
+    "COSH": {
+      "signature": "COSH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার হাইপারবোলিক কোসাইন।"
+    },
+    "TANH": {
+      "signature": "TANH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার হাইপারবোলিক ট্যানজেন্ট।"
+    },
+    "ASINH": {
+      "signature": "ASINH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক সাইনের বিপরীত।"
+    },
+    "ACOSH": {
+      "signature": "ACOSH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক কোসাইনের বিপরীত; সংখ্যাটি অবশ্যই 1 এর থেকে বেশি বা সমান হতে হবে।"
+    },
+    "ATANH": {
+      "signature": "ATANH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক ট্যানজেন্টের বিপরীত; সংখ্যা অবশ্যই -1 এবং 1 এর মধ্যে হতে হবে।"
+    },
+    "SEC": {
+      "signature": "SEC(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি কোণের সেক্যান্ট: একটি কোসাইন দ্বারা বিভক্ত।"
+    },
+    "CSC": {
+      "signature": "CSC(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি কোণের কোসেক্যান্ট: সাইন দ্বারা বিভক্ত।"
+    },
+    "COT": {
+      "signature": "COT(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি কোণের কোট্যাঞ্জেন্ট: একটি স্পর্শক দ্বারা বিভক্ত।"
+    },
+    "SECH": {
+      "signature": "SECH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক সেকেন্ট: একটি হাইপারবোলিক কোসাইন দ্বারা বিভক্ত।"
+    },
+    "CSCH": {
+      "signature": "CSCH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক কোসেক্যান্ট: হাইপারবোলিক সাইন দ্বারা বিভক্ত একটি।"
+    },
+    "COTH": {
+      "signature": "COTH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক কোটানজেন্ট: একটিকে হাইপারবোলিক ট্যানজেন্ট দিয়ে ভাগ করা হয়।"
+    },
+    "ASECH": {
+      "signature": "ASECH(মান)",
+      "category": "গণিত",
+      "description": "বিপরীত হাইপারবোলিক আর্কোসেক্যান্ট।"
+    },
+    "ACSCH": {
+      "signature": "ACSCH(মান)",
+      "category": "গণিত",
+      "description": "বিপরীত হাইপারবোলিক আর্কসাইন।"
+    },
+    "ACOT": {
+      "signature": "ACOT(সংখ্যা)",
+      "category": "গণিত",
+      "description": "কোট্যাঞ্জেন্টের বিপরীত।"
+    },
+    "ACOTH": {
+      "signature": "ACOTH(সংখ্যা)",
+      "category": "গণিত",
+      "description": "হাইপারবোলিক কোটানজেন্টের বিপরীত; পরম মান অবশ্যই 1 এর বেশি হতে হবে।"
+    },
+    "DEGREES": {
+      "signature": "DEGREES(রেডিয়ান)",
+      "category": "গণিত",
+      "description": "রেডিয়ানকে সেক্সজেসিমাল ডিগ্রিতে রূপান্তর করুন।"
+    },
+    "RADIANS": {
+      "signature": "RADIANS(ডিগ্রী)",
+      "category": "গণিত",
+      "description": "সেক্সজেসিমাল ডিগ্রিকে রেডিয়ানে রূপান্তর করুন।"
+    },
+    "ABS": {
+      "signature": "ABS(সংখ্যা)",
+      "category": "গণিত",
+      "description": "চিহ্ন ছাড়া একটি সংখ্যার পরম মান।"
+    },
+    "SIGN": {
+      "signature": "SIGN(নম্বর)",
+      "category": "গণিত",
+      "description": "সংখ্যাটি ধনাত্মক হলে 1, ঋণাত্মক হলে -1 এবং শূন্য হলে 0 প্রদান করে।"
+    },
+    "INT": {
+      "signature": "INT(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার পূর্ণসংখ্যা অংশ, বৃত্তাকার নিচে।"
+    },
+    "TRUNC": {
+      "signature": "TRUNC(সংখ্যা; [দশমিক])",
+      "category": "গণিত",
+      "description": "বৃত্তাকার ছাড়াই দশমিক সরান।"
+    },
+    "ROUND": {
+      "signature": "ROUND(সংখ্যা; দশমিক)",
+      "category": "গণিত",
+      "description": "দশমিক স্থানের নির্দেশিত সংখ্যায় বৃত্তাকার।"
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(সংখ্যা; দশমিক)",
+      "category": "গণিত",
+      "description": "সবসময় রাউন্ড আপ."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(সংখ্যা; দশমিক)",
+      "category": "গণিত",
+      "description": "সর্বদা নিচে বৃত্তাকার."
+    },
+    "MROUND": {
+      "signature": "MROUND(সংখ্যা; একাধিক)",
+      "category": "গণিত",
+      "description": "নিকটতম একাধিক বৃত্তাকার."
+    },
+    "CEILING": {
+      "signature": "CEILING(সংখ্যা; চিত্র)",
+      "category": "গণিত",
+      "description": "নিকটতম উচ্চ মাল্টিপল রাউন্ড."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(সংখ্যা; চিত্র)",
+      "category": "গণিত",
+      "description": "নিকটতম নিম্ন মাল্টিপলে বৃত্তাকার।"
+    },
+    "MOD": {
+      "signature": "MOD(সংখ্যা; ভাজক)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যাকে আরেকটি দিয়ে ভাগ করার অবশিষ্টাংশ।"
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(সংখ্যা; ভাজক)",
+      "category": "গণিত",
+      "description": "একটি বিভাগের পুরো অংশ।"
+    },
+    "POWER": {
+      "signature": "POWER(সংখ্যা; সূচক)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যা একটি শক্তি বাড়ান."
+    },
+    "SQRT": {
+      "signature": "SQRT(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার বর্গমূল।"
+    },
+    "EXP": {
+      "signature": "EXP(সংখ্যা)",
+      "category": "গণিত",
+      "description": "সংখ্যা e নির্দেশিত শক্তিতে উত্থাপিত হয়েছে৷"
+    },
+    "LN": {
+      "signature": "LN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার প্রাকৃতিক লগারিদম।"
+    },
+    "LOG": {
+      "signature": "LOG(সংখ্যা; [বেস])",
+      "category": "গণিত",
+      "description": "নির্দেশিত বেসে লগারিদম; যদি বাদ দেওয়া হয়, বেস 10।"
+    },
+    "LOG10": {
+      "signature": "LOG10(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি সংখ্যার দশমিক লগারিদম।"
+    },
+    "FACT": {
+      "signature": "FACT(সংখ্যা)",
+      "category": "গণিত",
+      "description": "একটি অ ঋণাত্মক পূর্ণসংখ্যার ফ্যাক্টরিয়াল।"
+    },
+    "COMBIN": {
+      "signature": "COMBIN(সংখ্যা; আকার)",
+      "category": "গণিত",
+      "description": "পুনরাবৃত্তি ছাড়া সমন্বয় সংখ্যা."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(সংখ্যা; আকার)",
+      "category": "গণিত",
+      "description": "পুনরাবৃত্তি ছাড়াই স্থানান্তরের সংখ্যা।"
+    },
+    "GCD": {
+      "signature": "GCD(সংখ্যা1; নম্বর2)",
+      "category": "গণিত",
+      "description": "দুই বা ততোধিক সংখ্যার সর্বশ্রেষ্ঠ সাধারণ গুণনীয়ক।"
+    },
+    "LCM": {
+      "signature": "LCM(সংখ্যা1; নম্বর2)",
+      "category": "গণিত",
+      "description": "দুই বা ততোধিক সংখ্যার সর্বনিম্ন সাধারণ গুণিতক।"
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "গণিত",
+      "description": "সমস্ত নির্দেশিত সংখ্যা গুণ করুন।"
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(অ্যারে1; অ্যারে2; ...)",
+      "category": "গণিত",
+      "description": "ম্যাট্রিক্সের সংশ্লিষ্ট উপাদানগুলিকে গুণ করুন এবং ফলাফল যোগ করুন।"
+    },
+    "SUMIF": {
+      "signature": "SUMIF(পরিসীমা; মাপকাঠি; [সাম_পরিসীমা])",
+      "category": "গণিত",
+      "description": "একটি মানদণ্ড পূরণ করে এমন কক্ষগুলি যোগ করুন।"
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(sum_range; range1; criterion1; ...)",
+      "category": "গণিত",
+      "description": "একবারে একাধিক মানদণ্ড পূরণ করে এমন কক্ষ যোগ করুন।"
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(পরিসীমা; মানদণ্ড)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি মানদণ্ড পূরণ করে এমন কক্ষ গণনা করে।"
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(পরিসীমা1; মানদণ্ড1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একবারে একাধিক মানদণ্ড পূরণ করে এমন কক্ষ গণনা করে।"
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(পরিসীমা; মানদণ্ড; [গড়_পরিসীমা])",
+      "category": "পরিসংখ্যান",
+      "description": "ঘরের গড় যা একটি মানদণ্ড পূরণ করে।"
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(গড়_পরিসীমা; পরিসীমা1; মানদণ্ড1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "কোষের গড় যা বিভিন্ন মানদণ্ড পূরণ করে।"
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(function_num; ref1; ...)",
+      "category": "গণিত",
+      "description": "একটি তালিকার দৃশ্যমান সারিগুলিতে একটি সমষ্টি ফাংশন প্রয়োগ করে।"
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(function_num; options; ref1; ...)",
+      "category": "গণিত",
+      "description": "ত্রুটি এবং লুকানো সারি উপেক্ষা করে ডেটা যোগ করুন।"
+    },
+    "STDEV": {
+      "signature": "STDEV(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি নমুনার স্ট্যান্ডার্ড বিচ্যুতি।"
+    },
+    "STDEVP": {
+      "signature": "STDEVP(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্পূর্ণ জনসংখ্যার আদর্শ বিচ্যুতি।"
+    },
+    "VAR": {
+      "signature": "VAR(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি নমুনার ভিন্নতা।"
+    },
+    "VARP": {
+      "signature": "VARP(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্পূর্ণ জনসংখ্যার পার্থক্য।"
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সংখ্যার সেটের কেন্দ্রীয় মান।"
+    },
+    "MODE": {
+      "signature": "MODE(সংখ্যা1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "যে মানটি সবচেয়ে বেশি পুনরাবৃত্তি হয়।"
+    },
+    "LARGE": {
+      "signature": "LARGE(অ্যারে; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সেটের Kth বৃহত্তম মান।"
+    },
+    "SMALL": {
+      "signature": "SMALL(ম্যাট্রিক্স; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সেটের Kth ক্ষুদ্রতম মান।"
+    },
+    "RANK": {
+      "signature": "RANK(সংখ্যা; রেফ; [অর্ডার])",
+      "category": "পরিসংখ্যান",
+      "description": "একটি তালিকার মধ্যে একটি সংখ্যার অবস্থান।"
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(ম্যাট্রিক্স; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "মান যা নীচে নির্দেশিত শতাংশ ছেড়ে যায়।"
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(ম্যাট্রিক্স; কোয়ার্টাইল)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি ডেটা সেটের চতুর্থাংশ।"
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(অ্যারে; মান)",
+      "category": "পরিসংখ্যান",
+      "description": "নির্দেশিত এর চেয়ে কম বা সমান মানের শতাংশ।"
+    },
+    "CORREL": {
+      "signature": "CORREL(ম্যাট্রিক্স1; ম্যাট্রিক্স2)",
+      "category": "পরিসংখ্যান",
+      "description": "দুই সেটের মধ্যে পারস্পরিক সম্পর্ক সহগ।"
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(matrix1; matrix2)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি নমুনার সহভক্তি।"
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(matrix1; matrix2)",
+      "category": "পরিসংখ্যান",
+      "description": "জনসংখ্যার সহভক্তি।"
+    },
+    "SLOPE": {
+      "signature": "SLOPE(ডেটা_ই; ডেটা_এক্স)",
+      "category": "পরিসংখ্যান",
+      "description": "রৈখিক রিগ্রেশন লাইনের ঢাল।"
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "পরিসংখ্যান",
+      "description": "Y অক্ষের সাথে রিগ্রেশন লাইনের কাট পয়েন্ট।"
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "পরিসংখ্যান",
+      "description": "রিগ্রেশন নির্ধারণ সহগ।"
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি রিগ্রেশনে অনুমানের সাধারণ ত্রুটি৷"
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; গড়; মানক_দেব; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "নির্দেশিত গড় এবং বিচ্যুতির জন্য সাধারণ বন্টন।"
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(সম্ভাব্যতা; গড়; Standard_dev)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্ভাব্যতার জন্য স্বাভাবিক বন্টনের মান।"
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; সঞ্চিত)",
+      "category": "পরিসংখ্যান",
+      "description": "স্ট্যান্ডার্ড স্বাভাবিক বিতরণ।"
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(সম্ভাব্যতা)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্ভাব্যতার জন্য স্ট্যান্ডার্ড স্বাভাবিকের মান।"
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; ডিগ্রি_স্বাধীনতা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "ছাত্রদের টি বিতরণ।"
+    },
+    "T.INV": {
+      "signature": "T.INV(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্ভাব্যতার জন্য t বিতরণের মান।"
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; ডিগ্রি_স্বাধীনতা; সঞ্চিত)",
+      "category": "পরিসংখ্যান",
+      "description": "চি বর্গ বিতরণ।"
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্ভাব্যতার জন্য চি বর্গ মান।"
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; ডিগ্রি_স্বাধীনতা1; ডিগ্রি_স্বাধীনতা2; সঞ্চিত)",
+      "category": "পরিসংখ্যান",
+      "description": "ফিশারের F বিতরণ।"
+    },
+    "F.INV": {
+      "signature": "F.INV(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা1; ডিগ্রি_স্বাধীনতা2)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সম্ভাব্যতার জন্য F বিতরণের মান।"
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(সংখ্যা_সাফল্য; পরীক্ষা; সম্ভাবনা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "দ্বিপদী বন্টন।"
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; গড়; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "বিষ বিতরণ।"
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; ল্যাম্বডা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "সূচকীয় বিতরণ।"
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; আলফা; বিটা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "গামা বিতরণ।"
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; আলফা; বিটা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "বিটা বিতরণ।"
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "ধনাত্মক সংখ্যার একটি সেটের জ্যামিতিক গড়।"
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(সংখ্যা 1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সংখ্যার সেটের হারমোনিক গড়।"
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(সংখ্যা 1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "গড় থেকে সম্পূর্ণ গড় বিচ্যুতি।"
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "বিচ্যুতির বর্গের সমষ্টি।"
+    },
+    "T.TEST": {
+      "signature": "T.TEST(অ্যারে1; অ্যারে2; সারি; প্রকার)",
+      "category": "পরিসংখ্যান",
+      "description": "দুটি নমুনার তুলনা করার জন্য ছাত্রদের টি পরীক্ষা।"
+    },
+    "F.TEST": {
+      "signature": "F.TEST(অ্যারে1; ম্যাট্রিক্স2)",
+      "category": "পরিসংখ্যান",
+      "description": "বৈচিত্র তুলনা করার জন্য F পরীক্ষা।"
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(অ্যারে; মান)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি নমুনা Z পরীক্ষা।"
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(ডেটা; গ্রুপ)",
+      "category": "পরিসংখ্যান",
+      "description": "প্রতিটি ব্যবধানে কতগুলি মান পড়ে তা গণনা করুন।"
+    },
+    "TRIM": {
+      "signature": "TRIM(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "শুরুতে, শেষে এবং শব্দের মধ্যে অতিরিক্ত স্পেস বাদ দিন।"
+    },
+    "CLEAN": {
+      "signature": "CLEAN(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "অ-মুদ্রণযোগ্য নিয়ন্ত্রণ অক্ষর মুছে দেয়।"
+    },
+    "CODE": {
+      "signature": "CODE(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "প্রথম অক্ষরের সংখ্যাসূচক কোড।"
+    },
+    "CHAR": {
+      "signature": "CHAR(সংখ্যা)",
+      "category": "পাঠ",
+      "description": "একটি সংখ্যাসূচক কোডের সাথে সম্পর্কিত অক্ষর।"
+    },
+    "CONCAT": {
+      "signature": "CONCAT(টেক্সট1; [টেক্সট2]; ...)",
+      "category": "পাঠ",
+      "description": "একটি একক স্ট্রিং মধ্যে পাঠ্য এবং ব্যাপ্তি যোগদান করুন."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(ডিলিমিটার; উপেক্ষা_খালি; পাঠ্য1; ...)",
+      "category": "পাঠ",
+      "description": "পাঠ্যগুলিকে একটি বিভেদক দিয়ে আলাদা করে যোগদান করুন৷"
+    },
+    "LEFT": {
+      "signature": "LEFT(পাঠ্য; অক্ষর)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের প্রথম অক্ষর, বাম থেকে শুরু।"
+    },
+    "RIGHT": {
+      "signature": "RIGHT(পাঠ্য; অক্ষর)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের শেষ অক্ষর।"
+    },
+    "MID": {
+      "signature": "MID(পাঠ্য; অবস্থান; অক্ষর)",
+      "category": "পাঠ",
+      "description": "একটি অবস্থান থেকে মধ্যবর্তী অক্ষর।"
+    },
+    "FIND": {
+      "signature": "FIND(সার্চ_টেক্সট; ভিতরে; [অবস্থান])",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের অবস্থান, ছোট হাতের থেকে বড় হাতের পার্থক্য।"
+    },
+    "SEARCH": {
+      "signature": "SEARCH(সার্চ_টেক্সট; ভিতরে; [অবস্থান])",
+      "category": "পাঠ",
+      "description": "বড় অক্ষরের প্রতি সংবেদনশীল একটি পাঠ্যের অবস্থান; ওয়াইল্ডকার্ড সমর্থন করে।"
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(পাঠ্য; পুরাতন; নতুন; [n])",
+      "category": "পাঠ",
+      "description": "একটি টেক্সট অন্যটির সাথে প্রতিস্থাপন করে, ঐচ্ছিকভাবে শুধুমাত্র nম বার।"
+    },
+    "REPLACE": {
+      "signature": "REPLACE(পাঠ্য; অবস্থান; অক্ষর; নতুন)",
+      "category": "পাঠ",
+      "description": "একটি অবস্থান থেকে অন্য পাঠ্যের সাথে অক্ষর প্রতিস্থাপন করে।"
+    },
+    "UPPER": {
+      "signature": "UPPER(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "টেক্সটকে বড় হাতের অক্ষরে রূপান্তর করে।"
+    },
+    "LOWER": {
+      "signature": "LOWER(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "টেক্সটকে ছোট হাতের অক্ষরে রূপান্তর করে।"
+    },
+    "PROPER": {
+      "signature": "PROPER(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "প্রতিটি শব্দের প্রথম অক্ষর বড় করে।"
+    },
+    "REPT": {
+      "signature": "REPT(পাঠ্য; বার)",
+      "category": "পাঠ",
+      "description": "নির্দেশিত সংখ্যক বার একটি পাঠ্য পুনরাবৃত্তি করুন।"
+    },
+    "TEXT": {
+      "signature": "TEXT(মান; বিন্যাস)",
+      "category": "পাঠ",
+      "description": "নির্দেশিত বিন্যাসে একটি সংখ্যা বা তারিখকে পাঠ্যে রূপান্তর করে।"
+    },
+    "VALUE": {
+      "signature": "VALUE(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "একটি সংখ্যাকে একটি সংখ্যায় উপস্থাপন করে এমন পাঠ্যকে রূপান্তর করে৷"
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(টেক্সট; ডিলিমিটার; [n])",
+      "category": "পাঠ",
+      "description": "একটি ডিলিমিটারের আগে পাঠ্যের অংশ।"
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(টেক্সট; ডিলিমিটার; [n])",
+      "category": "পাঠ",
+      "description": "একটি বিভেদক পরে পাঠ্য অংশ."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(টেক্সট; ডিলিমিটার)",
+      "category": "পাঠ",
+      "description": "একটি ডিলিমিটার ব্যবহার করে পাঠ্যকে একাধিক কক্ষে বিভক্ত করে।"
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(পাঠ্য; [দশমিক_বিভাজক]; [হাজার_বিভাজক])",
+      "category": "পাঠ",
+      "description": "বিভাজককে নির্দেশ করে পাঠ্যকে সংখ্যায় রূপান্তর করুন।"
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(সংখ্যা)",
+      "category": "পাঠ",
+      "description": "নির্দেশিত কোডের ইউনিকোড অক্ষর।"
+    },
+    "UNICODE": {
+      "signature": "UNICODE(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "প্রথম অক্ষরের ইউনিকোড কোড।"
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(সংখ্যা; [দশমিক])",
+      "category": "পাঠ",
+      "description": "মুদ্রা বিন্যাসে একটি সংখ্যাকে পাঠ্যে রূপান্তর করে।"
+    },
+    "FIXED": {
+      "signature": "FIXED(সংখ্যা; [দশমিক]; [বিভাজক ছাড়া])",
+      "category": "পাঠ",
+      "description": "ঐচ্ছিক হাজার বিভাজক সহ সংখ্যাটিকে বৃত্তাকার এবং বিন্যাস করে।"
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(মান; [ফর্ম্যাট])",
+      "category": "পাঠ",
+      "description": "যেকোনো মানকে টেক্সটে রূপান্তর করুন।"
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(অ্যারে; [ফর্ম্যাট])",
+      "category": "পাঠ",
+      "description": "একটি অ্যারেকে একটি পাঠ্য উপস্থাপনায় রূপান্তর করে।"
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(টেক্সট; প্যাটার্ন; [বড় হাতের অক্ষর])",
+      "category": "পাঠ",
+      "description": "পাঠ্যটি নিয়মিত অভিব্যক্তির সাথে মেলে কিনা তা পরীক্ষা করে।"
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(টেক্সট; প্যাটার্ন; [মোড]; [ক্যাপস])",
+      "category": "পাঠ",
+      "description": "একটি রেগুলার এক্সপ্রেশন থেকে ম্যাচ বা গ্রুপ বের করে।"
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(টেক্সট; প্যাটার্ন; প্রতিস্থাপন; [ঘটনা])",
+      "category": "পাঠ",
+      "description": "একটি রেগুলার এক্সপ্রেশন থেকে মিল প্রতিস্থাপন করে।"
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "তারিখ ও সময়",
+      "description": "বর্তমান সিস্টেম তারিখ, কোন সময় নেই."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "তারিখ ও সময়",
+      "description": "বর্তমান সিস্টেম তারিখ এবং সময়."
+    },
+    "DATE": {
+      "signature": "DATE(বছর; মাস; দিন)",
+      "category": "তারিখ ও সময়",
+      "description": "এর উপাদানগুলি থেকে একটি তারিখ তৈরি করুন।"
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(পাঠ্য)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখ সহ একটি পাঠ্যকে একটি সিরিয়াল নম্বরে রূপান্তর করে৷"
+    },
+    "DAY": {
+      "signature": "DAY(তারিখ)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখ মাসের দিন।"
+    },
+    "MONTH": {
+      "signature": "MONTH(তারিখ)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখের মাস, 1 থেকে 12 পর্যন্ত।"
+    },
+    "YEAR": {
+      "signature": "YEAR(তারিখ)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখের বছর।"
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(তারিখ; [টাইপ])",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখের সপ্তাহের দিন।"
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(তারিখ; [টাইপ])",
+      "category": "তারিখ ও সময়",
+      "description": "বছরের সপ্তাহ সংখ্যা।"
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(তারিখ)",
+      "category": "তারিখ ও সময়",
+      "description": "ISO 8601 মান অনুযায়ী সপ্তাহের সংখ্যা।"
+    },
+    "EDATE": {
+      "signature": "EDATE(তারিখ; মাস)",
+      "category": "তারিখ ও সময়",
+      "description": "তারিখ কয়েক মাস স্থানান্তরিত হয়েছে।"
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(তারিখ; মাস)",
+      "category": "তারিখ ও সময়",
+      "description": "বাস্তুচ্যুত মাসের শেষ দিন।"
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(তারিখ; দিন; [ছুটি])",
+      "category": "তারিখ ও সময়",
+      "description": "কাজের তারিখ দিন যোগ করা, সপ্তাহান্তের গণনা নয়।"
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(শুরু_তারিখ; শেষ_তারিখ; [ছুটির দিনগুলি])",
+      "category": "তারিখ ও সময়",
+      "description": "দুই তারিখের মধ্যে কাজের দিন।"
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(শুরু_তারিখ; শেষ_তারিখ; [বেস])",
+      "category": "তারিখ ও সময়",
+      "description": "দুই তারিখের মধ্যে বছরের ভগ্নাংশ।"
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(শুরু_তারিখ; শেষ_তারিখ; ইউনিট)",
+      "category": "তারিখ ও সময়",
+      "description": "দিন, মাস বা বছরে তারিখের মধ্যে পার্থক্য।"
+    },
+    "DAYS": {
+      "signature": "DAYS(শেষ_তারিখ; শুরুর_তারিখ)",
+      "category": "তারিখ ও সময়",
+      "description": "দুই তারিখের মধ্যে দিনের সংখ্যা।"
+    },
+    "DAYS360": {
+      "signature": "DAYS360(শুরু_তারিখ; শেষ_তারিখ; [পদ্ধতি])",
+      "category": "তারিখ ও সময়",
+      "description": "360-দিনের বছর সহ তারিখের মধ্যে দিন।"
+    },
+    "TIME": {
+      "signature": "TIME(ঘন্টা; মিনিট; সেকেন্ড)",
+      "category": "তারিখ ও সময়",
+      "description": "এর উপাদানগুলি থেকে একটি ঘন্টা তৈরি করুন।"
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(পাঠ্য)",
+      "category": "তারিখ ও সময়",
+      "description": "সময়ের সাথে একটি পাঠ্যকে সিরিয়াল নম্বরে রূপান্তর করে।"
+    },
+    "HOUR": {
+      "signature": "HOUR(ঘন্টা)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি datetime মানের সময়।"
+    },
+    "MINUTE": {
+      "signature": "MINUTE(ঘন্টা)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখ সময় মানের মিনিট।"
+    },
+    "SECOND": {
+      "signature": "SECOND(ঘন্টা)",
+      "category": "তারিখ ও সময়",
+      "description": "একটি তারিখ এবং সময়ের মানের সেকেন্ড।"
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(মান; টেবিল; সূচক; [আনুমানিক])",
+      "category": "অনুসন্ধান",
+      "description": "একটি টেবিলের প্রথম কলামে একটি মান খোঁজে।"
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(মান; টেবিল; সূচক; [আনুমানিক])",
+      "category": "অনুসন্ধান",
+      "description": "একটি টেবিলের প্রথম সারিতে একটি মান দেখায়।"
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(মান; ভেক্টর; [ফলাফল])",
+      "category": "অনুসন্ধান",
+      "description": "একটি ভেক্টরে একটি মান অনুসন্ধান করে এবং অন্য অবস্থান থেকে মান প্রদান করে।"
+    },
+    "INDEX": {
+      "signature": "INDEX(অ্যারে; সারি; [কলাম])",
+      "category": "অনুসন্ধান",
+      "description": "একটি অ্যারের মধ্যে অবস্থানের মান প্রদান করে।"
+    },
+    "MATCH": {
+      "signature": "MATCH(মান; অ্যারে; [টাইপ])",
+      "category": "অনুসন্ধান",
+      "description": "একটি অ্যারের মধ্যে একটি মানের অবস্থান।"
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(মান; অনুসন্ধান_অ্যারে; রিটার্ন_অ্যারে; [না_ফাউন্ড])",
+      "category": "অনুসন্ধান",
+      "description": "একটি মান অনুসন্ধান করে এবং অন্য অ্যারে থেকে সংশ্লিষ্ট একটি প্রদান করে।"
+    },
+    "XMATCH": {
+      "signature": "XMATCH(মান; অ্যারে; [মোড]; [সার্চ])",
+      "category": "অনুসন্ধান",
+      "description": "সঠিক বা আনুমানিক মিলের অনুমতি দেয় এমন একটি মানের অবস্থান।"
+    },
+    "OFFSET": {
+      "signature": "OFFSET(রেফ; সারি; কলাম; [উচ্চতা]; [প্রস্থ])",
+      "category": "অনুসন্ধান",
+      "description": "অন্য থেকে একটি পরিসর অফসেট প্রদান করে।"
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(টেক্সট_রেফ)",
+      "category": "অনুসন্ধান",
+      "description": "একটি পাঠ্যকে একটি রেফারেন্সে রূপান্তর করুন।"
+    },
+    "ROW": {
+      "signature": "ROW([রেফ])",
+      "category": "অনুসন্ধান",
+      "description": "একটি রেফারেন্সের সারি সংখ্যা।"
+    },
+    "ROWS": {
+      "signature": "ROWS(অ্যারে)",
+      "category": "অনুসন্ধান",
+      "description": "একটি ব্যাপ্তি বা ম্যাট্রিক্সে সারির সংখ্যা।"
+    },
+    "COLUMN": {
+      "signature": "COLUMN([রেফ])",
+      "category": "অনুসন্ধান",
+      "description": "একটি রেফারেন্সের কলাম নম্বর।"
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(অ্যারে)",
+      "category": "অনুসন্ধান",
+      "description": "একটি ব্যাপ্তি বা ম্যাট্রিক্সে কলামের সংখ্যা।"
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(সূচী; মান1; [মান২]; ...)",
+      "category": "অনুসন্ধান",
+      "description": "তার অবস্থানের উপর ভিত্তি করে একটি তালিকা থেকে একটি মান চয়ন করুন।"
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(সারি; কলাম; [abs]; [a1]; [শীট])",
+      "category": "অনুসন্ধান",
+      "description": "পাঠ্য হিসাবে একটি সেল রেফারেন্স তৈরি করে।"
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(অ্যারে)",
+      "category": "অনুসন্ধান",
+      "description": "একটি ম্যাট্রিক্সের সারি এবং কলাম অদলবদল করুন।"
+    },
+    "IF": {
+      "signature": "IF(পরীক্ষা; মান_ইফ_সত্য; [মান_যদি_ফলস])",
+      "category": "যৌক্তিক",
+      "description": "একটি শর্ত পূরণ হয়েছে কিনা তার উপর নির্ভর করে একটি বা অন্য মান প্রদান করে।"
+    },
+    "IFERROR": {
+      "signature": "IFERROR(মান; মান_যদি_ত্রুটি)",
+      "category": "যৌক্তিক",
+      "description": "মান ব্যর্থ হলে একটি বিকল্প প্রদান করে।"
+    },
+    "IFNA": {
+      "signature": "IFNA(মান; মান_যদি_না_উপলভ্য)",
+      "category": "যৌক্তিক",
+      "description": "ত্রুটিটি #N/A হলেই একটি বিকল্প প্রদান করে।"
+    },
+    "AND": {
+      "signature": "AND(শর্ত 1; [শর্ত2]; ...)",
+      "category": "যৌক্তিক",
+      "description": "সমস্ত শর্ত সত্য হলে সত্য।"
+    },
+    "OR": {
+      "signature": "OR(শর্ত 1; [শর্ত2]; ...)",
+      "category": "যৌক্তিক",
+      "description": "সত্য যদি কোন শর্ত সত্য হয়."
+    },
+    "NOT": {
+      "signature": "NOT(শর্ত)",
+      "category": "যৌক্তিক",
+      "description": "লজিক্যাল মান উল্টে দেয়।"
+    },
+    "XOR": {
+      "signature": "XOR(শর্ত 1; [শর্ত2]; ...)",
+      "category": "যৌক্তিক",
+      "description": "বিজোড় সংখ্যক শর্ত সত্য হলে সত্য।"
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "যৌক্তিক",
+      "description": "যৌক্তিক মান সত্য প্রদান করে।"
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "যৌক্তিক",
+      "description": "যৌক্তিক মান মিথ্যা প্রদান করে।"
+    },
+    "IFS": {
+      "signature": "IFS(শর্ত1; মান1; ...)",
+      "category": "যৌক্তিক",
+      "description": "বেশ কয়েকটি শর্ত মূল্যায়ন করে এবং মেলে এমন প্রথম মান প্রদান করে।"
+    },
+    "SWITCH": {
+      "signature": "SWITCH(অভিব্যক্তি; মান1; ফলাফল1; ...; [ডিফল্ট])",
+      "category": "যৌক্তিক",
+      "description": "একাধিক মানের সাথে একটি অভিব্যক্তির তুলনা করে এবং সংশ্লিষ্ট ফলাফল প্রদান করে।"
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(মান)",
+      "category": "তথ্য",
+      "description": "সেল খালি থাকলে সত্য।"
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(মান)",
+      "category": "তথ্য",
+      "description": "মানটি সাংখ্যিক হলে সত্য।"
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(মান)",
+      "category": "তথ্য",
+      "description": "মানটি পাঠ্য হলে সত্য।"
+    },
+    "ISERROR": {
+      "signature": "ISERROR(মান)",
+      "category": "তথ্য",
+      "description": "মান কোনো ত্রুটি হলে সত্য."
+    },
+    "ISERR": {
+      "signature": "ISERR(মান)",
+      "category": "তথ্য",
+      "description": "মানটি #N/A ছাড়া অন্য কোনো ত্রুটি হলে সত্য।"
+    },
+    "ISNA": {
+      "signature": "ISNA(মান)",
+      "category": "তথ্য",
+      "description": "ত্রুটিটি #N/A হলে সত্য।"
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(মান)",
+      "category": "তথ্য",
+      "description": "মান যৌক্তিক হলে সত্য।"
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(সংখ্যা)",
+      "category": "তথ্য",
+      "description": "সংখ্যা সমান হলে সত্য।"
+    },
+    "ISODD": {
+      "signature": "ISODD(সংখ্যা)",
+      "category": "তথ্য",
+      "description": "সংখ্যাটি বিজোড় হলে সত্য।"
+    },
+    "ISREF": {
+      "signature": "ISREF(মান)",
+      "category": "তথ্য",
+      "description": "মান একটি রেফারেন্স হলে সত্য."
+    },
+    "TYPE": {
+      "signature": "TYPE(মান)",
+      "category": "তথ্য",
+      "description": "মানের ডেটা টাইপের কোড।"
+    },
+    "N": {
+      "signature": "N(মান)",
+      "category": "তথ্য",
+      "description": "একটি মানকে সংখ্যায় রূপান্তর করে।"
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "তথ্য",
+      "description": "ত্রুটি #N/A প্রদান করে।"
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(মান)",
+      "category": "তথ্য",
+      "description": "নম্বর যা ত্রুটির ধরন সনাক্ত করে।"
+    },
+    "CELL": {
+      "signature": "CELL(তথ্য_প্রকার; [রেফারেন্স])",
+      "category": "তথ্য",
+      "description": "একটি ঘরের বিন্যাস, অবস্থান বা বিষয়বস্তু সম্পর্কে তথ্য।"
+    },
+    "INFO": {
+      "signature": "INFO(তথ্য_টাইপ)",
+      "category": "তথ্য",
+      "description": "কাজের পরিবেশ সম্পর্কে তথ্য।"
+    },
+    "SHEET": {
+      "signature": "SHEET([মান])",
+      "category": "তথ্য",
+      "description": "নির্দেশিত শীটের সংখ্যা।"
+    },
+    "SHEETS": {
+      "signature": "SHEETS([রেফ])",
+      "category": "তথ্য",
+      "description": "বইয়ের পৃষ্ঠা সংখ্যা।"
+    },
+    "LET": {
+      "signature": "LET(নাম1; মান1; ...; গণনা)",
+      "category": "ম্যাট্রিক্স",
+      "description": "সূত্রটি সরল করার জন্য মধ্যবর্তী মানগুলিতে নাম বরাদ্দ করুন।"
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(প্যারামিটার1; ...; গণনা)",
+      "category": "ম্যাট্রিক্স",
+      "description": "নিজস্ব পরামিতি সহ একটি পুনরায় ব্যবহারযোগ্য ফাংশন তৈরি করুন।"
+    },
+    "FILTER": {
+      "signature": "FILTER(অ্যারে; অন্তর্ভুক্ত; [যদি_খালি])",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি শর্ত পূরণ করে এমন সারিগুলি দেখায়৷"
+    },
+    "SORT": {
+      "signature": "SORT(অ্যারে; [সূচী]; [অর্ডার])",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ম্যাট্রিক্সের সারি সাজায়।"
+    },
+    "SORTBY": {
+      "signature": "SORTBY(অ্যারে; by_array1; order1; ...)",
+      "category": "অ্যারে",
+      "description": "এক বা একাধিক কী দ্বারা একটি অ্যারে সাজান।"
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(অ্যারে; [প্রতি_কলাম]; [শুধু_একবার])",
+      "category": "ম্যাট্রিক্স",
+      "description": "পুনরাবৃত্তি না করে মান প্রদান করে।"
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(সারি; [কলাম]; [শুরু]; [পদক্ষেপ])",
+      "category": "ম্যাট্রিক্স",
+      "description": "সংখ্যার একটি ক্রম তৈরি করে।"
+    },
+    "MAP": {
+      "signature": "MAP(অ্যারে; LAMBDA(মান))",
+      "category": "ম্যাট্রিক্স",
+      "description": "অ্যারের প্রতিটি উপাদানে একটি ফাংশন প্রয়োগ করে।"
+    },
+    "REDUCE": {
+      "signature": "REDUCE(প্রাথমিক_মান; অ্যারে; LAMBDA(সঞ্চয়; মান))",
+      "category": "ম্যাট্রিক্স",
+      "description": "সঞ্চয় করে একটি অ্যারেকে একটি একক মান কমায়৷"
+    },
+    "SCAN": {
+      "signature": "SCAN(প্রাথমিক; অ্যারে; LAMBDA(সঞ্চয়কারী; মান))",
+      "category": "ম্যাট্রিক্স",
+      "description": "অ্যারের প্রতিটি উপাদানের পরে জমে থাকা ফেরত দেয়।"
+    },
+    "BYROW": {
+      "signature": "BYROW(ম্যাট্রিক্স; ল্যাম্বডা(সারি))",
+      "category": "ম্যাট্রিক্স",
+      "description": "প্রতিটি সারিতে একটি ফাংশন প্রয়োগ করে এবং একটি কলাম প্রদান করে।"
+    },
+    "BYCOL": {
+      "signature": "BYCOL(অ্যারে; LAMBDA(কলাম))",
+      "category": "ম্যাট্রিক্স",
+      "description": "প্রতিটি কলামে একটি ফাংশন প্রয়োগ করে এবং একটি সারি প্রদান করে।"
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(সারি; কলাম; LAMBDA(সারি; কলাম))",
+      "category": "ম্যাট্রিক্স",
+      "description": "প্রতিটি কক্ষ গণনা করে একটি ম্যাট্রিক্স তৈরি করুন।"
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([সারি]; [কলাম]; [মিনিট]; [সর্বোচ্চ]; [পূর্ণসংখ্যা])",
+      "category": "ম্যাট্রিক্স",
+      "description": "এলোমেলো সংখ্যার একটি অ্যারে তৈরি করে।"
+    },
+    "TOROW": {
+      "signature": "TOROW(অ্যারে)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি একক সারিতে একটি অ্যারে রাখুন।"
+    },
+    "TOCOL": {
+      "signature": "TOCOL(অ্যারে)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি একক কলামে একটি ম্যাট্রিক্স রাখুন।"
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(ভেক্টর; কলাম)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ভেক্টরকে নির্দিষ্ট আকারের সারিগুলিতে ছড়িয়ে দেয়।"
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(ভেক্টর; সারি)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ভেক্টরকে নির্দিষ্ট আকারের কলামে ছড়িয়ে দেয়।"
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(অ্যারে; সারি 1; ...)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি অ্যারের নির্দেশিত সারি প্রদান করে।"
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(অ্যারে; কলাম1; ...)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ম্যাট্রিক্সের নির্দেশিত কলাম প্রদান করে।"
+    },
+    "EXPAND": {
+      "signature": "EXPAND(অ্যারে; সারি; [কলাম]; [প্যাডিং])",
+      "category": "ম্যাট্রিক্স",
+      "description": "নির্দেশিত আকারে একটি অ্যারে প্রসারিত করে।"
+    },
+    "TAKE": {
+      "signature": "TAKE(অ্যারে; সারি; [কলাম])",
+      "category": "ম্যাট্রিক্স",
+      "description": "প্রথম বা শেষ সারি এবং কলাম নিন।"
+    },
+    "DROP": {
+      "signature": "DROP(অ্যারে; সারি; [কলাম])",
+      "category": "ম্যাট্রিক্স",
+      "description": "প্রথম বা শেষ সারি এবং কলাম সরান।"
+    },
+    "HSTACK": {
+      "signature": "HSTACK(অ্যারে1; অ্যারে2; ...)",
+      "category": "ম্যাট্রিক্স",
+      "description": "পাশাপাশি ম্যাট্রিক্সে যোগ দিন।"
+    },
+    "VSTACK": {
+      "signature": "VSTACK(অ্যারে1; অ্যারে2; ...)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটির নিচে একটি ম্যাট্রিক্সে যোগ দিন।"
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(পরিসীমা; [সারি]; [কলাম])",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ব্যাপ্তির প্রান্ত থেকে খালি সারি এবং কলামগুলি সরিয়ে দেয়৷"
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(উপসেট; মোট)",
+      "category": "ম্যাট্রিক্স",
+      "description": "অংশ যা মোটের একটি উপসেট প্রতিনিধিত্ব করে।"
+    },
+    "DSUM": {
+      "signature": "DSUM(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে এমন একটি ক্ষেত্রের মানগুলির যোগফল।"
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে এমন মানগুলির গড়।"
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে এমন কক্ষগুলিকে গণনা করে৷"
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "অ-খালি কক্ষগুলি গণনা করে যা মানদণ্ড পূরণ করে।"
+    },
+    "DGET": {
+      "signature": "DGET(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে এমন একমাত্র মান প্রদান করে।"
+    },
+    "DMAX": {
+      "signature": "DMAX(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে তাদের সর্বোচ্চ মান।"
+    },
+    "DMIN": {
+      "signature": "DMIN(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে তাদের ন্যূনতম মান।"
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "মানদণ্ড পূরণ করে এমন মানগুলির পণ্য।"
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "ফিল্টার করা নমুনার স্ট্যান্ডার্ড বিচ্যুতি।"
+    },
+    "DVAR": {
+      "signature": "DVAR(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "একটি ফিল্টার করা নমুনার পার্থক্য।"
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "ফিল্টার করা জনসংখ্যার মানক বিচ্যুতি।"
+    },
+    "DVARP": {
+      "signature": "DVARP(ডাটাবেস; ক্ষেত্র; মানদণ্ড)",
+      "category": "ডেটাবেস",
+      "description": "ফিল্টার করা জনসংখ্যার পার্থক্য।"
+    },
+    "CONVERT": {
+      "signature": "CONVERT(সংখ্যা; থেকে_ইউনিট; থেকে_ইউনিট)",
+      "category": "প্রকৌশল",
+      "description": "পরিমাপের এককের মধ্যে একটি মান রূপান্তর করে।"
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(সংখ্যা; [পদ])",
+      "category": "প্রকৌশল",
+      "description": "একটি দশমিক সংখ্যাকে বাইনারিতে রূপান্তর করুন।"
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(বাইনারী_সংখ্যা)",
+      "category": "প্রকৌশল",
+      "description": "একটি বাইনারি সংখ্যাকে দশমিকে রূপান্তর করুন।"
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(সংখ্যা; [পদ])",
+      "category": "প্রকৌশল",
+      "description": "একটি দশমিক সংখ্যাকে হেক্সাডেসিমেলে রূপান্তর করে।"
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(হেক্সাডেসিমেল_সংখ্যা)",
+      "category": "প্রকৌশল",
+      "description": "একটি হেক্সাডেসিমেল সংখ্যাকে দশমিকে রূপান্তর করে।"
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(সংখ্যা; [পদ])",
+      "category": "প্রকৌশল",
+      "description": "একটি দশমিক সংখ্যাকে অক্টালে রূপান্তর করুন।"
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(অক্টাল_সংখ্যা)",
+      "category": "প্রকৌশল",
+      "description": "একটি অক্টাল সংখ্যাকে দশমিকে রূপান্তর করে।"
+    },
+    "PMT": {
+      "signature": "PMT(রেট; nper; va; [vf]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "একটি ঋণ বা বিনিয়োগের পর্যায়ক্রমিক অর্থপ্রদান।"
+    },
+    "PV": {
+      "signature": "PV(রেট; nper; পেমেন্ট; [vf]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "পেমেন্টের একটি সিরিজের বর্তমান মূল্য।"
+    },
+    "FV": {
+      "signature": "FV(রেট; nper; পেমেন্ট; [va]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "একটি বিনিয়োগ বা ঋণের ভবিষ্যত মূল্য।"
+    },
+    "NPER": {
+      "signature": "NPER(রেট; পেমেন্ট; va; [vf]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "পরিমার্জন বা জমা করার জন্য প্রয়োজনীয় পিরিয়ডের সংখ্যা।"
+    },
+    "RATE": {
+      "signature": "RATE(nper; পেমেন্ট; va; [vf]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "পিরিয়ড প্রতি সুদের হার।"
+    },
+    "IRR": {
+      "signature": "IRR(মান; [আনুমানিক])",
+      "category": "আর্থিক",
+      "description": "প্রবাহের একটি সিরিজের অভ্যন্তরীণ রিটার্নের হার।"
+    },
+    "XIRR": {
+      "signature": "XIRR(মান; তারিখ; [আনুমানিক])",
+      "category": "আর্থিক",
+      "description": "প্রকৃত তারিখের সাথে রিটার্নের অভ্যন্তরীণ হার।"
+    },
+    "NPV": {
+      "signature": "NPV(দর; মান1; ...)",
+      "category": "আর্থিক",
+      "description": "পর্যায়ক্রমিক প্রবাহের একটি সিরিজের নেট বর্তমান মান।"
+    },
+    "XNPV": {
+      "signature": "XNPV(হার; মান; তারিখ)",
+      "category": "আর্থিক",
+      "description": "প্রকৃত তারিখ সহ নেট বর্তমান মান।"
+    },
+    "IPMT": {
+      "signature": "IPMT(হার; সময়কাল; nper; va; [vf]; [প্রকার])",
+      "category": "আর্থিক",
+      "description": "একটি নির্দিষ্ট অর্থপ্রদানের সুদের অংশ।"
+    },
+    "PPMT": {
+      "signature": "PPMT(হার; সময়কাল; nper; va; [vf]; [টাইপ])",
+      "category": "আর্থিক",
+      "description": "একটি নির্দিষ্ট অর্থপ্রদানের মূল অংশ।"
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(দর; nper; va; শুরু; শেষ; প্রকার)",
+      "category": "আর্থিক",
+      "description": "দুই সময়ের মধ্যে সুদ জমা হয়।"
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(রেট; nper; va; শুরু; শেষ; প্রকার)",
+      "category": "আর্থিক",
+      "description": "প্রিন্সিপাল দুই সময়ের মধ্যে জমা।"
+    },
+    "SLN": {
+      "signature": "SLN(খরচ; অবশিষ্ট_মূল্য; দরকারী_জীবন)",
+      "category": "আর্থিক",
+      "description": "একটি সম্পদের লিনিয়ার অবচয়।"
+    },
+    "SYD": {
+      "signature": "SYD(খরচ; অবশিষ্ট; জীবন; সময়কাল)",
+      "category": "আর্থিক",
+      "description": "বছরের অঙ্কের যোগফল দ্বারা অবচয়।"
+    },
+    "DB": {
+      "signature": "DB(খরচ; অবশিষ্ট; জীবন; সময়কাল; [মাস])",
+      "category": "আর্থিক",
+      "description": "স্থির পতনশীল ব্যালেন্স পদ্ধতির সাথে অবচয়।"
+    },
+    "DDB": {
+      "signature": "DDB(খরচ; অবশিষ্ট; জীবন; সময়কাল; [ফ্যাক্টর])",
+      "category": "আর্থিক",
+      "description": "ডবল ডিক্লাইনিং ব্যালেন্স পদ্ধতির সাথে অবচয়।"
+    },
+    "VDB": {
+      "signature": "VDB(খরচ; অবশিষ্ট; জীবন; শুরু; শেষ; [ফ্যাক্টর]; [না_ পরিবর্তন])",
+      "category": "আর্থিক",
+      "description": "ক্রমবর্ধমান ভারসাম্য সহ দুটি সময়ের মধ্যে অবচয়।"
+    },
+    "EFFECT": {
+      "signature": "EFFECT(নাম_দর; পিরিয়ড)",
+      "category": "আর্থিক",
+      "description": "বার্ষিক কার্যকর সুদের হার।"
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(কার্যকর_হার; সময়কাল)",
+      "category": "আর্থিক",
+      "description": "কার্যকরের উপর ভিত্তি করে বার্ষিক নামমাত্র হার।"
+    },
+    "PRICE": {
+      "signature": "PRICE(নিষ্পত্তি; পরিপক্কতা; হার; ফলন; খালাস; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "প্রতি 100টি অভিহিত মূল্যের একটি বন্ডের মূল্য।"
+    },
+    "YIELD": {
+      "signature": "YIELD(নিষ্পত্তি; পরিপক্কতা; হার; মূল্য; প্রতিদান; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "এর মূল্যের উপর ভিত্তি করে একটি বন্ডের ফলন।"
+    },
+    "DURATION": {
+      "signature": "DURATION(বন্দোবস্ত; পরিপক্কতা; কুপন; ফলন; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি বন্ডের ম্যাকোলে সময়কাল।"
+    },
+    "MDURATION": {
+      "signature": "MDURATION(বন্দোবস্ত; পরিপক্কতা; কুপন; ফলন; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "বোনাসের পরিবর্তিত সময়কাল।"
+    },
+    "DISC": {
+      "signature": "DISC(মীমাংসা; পরিপক্কতা; মূল্য; খালাস; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি মানের ডিসকাউন্ট রেট।"
+    },
+    "INTRATE": {
+      "signature": "INTRATE(নিষ্পত্তি; পরিপক্কতা; বিনিয়োগ; প্রতিদান; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি ছাড়যুক্ত নিরাপত্তার সুদের হার।"
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(বাস্তব; কাল্পনিক; [প্রত্যয়])",
+      "category": "জটিল",
+      "description": "টেক্সট হিসাবে একটি জটিল সংখ্যা তৈরি করুন, উদাহরণস্বরূপ 3+4i।"
+    },
+    "IMREAL": {
+      "signature": "IMREAL(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার বাস্তব অংশ।"
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার কাল্পনিক সহগ।"
+    },
+    "IMABS": {
+      "signature": "IMABS(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার মডিউল বা পরম মান।"
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(জটিল)",
+      "category": "জটিল",
+      "description": "রেডিয়ানে একটি জটিল সংখ্যার আর্গুমেন্ট বা কোণ।"
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার সংযোজন।"
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complex1; complex2; ...)",
+      "category": "জটিল",
+      "description": "জটিল সংখ্যার সংযোজন।"
+    },
+    "IMSUB": {
+      "signature": "IMSUB(complex1; complex2)",
+      "category": "জটিল",
+      "description": "জটিল সংখ্যার বিয়োগ।"
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complex1; complex2; ...)",
+      "category": "জটিল",
+      "description": "জটিল সংখ্যার গুণফল।"
+    },
+    "IMDIV": {
+      "signature": "IMDIV(complex1; complex2)",
+      "category": "জটিল",
+      "description": "দুটি জটিল সংখ্যার ভাগফল।"
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(জটিল; সূচক)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার পূর্ণসংখ্যার শক্তি।"
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার বর্গমূল।"
+    },
+    "IMEXP": {
+      "signature": "IMEXP(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার সূচক।"
+    },
+    "IMLN": {
+      "signature": "IMLN(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার প্রাকৃতিক লগারিদম।"
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার দশমিক লগারিদম।"
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার ভিত্তি 2 থেকে লগারিদম।"
+    },
+    "IMSIN": {
+      "signature": "IMSIN(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার সাইন।"
+    },
+    "IMCOS": {
+      "signature": "IMCOS(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার কোসাইন।"
+    },
+    "IMTAN": {
+      "signature": "IMTAN(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার স্পর্শক।"
+    },
+    "IMSEC": {
+      "signature": "IMSEC(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার সেক্যান্ট।"
+    },
+    "IMCSC": {
+      "signature": "IMCSC(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার কোসেক্যান্ট।"
+    },
+    "IMCOT": {
+      "signature": "IMCOT(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার কোট্যাঞ্জেন্ট।"
+    },
+    "IMSINH": {
+      "signature": "IMSINH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক সাইন।"
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক কোসাইন।"
+    },
+    "IMTANH": {
+      "signature": "IMTANH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক ট্যানজেন্ট।"
+    },
+    "IMSECH": {
+      "signature": "IMSECH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক সেকেন্ট।"
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক কোসেক্যান্ট।"
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক কোট্যাঞ্জেন্ট।"
+    },
+    "IMASIN": {
+      "signature": "IMASIN(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার আর্কসাইন।"
+    },
+    "IMACOS": {
+      "signature": "IMACOS(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার আর্কোসাইন।"
+    },
+    "IMATAN": {
+      "signature": "IMATAN(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার স্থপতি।"
+    },
+    "IMASINH": {
+      "signature": "IMASINH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক আর্কসাইন।"
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক আর্কোসাইন।"
+    },
+    "IMATANH": {
+      "signature": "IMATANH(জটিল)",
+      "category": "জটিল",
+      "description": "একটি জটিল সংখ্যার হাইপারবোলিক আর্কটেনজেন্ট।"
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "গণিত",
+      "description": "0 এবং 1 এর মধ্যে এলোমেলো সংখ্যা।"
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(inferior; superior)",
+      "category": "গণিত",
+      "description": "দুটি সীমার মধ্যে এলোমেলো পূর্ণসংখ্যা।"
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "গণিত",
+      "description": "পাই মান, 3.14159265358979।"
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি বন্টন এর গড় সাপেক্ষে অসমতা।"
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(সংখ্যা 1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি বিতরণের কার্টোসিস।"
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(পরিসীমা)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি পরিসরে খালি কক্ষ গণনা করে।"
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সূচকীয় ফিট সহ ভবিষ্যদ্বাণী।"
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "পরিসংখ্যান",
+      "description": "একটি রৈখিক সর্বনিম্ন বর্গক্ষেত্রের সাথে ভবিষ্যদ্বাণীগুলি উপযুক্ত।"
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [পরিসংখ্যান])",
+      "category": "পরিসংখ্যান",
+      "description": "রিগ্রেশন লাইনের ঢাল এবং বাধা।"
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "পরিসংখ্যান",
+      "description": "রৈখিক রিগ্রেশনের উপর ভিত্তি করে x এর জন্য পূর্বাভাসিত মান।"
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(ম্যাট্রিক্স; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "সেটের চরম সীমা সহ শতাংশ।"
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(ম্যাট্রিক্স; কোয়ার্টাইল)",
+      "category": "পরিসংখ্যান",
+      "description": "সেটের চরমগুলি সহ চতুর্থাংশ।"
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_range; range1; criterion1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সর্বাধিক মান যা বিভিন্ন মানদণ্ড পূরণ করে।"
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; range1; criterion1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "ন্যূনতম মান যা বিভিন্ন মানদণ্ড পূরণ করে।"
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "টি বিতরণের দুই-পার্শ্বযুক্ত লেজ।"
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "টি ডিস্ট্রিবিউশনের ডান লেজ।"
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "টি বন্টনের দ্বিপাক্ষিক বিপরীত।"
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "চি বর্গক্ষেত্রের ডান লেজ।"
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা)",
+      "category": "পরিসংখ্যান",
+      "description": "চি বর্গক্ষেত্রের ডান লেজের বিপরীত।"
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; ডিগ্রি_স্বাধীনতা1; ডিগ্রি_স্বাধীনতা2)",
+      "category": "পরিসংখ্যান",
+      "description": "F বিতরণের ডান লেজ।"
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(সম্ভাব্যতা; ডিগ্রি_স্বাধীনতা1; ডিগ্রি_স্বাধীনতা2)",
+      "category": "পরিসংখ্যান",
+      "description": "F বিতরণের ডান লেজের বিপরীত।"
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; হিট; আকার)",
+      "category": "পরিসংখ্যান",
+      "description": "হাইপারজিওমেট্রিক ডিস্ট্রিবিউশন।"
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; গড়; dev; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "সাধারন বন্টন।"
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(সম্ভাব্যতা; গড়; dev)",
+      "category": "পরিসংখ্যান",
+      "description": "লগনর্মাল ডিস্ট্রিবিউশনের বিপরীত।"
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(সংখ্যা_ব্যর্থতা; সংখ্যা_সাফল্য; সম্ভাবনা)",
+      "category": "পরিসংখ্যান",
+      "description": "নেতিবাচক দ্বিপদ বন্টন।"
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; আলফা; বিটা; ক্রমবর্ধমান)",
+      "category": "পরিসংখ্যান",
+      "description": "Weibull বিতরণ."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(সংখ্যা)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সংখ্যার গামা ফাংশন।"
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(সংখ্যা)",
+      "category": "পরিসংখ্যান",
+      "description": "গামা ফাংশনের প্রাকৃতিক লগারিদম।"
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(সম্ভাব্যতা; আলফা; বিটা)",
+      "category": "পরিসংখ্যান",
+      "description": "বিটা বন্টনের বিপরীত।"
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; সম্ভাব্যতা; আলফা)",
+      "category": "পরিসংখ্যান",
+      "description": "ক্ষুদ্রতম মান যার ক্রমবর্ধমান দ্বিপদ আলফা ছাড়িয়ে গেছে৷"
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(সম্ভাব্যতা; আলফা; বিটা)",
+      "category": "পরিসংখ্যান",
+      "description": "গামা বন্টনের বিপরীত।"
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(আলফা; দেব; আকার)",
+      "category": "পরিসংখ্যান",
+      "description": "পরিচিত বিচ্যুতি সহ একটি গড় জন্য আত্মবিশ্বাস মার্জিন।"
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(আলফা; ডেভ; সাইজ)",
+      "category": "পরিসংখ্যান",
+      "description": "টি ডিস্ট্রিবিউশন ব্যবহার করে কনফিডেন্স মার্জিন।"
+    },
+    "IGUAL": {
+      "signature": "IGUAL(টেক্সট1; টেক্সট2)",
+      "category": "পাঠ",
+      "description": "সত্য যদি দুটি পাঠ্য অভিন্ন, কেস-সংবেদনশীল হয়।"
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(মান)",
+      "category": "তথ্য",
+      "description": "কলে যুক্তি বাদ দিলে সত্য।"
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(রেফারেন্স)",
+      "category": "তথ্য",
+      "description": "টেক্সট হিসাবে নির্দেশিত ঘরের সূত্র প্রদান করে।"
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(সংখ্যা)",
+      "category": "গণিত",
+      "description": "নিকটতম জোড় পূর্ণসংখ্যাতে বৃত্তাকার।"
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(সংখ্যা)",
+      "category": "গণিত",
+      "description": "নিকটতম বিজোড় পূর্ণসংখ্যাতে বৃত্তাকার।"
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(সংখ্যা; [চিত্র]; [মোড])",
+      "category": "গণিত",
+      "description": "কনফিগারযোগ্য চিহ্ন সহ নির্দেশিত একাধিক পর্যন্ত বৃত্তাকার।"
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(সংখ্যা; [চিত্র]; [মোড])",
+      "category": "গণিত",
+      "description": "কনফিগারযোগ্য চিহ্ন সহ নির্দেশিত একাধিক পর্যন্ত বৃত্তাকার।"
+    },
+    "ISPMT": {
+      "signature": "ISPMT(হার; সময়কাল; nper; va)",
+      "category": "আর্থিক",
+      "description": "স্থির মূল পরিশোধ সহ একটি মেয়াদে প্রদত্ত সুদ।"
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(সংখ্যা; রেফ; [অর্ডার])",
+      "category": "পরিসংখ্যান",
+      "description": "বন্ধনের কারণে বিরতি ছাড়াই একটি তালিকায় একটি সংখ্যার অবস্থান।"
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(নিষ্পত্তি; মেয়াদ শেষ; ছাড়)",
+      "category": "আর্থিক",
+      "description": "একটি ট্রেজারি বিলের মূল্য।"
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(liquidación; vencimiento; precio)",
+      "category": "আর্থিক",
+      "description": "একটি ট্রেজারি বিলের ফলন।"
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(নিষ্পত্তি; মেয়াদ শেষ; ছাড়; ফেরত; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি ছাড়যুক্ত নিরাপত্তা মূল্য."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(নিষ্পত্তি; পরিপক্কতা; মূল্য; প্রতিদান; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি ডিসকাউন্ট নিরাপত্তা ফিরে."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(নিষ্পত্তি; পরিপক্কতা; বিনিয়োগ; ছাড়; [ভিত্তি])",
+      "category": "আর্থিক",
+      "description": "একটি ছাড়যুক্ত বিনিয়োগের পরিপক্কতার সময়ে প্রাপ্ত পরিমাণ।"
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(মূল্য; ভগ্নাংশ)",
+      "category": "আর্থিক",
+      "description": "ভগ্নাংশে প্রকাশ করা মূল্যকে দশমিকে রূপান্তর করে।"
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(মূল্য; ভগ্নাংশ)",
+      "category": "আর্থিক",
+      "description": "একটি দশমিক মূল্যকে ভগ্নাংশে রূপান্তর করুন।"
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "গণিত",
+      "description": "পুনরাবৃত্তি সঙ্গে সমন্বয়."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "গণিত",
+      "description": "পুনরাবৃত্তির সাথে পারমুটেশন।"
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(মান1; ...)",
+      "category": "গণিত",
+      "description": "বহুপদ সহগ।"
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(সংখ্যা)",
+      "category": "গণিত",
+      "description": "পাই এর বর্গমূল সংখ্যার গুণ।"
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; সহগ)",
+      "category": "গণিত",
+      "description": "ক্ষমতার একটি সিরিজের যোগফল।"
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "গণিত",
+      "description": "x বর্গ বিয়োগ y বর্গক্ষেত্রের যোগফল।"
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "গণিত",
+      "description": "x বর্গের যোগ y বর্গক্ষেত্রের যোগফল।"
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "গণিত",
+      "description": "(x বিয়োগ y) বর্গক্ষেত্রের যোগফল।"
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(সংখ্যা; [চিত্র])",
+      "category": "গণিত",
+      "description": "একটি সুনির্দিষ্ট চিহ্ন দিয়ে রাউন্ড আপ করুন।"
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(সংখ্যা; [চিত্র])",
+      "category": "গণিত",
+      "description": "একটি সুনির্দিষ্ট চিহ্ন সহ বৃত্তাকার নিচে."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(সংখ্যা; [চিত্র])",
+      "category": "গণিত",
+      "description": "ISO রাউন্ডিং আপ।"
+    },
+    "BASE": {
+      "signature": "BASE(সংখ্যা; ভিত্তি; [দৈর্ঘ্য])",
+      "category": "গণিত",
+      "description": "একটি সংখ্যাকে অন্য বেসে টেক্সটে রূপান্তর করুন।"
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(পাঠ্য; ভিত্তি)",
+      "category": "গণিত",
+      "description": "দশমিক সংখ্যার উপর ভিত্তি করে পাঠ্য রূপান্তর করুন।"
+    },
+    "LEFTB": {
+      "signature": "LEFTB(পাঠ্য; বাইট)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের প্রথম বাইট।"
+    },
+    "MIDB": {
+      "signature": "MIDB(পাঠ্য; শুরু; বাইট)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের মধ্যবর্তী বাইট।"
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(পাঠ্য; বাইট)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের শেষ বাইট।"
+    },
+    "FINDB": {
+      "signature": "FINDB(সার্চ_টেক্সট; টেক্সট; [শুরু])",
+      "category": "পাঠ",
+      "description": "বাইটে অবস্থান, কেস-সংবেদনশীল।"
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(সার্চ_টেক্সট; টেক্সট; [শুরু])",
+      "category": "পাঠ",
+      "description": "বাইটে অবস্থান, কেস সংবেদনশীল নয়।"
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(পাঠ্য; শুরু; বাইট; নতুন)",
+      "category": "পাঠ",
+      "description": "একটি পাঠ্যের বাইট প্রতিস্থাপন করে।"
+    },
+    "LENB": {
+      "signature": "LENB(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "বাইটে দৈর্ঘ্য।"
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(শুরু; শেষ; [সপ্তাহান্ত]; [ছুটি])",
+      "category": "তারিখ ও সময়",
+      "description": "ব্যক্তিগতকৃত উইকএন্ড সহ সপ্তাহের দিন।"
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(শুরু; দিন; [সপ্তাহান্ত]; [ছুটি])",
+      "category": "তারিখ ও সময়",
+      "description": "ব্যক্তিগতকৃত সপ্তাহান্তের সাথে কাজের তারিখ।"
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(পর্যবেক্ষিত; প্রত্যাশিত)",
+      "category": "পরিসংখ্যান",
+      "description": "স্বাধীনতার জন্য চি বর্গ পরীক্ষা।"
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "পরিসংখ্যান",
+      "description": "সূক্ষ্মতা সহ লগারিদম গামা।"
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "পরিসংখ্যান",
+      "description": "ফিশার জেড রূপান্তর।"
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "পরিসংখ্যান",
+      "description": "ফিশার রূপান্তরের বিপরীত।"
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(অ্যারে; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "এক্সক্লুসিভ ইন্টারপোলেশন সহ শতাংশ।"
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(অ্যারে; কোয়ার্টাইল)",
+      "category": "পরিসংখ্যান",
+      "description": "একচেটিয়া ইন্টারপোলেশন সহ চতুর্থাংশ।"
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(অ্যারে; x; [সংখ্যা])",
+      "category": "পরিসংখ্যান",
+      "description": "এক্সক্লুসিভ পার্সেন্টাইল র‍্যাঙ্ক।"
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "এক সেটে সব ফ্যাশন।"
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি সেটের অনন্য ফ্যাশন।"
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "পরিসংখ্যান",
+      "description": "রিগ্রেশন দ্বারা সূচকীয় ফিট।"
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "জনসংখ্যার অসমতা।"
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(মান; অ্যারে; [অর্ডার])",
+      "category": "পরিসংখ্যান",
+      "description": "ভাগ করা বন্ধন সহ গড় র্যাঙ্ক।"
+    },
+    "KURT": {
+      "signature": "KURT(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি নমুনার কুর্টোসিস।"
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(ম্যাট্রিক্স; শতাংশ)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি পোশাক অর্ধেক ক্রপ."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(মান; [একাধিক]; [মোড])",
+      "category": "গণিত",
+      "description": "বৃত্তাকার নিচে একাধিক."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(মান; [একাধিক]; [মোড])",
+      "category": "গণিত",
+      "description": "একাধিক পর্যন্ত বৃত্তাকার."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(মান; গড়; বিচ্যুতি)",
+      "category": "পরিসংখ্যান",
+      "description": "একটি বিতরণের স্বাভাবিক মান।"
+    },
+    "PEARSON": {
+      "signature": "PEARSON(অ্যারে1; অ্যারে2)",
+      "category": "পরিসংখ্যান",
+      "description": "পিয়ারসন পারস্পরিক সম্পর্ক সহগ।"
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(জারি; প্রথম_কুপন; নিষ্পত্তি; হার; নামমাত্র; ফ্রিকোয়েন্সি; [বেস]; [পদ্ধতি])",
+      "category": "আর্থিক",
+      "description": "একটি বন্ডের উপর সঞ্চিত সুদ।"
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(ইস্যু; পরিপক্কতা; হার; নামমাত্র; [বেস])",
+      "category": "আর্থিক",
+      "description": "পরিপক্কতার সময়ে সঞ্চিত সুদ।"
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(নিষ্পত্তি; পরিপক্কতা; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "প্রি-সেটেলমেন্ট কুপন।"
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(নিষ্পত্তি; পরিপক্কতা; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "নিষ্পত্তির পরে কুপন।"
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(বন্দোবস্ত; পরিপক্কতা; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "মুলতুবি থাকা কুপনের সংখ্যা।"
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(নিষ্পত্তি; মেয়াদ শেষ; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "কুপন সময়ের দিন।"
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(নিষ্পত্তি; মেয়াদ শেষ; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "আগের কুপন থেকে দিন."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(নিষ্পত্তি; মেয়াদ শেষ; ফ্রিকোয়েন্সি; [বেস])",
+      "category": "আর্থিক",
+      "description": "পরবর্তী কুপন পর্যন্ত দিন."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(নিষ্পত্তি; পরিপক্কতা; ছাড়)",
+      "category": "আর্থিক",
+      "description": "একটি চিঠির সমতুল্য ফলন।"
+    },
+    "MIRR": {
+      "signature": "MIRR(মান; অর্থায়ন_হার; পুনঃবিনিয়োগ_হার)",
+      "category": "আর্থিক",
+      "description": "পরিবর্তিত অভ্যন্তরীণ রিটার্ন হার."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(রেট; va; vf)",
+      "category": "আর্থিক",
+      "description": "একটি ভবিষ্যত মান পৌঁছানোর সময়কাল।"
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "আর্থিক",
+      "description": "পিরিয়ড প্রতি রিটার্ন হার."
+    },
+    "AREAS": {
+      "signature": "AREAS(রেফারেন্স)",
+      "category": "অনুসন্ধান",
+      "description": "একটি রেফারেন্সের এলাকার সংখ্যা।"
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "প্রকৌশল",
+      "description": "প্রথম ধরনের বেসেল ফাংশন।"
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "প্রকৌশল",
+      "description": "প্রথম ধরনের পরিবর্তিত বেসেল ফাংশন।"
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "প্রকৌশল",
+      "description": "দ্বিতীয় প্রকারের পরিবর্তিত বেসেল ফাংশন।"
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "প্রকৌশল",
+      "description": "দ্বিতীয় ধরণের বেসেল ফাংশন।"
+    },
+    "ERF": {
+      "signature": "ERF(নিম্ন_সীমা; [উর্ধ্ব_সীমা])",
+      "category": "প্রকৌশল",
+      "description": "ত্রুটি ফাংশন."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(সংখ্যা)",
+      "category": "গণিত",
+      "description": "ডাবল ফ্যাক্টরিয়াল: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(মাত্রা)",
+      "category": "গণিত",
+      "description": "নির্দেশিত আকারের আইডেন্টিটি ম্যাট্রিক্স।"
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "পরিসংখ্যান",
+      "description": "ক্রমবর্ধমান মান স্বাভাবিক বন্টন বিয়োগ 0.5।"
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(সংখ্যা; [স্থান])",
+      "category": "প্রকৌশল",
+      "description": "একটি বাইনারি সংখ্যাকে হেক্সাডেসিমেলে রূপান্তর করুন।"
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(নম্বর; [স্থান])",
+      "category": "প্রকৌশল",
+      "description": "একটি বাইনারি সংখ্যাকে অক্টালে রূপান্তর করুন।"
+    },
+    "ASC": {
+      "signature": "ASC(টেক্সট)",
+      "category": "পাঠ",
+      "description": "পূর্ণ-প্রস্থ অক্ষরকে অর্ধ-প্রস্থে রূপান্তর করে।"
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(রেফ)",
+      "category": "তথ্য",
+      "description": "কোষে একটি সূত্র থাকলে সত্য।"
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "প্রকৌশল",
+      "description": "ত্রুটি ফাংশন."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "প্রকৌশল",
+      "description": "পরিপূরক ত্রুটি ফাংশন."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "প্রকৌশল",
+      "description": "পরিপূরক ত্রুটি ফাংশন."
+    },
+    "DELTA": {
+      "signature": "DELTA(সংখ্যা1; [সংখ্যা2])",
+      "category": "প্রকৌশল",
+      "description": "দুটি সংখ্যা সমান হলে সত্য।"
+    },
+    "GESTEP": {
+      "signature": "GESTEP(সংখ্যা; [পদক্ষেপ])",
+      "category": "প্রকৌশল",
+      "description": "সংখ্যাটি ধাপের চেয়ে বড় বা সমান হলে সত্য।"
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(লক্ষ্য; মান; কালানুক্রম; [মৌসুমি]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সরলীকৃত সূচকীয় স্মুথিং সহ পূর্বাভাস।"
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(লক্ষ্য; মান; কালানুক্রম; [আস্থা]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "আস্থার ব্যবধানের পূর্বাভাস।"
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(মান; কালানুক্রম; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "ঋতু সময়কাল সনাক্ত করা হয়েছে."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(মান; কালানুক্রম; প্রকার; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "পূর্বাভাস মডেলের পরিসংখ্যান।"
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(প্রধান; প্রোগ্রাম)",
+      "category": "আর্থিক",
+      "description": "ভবিষ্যত মান হারের একটি সিরিজ প্রয়োগ করে।"
+    },
+    "ARABIC": {
+      "signature": "ARABIC(পাঠ্য)",
+      "category": "গণিত",
+      "description": "একটি রোমান সংখ্যাকে আরবি সংখ্যায় রূপান্তর করুন।"
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(সংখ্যা 1; [সংখ্যা2]; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সংখ্যার পাটিগণিত গড়।"
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "টেক্সটের গড় 0 এবং বুলিয়ান 1/0 হিসাবে।"
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(সমস্যা; আলফা; বিটা; [এ]; [বি])",
+      "category": "পরিসংখ্যান",
+      "description": "বিটা বিতরণের বিপরীত।"
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(পরীক্ষা; সমস্যা; আলফা)",
+      "category": "পরিসংখ্যান",
+      "description": "ক্ষুদ্রতম k যার ক্রমবর্ধমান দ্বিপদ আলফা পর্যন্ত পৌঁছেছে।"
+    },
+    "BITAND": {
+      "signature": "BITAND(সংখ্যা1; সংখ্যা2)",
+      "category": "প্রকৌশল",
+      "description": "বিট বাই কঞ্জেকশন।"
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(সংখ্যা; শিফট)",
+      "category": "প্রকৌশল",
+      "description": "বিটগুলি বাম দিকে স্থানান্তরিত করে।"
+    },
+    "BITOR": {
+      "signature": "BITOR(সংখ্যা 1; সংখ্যা 2)",
+      "category": "প্রকৌশল",
+      "description": "Bitwise disjunction."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(সংখ্যা; শিফট)",
+      "category": "প্রকৌশল",
+      "description": "ডানদিকে বিট স্থানান্তর করুন."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "প্রকৌশল",
+      "description": "অথবা বিটওয়াইজ এক্সক্লুসিভ।"
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; ডিগ্রি)",
+      "category": "পরিসংখ্যান",
+      "description": "চি বর্গক্ষেত্রের ডান লেজ।"
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(সমস্যা; ডিগ্রি)",
+      "category": "পরিসংখ্যান",
+      "description": "চি বর্গক্ষেত্রের ডান লেজের বিপরীত।"
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(পাঠ্য1; ...)",
+      "category": "পাঠ",
+      "description": "একটিতে একাধিক পাঠ্য যোগ করুন।"
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(আলফা; দেব; n)",
+      "category": "পরিসংখ্যান",
+      "description": "স্বাভাবিক আত্মবিশ্বাসের ব্যবধান।"
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(আলফা; দেব; n)",
+      "category": "পরিসংখ্যান",
+      "description": "টি বন্টনের সাথে আত্মবিশ্বাসের ব্যবধান।"
+    },
+    "COUNT": {
+      "signature": "COUNT(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সংখ্যা গণনা."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "অ-খালি কক্ষ গণনা করুন।"
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(পরিসীমা)",
+      "category": "পরিসংখ্যান",
+      "description": "খালি কক্ষগুলি গণনা করুন।"
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(মূল্য; ভগ্নাংশ)",
+      "category": "আর্থিক",
+      "description": "দশমিক থেকে ভগ্নাংশ মূল্য।"
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(মূল্য; ভগ্নাংশ)",
+      "category": "আর্থিক",
+      "description": "ভগ্নাংশ থেকে দশমিক মূল্য।"
+    },
+    "EVEN": {
+      "signature": "EVEN(সংখ্যা)",
+      "category": "গণিত",
+      "description": "নিকটতম জোড় পূর্ণসংখ্যা পর্যন্ত বৃত্তাকার।"
+    },
+    "EXACT": {
+      "signature": "EXACT(টেক্সট1; টেক্সট2)",
+      "category": "পাঠ",
+      "description": "বড় অক্ষরের মধ্যে পার্থক্যকারী দুটি পাঠ্যের তুলনা করুন।"
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; ডিগ্রি1; ডিগ্রি2)",
+      "category": "পরিসংখ্যান",
+      "description": "F বিতরণের ডান লেজ।"
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(সমস্যা; ডিগ্রি1; ডিগ্রি2)",
+      "category": "পরিসংখ্যান",
+      "description": "ডান লেজের বিপরীত F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; পরিচিতদের_y; পরিচিতদের_x)",
+      "category": "পরিসংখ্যান",
+      "description": "রৈখিক ভবিষ্যদ্বাণী।"
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; পরিচিতদের_y; পরিচিতদের_x)",
+      "category": "পরিসংখ্যান",
+      "description": "রৈখিক ভবিষ্যদ্বাণী; FORECAST এর সমতুল্য।"
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(রেফ)",
+      "category": "তথ্য",
+      "description": "ঘরের সূত্র টেক্সট প্রদান করে।"
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(প্রধান; হার)",
+      "category": "আর্থিক",
+      "description": "পরিবর্তনশীল হার সহ ভবিষ্যতের মান।"
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(সমস্যা; আলফা; বিটা)",
+      "category": "পরিসংখ্যান",
+      "description": "গামা বন্টনের বিপরীত।"
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "পরিসংখ্যান",
+      "description": "গামা ফাংশনের লগারিদম।"
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "পরিসংখ্যান",
+      "description": "সূচকীয় বৃদ্ধি।"
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [পাঠ্য])",
+      "category": "অনুসন্ধান",
+      "description": "একটি ঠিকানা একটি লিঙ্ক তৈরি করুন."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; সাফল্য; জনসংখ্যা; [জমা])",
+      "category": "পরিসংখ্যান",
+      "description": "হাইপারজিওমেট্রিক ডিস্ট্রিবিউশন।"
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(মান)",
+      "category": "তথ্য",
+      "description": "মান টেক্সট না হলে সত্য।"
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(যুক্তি)",
+      "category": "তথ্য",
+      "description": "যুক্তি (LAMBDA) অনুপস্থিত থাকলে সত্য।"
+    },
+    "LEN": {
+      "signature": "LEN(পাঠ্য)",
+      "category": "পাঠ",
+      "description": "পাঠ্যের দৈর্ঘ্য।"
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "পরিসংখ্যান",
+      "description": "রৈখিক রিগ্রেশন সহগ।"
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; গড়; দেব; [জমা])",
+      "category": "পরিসংখ্যান",
+      "description": "সাধারন বন্টন।"
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(সমস্যা; গড়; দেব)",
+      "category": "পরিসংখ্যান",
+      "description": "লগনর্মাল ডিস্ট্রিবিউশনের বিপরীত।"
+    },
+    "MAX": {
+      "signature": "MAX(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সর্বোচ্চ মান।"
+    },
+    "MAXA": {
+      "signature": "MAXA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "0 হিসাবে পাঠ্য সহ সর্বাধিক এবং 1/0 হিসাবে বুলিয়ান।"
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(সর্বোচ্চ_পরিসীমা; পরিসীমা1; মানদণ্ড1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "শর্ত সহ সর্বোচ্চ।"
+    },
+    "MDETERM": {
+      "signature": "MDETERM(অ্যারে)",
+      "category": "ম্যাট্রিক্স",
+      "description": "একটি ম্যাট্রিক্সের নির্ধারক।"
+    },
+    "MIN": {
+      "signature": "MIN(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "সর্বনিম্ন মান।"
+    },
+    "MINA": {
+      "signature": "MINA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "ন্যূনতম টেক্সট 0 এবং বুলিয়ান 1/0 হিসাবে।"
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_range; range1; criterion1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "শর্ত সহ সর্বনিম্ন।"
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(অ্যারে)",
+      "category": "ম্যাট্রিক্স",
+      "description": "বিপরীত ম্যাট্রিক্স।"
+    },
+    "MMULT": {
+      "signature": "MMULT(অ্যারে1; অ্যারে2)",
+      "category": "ম্যাট্রিক্স",
+      "description": "ম্যাট্রিক্সের পণ্য।"
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [accum])",
+      "category": "পরিসংখ্যান",
+      "description": "নেতিবাচক দ্বিপদ বন্টন।"
+    },
+    "ODD": {
+      "signature": "ODD(সংখ্যা)",
+      "category": "গণিত",
+      "description": "নিকটতম বিজোড় পূর্ণসংখ্যা পর্যন্ত বৃত্তাকার।"
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(অ্যারে; কে)",
+      "category": "পরিসংখ্যান",
+      "description": "ইনক্লুসিভ পার্সেন্টাইল।"
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(নিষ্পত্তি; পরিপক্কতা; ছাড়; ফেরত; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি ছাড়যুক্ত শিরোনামের মূল্য।"
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(অ্যারে; কোয়ার্টাইল)",
+      "category": "পরিসংখ্যান",
+      "description": "ইনক্লুসিভ কোয়ার্টাইল।"
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "গণিত",
+      "description": "0 এবং 1 এর মধ্যে এলোমেলো সংখ্যা।"
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(মিনিট; সর্বোচ্চ)",
+      "category": "গণিত",
+      "description": "দুটি মানের মধ্যে এলোমেলো পূর্ণসংখ্যা।"
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(সংখ্যা; রেফ; [অর্ডার])",
+      "category": "পরিসংখ্যান",
+      "description": "একটি তালিকায় একটি সংখ্যার অবস্থান।"
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(নিষ্পত্তি; পরিপক্কতা; বিনিয়োগ; ছাড়; [বেস])",
+      "category": "আর্থিক",
+      "description": "পরিপক্কতায় প্রাপ্ত পরিমাণ।"
+    },
+    "ROMAN": {
+      "signature": "ROMAN(সংখ্যা; [আকৃতি])",
+      "category": "গণিত",
+      "description": "একটি আরবি সংখ্যাকে রোমানে রূপান্তর করুন।"
+    },
+    "SKEW": {
+      "signature": "SKEW(সংখ্যা1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "বন্টন অসমতা।"
+    },
+    "STDEVA": {
+      "signature": "STDEVA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "টেক্সট 0 সহ স্ট্যান্ডার্ড বিচ্যুতি।"
+    },
+    "SUM": {
+      "signature": "SUM(সংখ্যা 1; ...)",
+      "category": "গণিত",
+      "description": "সংখ্যার যোগফল।"
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(সংখ্যা1; ...)",
+      "category": "গণিত",
+      "description": "বর্গক্ষেত্রের সমষ্টি।"
+    },
+    "T": {
+      "signature": "T(মান)",
+      "category": "পাঠ",
+      "description": "টেক্সট না থাকলে টেক্সট বা খালি রিটার্ন করে।"
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; ডিগ্রি)",
+      "category": "পরিসংখ্যান",
+      "description": "টি বিতরণের দ্বিপাক্ষিক লেজ।"
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; ডিগ্রি)",
+      "category": "পরিসংখ্যান",
+      "description": "টি ডিস্ট্রিবিউশনের ডান লেজ।"
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(সমস্যা; ডিগ্রি)",
+      "category": "পরিসংখ্যান",
+      "description": "টি বন্টনের দ্বিপাক্ষিক বিপরীত।"
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(নিষ্পত্তি; পরিপক্কতা; ছাড়)",
+      "category": "আর্থিক",
+      "description": "একটি ট্রেজারি বিলের মূল্য।"
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(নিষ্পত্তি; মেয়াদ শেষ; মূল্য)",
+      "category": "আর্থিক",
+      "description": "একটি ট্রেজারি বিলের ফলন।"
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "পরিসংখ্যান",
+      "description": "ন্যূনতম বর্গ দ্বারা রৈখিক প্রবণতা।"
+    },
+    "VARA": {
+      "signature": "VARA(মান1; ...)",
+      "category": "পরিসংখ্যান",
+      "description": "টেক্সট 0 এবং বুলিয়ান 1/0 এর সাথে বৈচিত্র।"
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; আলফা; বিটা; [accum])",
+      "category": "পরিসংখ্যান",
+      "description": "Weibull বিতরণ."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(নিষ্পত্তি; পরিপক্কতা; মূল্য; খালাস; [বেস])",
+      "category": "আর্থিক",
+      "description": "একটি ছাড়যুক্ত নিরাপত্তা ফলন."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(নম্বর; [স্থান])",
+      "category": "প্রকৌশল",
+      "description": "হেক্সাডেসিমেলকে অক্টালে রূপান্তর করুন।"
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(সংখ্যা; [স্থান])",
+      "category": "প্রকৌশল",
+      "description": "অক্টালকে হেক্সাডেসিমেলে রূপান্তর করুন।"
+    }
+  }
 }

@@ -1,4 +1,2526 @@
 {
   "shortcuts": "文件\n  Ctrl+N            新建工作簿\n  Ctrl+O            打开\n  Ctrl+S            保存\n  Ctrl+Shift+S      另存为\n  Ctrl+P            打印\n  Ctrl+Alt+P        导出为 PDF\n  Ctrl+W            关闭\n\n编辑\n  Ctrl+Z / Ctrl+Y   撤销 / 重做\n  Ctrl+C / X / V    复制、剪切、粘贴\n  Ctrl+Alt+V        选择性粘贴\n  Ctrl+B / I / U    粗体、斜体、下划线\n  Ctrl+1            设置单元格格式\n  Ctrl+Shift+P      设置单元格格式（字体）\n  Ctrl+Shift+F      设置单元格格式（字体）\n  Ctrl+K            插入超链接\n  Ctrl+F / Ctrl+H   查找\n  Ctrl+G 或 F5      转到单元格\n  F2                编辑单元格\n  Backspace         编辑空白单元格\n  Del               清除内容\n  Alt+Enter         单元格内换行\n  F4                绝对引用 / 数据验证列表\n  Alt+向下箭头      打开数据验证列表\n  Ctrl+`            显示或隐藏公式\n  Ctrl+'            复制上方单元格的公式\n  Ctrl+Shift+'      复制上方单元格的值\n  Ctrl+A            选择整个已用工作表\n  Ctrl+D / Ctrl+R   向下 / 向右填充\n  Ctrl+;            插入日期\n  Ctrl+Shift+;      插入时间\n\n格式\n  Ctrl+Shift+1..6   快速数字格式\n  Ctrl+Shift+$ % # @ ! ^   货币、百分比、日期、时间、数字、科学计数\n  Ctrl+Shift+~      常规格式\n  Ctrl+Shift+&      边框\n  Ctrl+Shift+_      无边框\n  Ctrl+Shift+. / ,  增大 / 减小字号\n\n计算\n  Alt+=             自动求和\n  F9                重新计算\n  Ctrl+Shift+F9     重新计算整个工作簿\n  Ctrl+Alt+F9       重新计算整个工作簿\n\n行、列和选择\n  Ctrl+Home         转到 A1\n  Ctrl+End          转到最后一个已用单元格\n  Shift+方向键      扩展选择\n  Ctrl+方向键       转到数据边缘\n  Shift+空格        选择行\n  Ctrl+空格         选择列\n  Ctrl+Shift+空格   选择整个工作表\n  Ctrl+Shift+8      选择当前区域\n  Ctrl+Shift++      插入行\n  Ctrl+Alt+-        删除行\n  Ctrl+0 / Ctrl+9   隐藏列 / 行（加 Shift 显示）\n\n工作表、图表和数据\n  Shift+F11         新建工作表\n  F11 或 Alt+F1     插入图表\n  Ctrl+PageDown / PageUp  下一张 / 上一张工作表\n  Ctrl+Shift+L      自动筛选\n  Ctrl+Shift+7      所有边框\n\n操作记录器位于 视图 > 自动化 > 操作...（无快捷键）。",
-  "recorder": "操作记录器\n\n用途\n  无需编写代码即可自动执行重复任务：录制一次操作，\n  然后在同一区域或偏移到其他单元格重放。\n\n位置\n  视图 > 自动化 > 操作...\n\n使用方法\n  1. 单击“录制”。\n  2. 执行要重复的操作：输入值、应用格式、\n     排序、填充、更改宽度、筛选或合并单元格。\n  3. 单击“停止”。\n  4. 选择要放置结果的单元格或区域。\n  5. 单击“运行”。\n\n相对范围\n  勾选“相对于活动单元格的范围”，使步骤从当前单元格\n  开始应用，而不是从原始位置开始。\n  示例：在 B2 录制格式并在 H20 运行：将应用于 H20。\n\n记录内容\n  - 值和公式。\n  - 区域统一格式（字体、颜色、边框、数字）。\n  - 排序和向下/向右填充。\n  - 列宽和行高。\n  - 筛选：引用和隐藏行。\n  - 合并和取消合并单元格。\n\n限制与安全\n  - 最多 200 个步骤，每步最多 50,000 个单元格。\n  - 不执行代码、宏、文件、网络或进程。\n  - 重放期间不录制任何内容。\n  - 保存在工作簿旁边的 <工作簿>.mxactions.xml 中。\n\n提示\n  - 先在测试工作表中录制。\n  - 要在多个区域重复使用，请使用相对范围。\n  - 如果出错，“撤销”(Ctrl+Z) 会撤销整个重放。"
+  "recorder": "操作记录器\n\n用途\n  无需编写代码即可自动执行重复任务：录制一次操作，\n  然后在同一区域或偏移到其他单元格重放。\n\n位置\n  视图 > 自动化 > 操作...\n\n使用方法\n  1. 单击“录制”。\n  2. 执行要重复的操作：输入值、应用格式、\n     排序、填充、更改宽度、筛选或合并单元格。\n  3. 单击“停止”。\n  4. 选择要放置结果的单元格或区域。\n  5. 单击“运行”。\n\n相对范围\n  勾选“相对于活动单元格的范围”，使步骤从当前单元格\n  开始应用，而不是从原始位置开始。\n  示例：在 B2 录制格式并在 H20 运行：将应用于 H20。\n\n记录内容\n  - 值和公式。\n  - 区域统一格式（字体、颜色、边框、数字）。\n  - 排序和向下/向右填充。\n  - 列宽和行高。\n  - 筛选：引用和隐藏行。\n  - 合并和取消合并单元格。\n\n限制与安全\n  - 最多 200 个步骤，每步最多 50,000 个单元格。\n  - 不执行代码、宏、文件、网络或进程。\n  - 重放期间不录制任何内容。\n  - 保存在工作簿旁边的 <工作簿>.mxactions.xml 中。\n\n提示\n  - 先在测试工作表中录制。\n  - 要在多个区域重复使用，请使用相对范围。\n  - 如果出错，“撤销”(Ctrl+Z) 会撤销整个重放。",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(数)",
+      "category": "数学",
+      "description": "以弧度表示的角度的正弦值。"
+    },
+    "COS": {
+      "signature": "COS(数量)",
+      "category": "数学",
+      "description": "以弧度表示的角度的余弦。"
+    },
+    "TAN": {
+      "signature": "TAN(数量)",
+      "category": "数学",
+      "description": "以弧度表示的角度的正切。"
+    },
+    "ASIN": {
+      "signature": "ASIN(数量)",
+      "category": "数学",
+      "description": "正弦值为指定数字的角度；该数字必须介于 -1 和 1 之间。"
+    },
+    "ACOS": {
+      "signature": "ACOS(数量)",
+      "category": "数学",
+      "description": "余弦为指定数字的角度；该数字必须介于 -1 和 1 之间。"
+    },
+    "ATAN": {
+      "signature": "ATAN(号码)",
+      "category": "数学",
+      "description": "正切值为指定数字的角度。"
+    },
+    "ATAN2": {
+      "signature": "ATAN2(x_坐标;y_坐标)",
+      "category": "数学",
+      "description": "从原点到指示点的线的角度。"
+    },
+    "SINH": {
+      "signature": "SINH(号码)",
+      "category": "数学",
+      "description": "数字的双曲正弦。"
+    },
+    "COSH": {
+      "signature": "COSH(数目)",
+      "category": "数学",
+      "description": "数字的双曲余弦。"
+    },
+    "TANH": {
+      "signature": "TANH(数字)",
+      "category": "数学",
+      "description": "数字的双曲正切。"
+    },
+    "ASINH": {
+      "signature": "ASINH(数量)",
+      "category": "数学",
+      "description": "双曲正弦的倒数。"
+    },
+    "ACOSH": {
+      "signature": "ACOSH(数量)",
+      "category": "数学",
+      "description": "双曲余弦的倒数；该数字必须大于或等于 1。"
+    },
+    "ATANH": {
+      "signature": "ATANH(数量)",
+      "category": "数学",
+      "description": "双曲正切的倒数；该数字必须介于 -1 和 1 之间。"
+    },
+    "SEC": {
+      "signature": "SEC(数量)",
+      "category": "数学",
+      "description": "角正割：角除以余弦。"
+    },
+    "CSC": {
+      "signature": "CSC(数量)",
+      "category": "数学",
+      "description": "角度的余割：角度除以正弦。"
+    },
+    "COT": {
+      "signature": "COT(数量)",
+      "category": "数学",
+      "description": "角的余切：角除以正切。"
+    },
+    "SECH": {
+      "signature": "SECH(数量)",
+      "category": "数学",
+      "description": "双曲正割：除以双曲余弦。"
+    },
+    "CSCH": {
+      "signature": "CSCH(数量)",
+      "category": "数学",
+      "description": "双曲余割：除以双曲正弦。"
+    },
+    "COTH": {
+      "signature": "COTH(数量)",
+      "category": "数学",
+      "description": "双曲余切：除以双曲正切。"
+    },
+    "ASECH": {
+      "signature": "ASECH(值)",
+      "category": "数学",
+      "description": "反双曲反正割。"
+    },
+    "ACSCH": {
+      "signature": "ACSCH(值)",
+      "category": "数学",
+      "description": "反双曲反正弦。"
+    },
+    "ACOT": {
+      "signature": "ACOT(数量)",
+      "category": "数学",
+      "description": "余切值的倒数。"
+    },
+    "ACOTH": {
+      "signature": "ACOTH(数量)",
+      "category": "数学",
+      "description": "双曲余切值的倒数；绝对值必须大于 1。"
+    },
+    "DEGREES": {
+      "signature": "DEGREES(弧度)",
+      "category": "数学",
+      "description": "将弧度转换为六十进制。"
+    },
+    "RADIANS": {
+      "signature": "RADIANS(度)",
+      "category": "数学",
+      "description": "将六十进位度转换为弧度。"
+    },
+    "ABS": {
+      "signature": "ABS(数量)",
+      "category": "数学",
+      "description": "数字的绝对值，不带符号。"
+    },
+    "SIGN": {
+      "signature": "SIGN(数字)",
+      "category": "数学",
+      "description": "如果数字为正，则返回 1；如果为负，则返回 -1；如果为零，则返回 0。"
+    },
+    "INT": {
+      "signature": "INT(数字)",
+      "category": "数学",
+      "description": "数字的整数部分，向下舍入。"
+    },
+    "TRUNC": {
+      "signature": "TRUNC(数字; [小数])",
+      "category": "数学",
+      "description": "去掉小数，不进行四舍五入。"
+    },
+    "ROUND": {
+      "signature": "ROUND(数字;小数)",
+      "category": "数学",
+      "description": "四舍五入到指定的小数位数。"
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(数字;小数)",
+      "category": "数学",
+      "description": "总是四舍五入。"
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(数字;小数)",
+      "category": "数学",
+      "description": "始终向下舍入。"
+    },
+    "MROUND": {
+      "signature": "MROUND(数字;倍数)",
+      "category": "数学",
+      "description": "四舍五入到最接近的倍数。"
+    },
+    "CEILING": {
+      "signature": "CEILING(数字;图形)",
+      "category": "数学",
+      "description": "四舍五入到最接近的较高倍数。"
+    },
+    "FLOOR": {
+      "signature": "FLOOR(数字;图形)",
+      "category": "数学",
+      "description": "四舍五入到最接近的较低倍数。"
+    },
+    "MOD": {
+      "signature": "MOD(数字;除数)",
+      "category": "数学",
+      "description": "一个数除以另一个数的余数。"
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(数字;除数)",
+      "category": "数学",
+      "description": "一个部门的整个部分。"
+    },
+    "POWER": {
+      "signature": "POWER(数字;指数)",
+      "category": "数学",
+      "description": "计算一个数的幂。"
+    },
+    "SQRT": {
+      "signature": "SQRT(数字)",
+      "category": "数学",
+      "description": "一个数的平方根。"
+    },
+    "EXP": {
+      "signature": "EXP(数量)",
+      "category": "数学",
+      "description": "数字 e 的指定次方。"
+    },
+    "LN": {
+      "signature": "LN(编号)",
+      "category": "数学",
+      "description": "数字的自然对数。"
+    },
+    "LOG": {
+      "signature": "LOG(数字;[基数])",
+      "category": "数学",
+      "description": "以指定底数表示的对数；如果省略，则以 10 为底。"
+    },
+    "LOG10": {
+      "signature": "LOG10(数字)",
+      "category": "数学",
+      "description": "数字的十进制对数。"
+    },
+    "FACT": {
+      "signature": "FACT(数字)",
+      "category": "数学",
+      "description": "非负整数的阶乘。"
+    },
+    "COMBIN": {
+      "signature": "COMBIN(数量;大小)",
+      "category": "数学",
+      "description": "不重复的组合数。"
+    },
+    "PERMUT": {
+      "signature": "PERMUT(数量;大小)",
+      "category": "数学",
+      "description": "不重复的排列数。"
+    },
+    "GCD": {
+      "signature": "GCD(数字1;数字2)",
+      "category": "数学",
+      "description": "两个或多个数字的最大公因数。"
+    },
+    "LCM": {
+      "signature": "LCM(数字 1; 数字 2)",
+      "category": "数学",
+      "description": "两个或多个数字的最小公倍数。"
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(数字 1;[数字 2];...)",
+      "category": "数学",
+      "description": "将所有指定的数字相乘。"
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(数组 1; 数组 2; ...)",
+      "category": "数学",
+      "description": "将矩阵的相应元素相乘并将结果相加。"
+    },
+    "SUMIF": {
+      "signature": "SUMIF(范围;标准;[sum_range])",
+      "category": "数学",
+      "description": "添加满足条件的单元格。"
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(sum_range; range1; criteria1; ...)",
+      "category": "数学",
+      "description": "一次添加满足多个条件的单元格。"
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(范围;标准)",
+      "category": "统计",
+      "description": "对符合标准的细胞进行计数。"
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(范围 1; 标准 1; ...)",
+      "category": "统计",
+      "description": "同时对满足多个标准的细胞进行计数。"
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(范围;标准;[平均范围])",
+      "category": "统计",
+      "description": "满足标准的单元格的平均值。"
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(average_range; range1; criteria1; ...)",
+      "category": "统计",
+      "description": "满足各种标准的单元格的平均值。"
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(function_num; ref1; ...)",
+      "category": "数学",
+      "description": "将聚合函数应用于列表的可见行。"
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(function_num; 选项; ref1; ...)",
+      "category": "数学",
+      "description": "添加数据忽略错误和隐藏行。"
+    },
+    "STDEV": {
+      "signature": "STDEV(数字 1; [数字 2]; ...)",
+      "category": "统计",
+      "description": "样本的标准差。"
+    },
+    "STDEVP": {
+      "signature": "STDEVP(数字 1; [数字 2]; ...)",
+      "category": "统计",
+      "description": "完整总体的标准差。"
+    },
+    "VAR": {
+      "signature": "VAR(数字 1; [数字 2]; ...)",
+      "category": "统计",
+      "description": "样本的方差。"
+    },
+    "VARP": {
+      "signature": "VARP(数字 1; [数字 2]; ...)",
+      "category": "统计",
+      "description": "完整总体的方差。"
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(数字 1;[数字 2];...)",
+      "category": "统计",
+      "description": "一组数字的中心值。"
+    },
+    "MODE": {
+      "signature": "MODE(数字 1;[数字 2];...)",
+      "category": "统计",
+      "description": "最重复的值。"
+    },
+    "LARGE": {
+      "signature": "LARGE(数组;k)",
+      "category": "统计",
+      "description": "集合中的第 K 大值。"
+    },
+    "SMALL": {
+      "signature": "SMALL(矩阵;k)",
+      "category": "统计",
+      "description": "集合中的第 K 个最小值。"
+    },
+    "RANK": {
+      "signature": "RANK(数字;参考;[顺序])",
+      "category": "统计",
+      "description": "列表中数字的位置。"
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(矩阵; k)",
+      "category": "统计",
+      "description": "留下下面所示百分比的值。"
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(矩阵;四分位数)",
+      "category": "统计",
+      "description": "数据集的四分位数。"
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(数组;值)",
+      "category": "统计",
+      "description": "小于或等于所示值的百分比。"
+    },
+    "CORREL": {
+      "signature": "CORREL(矩阵1;矩阵2)",
+      "category": "统计",
+      "description": "两组之间的相关系数。"
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(矩阵1;矩阵2)",
+      "category": "统计",
+      "description": "样本的协方差。"
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(矩阵1;矩阵2)",
+      "category": "统计",
+      "description": "总体的协方差。"
+    },
+    "SLOPE": {
+      "signature": "SLOPE(数据_y;数据_x)",
+      "category": "统计",
+      "description": "线性回归线的斜率。"
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "统计",
+      "description": "回归线与 Y 轴的交点。"
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "统计",
+      "description": "回归确定系数。"
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "统计",
+      "description": "回归中的典型估计误差。"
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x;平均值;standard_dev;累积)",
+      "category": "统计",
+      "description": "指示平均值和偏差的正态分布。"
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(概率;平均值;standard_dev)",
+      "category": "统计",
+      "description": "概率的正态分布值。"
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z;累积)",
+      "category": "统计",
+      "description": "标准正态分布。"
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(概率)",
+      "category": "统计",
+      "description": "概率的标准正态值。"
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; 自由度; 累积)",
+      "category": "统计",
+      "description": "学生 t 分布。"
+    },
+    "T.INV": {
+      "signature": "T.INV(概率;自由度)",
+      "category": "统计",
+      "description": "概率的 t 分布值。"
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; Degrees_freedom; 累积)",
+      "category": "统计",
+      "description": "卡方分布。"
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(概率;自由度)",
+      "category": "统计",
+      "description": "概率的卡方值。"
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; 自由度 1; 自由度 2; 累积)",
+      "category": "统计",
+      "description": "Fisher 的 F 分布。"
+    },
+    "F.INV": {
+      "signature": "F.INV(概率;自由度1;自由度2)",
+      "category": "统计",
+      "description": "概率的 F 分布值。"
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(num_successes; 试验; 概率; 累积)",
+      "category": "统计",
+      "description": "二项式分布。"
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x;平均值;累积)",
+      "category": "统计",
+      "description": "泊松分布。"
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; 累积)",
+      "category": "统计",
+      "description": "指数分布。"
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alpha; beta; 累积)",
+      "category": "统计",
+      "description": "伽马分布。"
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alpha; beta; 累积)",
+      "category": "统计",
+      "description": "贝塔分布。"
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(数字 1; ...)",
+      "category": "统计",
+      "description": "一组正数的几何平均值。"
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(编号 1;...)",
+      "category": "统计",
+      "description": "一组数字的调和平均值。"
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(编号 1; ...)",
+      "category": "统计",
+      "description": "与平均值的绝对平均偏差。"
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(数字 1;...)",
+      "category": "统计",
+      "description": "偏差的平方和。"
+    },
+    "T.TEST": {
+      "signature": "T.TEST(数组1;数组2;队列;类型)",
+      "category": "统计",
+      "description": "比较两个样本的学生 t 检验。"
+    },
+    "F.TEST": {
+      "signature": "F.TEST(数组1;矩阵2)",
+      "category": "统计",
+      "description": "F 检验比较方差。"
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(数组;值)",
+      "category": "统计",
+      "description": "一个样本 Z 检验。"
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(数据;组)",
+      "category": "统计",
+      "description": "计算每个区间内有多少个值。"
+    },
+    "TRIM": {
+      "signature": "TRIM(文本)",
+      "category": "文本",
+      "description": "删除开头、结尾和单词之间的多余空格。"
+    },
+    "CLEAN": {
+      "signature": "CLEAN(文本)",
+      "category": "文本",
+      "description": "删除不可打印的控制字符。"
+    },
+    "CODE": {
+      "signature": "CODE(文本)",
+      "category": "文本",
+      "description": "第一个字符的数字代码。"
+    },
+    "CHAR": {
+      "signature": "CHAR(数字)",
+      "category": "文本",
+      "description": "对应于数字代码的字符。"
+    },
+    "CONCAT": {
+      "signature": "CONCAT(文本1; [文本2]; ...)",
+      "category": "文本",
+      "description": "将文本和范围连接成单个字符串。"
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(分隔符;ignore_empties;text1;...)",
+      "category": "文本",
+      "description": "通过用分隔符分隔文本来连接文本。"
+    },
+    "LEFT": {
+      "signature": "LEFT(文本;字符)",
+      "category": "文本",
+      "description": "文本的第一个字符，从左侧开始。"
+    },
+    "RIGHT": {
+      "signature": "RIGHT(文本;字符)",
+      "category": "文本",
+      "description": "文本的最后一个字符。"
+    },
+    "MID": {
+      "signature": "MID(文本;位置;字符)",
+      "category": "文本",
+      "description": "某个位置的中间字符。"
+    },
+    "FIND": {
+      "signature": "FIND(搜索文本;范围内;[位置])",
+      "category": "文本",
+      "description": "文本的位置，区分大小写。"
+    },
+    "SEARCH": {
+      "signature": "SEARCH(搜索文本;范围内;[位置])",
+      "category": "文本",
+      "description": "文本位置对大写字母不敏感；支持通配符。"
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(文本;旧的;新的;[n])",
+      "category": "文本",
+      "description": "将一个文本替换为另一个文本，可选择仅第 n 次。"
+    },
+    "REPLACE": {
+      "signature": "REPLACE(文本;位置;字符;新)",
+      "category": "文本",
+      "description": "将一个文本中的字符替换为另一个文本中某个位置的字符。"
+    },
+    "UPPER": {
+      "signature": "UPPER(文本)",
+      "category": "文本",
+      "description": "将文本转换为大写。"
+    },
+    "LOWER": {
+      "signature": "LOWER(文本)",
+      "category": "文本",
+      "description": "将文本转换为小写。"
+    },
+    "PROPER": {
+      "signature": "PROPER(文本)",
+      "category": "文本",
+      "description": "每个单词的第一个字母大写。"
+    },
+    "REPT": {
+      "signature": "REPT(文本;次数)",
+      "category": "文本",
+      "description": "重复文本指定的次数。"
+    },
+    "TEXT": {
+      "signature": "TEXT(值;格式)",
+      "category": "文本",
+      "description": "将数字或日期转换为指定格式的文本。"
+    },
+    "VALUE": {
+      "signature": "VALUE(文本)",
+      "category": "文本",
+      "description": "将表示数字的文本转换为数字。"
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(文本;分隔符;[n])",
+      "category": "文本",
+      "description": "分隔符之前的文本部分。"
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(文本;分隔符;[n])",
+      "category": "文本",
+      "description": "分隔符之后的部分文本。"
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(文本;分隔符)",
+      "category": "文本",
+      "description": "使用分隔符将文本拆分为多个单元格。"
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(文本; [小数分隔符]; [千位分隔符])",
+      "category": "文本",
+      "description": "将文本转换为指示分隔符的数字。"
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(数字)",
+      "category": "文本",
+      "description": "指定代码的 Unicode 字符。"
+    },
+    "UNICODE": {
+      "signature": "UNICODE(文本)",
+      "category": "文本",
+      "description": "第一个字符的 Unicode 代码。"
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(数字;[小数])",
+      "category": "文本",
+      "description": "将数字转换为货币格式的文本。"
+    },
+    "FIXED": {
+      "signature": "FIXED(数字; [小数]; [无分隔符])",
+      "category": "文本",
+      "description": "使用可选的千位分隔符对数字进行舍入和格式化。"
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(值;[格式])",
+      "category": "文本",
+      "description": "将任何值转换为文本。"
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(数组;[格式])",
+      "category": "文本",
+      "description": "将数组转换为文本表示形式。"
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(文本;模式;[大写])",
+      "category": "文本",
+      "description": "检查文本是否与正则表达式匹配。"
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(文本;模式;[模式];[大写字母])",
+      "category": "文本",
+      "description": "从正则表达式中提取匹配项或组。"
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(文本;模式;替换;[发生])",
+      "category": "文本",
+      "description": "替换正则表达式中的匹配项。"
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "日期和时间",
+      "description": "当前系统日期，无时间。"
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "日期和时间",
+      "description": "当前系统日期和时间。"
+    },
+    "DATE": {
+      "signature": "DATE(年;月;日)",
+      "category": "日期和时间",
+      "description": "从其组件构建日期。"
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(文本)",
+      "category": "日期和时间",
+      "description": "将带有日期的文本转换为序列号。"
+    },
+    "DAY": {
+      "signature": "DAY(日期)",
+      "category": "日期和时间",
+      "description": "日期所在月份的第几天。"
+    },
+    "MONTH": {
+      "signature": "MONTH(日期)",
+      "category": "日期和时间",
+      "description": "日期的月份，从 1 到 12。"
+    },
+    "YEAR": {
+      "signature": "YEAR(日期)",
+      "category": "日期和时间",
+      "description": "约会的年份。"
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(日期;[类型])",
+      "category": "日期和时间",
+      "description": "日期的星期几。"
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(日期;[类型])",
+      "category": "日期和时间",
+      "description": "一年中的周数。"
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(日期)",
+      "category": "日期和时间",
+      "description": "周数根据 ISO 8601 标准。"
+    },
+    "EDATE": {
+      "signature": "EDATE(日期;月份)",
+      "category": "日期和时间",
+      "description": "日期移动了几个月。"
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(日期;月份)",
+      "category": "日期和时间",
+      "description": "流离失所月的最后一天。"
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(日期;天数;[节假日])",
+      "category": "日期和时间",
+      "description": "工作日期加上天数，不包括周末。"
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(开始日期;结束日期;[假期])",
+      "category": "日期和时间",
+      "description": "两个日期之间的工作日。"
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(开始日期;结束日期;[基数])",
+      "category": "日期和时间",
+      "description": "两个日期之间的年份分数。"
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(开始日期;结束日期;单位)",
+      "category": "日期和时间",
+      "description": "日期之间的差异（以天、月或年为单位）。"
+    },
+    "DAYS": {
+      "signature": "DAYS(结束日期;开始日期)",
+      "category": "日期和时间",
+      "description": "两个日期之间的天数。"
+    },
+    "DAYS360": {
+      "signature": "DAYS360(开始日期;结束日期;[方法])",
+      "category": "日期和时间",
+      "description": "一年 360 天的日期之间的天数。"
+    },
+    "TIME": {
+      "signature": "TIME(时;分;秒)",
+      "category": "日期和时间",
+      "description": "从其组件构建一个小时。"
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(文本)",
+      "category": "日期和时间",
+      "description": "将带有时间的文本转换为序列号。"
+    },
+    "HOUR": {
+      "signature": "HOUR(小时)",
+      "category": "日期和时间",
+      "description": "日期时间值的时间。"
+    },
+    "MINUTE": {
+      "signature": "MINUTE(小时)",
+      "category": "日期和时间",
+      "description": "日期时间值的分钟。"
+    },
+    "SECOND": {
+      "signature": "SECOND(小时)",
+      "category": "日期和时间",
+      "description": "日期和时间值的秒数。"
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(值;表;索引;[近似值])",
+      "category": "查找",
+      "description": "在表的第一列中查找值。"
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(值;表;索引;[近似值])",
+      "category": "查找",
+      "description": "在表的第一行中查找值。"
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(值;向量;[结果])",
+      "category": "查找",
+      "description": "在向量中搜索值并返回另一个位置的值。"
+    },
+    "INDEX": {
+      "signature": "INDEX(数组;行;[列])",
+      "category": "查找",
+      "description": "返回数组中某个位置的值。"
+    },
+    "MATCH": {
+      "signature": "MATCH(值;数组;[类型])",
+      "category": "查找",
+      "description": "数组中值的位置。"
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(值;搜索数组;返回数组;[未找到])",
+      "category": "查找",
+      "description": "搜索一个值并从另一个数组返回相应的值。"
+    },
+    "XMATCH": {
+      "signature": "XMATCH(值;数组;[模式];[搜索])",
+      "category": "查找",
+      "description": "允许精确或近似匹配的值的位置。"
+    },
+    "OFFSET": {
+      "signature": "OFFSET(参考;行;列;[高度];[宽度])",
+      "category": "查找",
+      "description": "返回与另一个范围的偏移量。"
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "查找",
+      "description": "将文本转换为参考。"
+    },
+    "ROW": {
+      "signature": "ROW([参考])",
+      "category": "查找",
+      "description": "参考的行号。"
+    },
+    "ROWS": {
+      "signature": "ROWS(数组)",
+      "category": "查找",
+      "description": "范围或矩阵中的行数。"
+    },
+    "COLUMN": {
+      "signature": "COLUMN([参考])",
+      "category": "查找",
+      "description": "参考文献的列号。"
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(数组)",
+      "category": "查找",
+      "description": "范围或矩阵中的列数。"
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(索引;值 1;[值 2];...)",
+      "category": "查找",
+      "description": "根据位置从列表中选择一个值。"
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(行;列;[abs];[a1];[工作表])",
+      "category": "查找",
+      "description": "将单元格引用构造为文本。"
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(数组)",
+      "category": "查找",
+      "description": "交换矩阵的行和列。"
+    },
+    "IF": {
+      "signature": "IF(测试; value_if_true; [value_if_false])",
+      "category": "逻辑",
+      "description": "根据是否满足条件返回一个或另一个值。"
+    },
+    "IFERROR": {
+      "signature": "IFERROR(值; value_if_error)",
+      "category": "逻辑",
+      "description": "当值失败时返回替代方案。"
+    },
+    "IFNA": {
+      "signature": "IFNA(值; value_if_not_available)",
+      "category": "逻辑",
+      "description": "仅当错误为#N/A 时才返回替代方案。"
+    },
+    "AND": {
+      "signature": "AND(条件 1; [条件 2]; ...)",
+      "category": "逻辑",
+      "description": "如果所有条件都为真，则为真。"
+    },
+    "OR": {
+      "signature": "OR(条件 1; [条件 2]; ...)",
+      "category": "逻辑",
+      "description": "如果任何条件为真，则为真。"
+    },
+    "NOT": {
+      "signature": "NOT(条件)",
+      "category": "逻辑",
+      "description": "反转逻辑值。"
+    },
+    "XOR": {
+      "signature": "XOR(条件 1; [条件 2]; ...)",
+      "category": "逻辑",
+      "description": "如果奇数个条件为真，则为真。"
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "逻辑",
+      "description": "返回逻辑值 true。"
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "逻辑",
+      "description": "返回逻辑值 false。"
+    },
+    "IFS": {
+      "signature": "IFS(条件1;值1;...)",
+      "category": "逻辑",
+      "description": "评估多个条件并返回第一个匹配的值。"
+    },
+    "SWITCH": {
+      "signature": "SWITCH(表达式;值1;结果1;...;[默认])",
+      "category": "逻辑",
+      "description": "将一个表达式与多个值进行比较并返回相应的结果。"
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(值)",
+      "category": "信息",
+      "description": "如果单元格为空，则为 True。"
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(值)",
+      "category": "信息",
+      "description": "如果值为数字，则为 True。"
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(值)",
+      "category": "信息",
+      "description": "如果值为文本，则为 True。"
+    },
+    "ISERROR": {
+      "signature": "ISERROR(值)",
+      "category": "信息",
+      "description": "如果该值有任何错误，则为 True。"
+    },
+    "ISERR": {
+      "signature": "ISERR(值)",
+      "category": "信息",
+      "description": "如果该值是 #N/A 以外的错误，则为 True。"
+    },
+    "ISNA": {
+      "signature": "ISNA(值)",
+      "category": "信息",
+      "description": "如果错误为#N/A，则为真。"
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(值)",
+      "category": "信息",
+      "description": "如果该值符合逻辑，则为 True。"
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(数量)",
+      "category": "信息",
+      "description": "如果数字是偶数，则为真。"
+    },
+    "ISODD": {
+      "signature": "ISODD(数量)",
+      "category": "信息",
+      "description": "如果数字为奇数则为真。"
+    },
+    "ISREF": {
+      "signature": "ISREF(值)",
+      "category": "信息",
+      "description": "如果该值是参考，则为 true。"
+    },
+    "TYPE": {
+      "signature": "TYPE(值)",
+      "category": "信息",
+      "description": "值的数据类型的代码。"
+    },
+    "N": {
+      "signature": "N(值)",
+      "category": "信息",
+      "description": "将值转换为数字。"
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "信息",
+      "description": "返回错误#N/A。"
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(值)",
+      "category": "信息",
+      "description": "标识错误类型的数字。"
+    },
+    "CELL": {
+      "signature": "CELL(info_type; [参考])",
+      "category": "信息",
+      "description": "有关单元格的格式、位置或内容的信息。"
+    },
+    "INFO": {
+      "signature": "INFO(信息类型)",
+      "category": "信息",
+      "description": "有关工作环境的信息。"
+    },
+    "SHEET": {
+      "signature": "SHEET([值])",
+      "category": "信息",
+      "description": "指定纸张的编号。"
+    },
+    "SHEETS": {
+      "signature": "SHEETS([参考])",
+      "category": "信息",
+      "description": "书中的页数。"
+    },
+    "LET": {
+      "signature": "LET(名称1;值1;...;计算)",
+      "category": "矩阵",
+      "description": "为中间值指定名称以简化公式。"
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(参数1; ...;计算)",
+      "category": "矩阵",
+      "description": "创建一个具有自己的参数的可重用函数。"
+    },
+    "FILTER": {
+      "signature": "FILTER(数组;包括;[if_empty])",
+      "category": "矩阵",
+      "description": "返回满足条件的行。"
+    },
+    "SORT": {
+      "signature": "SORT(数组;[索引];[顺序])",
+      "category": "矩阵",
+      "description": "对矩阵的行进行排序。"
+    },
+    "SORTBY": {
+      "signature": "SORTBY(数组; by_array1; order1; ...)",
+      "category": "数组",
+      "description": "按一个或多个键对数组进行排序。"
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(数组;[每列];[only_once])",
+      "category": "矩阵",
+      "description": "返回值而不重复。"
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(行;[列];[开始];[步骤])",
+      "category": "矩阵",
+      "description": "生成数字序列。"
+    },
+    "MAP": {
+      "signature": "MAP(数组;LAMBDA(值))",
+      "category": "矩阵",
+      "description": "将函数应用于数组的每个元素。"
+    },
+    "REDUCE": {
+      "signature": "REDUCE(初始累加器;数组;LAMBDA(累加器;值))",
+      "category": "矩阵",
+      "description": "通过累加将数组缩减为单个值。"
+    },
+    "SCAN": {
+      "signature": "SCAN(初始;数组;LAMBDA(累加器;值))",
+      "category": "矩阵",
+      "description": "返回数组每个元素之后的累加值。"
+    },
+    "BYROW": {
+      "signature": "BYROW(矩阵;LAMBDA(行))",
+      "category": "矩阵",
+      "description": "对每一行应用一个函数并返回一列。"
+    },
+    "BYCOL": {
+      "signature": "BYCOL(数组;LAMBDA(列))",
+      "category": "矩阵",
+      "description": "对每一列应用一个函数并返回一行。"
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(行;列;LAMBDA(行;列))",
+      "category": "矩阵",
+      "description": "通过计算每个单元格生成矩阵。"
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([行];[列];[最小值];[最大值];[整数])",
+      "category": "矩阵",
+      "description": "生成随机数数组。"
+    },
+    "TOROW": {
+      "signature": "TOROW(数组)",
+      "category": "矩阵",
+      "description": "将数组放在一行中。"
+    },
+    "TOCOL": {
+      "signature": "TOCOL(数组)",
+      "category": "矩阵",
+      "description": "将矩阵放在单列中。"
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(向量;列)",
+      "category": "矩阵",
+      "description": "将向量展开为固定大小的行。"
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(向量;行)",
+      "category": "矩阵",
+      "description": "将向量展开为固定大小的列。"
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(数组;行1;...)",
+      "category": "矩阵",
+      "description": "返回数组的指定行。"
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(数组;列1;...)",
+      "category": "矩阵",
+      "description": "返回矩阵的指定列。"
+    },
+    "EXPAND": {
+      "signature": "EXPAND(数组;行;[列];[填充])",
+      "category": "矩阵",
+      "description": "将数组扩展至指定的大小。"
+    },
+    "TAKE": {
+      "signature": "TAKE(数组;行;[列])",
+      "category": "矩阵",
+      "description": "获取第一行或最后一行和列。"
+    },
+    "DROP": {
+      "signature": "DROP(数组;行;[列])",
+      "category": "矩阵",
+      "description": "删除第一行或最后一列。"
+    },
+    "HSTACK": {
+      "signature": "HSTACK(数组1;数组2;...)",
+      "category": "矩阵",
+      "description": "并排连接矩阵。"
+    },
+    "VSTACK": {
+      "signature": "VSTACK(数组1;数组2;...)",
+      "category": "矩阵",
+      "description": "将矩阵一个接一个地连接起来。"
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(范围;[行];[列])",
+      "category": "矩阵",
+      "description": "从范围边缘删除空行和列。"
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(子集;总数)的百分比",
+      "category": "矩阵",
+      "description": "代表总数的子集的部分。"
+    },
+    "DSUM": {
+      "signature": "DSUM(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "对符合条件的字段的值进行求和。"
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(数据库;字段;条件)",
+      "category": "数据库",
+      "description": "符合标准的值的平均值。"
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(数据库;字段;条件)",
+      "category": "数据库",
+      "description": "计算符合条件的单元格数量。"
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "计算符合条件的非空单元格。"
+    },
+    "DGET": {
+      "signature": "DGET(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "返回唯一满足条件的值。"
+    },
+    "DMAX": {
+      "signature": "DMAX(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "满足条件的最大值。"
+    },
+    "DMIN": {
+      "signature": "DMIN(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "满足条件的最小值。"
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(数据库;字段;条件)",
+      "category": "数据库",
+      "description": "符合标准的值的乘积。"
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "过滤样本的标准偏差。"
+    },
+    "DVAR": {
+      "signature": "DVAR(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "过滤样本的方差。"
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "过滤总体的标准差。"
+    },
+    "DVARP": {
+      "signature": "DVARP(数据库;字段;标准)",
+      "category": "数据库",
+      "description": "过滤后总体的方差。"
+    },
+    "CONVERT": {
+      "signature": "CONVERT(数字; from_unit; to_unit)",
+      "category": "工程",
+      "description": "在测量单位之间转换值。"
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(数字;[位置])",
+      "category": "工程",
+      "description": "将十进制数转换为二进制数。"
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(二进制数)",
+      "category": "工程",
+      "description": "将二进制数转换为十进制数。"
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(数字;[位置])",
+      "category": "工程",
+      "description": "将十进制数转换为十六进制数。"
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(十六进制数)",
+      "category": "工程",
+      "description": "将十六进制数转换为十进制数。"
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(数量;[位置])",
+      "category": "工程",
+      "description": "将十进制数转换为八进制数。"
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(八进制数)",
+      "category": "工程",
+      "description": "将八进制数转换为十进制数。"
+    },
+    "PMT": {
+      "signature": "PMT(费率;nper;va;[vf];[类型])",
+      "category": "财务",
+      "description": "定期支付贷款或投资。"
+    },
+    "PV": {
+      "signature": "PV(费率;nper;付款;[vf];[类型])",
+      "category": "财务",
+      "description": "一系列付款的现值。"
+    },
+    "FV": {
+      "signature": "FV(费率;nper;付款;[va];[类型])",
+      "category": "财务",
+      "description": "投资或贷款的未来价值。"
+    },
+    "NPER": {
+      "signature": "NPER(费率;付款;va;[vf];[类型])",
+      "category": "财务",
+      "description": "摊销或累积所需的期间数。"
+    },
+    "RATE": {
+      "signature": "RATE(nper;付款;va;[vf];[类型])",
+      "category": "财务",
+      "description": "每期利率。"
+    },
+    "IRR": {
+      "signature": "IRR(值;[估计])",
+      "category": "财务",
+      "description": "一系列流量的内部收益率。"
+    },
+    "XIRR": {
+      "signature": "XIRR(值;日期;[估计])",
+      "category": "财务",
+      "description": "实际日期的内部回报率。"
+    },
+    "NPV": {
+      "signature": "NPV(比率;值1;...)",
+      "category": "财务",
+      "description": "一系列周期性流量的净现值。"
+    },
+    "XNPV": {
+      "signature": "XNPV(速率;值;日期)",
+      "category": "财务",
+      "description": "净现值与实际日期。"
+    },
+    "IPMT": {
+      "signature": "IPMT(利率;周期;nper;va;[vf];[类型])",
+      "category": "财务",
+      "description": "特定付款的利息部分。"
+    },
+    "PPMT": {
+      "signature": "PPMT(速率;周期;nper;va;[vf];[类型])",
+      "category": "财务",
+      "description": "特定付款的主要部分。"
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(费率;nper;va;开始;结束;类型)",
+      "category": "财务",
+      "description": "两个期间之间累积的利息。"
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(速率;nper;va;开始;结束;类型)",
+      "category": "财务",
+      "description": "本金在两个期间之间累积。"
+    },
+    "SLN": {
+      "signature": "SLN(成本;剩余价值;有用寿命)",
+      "category": "财务",
+      "description": "资产的线性折旧。"
+    },
+    "SYD": {
+      "signature": "SYD(成本;剩余;寿命;期间)",
+      "category": "财务",
+      "description": "按年数总和计算的折旧。"
+    },
+    "DB": {
+      "signature": "DB(成本;剩余;寿命;周期;[月])",
+      "category": "财务",
+      "description": "采用固定余额递减法折旧。"
+    },
+    "DDB": {
+      "signature": "DDB(成本;剩余;寿命;周期;[系数])",
+      "category": "财务",
+      "description": "采用双倍余额递减法折旧。"
+    },
+    "VDB": {
+      "signature": "VDB(成本;剩余;寿命;开始;结束;[系数];[无变化])",
+      "category": "财务",
+      "description": "两个期间之间的折旧，余额递减。"
+    },
+    "EFFECT": {
+      "signature": "EFFECT(名义利率;周期)",
+      "category": "财务",
+      "description": "年实际利率。"
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(有效利率;周期)",
+      "category": "财务",
+      "description": "年度名义利率以有效利率为基础。"
+    },
+    "PRICE": {
+      "signature": "PRICE(结算;到期;利率;收益率;赎回;频率;[基础])",
+      "category": "财务",
+      "description": "每 100 面值的债券价格。"
+    },
+    "YIELD": {
+      "signature": "YIELD(结算;到期;利率;价格;偿还;频率;[基数])",
+      "category": "财务",
+      "description": "债券的收益率基于其价格。"
+    },
+    "DURATION": {
+      "signature": "DURATION(结算;到期日;息票;收益率;频率;[基础])",
+      "category": "财务",
+      "description": "麦考利债券的久期。"
+    },
+    "MDURATION": {
+      "signature": "MDURATION(结算;到期日;息票;收益率;频率;[基础])",
+      "category": "财务",
+      "description": "修改了奖金的持续时间。"
+    },
+    "DISC": {
+      "signature": "DISC(结算;到期;价格;赎回;[基础])",
+      "category": "财务",
+      "description": "某个值的折扣率。"
+    },
+    "INTRATE": {
+      "signature": "INTRATE(结算;到期;投资;偿还;[基数])",
+      "category": "财务",
+      "description": "贴现证券的利率。"
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(实数;虚数;[后缀])",
+      "category": "复数",
+      "description": "将复数构造为文本，例如 3+4i。"
+    },
+    "IMREAL": {
+      "signature": "IMREAL(复杂)",
+      "category": "复数",
+      "description": "复数的实部。"
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(复杂)",
+      "category": "复数",
+      "description": "复数的虚数系数。"
+    },
+    "IMABS": {
+      "signature": "IMABS(复合)",
+      "category": "复数",
+      "description": "复数的模数或绝对值。"
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(复数)",
+      "category": "复数",
+      "description": "以弧度表示的复数的参数或角度。"
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(复数)",
+      "category": "复数",
+      "description": "复数的共轭。"
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complex1;complex2;...)",
+      "category": "复数",
+      "description": "复数的加法。"
+    },
+    "IMSUB": {
+      "signature": "IMSUB(复数1;复数2)",
+      "category": "复数",
+      "description": "复数减法。"
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(复杂1;复杂2;...)",
+      "category": "复数",
+      "description": "复数的乘积。"
+    },
+    "IMDIV": {
+      "signature": "IMDIV(复数1;复数2)",
+      "category": "复数",
+      "description": "两个复数的商。"
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(复数;指数)",
+      "category": "复数",
+      "description": "复数的整数幂。"
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(复合)",
+      "category": "复数",
+      "description": "复数的平方根。"
+    },
+    "IMEXP": {
+      "signature": "IMEXP(复杂)",
+      "category": "复数",
+      "description": "复数的指数。"
+    },
+    "IMLN": {
+      "signature": "IMLN(复杂)",
+      "category": "复数",
+      "description": "复数的自然对数。"
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(复数)",
+      "category": "复数",
+      "description": "复数的十进制对数。"
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(复数)",
+      "category": "复数",
+      "description": "复数以 2 为底的对数。"
+    },
+    "IMSIN": {
+      "signature": "IMSIN(复数)",
+      "category": "复数",
+      "description": "复数的正弦。"
+    },
+    "IMCOS": {
+      "signature": "IMCOS(复杂)",
+      "category": "复数",
+      "description": "复数的余弦。"
+    },
+    "IMTAN": {
+      "signature": "IMTAN(复合)",
+      "category": "复数",
+      "description": "复数的正切。"
+    },
+    "IMSEC": {
+      "signature": "IMSEC(复杂)",
+      "category": "复数",
+      "description": "复数的正割。"
+    },
+    "IMCSC": {
+      "signature": "IMCSC(复合)",
+      "category": "复数",
+      "description": "复数的余割。"
+    },
+    "IMCOT": {
+      "signature": "IMCOT(复合)",
+      "category": "复数",
+      "description": "复数的余切。"
+    },
+    "IMSINH": {
+      "signature": "IMSINH(复合物)",
+      "category": "复数",
+      "description": "复数的双曲正弦。"
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(复数)",
+      "category": "复数",
+      "description": "复数的双曲余弦。"
+    },
+    "IMTANH": {
+      "signature": "IMTANH(复)",
+      "category": "复数",
+      "description": "复数的双曲正切。"
+    },
+    "IMSECH": {
+      "signature": "IMSECH(复杂)",
+      "category": "复数",
+      "description": "复数的双曲正割。"
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(复杂)",
+      "category": "复数",
+      "description": "复数的双曲余割。"
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(复)",
+      "category": "复数",
+      "description": "复数的双曲余切。"
+    },
+    "IMASIN": {
+      "signature": "IMASIN(复合)",
+      "category": "复数",
+      "description": "复数的反正弦。"
+    },
+    "IMACOS": {
+      "signature": "IMACOS(复杂)",
+      "category": "复数",
+      "description": "复数的反余弦。"
+    },
+    "IMATAN": {
+      "signature": "IMATAN(复杂)",
+      "category": "复数",
+      "description": "复数的反正切。"
+    },
+    "IMASINH": {
+      "signature": "IMASINH(复合)",
+      "category": "复数",
+      "description": "复数的双曲反正弦。"
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(复)",
+      "category": "复数",
+      "description": "复数的双曲反余弦。"
+    },
+    "IMATANH": {
+      "signature": "IMATANH(复合)",
+      "category": "复数",
+      "description": "复数的双曲反正切。"
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "数学",
+      "description": "0 到 1 之间的随机数。"
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(下;上)",
+      "category": "数学",
+      "description": "两个极限之间的随机整数。"
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "数学",
+      "description": "Pi 值，3.14159265358979。"
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(number1; ...)",
+      "category": "统计",
+      "description": "分布相对于均值的不对称性。"
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(number1; ...)",
+      "category": "统计",
+      "description": "分布的峰度。"
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(范围)",
+      "category": "统计",
+      "description": "计算范围内的空单元格数量。"
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data;[x_data];[new_x];[const])",
+      "category": "统计",
+      "description": "具有指数拟合的预测。"
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data;[x_data];[new_x];[const])",
+      "category": "统计",
+      "description": "使用线性最小二乘拟合进行预测。"
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [统计])",
+      "category": "统计",
+      "description": "回归线的斜率和截距。"
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x;data_y;data_x)",
+      "category": "统计",
+      "description": "基于线性回归的 x 预测值。"
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(矩阵; k)",
+      "category": "统计",
+      "description": "百分位数包括集合的极值。"
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(矩阵;四分位数)",
+      "category": "统计",
+      "description": "四分位数包括集合的极值。"
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(最大范围;范围1;标准1;...)",
+      "category": "统计",
+      "description": "满足多个条件的最大值。"
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; range1; criteria1; ...)",
+      "category": "统计",
+      "description": "满足多个条件的最小值。"
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; 自由度)",
+      "category": "统计",
+      "description": "t 分布的两侧尾部。"
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; Degrees_freedom)",
+      "category": "统计",
+      "description": "t 分布的右尾。"
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(概率;自由度)",
+      "category": "统计",
+      "description": "t 分布的双边逆。"
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; Degrees_freedom)",
+      "category": "统计",
+      "description": "卡方的右尾。"
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(概率;自由度)",
+      "category": "统计",
+      "description": "卡方右尾部的倒数。"
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; 自由度 1; 自由度 2)",
+      "category": "统计",
+      "description": "F 分布的右尾。"
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(概率;自由度1;自由度2)",
+      "category": "统计",
+      "description": "F 分布右尾的倒数。"
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; 命中; 大小)",
+      "category": "统计",
+      "description": "超几何分布。"
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x;平均值;dev;累积)",
+      "category": "统计",
+      "description": "对数正态分布。"
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(概率;平均值;dev)",
+      "category": "统计",
+      "description": "对数正态分布的反函数。"
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(失败次数;成功次数;概率)",
+      "category": "统计",
+      "description": "负二项分布。"
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x;α;β;累积)",
+      "category": "统计",
+      "description": "威布尔分布。"
+    },
+    "GAMMA": {
+      "signature": "GAMMA(数字)",
+      "category": "统计",
+      "description": "数字的伽马函数。"
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(数字)",
+      "category": "统计",
+      "description": "伽马函数的自然对数。"
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(概率;α;β)",
+      "category": "统计",
+      "description": "贝塔分布的倒数。"
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; 概率; alpha)",
+      "category": "统计",
+      "description": "累积二项式超过 alpha 的最小值。"
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(概率;α;β)",
+      "category": "统计",
+      "description": "伽马分布的反函数。"
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alpha;dev;大小)",
+      "category": "统计",
+      "description": "具有已知偏差的均值的置信裕度。"
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alpha; dev; size)",
+      "category": "统计",
+      "description": "使用 t 分布的置信区间。"
+    },
+    "IGUAL": {
+      "signature": "IGUAL(文本1;文本2)",
+      "category": "文本",
+      "description": "如果两个文本相同且区分大小写，则为 True。"
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(值)",
+      "category": "信息",
+      "description": "如果调用中省略了参数，则为 True。"
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(参考)",
+      "category": "信息",
+      "description": "以文本形式返回指定单元格的公式。"
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(数字)",
+      "category": "数学",
+      "description": "四舍五入到最接近的偶数。"
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(数字)",
+      "category": "数学",
+      "description": "四舍五入到最接近的奇数。"
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(数字; [数字]; [模式])",
+      "category": "数学",
+      "description": "四舍五入到指示的倍数，并具有可配置的符号。"
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(数字; [数字]; [模式])",
+      "category": "数学",
+      "description": "向下舍入到指示的倍数，并具有可配置的符号。"
+    },
+    "ISPMT": {
+      "signature": "ISPMT(速率;周期;nper;va)",
+      "category": "财务",
+      "description": "在一段时间内支付的利息，本金摊销不变。"
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(数字;参考;[顺序])",
+      "category": "统计",
+      "description": "列表中数字的位置，不因平局而中断。"
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(结算;到期;折扣)",
+      "category": "财务",
+      "description": "国库券的价格。"
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(结算;到期;价格)",
+      "category": "财务",
+      "description": "国库券的收益率。"
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(结算;到期;折扣;退款;[基础])",
+      "category": "财务",
+      "description": "折扣证券的价格。"
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(结算;到期;价格;报销;[基础])",
+      "category": "财务",
+      "description": "以折扣证券回报。"
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(结算;到期;投资;折扣;[基础])",
+      "category": "财务",
+      "description": "贴现投资到期时收到的金额。"
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(价格;分数)",
+      "category": "财务",
+      "description": "将以分数表示的价格转换为小数。"
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(价格;分数)",
+      "category": "财务",
+      "description": "将小数价格转换为分数。"
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "数学",
+      "description": "与重复的组合。"
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "数学",
+      "description": "具有重复的排列。"
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(值1;...)",
+      "category": "数学",
+      "description": "多项式系数。"
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(数字)",
+      "category": "数学",
+      "description": "pi 的平方根乘以该数字。"
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; 系数)",
+      "category": "数学",
+      "description": "一系列权力的总和。"
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_矩阵;y_矩阵)",
+      "category": "数学",
+      "description": "x 平方减去 y 平方之和。"
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_矩阵;y_矩阵)",
+      "category": "数学",
+      "description": "x 平方加 y 平方之和。"
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_矩阵;y_矩阵)",
+      "category": "数学",
+      "description": "(x 减 y) 平方和。"
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(数字;[数字])",
+      "category": "数学",
+      "description": "用精确的符号四舍五入。"
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(数字;[数字])",
+      "category": "数学",
+      "description": "用精确的符号向下舍入。"
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(数字;[数字])",
+      "category": "数学",
+      "description": "ISO 四舍五入。"
+    },
+    "BASE": {
+      "signature": "BASE(数字;基数;[长度])",
+      "category": "数学",
+      "description": "将数字转换为另一种基数的文本。"
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(文本;基数)",
+      "category": "数学",
+      "description": "根据十进制数转换文本。"
+    },
+    "LEFTB": {
+      "signature": "LEFTB(文本;字节)",
+      "category": "文本",
+      "description": "文本的第一个字节。"
+    },
+    "MIDB": {
+      "signature": "MIDB(文本;开始;字节)",
+      "category": "文本",
+      "description": "文本的中间字节。"
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(文本;字节)",
+      "category": "文本",
+      "description": "文本的最后字节。"
+    },
+    "FINDB": {
+      "signature": "FINDB(搜索文本;文本;[开始])",
+      "category": "文本",
+      "description": "以字节为单位的位置，区分大小写。"
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(搜索文本;文本;[开始])",
+      "category": "文本",
+      "description": "以字节为单位的位置，不区分大小写。"
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(文本;开始;字节;新)",
+      "category": "文本",
+      "description": "替换文本的字节。"
+    },
+    "LENB": {
+      "signature": "LENB(文本)",
+      "category": "文本",
+      "description": "长度（以字节为单位）。"
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(开始;结束;[周末];[节假日])",
+      "category": "日期和时间",
+      "description": "工作日和个性化周末。"
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(开始;天数;[周末];[节假日])",
+      "category": "日期和时间",
+      "description": "工作日期和个性化周末。"
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(观察到的;预期的)",
+      "category": "统计",
+      "description": "卡方独立性检验。"
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "统计",
+      "description": "精确的对数伽玛。"
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "统计",
+      "description": "Fisher z 变换。"
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "统计",
+      "description": "Fisher 变换的逆变换。"
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(数组;k)",
+      "category": "统计",
+      "description": "具有独家插值的百分位数。"
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(数组;四分位数)",
+      "category": "统计",
+      "description": "具有唯一插值的四分位数。"
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(数组; x; [数字])",
+      "category": "统计",
+      "description": "独家百分位排名。"
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(值1; ...)",
+      "category": "统计",
+      "description": "所有时装都在一套中。"
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(值1; ...)",
+      "category": "统计",
+      "description": "一套独特的时尚。"
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_值; x_值; [const])",
+      "category": "统计",
+      "description": "通过回归进行指数拟合。"
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(值1; ...)",
+      "category": "统计",
+      "description": "人口不对称。"
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(值;数组;[顺序])",
+      "category": "统计",
+      "description": "平均等级，有共同关系。"
+    },
+    "KURT": {
+      "signature": "KURT(值1;...)",
+      "category": "统计",
+      "description": "样本的峰度。"
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(矩阵;百分比)",
+      "category": "统计",
+      "description": "衣服剪了一半。"
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(值; [倍数]; [众数])",
+      "category": "数学",
+      "description": "向下舍入到倍数。"
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(值; [倍数]; [众数])",
+      "category": "数学",
+      "description": "四舍五入到倍数。"
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(值;平均值;偏差)",
+      "category": "统计",
+      "description": "分布的标准化值。"
+    },
+    "PEARSON": {
+      "signature": "PEARSON(数组1;数组2)",
+      "category": "统计",
+      "description": "皮尔逊相关系数。"
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(发行;first_coupon;结算;利率;名义;频率;[基础];[方法])",
+      "category": "财务",
+      "description": "债券的累积利息。"
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(发行;到期;利率;名义;[基数])",
+      "category": "财务",
+      "description": "到期时累积利息。"
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(结算;成熟度;频率;[基础])",
+      "category": "财务",
+      "description": "预结算优惠券。"
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(结算;成熟度;频率;[基础])",
+      "category": "财务",
+      "description": "结算后优惠券。"
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(结算;成熟度;频率;[基础])",
+      "category": "财务",
+      "description": "待处理的优惠券数量。"
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(结算;到期;频率;[基础])",
+      "category": "财务",
+      "description": "优惠券期限天数。"
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(结算;到期;频率;[基础])",
+      "category": "财务",
+      "description": "自上次优惠券以来的天数。"
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(结算;到期;频率;[基础])",
+      "category": "财务",
+      "description": "距下一张优惠券的天数。"
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(结算;到期;贴现)",
+      "category": "财务",
+      "description": "相当于一封信的产量。"
+    },
+    "MIRR": {
+      "signature": "MIRR(值;融资率;再投资率)",
+      "category": "财务",
+      "description": "修改后的内部收益率。"
+    },
+    "PDURATION": {
+      "signature": "PDURATION(速率;va;vf)",
+      "category": "财务",
+      "description": "达到未来值的时期。"
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "财务",
+      "description": "每期回报率。"
+    },
+    "AREAS": {
+      "signature": "AREAS(参考)",
+      "category": "查找",
+      "description": "参考区域的数量。"
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "工程",
+      "description": "第一类贝塞尔函数。"
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "工程",
+      "description": "第一类修正贝塞尔函数。"
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "工程",
+      "description": "第二类修正贝塞尔函数。"
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "工程",
+      "description": "第二类贝塞尔函数。"
+    },
+    "ERF": {
+      "signature": "ERF(下限;[上限])",
+      "category": "工程",
+      "description": "误差函数。"
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(数字)",
+      "category": "数学",
+      "description": "双阶乘：n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(尺寸)",
+      "category": "数学",
+      "description": "指定大小的单位矩阵。"
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "统计",
+      "description": "累积标准正态分布负 0.5。"
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(数字;[位数])",
+      "category": "工程",
+      "description": "将二进制数转换为十六进制。"
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(数字;[位数])",
+      "category": "工程",
+      "description": "将二进制数转换为八进制数。"
+    },
+    "ASC": {
+      "signature": "ASC(文本)",
+      "category": "文本",
+      "description": "将全角字符转换为半角字符。"
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(参考)",
+      "category": "信息",
+      "description": "如果单元格包含公式，则为 True。"
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "工程",
+      "description": "误差函数。"
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "工程",
+      "description": "互补误差函数。"
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "工程",
+      "description": "互补误差函数。"
+    },
+    "DELTA": {
+      "signature": "DELTA(数字 1; [数字 2])",
+      "category": "工程",
+      "description": "如果两个数字相等，则为 True。"
+    },
+    "GESTEP": {
+      "signature": "GESTEP(数字;[步骤])",
+      "category": "工程",
+      "description": "如果数字大于或等于步长，则为 True。"
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(目标;值;年表;[季节性];...)",
+      "category": "统计",
+      "description": "使用简化的指数平滑进行预测。"
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(目标;值;时间顺序;[置信度];...)",
+      "category": "统计",
+      "description": "预测置信区间。"
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(值;年表;...)",
+      "category": "统计",
+      "description": "检测到季节性时期。"
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(值;年表;类型;...)",
+      "category": "统计",
+      "description": "预测模型的统计。"
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(主;程序)",
+      "category": "财务",
+      "description": "应用一系列利率的未来价值。"
+    },
+    "ARABIC": {
+      "signature": "ARABIC(文本)",
+      "category": "数学",
+      "description": "将罗马数字转换为阿拉伯数字。"
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(num1;[num2];...)",
+      "category": "统计",
+      "description": "数字的算术平均值。"
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(值 1;...)",
+      "category": "统计",
+      "description": "文本为 0，布尔值为 1/0 的平均值。"
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(概率;阿尔法;贝塔;[A];[B])",
+      "category": "统计",
+      "description": "贝塔分布的逆过程。"
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(测试;概率;阿尔法)",
+      "category": "统计",
+      "description": "累积二项式达到 alpha 的最小 k。"
+    },
+    "BITAND": {
+      "signature": "BITAND(num1;num2)",
+      "category": "工程",
+      "description": "一点一滴的连贯。"
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(数字;移位)",
+      "category": "工程",
+      "description": "将位左移。"
+    },
+    "BITOR": {
+      "signature": "BITOR(num1;num2)",
+      "category": "工程",
+      "description": "按位析取。"
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(数字;移位)",
+      "category": "工程",
+      "description": "将位向右移动。"
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "工程",
+      "description": "或者按位互斥。"
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; 度)",
+      "category": "统计",
+      "description": "卡方右尾。"
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(概率;度)",
+      "category": "统计",
+      "description": "卡方右尾部的倒数。"
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(文本1;...)",
+      "category": "文本",
+      "description": "将多个文本合并为一个。"
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "统计",
+      "description": "正常置信区间。"
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "统计",
+      "description": "t 分布的置信区间。"
+    },
+    "COUNT": {
+      "signature": "COUNT(值 1;...)",
+      "category": "统计",
+      "description": "数一下数字。"
+    },
+    "COUNTA": {
+      "signature": "COUNTA(值1; ...)",
+      "category": "统计",
+      "description": "计算非空单元格的数量。"
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(范围)",
+      "category": "统计",
+      "description": "计算空单元格的数量。"
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(价格;分数)",
+      "category": "财务",
+      "description": "小数到小数价格。"
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(价格;分数)",
+      "category": "财务",
+      "description": "小数到小数的价格。"
+    },
+    "EVEN": {
+      "signature": "EVEN(数字)",
+      "category": "数学",
+      "description": "向上舍入到最接近的偶数。"
+    },
+    "EXACT": {
+      "signature": "EXACT(文本1;文本2)",
+      "category": "文本",
+      "description": "比较两个文本以区分大写字母。"
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; 度数 1; 度数 2)",
+      "category": "统计",
+      "description": "F 分布的右尾。"
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(概率;度数 1;度数 2)",
+      "category": "统计",
+      "description": "右尾F的反转。"
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x;熟人_y;熟人_x)",
+      "category": "统计",
+      "description": "线性预测。"
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; 熟人_y; 熟人_x)",
+      "category": "统计",
+      "description": "线性预测；相当于预测。"
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(参考)",
+      "category": "信息",
+      "description": "返回单元格的公式文本。"
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(主要;费率)",
+      "category": "财务",
+      "description": "可变利率的未来价值。"
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(概率;阿尔法;贝塔)",
+      "category": "统计",
+      "description": "伽马分布的反函数。"
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "统计",
+      "description": "伽马函数的对数。"
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y;[x];[x_new];[const])",
+      "category": "统计",
+      "description": "指数增长。"
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(网址;[文本])",
+      "category": "查找",
+      "description": "创建指向地址的链接。"
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; 成功; 人口; [累积])",
+      "category": "统计",
+      "description": "超几何分布。"
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(值)",
+      "category": "信息",
+      "description": "如果值不是文本，则为 True。"
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(参数)",
+      "category": "信息",
+      "description": "如果参数 (LAMBDA) 缺失，则为 True。"
+    },
+    "LEN": {
+      "signature": "LEN(文本)",
+      "category": "文本",
+      "description": "文本长度。"
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "统计",
+      "description": "线性回归系数。"
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; 平均值; dev; [累加])",
+      "category": "统计",
+      "description": "对数正态分布。"
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(概率;平均值;开发)",
+      "category": "统计",
+      "description": "对数正态分布的反函数。"
+    },
+    "MAX": {
+      "signature": "MAX(数字 1;...)",
+      "category": "统计",
+      "description": "最大值。"
+    },
+    "MAXA": {
+      "signature": "MAXA(值1; ...)",
+      "category": "统计",
+      "description": "文本为 0 且布尔值为 1/0 的最大值。"
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(最大范围;范围1;标准1;...)",
+      "category": "统计",
+      "description": "有条件的最大。"
+    },
+    "MDETERM": {
+      "signature": "MDETERM(数组)",
+      "category": "矩阵",
+      "description": "矩阵的行列式。"
+    },
+    "MIN": {
+      "signature": "MIN(数字 1;...)",
+      "category": "统计",
+      "description": "最小值。"
+    },
+    "MINA": {
+      "signature": "MINA(值1;...)",
+      "category": "统计",
+      "description": "最小值，文本为 0，布尔值为 1/0。"
+    },
+    "MINIFS": {
+      "signature": "MINIFS(最小范围;范围1;标准1;...)",
+      "category": "统计",
+      "description": "有条件的最低限度。"
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(数组)",
+      "category": "矩阵",
+      "description": "逆矩阵。"
+    },
+    "MMULT": {
+      "signature": "MMULT(数组1;数组2)",
+      "category": "矩阵",
+      "description": "矩阵的乘积。"
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [累加])",
+      "category": "统计",
+      "description": "负二项分布。"
+    },
+    "ODD": {
+      "signature": "ODD(数量)",
+      "category": "数学",
+      "description": "向上舍入到最接近的奇数。"
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(数组;k)",
+      "category": "统计",
+      "description": "包含百分位数。"
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(结算;到期;折扣;退款;[基础])",
+      "category": "财务",
+      "description": "打折图书的价格。"
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(数组;四分位数)",
+      "category": "统计",
+      "description": "包含四分位数。"
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "数学",
+      "description": "0 到 1 之间的随机数。"
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(最小值;最大值)",
+      "category": "数学",
+      "description": "两个值之间的随机整数。"
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(数字;参考;[顺序])",
+      "category": "统计",
+      "description": "列表中数字的位置。"
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(结算;到期;投资;折扣;[基数])",
+      "category": "财务",
+      "description": "到期时收到的金额。"
+    },
+    "ROMAN": {
+      "signature": "ROMAN(数字;[形状])",
+      "category": "数学",
+      "description": "将阿拉伯数字转换为罗马数字。"
+    },
+    "SKEW": {
+      "signature": "SKEW(数字1;...)",
+      "category": "统计",
+      "description": "分布不对称。"
+    },
+    "STDEVA": {
+      "signature": "STDEVA(值1; ...)",
+      "category": "统计",
+      "description": "文本 0 的标准差。"
+    },
+    "SUM": {
+      "signature": "SUM(num1;...)",
+      "category": "数学",
+      "description": "数字总和。"
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(num1;...)",
+      "category": "数学",
+      "description": "平方和。"
+    },
+    "T": {
+      "signature": "T(值)",
+      "category": "文本",
+      "description": "返回文本，如果不是文本则返回空。"
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; 度)",
+      "category": "统计",
+      "description": "t 分布的双侧尾部。"
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; 度)",
+      "category": "统计",
+      "description": "t 分布的右尾。"
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(概率;度)",
+      "category": "统计",
+      "description": "t 分布的双边逆。"
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(结算;到期;折扣)",
+      "category": "财务",
+      "description": "国库券的价格。"
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(结算;到期;价格)",
+      "category": "财务",
+      "description": "国库券的收益率。"
+    },
+    "TREND": {
+      "signature": "TREND(y;[x];[x_new];[const])",
+      "category": "统计",
+      "description": "通过最小二乘法线性趋势。"
+    },
+    "VARA": {
+      "signature": "VARA(值1; ...)",
+      "category": "统计",
+      "description": "文本 0 和布尔值 1/0 的方差。"
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alpha; beta; [accum])",
+      "category": "统计",
+      "description": "威布尔分布。"
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(结算;到期;价格;赎回;[基础])",
+      "category": "财务",
+      "description": "贴现证券的收益率。"
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(数字;[位数])",
+      "category": "工程",
+      "description": "将十六进制转换为八进制。"
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(数字;[位数])",
+      "category": "工程",
+      "description": "将八进制转换为十六进制。"
+    }
+  }
 }

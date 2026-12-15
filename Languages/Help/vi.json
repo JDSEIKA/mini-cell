@@ -1,4 +1,2526 @@
 {
   "shortcuts": "TỆP\n  Ctrl+N            Sổ làm việc mới\n  Ctrl+O            Mở\n  Ctrl+S            Lưu\n  Ctrl+Shift+S      Lưu thành\n  Ctrl+P            In\n  Ctrl+Alt+P        Xuất sang PDF\n  Ctrl+W            Đóng\n\nCHỈNH SỬA\n  Ctrl+Z / Ctrl+Y   Hoàn tác / Làm lại\n  Ctrl+C / X / V    Sao chép, cắt, dán\n  Ctrl+Alt+V        Dán đặc biệt\n  Ctrl+B / I / U    Đậm, nghiêng, gạch chân\n  Ctrl+1            Định dạng ô\n  Ctrl+Shift+P      Định dạng ô (Phông chữ)\n  Ctrl+Shift+F      Định dạng ô (Phông chữ)\n  Ctrl+K            Chèn siêu liên kết\n  Ctrl+F / Ctrl+H   Tìm\n  Ctrl+G hoặc F5    Đi đến ô\n  F2                Sửa ô\n  Backspace         Sửa ô trống\n  Del               Xóa nội dung\n  Alt+Enter         Xuống dòng trong ô\n  F4                Tham chiếu tuyệt đối / danh sách xác thực\n  Alt+Mũi tên xuống Mở danh sách xác thực\n  Ctrl+`            Hiện hoặc ẩn công thức\n  Ctrl+'            Sao chép công thức từ ô trên\n  Ctrl+Shift+'      Sao chép giá trị từ ô trên\n  Ctrl+A            Chọn toàn bộ trang đã dùng\n  Ctrl+D / Ctrl+R   Điền xuống / sang phải\n  Ctrl+;            Chèn ngày\n  Ctrl+Shift+;      Chèn giờ\n\nĐỊNH DẠNG\n  Ctrl+Shift+1..6   Định dạng số nhanh\n  Ctrl+Shift+$ % # @ ! ^   Tiền tệ, phần trăm, ngày, giờ, số, khoa học\n  Ctrl+Shift+~      Định dạng chung\n  Ctrl+Shift+&      Đường viền\n  Ctrl+Shift+_      Không có đường viền\n  Ctrl+Shift+. / ,  Tăng / giảm cỡ chữ\n\nTÍNH TOÁN\n  Alt+=             Tự động tính tổng\n  F9                Tính lại\n  Ctrl+Shift+F9     Tính lại toàn bộ sổ làm việc\n  Ctrl+Alt+F9       Tính lại toàn bộ sổ làm việc\n\nHÀNG, CỘT VÀ LỰA CHỌN\n  Ctrl+Home         Đi đến A1\n  Ctrl+End          Đi đến ô đã dùng cuối cùng\n  Shift+Mũi tên     Mở rộng vùng chọn\n  Ctrl+Mũi tên      Đi đến mép dữ liệu\n  Shift+Dấu cách    Chọn hàng\n  Ctrl+Dấu cách     Chọn cột\n  Ctrl+Shift+Dấu cách Chọn toàn bộ trang\n  Ctrl+Shift+8      Chọn vùng hiện tại\n  Ctrl+Shift++      Chèn hàng\n  Ctrl+Alt+-        Xóa hàng\n  Ctrl+0 / Ctrl+9   Ẩn cột / hàng (với Shift, hiện)\n\nTRANG, BIỂU ĐỒ VÀ DỮ LIỆU\n  Shift+F11         Trang mới\n  F11 hoặc Alt+F1   Chèn biểu đồ\n  Ctrl+PageDown / PageUp  Trang tiếp theo / trước đó\n  Ctrl+Shift+L      Lọc tự động\n  Ctrl+Shift+7      Tất cả đường viền\n\nTrình ghi thao tác nằm ở Xem > Tự động hóa > Thao tác... (không có phím tắt).",
-  "recorder": "TRÌNH GHI THAO TÁC\n\nMục đích\n  Tự động hóa công việc lặp lại mà không cần viết mã: ghi lại thao tác\n  một lần và phát lại ở cùng vùng hoặc dịch chuyển sang ô khác.\n\nVị trí\n  Xem > Tự động hóa > Thao tác...\n\nCách sử dụng\n  1. Nhấp Ghi.\n  2. Thực hiện thao tác muốn lặp lại: nhập giá trị, áp dụng định dạng,\n     sắp xếp, điền, đổi độ rộng, lọc hoặc gộp ô.\n  3. Nhấp Dừng.\n  4. Chọn ô hoặc vùng để đặt kết quả.\n  5. Nhấp Chạy.\n\nVùng tương đối\n  Chọn \"Vùng tương đối với ô đang hoạt động\" để các bước được áp dụng\n  từ ô hiện tại, không phải vị trí ban đầu.\n  Ví dụ: ghi định dạng ở B2 và chạy ở H20: định dạng sẽ áp dụng cho H20.\n\nNội dung được ghi\n  - Giá trị và công thức.\n  - Định dạng đồng nhất của vùng (phông chữ, màu, đường viền, số).\n  - Sắp xếp và điền xuống/sang phải.\n  - Độ rộng cột và chiều cao hàng.\n  - Bộ lọc: tham chiếu và hàng ẩn.\n  - Gộp và bỏ gộp ô.\n\nGiới hạn và an toàn\n  - Tối đa 200 bước và 50.000 ô mỗi bước.\n  - Không chạy mã, macro, tệp, mạng hoặc tiến trình.\n  - Không ghi lại gì khi phát lại.\n  - Lưu cạnh sổ làm việc trong <sổ làm việc>.mxactions.xml.\n\nMẹo\n  - Ghi thử trên trang kiểm tra trước.\n  - Để lặp lại ở nhiều vùng, hãy dùng vùng tương đối.\n  - Nếu có lỗi, Hoàn tác (Ctrl+Z) hoàn tác toàn bộ lần phát lại."
+  "recorder": "TRÌNH GHI THAO TÁC\n\nMục đích\n  Tự động hóa công việc lặp lại mà không cần viết mã: ghi lại thao tác\n  một lần và phát lại ở cùng vùng hoặc dịch chuyển sang ô khác.\n\nVị trí\n  Xem > Tự động hóa > Thao tác...\n\nCách sử dụng\n  1. Nhấp Ghi.\n  2. Thực hiện thao tác muốn lặp lại: nhập giá trị, áp dụng định dạng,\n     sắp xếp, điền, đổi độ rộng, lọc hoặc gộp ô.\n  3. Nhấp Dừng.\n  4. Chọn ô hoặc vùng để đặt kết quả.\n  5. Nhấp Chạy.\n\nVùng tương đối\n  Chọn \"Vùng tương đối với ô đang hoạt động\" để các bước được áp dụng\n  từ ô hiện tại, không phải vị trí ban đầu.\n  Ví dụ: ghi định dạng ở B2 và chạy ở H20: định dạng sẽ áp dụng cho H20.\n\nNội dung được ghi\n  - Giá trị và công thức.\n  - Định dạng đồng nhất của vùng (phông chữ, màu, đường viền, số).\n  - Sắp xếp và điền xuống/sang phải.\n  - Độ rộng cột và chiều cao hàng.\n  - Bộ lọc: tham chiếu và hàng ẩn.\n  - Gộp và bỏ gộp ô.\n\nGiới hạn và an toàn\n  - Tối đa 200 bước và 50.000 ô mỗi bước.\n  - Không chạy mã, macro, tệp, mạng hoặc tiến trình.\n  - Không ghi lại gì khi phát lại.\n  - Lưu cạnh sổ làm việc trong <sổ làm việc>.mxactions.xml.\n\nMẹo\n  - Ghi thử trên trang kiểm tra trước.\n  - Để lặp lại ở nhiều vùng, hãy dùng vùng tương đối.\n  - Nếu có lỗi, Hoàn tác (Ctrl+Z) hoàn tác toàn bộ lần phát lại.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(số)",
+      "category": "Toán học",
+      "description": "Sin của một góc được biểu thị bằng radian."
+    },
+    "COS": {
+      "signature": "COS(số)",
+      "category": "Toán học",
+      "description": "Cosin của một góc tính bằng radian."
+    },
+    "TAN": {
+      "signature": "TAN(số)",
+      "category": "Toán học",
+      "description": "Tang của một góc tính bằng radian."
+    },
+    "ASIN": {
+      "signature": "ASIN(số)",
+      "category": "Toán học",
+      "description": "Góc có sin là số chỉ định; số phải nằm trong khoảng từ -1 đến 1."
+    },
+    "ACOS": {
+      "signature": "ACOS(số)",
+      "category": "Toán học",
+      "description": "Góc có cosin là số đã chỉ định; số phải nằm trong khoảng từ -1 đến 1."
+    },
+    "ATAN": {
+      "signature": "ATAN(số)",
+      "category": "Toán học",
+      "description": "Góc có tiếp tuyến là số đã cho."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(tọa độ x; tọa độ y)",
+      "category": "Toán học",
+      "description": "Góc của đường thẳng từ điểm gốc đến điểm được chỉ định."
+    },
+    "SINH": {
+      "signature": "SINH(số)",
+      "category": "Toán học",
+      "description": "Sin hyperbol của một số."
+    },
+    "COSH": {
+      "signature": "COSH(số)",
+      "category": "Toán học",
+      "description": "cosin hyperbol của một số."
+    },
+    "TANH": {
+      "signature": "TANH(số)",
+      "category": "Toán học",
+      "description": "Tiếp tuyến hyperbol của một số."
+    },
+    "ASINH": {
+      "signature": "ASINH(số)",
+      "category": "Toán học",
+      "description": "Nghịch đảo của sin hyperbol."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(số)",
+      "category": "Toán học",
+      "description": "Nghịch đảo của cosin hyperbol; Số phải lớn hơn hoặc bằng 1."
+    },
+    "ATANH": {
+      "signature": "ATANH(số)",
+      "category": "Toán học",
+      "description": "Nghịch đảo của tiếp tuyến hyperbol; số phải nằm trong khoảng từ -1 đến 1."
+    },
+    "SEC": {
+      "signature": "SEC(số)",
+      "category": "Toán học",
+      "description": "Sec của một góc: một chia cho cosin."
+    },
+    "CSC": {
+      "signature": "CSC(số)",
+      "category": "Toán học",
+      "description": "Cosec của một góc: một chia cho sin."
+    },
+    "COT": {
+      "signature": "COT(số)",
+      "category": "Toán học",
+      "description": "Cotang của một góc: lấy một chia cho tiếp tuyến."
+    },
+    "SECH": {
+      "signature": "SECH(số)",
+      "category": "Toán học",
+      "description": "Sec hyperbol: một chia cho cos hyperbol."
+    },
+    "CSCH": {
+      "signature": "CSCH(số)",
+      "category": "Toán học",
+      "description": "cosec hyperbol: một chia cho sin hyperbol."
+    },
+    "COTH": {
+      "signature": "COTH(số)",
+      "category": "Toán học",
+      "description": "cotang hyperbol: một chia cho tiếp tuyến hyperbol."
+    },
+    "ASECH": {
+      "signature": "ASECH(giá trị)",
+      "category": "Toán học",
+      "description": "Arcsec hyperbol nghịch đảo."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(giá trị)",
+      "category": "Toán học",
+      "description": "Arcsine hyperbol nghịch đảo."
+    },
+    "ACOT": {
+      "signature": "ACOT(số)",
+      "category": "Toán học",
+      "description": "Nghịch đảo của cotang."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(số)",
+      "category": "Toán học",
+      "description": "Nghịch đảo của cotang hyperbol; giá trị tuyệt đối phải lớn hơn 1."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(radian)",
+      "category": "Toán học",
+      "description": "Chuyển đổi radian sang độ lục thập phân."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(độ)",
+      "category": "Toán học",
+      "description": "Chuyển đổi độ lục thập phân sang radian."
+    },
+    "ABS": {
+      "signature": "ABS(số)",
+      "category": "Toán học",
+      "description": "Giá trị tuyệt đối của một số, không có dấu."
+    },
+    "SIGN": {
+      "signature": "SIGN(số)",
+      "category": "Toán học",
+      "description": "Trả về 1 nếu số dương, -1 nếu số âm và 0 nếu số đó bằng 0."
+    },
+    "INT": {
+      "signature": "INT(số)",
+      "category": "Toán học",
+      "description": "Phần nguyên của một số, làm tròn xuống."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(số; [số thập phân])",
+      "category": "Toán học",
+      "description": "Loại bỏ số thập phân mà không làm tròn."
+    },
+    "ROUND": {
+      "signature": "ROUND(số; số thập phân)",
+      "category": "Toán học",
+      "description": "Làm tròn đến số chữ số thập phân được chỉ định."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(số; số thập phân)",
+      "category": "Toán học",
+      "description": "Luôn làm tròn lên."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(số; số thập phân)",
+      "category": "Toán học",
+      "description": "Luôn làm tròn xuống."
+    },
+    "MROUND": {
+      "signature": "MROUND(số; bội số)",
+      "category": "Toán học",
+      "description": "Làm tròn đến bội số gần nhất."
+    },
+    "CEILING": {
+      "signature": "CEILING(số; hình)",
+      "category": "Toán học",
+      "description": "Làm tròn đến bội số cao hơn gần nhất."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(số; hình)",
+      "category": "Toán học",
+      "description": "Làm tròn đến bội số thấp hơn gần nhất."
+    },
+    "MOD": {
+      "signature": "MOD(số; số chia)",
+      "category": "Toán học",
+      "description": "Số dư của phép chia số này cho số khác."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(số; số chia)",
+      "category": "Toán học",
+      "description": "Toàn bộ một phần của một bộ phận."
+    },
+    "POWER": {
+      "signature": "POWER(số; số mũ)",
+      "category": "Toán học",
+      "description": "Nâng một số lên lũy thừa."
+    },
+    "SQRT": {
+      "signature": "SQRT(số)",
+      "category": "Toán học",
+      "description": "Căn bậc hai của một số."
+    },
+    "EXP": {
+      "signature": "EXP(số)",
+      "category": "Toán học",
+      "description": "Số e được nâng lên lũy thừa được chỉ định."
+    },
+    "LN": {
+      "signature": "LN(số)",
+      "category": "Toán học",
+      "description": "Logarit tự nhiên của một số."
+    },
+    "LOG": {
+      "signature": "LOG(số; [cơ sở])",
+      "category": "Toán học",
+      "description": "Logarit trong cơ số được chỉ định; nếu bỏ qua, cơ sở 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(số)",
+      "category": "Toán học",
+      "description": "Logarit thập phân của một số."
+    },
+    "FACT": {
+      "signature": "FACT(số)",
+      "category": "Toán học",
+      "description": "Giai thừa của một số nguyên không âm."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(số lượng; kích thước)",
+      "category": "Toán học",
+      "description": "Số lượng kết hợp không lặp lại."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(số lượng; kích thước)",
+      "category": "Toán học",
+      "description": "Số hoán vị không lặp lại."
+    },
+    "GCD": {
+      "signature": "GCD(số 1; số 2)",
+      "category": "Toán học",
+      "description": "Ước chung lớn nhất của hai hay nhiều số."
+    },
+    "LCM": {
+      "signature": "LCM(số 1; số 2)",
+      "category": "Toán học",
+      "description": "Bội chung nhỏ nhất của hai hay nhiều số."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(số1; [số2]; ...)",
+      "category": "Toán học",
+      "description": "Nhân tất cả các số được chỉ định."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(mảng1; mảng2; ...)",
+      "category": "Toán học",
+      "description": "Nhân các phần tử tương ứng của ma trận và cộng kết quả."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(phạm vi; tiêu chí; [tổng_phạm vi])",
+      "category": "Toán học",
+      "description": "Thêm các ô đáp ứng một tiêu chí."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(tổng_phạm vi; phạm vi1; tiêu chí1; ...)",
+      "category": "Toán học",
+      "description": "Thêm các ô đáp ứng nhiều tiêu chí cùng một lúc."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(phạm vi; tiêu chí)",
+      "category": "Thống kê",
+      "description": "Đếm các ô đáp ứng một tiêu chí."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(phạm vi1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Đếm các ô đáp ứng nhiều tiêu chí cùng một lúc."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(phạm vi; tiêu chí; [phạm vi_trung bình])",
+      "category": "Thống kê",
+      "description": "Trung bình của các ô đáp ứng một tiêu chí."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(phạm vi trung bình; phạm vi1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Trung bình của các ô đáp ứng các tiêu chí khác nhau."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(function_num; ref1; ...)",
+      "category": "Toán học",
+      "description": "Áp dụng hàm tổng hợp cho các hàng hiển thị của danh sách."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(hàm_num; tùy chọn; ref1; ...)",
+      "category": "Toán học",
+      "description": "Thêm dữ liệu bỏ qua lỗi và hàng ẩn."
+    },
+    "STDEV": {
+      "signature": "STDEV(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Độ lệch chuẩn của một mẫu."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Độ lệch chuẩn của một tổng thể hoàn chỉnh."
+    },
+    "VAR": {
+      "signature": "VAR(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Phương sai của một mẫu."
+    },
+    "VARP": {
+      "signature": "VARP(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Phương sai của một dân số hoàn chỉnh."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Giá trị trung tâm của một tập hợp số."
+    },
+    "MODE": {
+      "signature": "MODE(số1; [số2]; ...)",
+      "category": "Thống kê",
+      "description": "Giá trị được lặp lại nhiều nhất."
+    },
+    "LARGE": {
+      "signature": "LARGE(mảng; k)",
+      "category": "Thống kê",
+      "description": "Giá trị lớn thứ K của một tập hợp."
+    },
+    "SMALL": {
+      "signature": "SMALL(ma trận; k)",
+      "category": "Thống kê",
+      "description": "Giá trị nhỏ thứ K của một tập hợp."
+    },
+    "RANK": {
+      "signature": "RANK(số; giới thiệu; [thứ tự])",
+      "category": "Thống kê",
+      "description": "Vị trí của một số trong danh sách."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(ma trận; k)",
+      "category": "Thống kê",
+      "description": "Giá trị để lại tỷ lệ phần trăm được chỉ định bên dưới."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(ma trận; tứ phân vị)",
+      "category": "Thống kê",
+      "description": "Một phần tư của một tập dữ liệu."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(mảng; giá trị)",
+      "category": "Thống kê",
+      "description": "Tỷ lệ phần trăm các giá trị nhỏ hơn hoặc bằng giá trị được chỉ định."
+    },
+    "CORREL": {
+      "signature": "CORREL(ma trận1; ma trận2)",
+      "category": "Thống kê",
+      "description": "Hệ số tương quan giữa hai bộ."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(ma trận1; ma trận2)",
+      "category": "Thống kê",
+      "description": "Hiệp phương sai của một mẫu."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(ma trận1; ma trận2)",
+      "category": "Thống kê",
+      "description": "Hiệp phương sai của một dân số."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(dữ liệu_y; dữ liệu_x)",
+      "category": "Thống kê",
+      "description": "Độ dốc của đường hồi quy tuyến tính."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "Thống kê",
+      "description": "Điểm cắt của đường hồi quy với trục Y."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "Thống kê",
+      "description": "Hệ số xác định hồi quy."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "Thống kê",
+      "description": "Lỗi ước tính điển hình trong hồi quy."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; trung bình; tiêu chuẩn_dev; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối bình thường cho giá trị trung bình và độ lệch được chỉ định."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(xác suất; trung bình; tiêu chuẩn_dev)",
+      "category": "Thống kê",
+      "description": "Giá trị của phân phối chuẩn cho một xác suất."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối chuẩn chuẩn."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(xác suất)",
+      "category": "Thống kê",
+      "description": "Giá trị chuẩn mực của một xác suất."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; độ_tự do; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối t của sinh viên."
+    },
+    "T.INV": {
+      "signature": "T.INV(xác suất; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Giá trị của phân bố t cho một xác suất."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; độ_tự do; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân bố chi bình phương."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(xác suất; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Giá trị Chi bình phương cho một xác suất."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; bậc_tự do1; bậc_tự do2; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối F của Fisher."
+    },
+    "F.INV": {
+      "signature": "F.INV(xác suất; bậc_tự do1; bậc_tự do2)",
+      "category": "Thống kê",
+      "description": "Giá trị của phân bố F cho một xác suất."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(số_thành công; lần thử; xác suất; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối nhị thức."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; trung bình; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối Poisson."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối theo cấp số nhân."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alpha; beta; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân bố gamma."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alpha; beta; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối beta."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(số1; ...)",
+      "category": "Thống kê",
+      "description": "Giá trị trung bình hình học của một tập hợp số dương."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(số 1; ...)",
+      "category": "Thống kê",
+      "description": "Ý nghĩa hài hòa của một tập hợp số."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(số 1; ...)",
+      "category": "Thống kê",
+      "description": "Độ lệch trung bình tuyệt đối so với giá trị trung bình."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(số 1; ...)",
+      "category": "Thống kê",
+      "description": "Tổng bình phương của độ lệch."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(mảng1; mảng2; hàng đợi; loại)",
+      "category": "Thống kê",
+      "description": "Bài kiểm tra t của học sinh để so sánh hai mẫu."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(mảng1; ma trận2)",
+      "category": "Thống kê",
+      "description": "Kiểm định F để so sánh phương sai"
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(mảng; giá trị)",
+      "category": "Thống kê",
+      "description": "Một mẫu thử nghiệm Z."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(dữ liệu; nhóm)",
+      "category": "Thống kê",
+      "description": "Đếm xem có bao nhiêu giá trị rơi vào mỗi khoảng."
+    },
+    "TRIM": {
+      "signature": "TRIM(văn bản)",
+      "category": "Văn bản",
+      "description": "Loại bỏ các dấu cách thừa ở đầu, cuối và giữa các từ."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(văn bản)",
+      "category": "Văn bản",
+      "description": "Loại bỏ các ký tự điều khiển không in được."
+    },
+    "CODE": {
+      "signature": "CODE(văn bản)",
+      "category": "Văn bản",
+      "description": "Mã số của ký tự đầu tiên."
+    },
+    "CHAR": {
+      "signature": "CHAR(số)",
+      "category": "Văn bản",
+      "description": "Ký tự tương ứng với mã số."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(văn bản1; [văn bản2]; ...)",
+      "category": "Văn bản",
+      "description": "Nối các văn bản và phạm vi thành một chuỗi duy nhất."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(dấu phân cách; bỏ qua_trống; văn bản1; ...)",
+      "category": "Văn bản",
+      "description": "Nối các văn bản bằng cách tách chúng bằng dấu phân cách."
+    },
+    "LEFT": {
+      "signature": "LEFT(văn bản; ký tự)",
+      "category": "Văn bản",
+      "description": "Ký tự đầu tiên của văn bản, bắt đầu từ bên trái."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(văn bản; ký tự)",
+      "category": "Văn bản",
+      "description": "Ký tự cuối cùng của văn bản."
+    },
+    "MID": {
+      "signature": "MID(văn bản; vị trí; ký tự)",
+      "category": "Văn bản",
+      "description": "Ký tự trung gian từ một vị trí."
+    },
+    "FIND": {
+      "signature": "FIND(văn bản tìm kiếm; bên trong; [vị trí])",
+      "category": "Văn bản",
+      "description": "Vị trí của văn bản, phân biệt chữ hoa và chữ thường."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(văn bản tìm kiếm; bên trong; [vị trí])",
+      "category": "Văn bản",
+      "description": "Vị trí của văn bản không nhạy cảm với chữ in hoa; hỗ trợ các ký tự đại diện."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(văn bản; cũ; mới; [n])",
+      "category": "Văn bản",
+      "description": "Thay thế văn bản này bằng văn bản khác, tùy chọn chỉ lần thứ n."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(văn bản; vị trí; ký tự; mới)",
+      "category": "Văn bản",
+      "description": "Thay thế các ký tự từ văn bản này bằng văn bản khác từ một vị trí."
+    },
+    "UPPER": {
+      "signature": "UPPER(văn bản)",
+      "category": "Văn bản",
+      "description": "Chuyển đổi văn bản thành chữ hoa."
+    },
+    "LOWER": {
+      "signature": "LOWER(văn bản)",
+      "category": "Văn bản",
+      "description": "Chuyển đổi văn bản thành chữ thường."
+    },
+    "PROPER": {
+      "signature": "PROPER(văn bản)",
+      "category": "Văn bản",
+      "description": "Viết hoa chữ cái đầu tiên của mỗi từ."
+    },
+    "REPT": {
+      "signature": "REPT(văn bản; số lần)",
+      "category": "Văn bản",
+      "description": "Lặp lại một văn bản với số lần được chỉ định."
+    },
+    "TEXT": {
+      "signature": "TEXT(giá trị; định dạng)",
+      "category": "Văn bản",
+      "description": "Chuyển đổi một số hoặc ngày thành văn bản theo định dạng được chỉ định."
+    },
+    "VALUE": {
+      "signature": "VALUE(văn bản)",
+      "category": "Văn bản",
+      "description": "Chuyển đổi văn bản đại diện cho một số thành một số."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(văn bản; dấu phân cách; [n])",
+      "category": "Văn bản",
+      "description": "Một phần của văn bản trước dấu phân cách."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(văn bản; dấu phân cách; [n])",
+      "category": "Văn bản",
+      "description": "Một phần của văn bản sau dấu phân cách."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(văn bản; dấu phân cách)",
+      "category": "Văn bản",
+      "description": "Tách văn bản thành nhiều ô bằng dấu phân cách."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(văn bản; [dấu phân cách thập phân]; [dấu phân cách hàng nghìn])",
+      "category": "Văn bản",
+      "description": "Chuyển đổi văn bản thành số chỉ ra dấu phân cách."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(số)",
+      "category": "Văn bản",
+      "description": "Ký tự Unicode của mã được chỉ định."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(văn bản)",
+      "category": "Văn bản",
+      "description": "Mã Unicode của ký tự đầu tiên."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(số; [số thập phân])",
+      "category": "Văn bản",
+      "description": "Chuyển đổi một số thành văn bản ở định dạng tiền tệ."
+    },
+    "FIXED": {
+      "signature": "FIXED(số; [số thập phân]; [không có dấu phân cách])",
+      "category": "Văn bản",
+      "description": "Làm tròn và định dạng số bằng dấu phân cách hàng nghìn tùy chọn."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(giá trị; [định dạng])",
+      "category": "Văn bản",
+      "description": "Chuyển đổi bất kỳ giá trị nào thành văn bản."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(mảng; [định dạng])",
+      "category": "Văn bản",
+      "description": "Chuyển đổi một mảng thành một biểu diễn văn bản."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(văn bản; mẫu; [chữ hoa])",
+      "category": "Văn bản",
+      "description": "Kiểm tra xem văn bản có khớp với biểu thức chính quy hay không."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(văn bản; mẫu; [chế độ]; [chữ hoa])",
+      "category": "Văn bản",
+      "description": "Trích xuất kết quả khớp hoặc các nhóm từ một biểu thức chính quy."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(văn bản; mẫu; thay thế; [lần xuất hiện])",
+      "category": "Văn bản",
+      "description": "Thay thế các kết quả khớp từ một biểu thức chính quy."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "Ngày và giờ",
+      "description": "Ngày hệ thống hiện tại, không có thời gian."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "Ngày và giờ",
+      "description": "Ngày và giờ hệ thống hiện tại."
+    },
+    "DATE": {
+      "signature": "DATE(năm; tháng; ngày)",
+      "category": "Ngày và giờ",
+      "description": "Xây dựng một ngày từ các thành phần của nó."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(văn bản)",
+      "category": "Ngày và giờ",
+      "description": "Chuyển đổi văn bản có ngày tháng thành số sê-ri."
+    },
+    "DAY": {
+      "signature": "DAY(ngày)",
+      "category": "Ngày và giờ",
+      "description": "Ngày trong tháng của một ngày."
+    },
+    "MONTH": {
+      "signature": "MONTH(ngày)",
+      "category": "Ngày và giờ",
+      "description": "Tháng của một ngày, từ 1 đến 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(ngày)",
+      "category": "Ngày và giờ",
+      "description": "Năm của một ngày hẹn hò."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(ngày; [loại])",
+      "category": "Ngày và giờ",
+      "description": "Ngày trong tuần của một cuộc hẹn hò."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(ngày; [loại])",
+      "category": "Ngày và giờ",
+      "description": "Số tuần trong năm."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(ngày)",
+      "category": "Ngày và giờ",
+      "description": "Số tuần theo tiêu chuẩn ISO 8601."
+    },
+    "EDATE": {
+      "signature": "EDATE(ngày; tháng)",
+      "category": "Ngày và giờ",
+      "description": "Ngày bị dịch chuyển theo một số tháng."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(ngày; tháng)",
+      "category": "Ngày và giờ",
+      "description": "Ngày cuối cùng của tháng di dời."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(ngày; ngày; [ngày nghỉ])",
+      "category": "Ngày và giờ",
+      "description": "Ngày làm việc cộng ngày, không tính ngày cuối tuần."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(ngày_bắt đầu; ngày_kết thúc; [ngày nghỉ])",
+      "category": "Ngày và giờ",
+      "description": "Ngày làm việc giữa hai ngày."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(ngày_bắt đầu; ngày_kết thúc; [cơ sở])",
+      "category": "Ngày và giờ",
+      "description": "Phân số của năm giữa hai ngày."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(ngày_bắt đầu; ngày_kết thúc; đơn vị)",
+      "category": "Ngày và giờ",
+      "description": "Sự khác biệt giữa ngày, tháng hoặc năm."
+    },
+    "DAYS": {
+      "signature": "DAYS(ngày_kết thúc; ngày_bắt đầu)",
+      "category": "Ngày và giờ",
+      "description": "Số ngày giữa hai ngày."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(ngày_bắt đầu; ngày_kết thúc; [phương thức])",
+      "category": "Ngày và giờ",
+      "description": "Số ngày giữa các ngày với một năm có 360 ngày."
+    },
+    "TIME": {
+      "signature": "TIME(giờ; phút; giây)",
+      "category": "Ngày và giờ",
+      "description": "Xây dựng một giờ từ các thành phần của nó."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(văn bản)",
+      "category": "Ngày và giờ",
+      "description": "Chuyển đổi văn bản có thời gian thành số sê-ri."
+    },
+    "HOUR": {
+      "signature": "HOUR(giờ)",
+      "category": "Ngày và giờ",
+      "description": "Thời gian của một giá trị ngày giờ."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(giờ)",
+      "category": "Ngày và giờ",
+      "description": "Số phút của giá trị ngày giờ."
+    },
+    "SECOND": {
+      "signature": "SECOND(giờ)",
+      "category": "Ngày và giờ",
+      "description": "Giây của giá trị ngày và giờ."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(giá trị; bảng; chỉ mục; [xấp xỉ])",
+      "category": "Tra cứu",
+      "description": "Tìm kiếm một giá trị trong cột đầu tiên của bảng."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(giá trị; bảng; chỉ mục; [xấp xỉ])",
+      "category": "Tra cứu",
+      "description": "Tra cứu một giá trị ở hàng đầu tiên của bảng."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(giá trị; vectơ; [kết quả])",
+      "category": "Tra cứu",
+      "description": "Tìm kiếm một giá trị trong vectơ và trả về giá trị từ vị trí khác."
+    },
+    "INDEX": {
+      "signature": "INDEX(mảng; hàng; [cột])",
+      "category": "Tra cứu",
+      "description": "Trả về giá trị của một vị trí trong một mảng."
+    },
+    "MATCH": {
+      "signature": "MATCH(giá trị; mảng; [loại])",
+      "category": "Tra cứu",
+      "description": "Vị trí của một giá trị trong một mảng."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(giá trị; mảng tìm kiếm; mảng trả về; [không tìm thấy])",
+      "category": "Tra cứu",
+      "description": "Tìm kiếm một giá trị và trả về giá trị tương ứng từ một mảng khác."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(giá trị; mảng; [chế độ]; [tìm kiếm])",
+      "category": "Tra cứu",
+      "description": "Vị trí của một giá trị cho phép khớp chính xác hoặc gần đúng."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(ref; hàng; cột; [chiều cao]; [chiều rộng])",
+      "category": "Tra cứu",
+      "description": "Trả về một khoảng chênh lệch so với một phạm vi khác."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "Tra cứu",
+      "description": "Chuyển đổi một văn bản thành một tài liệu tham khảo."
+    },
+    "ROW": {
+      "signature": "ROW([ref])",
+      "category": "Tra cứu",
+      "description": "Số hàng của một tài liệu tham khảo."
+    },
+    "ROWS": {
+      "signature": "ROWS(mảng)",
+      "category": "Tra cứu",
+      "description": "Số hàng trong một phạm vi hoặc ma trận."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([ref])",
+      "category": "Tra cứu",
+      "description": "Số cột của một tài liệu tham khảo."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(mảng)",
+      "category": "Tra cứu",
+      "description": "Số cột trong một phạm vi hoặc ma trận."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(chỉ mục; giá trị1; [giá trị2]; ...)",
+      "category": "Tra cứu",
+      "description": "Chọn một giá trị từ danh sách dựa trên vị trí của nó."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(hàng; cột; [abs]; [a1]; [trang tính])",
+      "category": "Tra cứu",
+      "description": "Xây dựng một tham chiếu ô dưới dạng văn bản."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(mảng)",
+      "category": "Tra cứu",
+      "description": "Hoán đổi hàng và cột của ma trận."
+    },
+    "IF": {
+      "signature": "IF(kiểm tra; value_if_true; [value_if_false])",
+      "category": "Logic",
+      "description": "Trả về giá trị này hay giá trị khác tùy thuộc vào việc điều kiện có được đáp ứng hay không."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(giá trị; value_if_error)",
+      "category": "Logic",
+      "description": "Trả về một lựa chọn thay thế khi giá trị không thành công."
+    },
+    "IFNA": {
+      "signature": "IFNA(giá trị; value_if_not_available)",
+      "category": "Logic",
+      "description": "Chỉ trả về một lựa chọn thay thế khi lỗi là #N/A."
+    },
+    "AND": {
+      "signature": "AND(điều kiện1; [điều kiện2]; ...)",
+      "category": "Logic",
+      "description": "Đúng nếu tất cả các điều kiện đều đúng."
+    },
+    "OR": {
+      "signature": "OR(điều kiện1; [điều kiện2]; ...)",
+      "category": "Logic",
+      "description": "Đúng nếu bất kỳ điều kiện nào là đúng."
+    },
+    "NOT": {
+      "signature": "NOT(điều kiện)",
+      "category": "Logic",
+      "description": "Đảo ngược giá trị logic."
+    },
+    "XOR": {
+      "signature": "XOR(điều kiện1; [điều kiện2]; ...)",
+      "category": "Logic",
+      "description": "Đúng nếu một số điều kiện lẻ là đúng."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "Logic",
+      "description": "Trả về giá trị logic đúng."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "Logic",
+      "description": "Trả về giá trị logic sai."
+    },
+    "IFS": {
+      "signature": "IFS(điều kiện1; giá trị1; ...)",
+      "category": "Logic",
+      "description": "Đánh giá một số điều kiện và trả về giá trị đầu tiên phù hợp."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(biểu thức; giá trị1; kết quả1; ...; [mặc định])",
+      "category": "Logic",
+      "description": "So sánh một biểu thức với nhiều giá trị và trả về kết quả tương ứng."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu ô trống."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị là số."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị là văn bản."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị có bất kỳ lỗi nào."
+    },
+    "ISERR": {
+      "signature": "ISERR(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị là lỗi khác với #N/A."
+    },
+    "ISNA": {
+      "signature": "ISNA(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu lỗi là #N/A."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị là logic."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(số)",
+      "category": "Thông tin",
+      "description": "Đúng nếu số đó là số chẵn."
+    },
+    "ISODD": {
+      "signature": "ISODD(số)",
+      "category": "Thông tin",
+      "description": "Đúng nếu số đó là số lẻ."
+    },
+    "ISREF": {
+      "signature": "ISREF(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị là một tham chiếu."
+    },
+    "TYPE": {
+      "signature": "TYPE(giá trị)",
+      "category": "Thông tin",
+      "description": "Mã kiểu dữ liệu của giá trị."
+    },
+    "N": {
+      "signature": "N(giá trị)",
+      "category": "Thông tin",
+      "description": "Chuyển đổi một giá trị thành một số."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "Thông tin",
+      "description": "Trả về lỗi #N/A."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(giá trị)",
+      "category": "Thông tin",
+      "description": "Số xác định loại lỗi."
+    },
+    "CELL": {
+      "signature": "CELL(thông tin_loại; [tham khảo])",
+      "category": "Thông tin",
+      "description": "Thông tin về định dạng, vị trí hoặc nội dung của một ô."
+    },
+    "INFO": {
+      "signature": "INFO(thông tin_loại)",
+      "category": "Thông tin",
+      "description": "Thông tin về môi trường làm việc."
+    },
+    "SHEET": {
+      "signature": "SHEET([giá trị])",
+      "category": "Thông tin",
+      "description": "Số tờ được chỉ định."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([ref])",
+      "category": "Thông tin",
+      "description": "Số trang trong cuốn sách."
+    },
+    "LET": {
+      "signature": "LET(name1; value1; ...; phép tính)",
+      "category": "Ma trận",
+      "description": "Gán tên cho các giá trị trung gian để đơn giản hóa công thức."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(tham số1; ...; phép tính)",
+      "category": "Ma trận",
+      "description": "Tạo một hàm có thể tái sử dụng với các tham số riêng của nó."
+    },
+    "FILTER": {
+      "signature": "FILTER(mảng; bao gồm; [if_empty])",
+      "category": "Ma trận",
+      "description": "Trả về các hàng đáp ứng một điều kiện."
+    },
+    "SORT": {
+      "signature": "SORT(mảng; [chỉ mục]; [thứ tự])",
+      "category": "Ma trận",
+      "description": "Sắp xếp các hàng của ma trận."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(mảng; by_array1; order1; ...)",
+      "category": "Mảng",
+      "description": "Sắp xếp một mảng theo một hoặc nhiều khóa."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(mảng; [mỗi_column]; [chỉ_một lần])",
+      "category": "Ma trận",
+      "description": "Trả về các giá trị mà không lặp lại."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(hàng; [cột]; [bắt đầu]; [bước])",
+      "category": "Ma trận",
+      "description": "Tạo ra một dãy số."
+    },
+    "MAP": {
+      "signature": "MAP(mảng; LAMBDA(giá trị))",
+      "category": "Ma trận",
+      "description": "Áp dụng một hàm cho từng phần tử của mảng."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(khối_tích lũy ban đầu; mảng; LAMBDA(tích lũy; giá trị))",
+      "category": "Ma trận",
+      "description": "Giảm một mảng thành một giá trị bằng cách tích lũy."
+    },
+    "SCAN": {
+      "signature": "SCAN(ban đầu; mảng; LAMBDA(bộ tích lũy; giá trị))",
+      "category": "Ma trận",
+      "description": "Trả về số tích lũy sau mỗi phần tử của mảng."
+    },
+    "BYROW": {
+      "signature": "BYROW(ma trận; LAMBDA(hàng))",
+      "category": "Ma trận",
+      "description": "Áp dụng một hàm cho mỗi hàng và trả về một cột."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(mảng; LAMBDA(cột))",
+      "category": "Ma trận",
+      "description": "Áp dụng một hàm cho mỗi cột và trả về một hàng."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(hàng; cột; LAMBDA(hàng; cột))",
+      "category": "Ma trận",
+      "description": "Tạo ma trận bằng cách tính toán từng ô."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([hàng]; [cột]; [phút]; [tối đa]; [số nguyên])",
+      "category": "Ma trận",
+      "description": "Tạo ra một dãy số ngẫu nhiên."
+    },
+    "TOROW": {
+      "signature": "TOROW(mảng)",
+      "category": "Ma trận",
+      "description": "Đặt một mảng trong một hàng duy nhất."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(mảng)",
+      "category": "Ma trận",
+      "description": "Đặt một ma trận vào một cột duy nhất."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(vectơ; cột)",
+      "category": "Ma trận",
+      "description": "Trải một vectơ thành các hàng có kích thước cố định."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(vectơ; hàng)",
+      "category": "Ma trận",
+      "description": "Trải một vectơ thành các cột có kích thước cố định."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(mảng; hàng1; ...)",
+      "category": "Ma trận",
+      "description": "Trả về các hàng được chỉ định của một mảng."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(mảng; cột1; ...)",
+      "category": "Ma trận",
+      "description": "Trả về các cột được chỉ định của ma trận."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(mảng; hàng; [cột]; [đệm])",
+      "category": "Ma trận",
+      "description": "Mở rộng một mảng đến kích thước được chỉ định."
+    },
+    "TAKE": {
+      "signature": "TAKE(mảng; hàng; [cột])",
+      "category": "Ma trận",
+      "description": "Lấy hàng và cột đầu tiên hoặc cuối cùng."
+    },
+    "DROP": {
+      "signature": "DROP(mảng; hàng; [cột])",
+      "category": "Ma trận",
+      "description": "Xóa các hàng và cột đầu tiên hoặc cuối cùng."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(mảng1; mảng2; ...)",
+      "category": "Ma trận",
+      "description": "Nối các ma trận cạnh nhau."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(mảng1; mảng2; ...)",
+      "category": "Ma trận",
+      "description": "Nối các ma trận bên dưới ma trận kia."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(phạm vi; [hàng]; [cột])",
+      "category": "Ma trận",
+      "description": "Loại bỏ các hàng và cột trống khỏi các cạnh của một phạm vi."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(tập hợp con; tổng số)",
+      "category": "Ma trận",
+      "description": "Phần đại diện cho một tập hợp con của tổng số."
+    },
+    "DSUM": {
+      "signature": "DSUM(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Tính tổng các giá trị của một trường đáp ứng tiêu chí."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Trung bình của các giá trị đáp ứng tiêu chí."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Đếm số ô đáp ứng tiêu chí."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Đếm các ô không trống đáp ứng tiêu chí."
+    },
+    "DGET": {
+      "signature": "DGET(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Trả về giá trị duy nhất đáp ứng tiêu chí."
+    },
+    "DMAX": {
+      "signature": "DMAX(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Giá trị tối đa của những giá trị đáp ứng tiêu chí."
+    },
+    "DMIN": {
+      "signature": "DMIN(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Giá trị tối thiểu của những giá trị đáp ứng tiêu chí."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Sản phẩm có giá trị đáp ứng tiêu chí."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Độ lệch chuẩn của mẫu đã lọc."
+    },
+    "DVAR": {
+      "signature": "DVAR(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Phương sai của mẫu đã lọc."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Độ lệch chuẩn của dân số được lọc."
+    },
+    "DVARP": {
+      "signature": "DVARP(cơ sở dữ liệu; trường; tiêu chí)",
+      "category": "Cơ sở dữ liệu",
+      "description": "Phương sai của dân số được lọc."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(số; từ_đơn vị; sang_đơn vị)",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một giá trị giữa các đơn vị đo lường."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(số; [vị trí])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số thập phân thành nhị phân."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(số nhị phân)",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số nhị phân thành số thập phân."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(số; [vị trí])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số thập phân thành thập lục phân."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(số_thập lục phân)",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số thập lục phân thành số thập phân."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(số; [vị trí])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số thập phân thành bát phân."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(số bát phân)",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi số bát phân thành số thập phân."
+    },
+    "PMT": {
+      "signature": "PMT(tỷ lệ; nper; va; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Thanh toán định kỳ một khoản vay hoặc khoản đầu tư."
+    },
+    "PV": {
+      "signature": "PV(tỷ lệ; nper; thanh toán; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Giá trị hiện tại của một loạt các khoản thanh toán."
+    },
+    "FV": {
+      "signature": "FV(tỷ lệ; nper; thanh toán; [va]; [loại])",
+      "category": "Tài chính",
+      "description": "Giá trị tương lai của một khoản đầu tư hoặc khoản vay."
+    },
+    "NPER": {
+      "signature": "NPER(tỷ lệ; thanh toán; va; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Số kỳ cần thiết để khấu hao hoặc tích lũy."
+    },
+    "RATE": {
+      "signature": "RATE(nper; thanh toán; va; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Lãi suất theo kỳ."
+    },
+    "IRR": {
+      "signature": "IRR(giá trị; [ước tính])",
+      "category": "Tài chính",
+      "description": "Tỷ suất hoàn vốn nội bộ của một chuỗi các dòng chảy."
+    },
+    "XIRR": {
+      "signature": "XIRR(giá trị; ngày tháng; [ước tính])",
+      "category": "Tài chính",
+      "description": "Tỷ suất hoàn vốn nội bộ với ngày thực tế."
+    },
+    "NPV": {
+      "signature": "NPV(tỷ lệ; giá trị1; ...)",
+      "category": "Tài chính",
+      "description": "Giá trị hiện tại ròng của một chuỗi các dòng chảy định kỳ."
+    },
+    "XNPV": {
+      "signature": "XNPV(tỷ lệ; giá trị; ngày)",
+      "category": "Tài chính",
+      "description": "Giá trị hiện tại ròng với ngày thực tế."
+    },
+    "IPMT": {
+      "signature": "IPMT(tỷ lệ; dấu chấm; nper; va; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Phần lãi của một khoản thanh toán cụ thể."
+    },
+    "PPMT": {
+      "signature": "PPMT(tỷ lệ; dấu chấm; nper; va; [vf]; [loại])",
+      "category": "Tài chính",
+      "description": "Phần gốc của một khoản thanh toán cụ thể."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(tỷ lệ; nper; va; bắt đầu; kết thúc; loại)",
+      "category": "Tài chính",
+      "description": "Tiền lãi cộng dồn giữa hai kỳ."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(tỷ lệ; nper; va; bắt đầu; kết thúc; loại)",
+      "category": "Tài chính",
+      "description": "Tiền gốc tích lũy giữa hai kỳ."
+    },
+    "SLN": {
+      "signature": "SLN(chi phí; giá trị dư; vòng đời hữu ích)",
+      "category": "Tài chính",
+      "description": "Khấu hao tuyến tính của tài sản."
+    },
+    "SYD": {
+      "signature": "SYD(chi phí; số dư; tuổi thọ; thời gian)",
+      "category": "Tài chính",
+      "description": "Khấu hao theo tổng chữ số của các năm."
+    },
+    "DB": {
+      "signature": "DB(chi phí; số dư; thời gian sử dụng; thời gian; [tháng])",
+      "category": "Tài chính",
+      "description": "Khấu hao theo phương pháp số dư giảm dần cố định."
+    },
+    "DDB": {
+      "signature": "DDB(chi phí; số dư; tuổi thọ; thời gian; [yếu tố])",
+      "category": "Tài chính",
+      "description": "Khấu hao theo phương pháp số dư giảm dần kép."
+    },
+    "VDB": {
+      "signature": "VDB(chi phí; số dư; thời gian tồn tại; bắt đầu; kết thúc; [hệ số]; [không_ thay đổi])",
+      "category": "Tài chính",
+      "description": "Khấu hao giữa hai kỳ với số dư giảm dần."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(tỷ giá danh nghĩa; kỳ)",
+      "category": "Tài chính",
+      "description": "Lãi suất hiệu dụng hàng năm."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(tỷ lệ_hiệu lực; kỳ)",
+      "category": "Tài chính",
+      "description": "Lãi suất danh nghĩa hàng năm dựa trên lãi suất hiệu lực."
+    },
+    "PRICE": {
+      "signature": "PRICE(thanh toán; kỳ hạn; lãi suất; lợi tức; hoàn lại; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Giá trái phiếu trên mệnh giá 100."
+    },
+    "YIELD": {
+      "signature": "YIELD(thanh toán; kỳ hạn; lãi suất; giá cả; hoàn trả; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Lợi tức của trái phiếu dựa trên giá của nó."
+    },
+    "DURATION": {
+      "signature": "DURATION(thanh toán; đáo hạn; phiếu lãi; lợi tức; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Thời hạn Macaulay của trái phiếu"
+    },
+    "MDURATION": {
+      "signature": "MDURATION(thanh toán; đáo hạn; phiếu giảm giá; năng suất; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Thời hạn sửa đổi của tiền thưởng."
+    },
+    "DISC": {
+      "signature": "DISC(thanh toán; kỳ hạn; giá cả; mua lại; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Tỷ lệ chiết khấu của một giá trị."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(thanh toán; đáo hạn; đầu tư; hoàn trả; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Lãi suất của một chứng khoán chiết khấu."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(thực tế; tưởng tượng; [hậu tố])",
+      "category": "Số phức",
+      "description": "Viết số phức dưới dạng văn bản, ví dụ 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(phức tạp)",
+      "category": "Số phức",
+      "description": "Phần thực của số phức."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(phức tạp)",
+      "category": "Số phức",
+      "description": "Hệ số ảo của số phức."
+    },
+    "IMABS": {
+      "signature": "IMABS(phức tạp)",
+      "category": "Số phức",
+      "description": "Mô-đun hoặc giá trị tuyệt đối của số phức."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(phức tạp)",
+      "category": "Số phức",
+      "description": "Đối số hoặc góc của số phức tính bằng radian."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(phức hợp)",
+      "category": "Số phức",
+      "description": "Liên hợp của một số phức"
+    },
+    "IMSUM": {
+      "signature": "IMSUM(phức1; phức2; ...)",
+      "category": "Số phức",
+      "description": "Phép cộng số phức."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(phức hợp1; phức hợp2)",
+      "category": "Số phức",
+      "description": "Phép trừ số phức."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complex1; complex2; ...)",
+      "category": "Số phức",
+      "description": "Tích của số phức."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(phức hợp1; phức hợp2)",
+      "category": "Số phức",
+      "description": "Thương của hai số phức."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(phức; số mũ)",
+      "category": "Số phức",
+      "description": "lũy thừa nguyên của số phức."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(phức tạp)",
+      "category": "Số phức",
+      "description": "Căn bậc hai của một số phức."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(phức tạp)",
+      "category": "Số phức",
+      "description": "Hàm mũ của một số phức."
+    },
+    "IMLN": {
+      "signature": "IMLN(phức tạp)",
+      "category": "Số phức",
+      "description": "Logarit tự nhiên của số phức."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(phức tạp)",
+      "category": "Số phức",
+      "description": "Logarit thập phân của số phức."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(phức tạp)",
+      "category": "Số phức",
+      "description": "Logarit cơ số 2 của số phức."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(phức hợp)",
+      "category": "Số phức",
+      "description": "Sin của số phức."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(phức tạp)",
+      "category": "Số phức",
+      "description": "Cosin của số phức."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(phức hợp)",
+      "category": "Số phức",
+      "description": "Tang của một số phức."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(phức tạp)",
+      "category": "Số phức",
+      "description": "Sec của một số phức."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(phức tạp)",
+      "category": "Số phức",
+      "description": "Cosec của một số phức."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(phức tạp)",
+      "category": "Số phức",
+      "description": "Cotang của một số phức."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(phức tạp)",
+      "category": "Số phức",
+      "description": "Sin hyperbol của một số phức."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(phức tạp)",
+      "category": "Số phức",
+      "description": "cosin hyperbol của một số phức."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(phức tạp)",
+      "category": "Số phức",
+      "description": "Tang hyperbol của một số phức."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(phức tạp)",
+      "category": "Số phức",
+      "description": "Sec hyperbol của một số phức."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(phức tạp)",
+      "category": "Số phức",
+      "description": "cosec hyperbol của một số phức."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(phức tạp)",
+      "category": "Số phức",
+      "description": "cotang hyperbol của một số phức."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(phức hợp)",
+      "category": "Số phức",
+      "description": "Arcsine của số phức"
+    },
+    "IMACOS": {
+      "signature": "IMACOS(phức tạp)",
+      "category": "Số phức",
+      "description": "Arccosine của số phức"
+    },
+    "IMATAN": {
+      "signature": "IMATAN(phức tạp)",
+      "category": "Số phức",
+      "description": "Arctang của một số phức."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(phức hợp)",
+      "category": "Số phức",
+      "description": "Arcsine hyperbol của một số phức."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(phức tạp)",
+      "category": "Số phức",
+      "description": "Arccosine hyperbol của một số phức."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(phức hợp)",
+      "category": "Số phức",
+      "description": "Arctang hyperbol của một số phức."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "Toán học",
+      "description": "Số ngẫu nhiên trong khoảng từ 0 đến 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(dưới; trên)",
+      "category": "Toán học",
+      "description": "Số nguyên ngẫu nhiên giữa hai giới hạn."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "Toán học",
+      "description": "Giá trị Pi, 3,14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(số1; ...)",
+      "category": "Thống kê",
+      "description": "Sự bất đối xứng của phân phối đối với giá trị trung bình của nó."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(số 1; ...)",
+      "category": "Thống kê",
+      "description": "Kurtosis của một phân phối."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(phạm vi)",
+      "category": "Thống kê",
+      "description": "Đếm các ô trống trong một phạm vi."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "Thống kê",
+      "description": "Dự đoán với sự phù hợp theo cấp số nhân."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "Thống kê",
+      "description": "Dự đoán phù hợp với bình phương tối thiểu tuyến tính."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [thống kê])",
+      "category": "Thống kê",
+      "description": "Độ dốc và giao điểm của đường hồi quy."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "Thống kê",
+      "description": "Giá trị dự đoán cho x dựa trên hồi quy tuyến tính."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(ma trận; k)",
+      "category": "Thống kê",
+      "description": "Phần trăm bao gồm các điểm cực trị của tập hợp."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(ma trận; tứ phân vị)",
+      "category": "Thống kê",
+      "description": "Tứ phân vị bao gồm các cực trị của tập hợp."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_range; range1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Giá trị tối đa đáp ứng một số tiêu chí."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; range1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Giá trị tối thiểu đáp ứng một số tiêu chí."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Đuôi hai mặt của phân phối t."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của phân phối t."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(xác suất; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo song phương của phân phối t."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của chi vuông."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(xác suất; độ_tự do)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của đuôi bên phải của hình vuông chi."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; độ_tự do1; độ_tự do2)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của phân phối F."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(xác suất; bậc_tự do1; bậc_tự do2)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của đuôi bên phải của phân phối F."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; lượt truy cập; kích thước)",
+      "category": "Thống kê",
+      "description": "Phân phối siêu hình học."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; trung bình; dev; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối logic chuẩn."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(xác suất; trung bình; dev)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phân phối logic chuẩn."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(số_thất bại; số_thành công; xác suất)",
+      "category": "Thống kê",
+      "description": "Phân phối nhị thức âm."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alpha; beta; tích lũy)",
+      "category": "Thống kê",
+      "description": "Phân phối Weibull."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(số)",
+      "category": "Thống kê",
+      "description": "Hàm gamma của một số."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(số)",
+      "category": "Thống kê",
+      "description": "Logarit tự nhiên của hàm gamma."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(xác suất; alpha; beta)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phân phối beta."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; xác suất; alpha)",
+      "category": "Thống kê",
+      "description": "Giá trị nhỏ nhất có nhị thức tích lũy vượt quá alpha."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(xác suất; alpha; beta)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phân phối gamma."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alpha; dev; size)",
+      "category": "Thống kê",
+      "description": "Biên độ tin cậy cho một giá trị trung bình có độ lệch đã biết."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alpha; dev; size)",
+      "category": "Thống kê",
+      "description": "Biên độ tin cậy sử dụng phân phối t."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(văn bản1; văn bản2)",
+      "category": "Văn bản",
+      "description": "Đúng nếu hai văn bản giống hệt nhau, phân biệt chữ hoa chữ thường."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu đối số bị bỏ qua trong cuộc gọi."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(tham khảo)",
+      "category": "Thông tin",
+      "description": "Trả về công thức của ô được chỉ định dưới dạng văn bản."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(số)",
+      "category": "Toán học",
+      "description": "Làm tròn đến số nguyên chẵn gần nhất."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(số)",
+      "category": "Toán học",
+      "description": "Làm tròn đến số nguyên lẻ gần nhất."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(số; [hình]; [chế độ])",
+      "category": "Toán học",
+      "description": "Làm tròn đến bội số được chỉ định, với dấu hiệu có thể định cấu hình."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(số; [hình]; [chế độ])",
+      "category": "Toán học",
+      "description": "Làm tròn xuống bội số được chỉ định, với dấu hiệu có thể định cấu hình."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(tỷ lệ; chu kỳ; nper; va)",
+      "category": "Tài chính",
+      "description": "Tiền lãi được trả trong kỳ với số tiền gốc được trả dần không đổi."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(số; tham chiếu; [thứ tự])",
+      "category": "Thống kê",
+      "description": "Vị trí của một số trong danh sách, không bị ngắt do liên kết."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(thanh toán; hết hạn; chiết khấu)",
+      "category": "Tài chính",
+      "description": "Giá của một tín phiếu kho bạc."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(thanh toán; ngày đáo hạn; giá)",
+      "category": "Tài chính",
+      "description": "Lợi suất của tín phiếu kho bạc."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(thanh toán; hết hạn; chiết khấu; hoàn tiền; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Giá của một chứng khoán chiết khấu."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(thanh toán; ngày đáo hạn; giá cả; hoàn trả; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Trả lại một chứng khoán chiết khấu."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(thanh toán; đáo hạn; đầu tư; chiết khấu; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Số tiền nhận được khi đáo hạn khoản đầu tư chiết khấu."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(giá; phân số)",
+      "category": "Tài chính",
+      "description": "Chuyển đổi giá được biểu thị bằng phân số thành số thập phân."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(giá; phân số)",
+      "category": "Tài chính",
+      "description": "Chuyển đổi giá thập phân thành phân số."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "Toán học",
+      "description": "Sự kết hợp với sự lặp lại."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "Toán học",
+      "description": "Hoán vị với sự lặp lại."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(giá trị1; ...)",
+      "category": "Toán học",
+      "description": "Hệ số đa thức."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(số)",
+      "category": "Toán học",
+      "description": "Căn bậc hai của số pi nhân với số đó."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; hệ số)",
+      "category": "Toán học",
+      "description": "Tổng của một loạt các quyền hạn."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrix; y_matrix)",
+      "category": "Toán học",
+      "description": "Tổng của x bình trừ y bình."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrix; y_matrix)",
+      "category": "Toán học",
+      "description": "Tổng của x bình cộng y bình."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "Toán học",
+      "description": "Tổng của (x trừ y) bình phương."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(số; [hình])",
+      "category": "Toán học",
+      "description": "Làm tròn bằng một dấu hiệu chính xác."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(số; [hình])",
+      "category": "Toán học",
+      "description": "Làm tròn xuống bằng một dấu hiệu chính xác."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(số; [hình])",
+      "category": "Toán học",
+      "description": "ISO làm tròn lên."
+    },
+    "BASE": {
+      "signature": "BASE(số; cơ sở; [chiều dài])",
+      "category": "Toán học",
+      "description": "Chuyển đổi một số thành văn bản trong một cơ sở khác."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(văn bản; cơ số)",
+      "category": "Toán học",
+      "description": "Chuyển đổi văn bản dựa trên số thập phân."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(văn bản; byte)",
+      "category": "Văn bản",
+      "description": "Byte đầu tiên của văn bản."
+    },
+    "MIDB": {
+      "signature": "MIDB(văn bản; bắt đầu; byte)",
+      "category": "Văn bản",
+      "description": "Các byte trung gian của một văn bản."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(văn bản; byte)",
+      "category": "Văn bản",
+      "description": "Byte cuối cùng của văn bản."
+    },
+    "FINDB": {
+      "signature": "FINDB(văn bản tìm kiếm; văn bản; [bắt đầu])",
+      "category": "Văn bản",
+      "description": "Vị trí tính bằng byte, phân biệt chữ hoa chữ thường."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(văn bản tìm kiếm; văn bản; [bắt đầu])",
+      "category": "Văn bản",
+      "description": "Vị trí tính bằng byte, không phân biệt chữ hoa chữ thường."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(văn bản; bắt đầu; byte; mới)",
+      "category": "Văn bản",
+      "description": "Thay thế byte của văn bản."
+    },
+    "LENB": {
+      "signature": "LENB(văn bản)",
+      "category": "Văn bản",
+      "description": "Độ dài tính bằng byte."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(bắt đầu; kết thúc; [cuối tuần]; [ngày nghỉ])",
+      "category": "Ngày và giờ",
+      "description": "Các ngày trong tuần với ngày cuối tuần được cá nhân hóa."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(bắt đầu; ngày; [cuối tuần]; [ngày nghỉ])",
+      "category": "Ngày và giờ",
+      "description": "Ngày làm việc với ngày cuối tuần được cá nhân hóa."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(đã quan sát; dự kiến)",
+      "category": "Thống kê",
+      "description": "Kiểm tra Chi bình phương về tính độc lập."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "Thống kê",
+      "description": "Logarit gamma với độ chính xác."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "Thống kê",
+      "description": "Phép biến đổi Fisher z."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phép biến đổi Fisher."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(mảng; k)",
+      "category": "Thống kê",
+      "description": "Phần trăm với nội suy độc quyền."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(mảng; tứ phân vị)",
+      "category": "Thống kê",
+      "description": "Tứ phân vị với phép nội suy độc quyền."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(mảng; x; [chữ số])",
+      "category": "Thống kê",
+      "description": "Xếp hạng phần trăm độc quyền."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Tất cả thời trang trong một bộ."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Thời trang độc đáo của một bộ."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(y_values; x_values; [const])",
+      "category": "Thống kê",
+      "description": "Phù hợp theo cấp số nhân bằng hồi quy."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Sự bất cân xứng về dân số."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(giá trị; mảng; [thứ tự])",
+      "category": "Thống kê",
+      "description": "Thứ hạng trung bình, có mối quan hệ chung."
+    },
+    "KURT": {
+      "signature": "KURT(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Kurtosis của một mẫu."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(ma trận; phần trăm)",
+      "category": "Thống kê",
+      "description": "Cắt một nửa bộ trang phục."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(giá trị; [bội số]; [chế độ])",
+      "category": "Toán học",
+      "description": "Làm tròn xuống bội số."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(giá trị; [bội số]; [chế độ])",
+      "category": "Toán học",
+      "description": "Làm tròn lên bội số."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(giá trị; trung bình; độ lệch)",
+      "category": "Thống kê",
+      "description": "Giá trị chuẩn hóa của một phân phối."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(mảng1; mảng2)",
+      "category": "Thống kê",
+      "description": "Hệ số tương quan Pearson."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(phát hành; phiếu_phiếu đầu tiên; thanh toán; tỷ giá; danh nghĩa; tần suất; [cơ sở]; [phương pháp])",
+      "category": "Tài chính",
+      "description": "Lãi suất tích lũy trên trái phiếu."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(phát hành; kỳ hạn; lãi suất; danh nghĩa; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Lãi tích lũy khi đáo hạn."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(thanh toán; kỳ hạn; tần số; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Phiếu thanh toán trước."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(thanh toán; kỳ hạn; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Phiếu giảm giá sau khi giải quyết."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(thanh toán; kỳ hạn; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Số phiếu giảm giá đang chờ xử lý."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(thanh toán; hết hạn; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Số ngày trong thời hạn phiếu giảm giá."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(thanh toán; hết hạn; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Số ngày kể từ phiếu giảm giá trước đó."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(thanh toán; hết hạn; tần suất; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Ngày cho đến phiếu giảm giá tiếp theo."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(thanh toán; đáo hạn; chiết khấu)",
+      "category": "Tài chính",
+      "description": "Năng suất tương đương của một lá thư."
+    },
+    "MIRR": {
+      "signature": "MIRR(giá trị; lãi suất tài chính; lãi suất tái đầu tư)",
+      "category": "Tài chính",
+      "description": "Tỷ suất hoàn vốn nội bộ được sửa đổi."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(tỷ lệ; va; vf)",
+      "category": "Tài chính",
+      "description": "Khoảng thời gian để đạt được một giá trị trong tương lai."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "Tài chính",
+      "description": "Tỷ suất lợi nhuận mỗi kỳ."
+    },
+    "AREAS": {
+      "signature": "AREAS(tham khảo)",
+      "category": "Tra cứu",
+      "description": "Số lĩnh vực tham khảo"
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "Kỹ thuật",
+      "description": "Hàm Bessel loại một."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "Kỹ thuật",
+      "description": "Hàm Bessel sửa đổi loại một."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "Kỹ thuật",
+      "description": "Hàm Bessel sửa đổi loại 2."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "Kỹ thuật",
+      "description": "Hàm Bessel loại hai."
+    },
+    "ERF": {
+      "signature": "ERF(giới hạn dưới; [giới hạn trên])",
+      "category": "Kỹ thuật",
+      "description": "Chức năng lỗi."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(con số)",
+      "category": "Toán học",
+      "description": "Giai thừa kép: n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(kích thước)",
+      "category": "Toán học",
+      "description": "Ma trận nhận dạng có kích thước được chỉ định."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "Thống kê",
+      "description": "Phân phối chuẩn chuẩn tích lũy trừ 0,5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(số; [địa điểm])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số nhị phân thành thập lục phân."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(số; [địa điểm])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi một số nhị phân sang bát phân."
+    },
+    "ASC": {
+      "signature": "ASC(văn bản)",
+      "category": "Văn bản",
+      "description": "Chuyển đổi các ký tự có độ rộng đầy đủ thành một nửa độ rộng."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(tham khảo)",
+      "category": "Thông tin",
+      "description": "Đúng nếu ô chứa công thức."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "Kỹ thuật",
+      "description": "Chức năng lỗi."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "Kỹ thuật",
+      "description": "Chức năng lỗi bổ sung."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "Kỹ thuật",
+      "description": "Chức năng lỗi bổ sung."
+    },
+    "DELTA": {
+      "signature": "DELTA(số1; [số2])",
+      "category": "Kỹ thuật",
+      "description": "Đúng nếu hai số bằng nhau."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(số; [bước])",
+      "category": "Kỹ thuật",
+      "description": "Đúng nếu số lớn hơn hoặc bằng bước."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(mục tiêu; giá trị; niên đại; [thời vụ]; ...)",
+      "category": "Thống kê",
+      "description": "Dự báo với việc làm mịn theo cấp số nhân đơn giản hóa."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(mục tiêu; giá trị; niên đại; [độ tin cậy]; ...)",
+      "category": "Thống kê",
+      "description": "Khoảng tin cậy dự báo"
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(giá trị; niên đại; ...)",
+      "category": "Thống kê",
+      "description": "Đã phát hiện thời kỳ theo mùa."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(giá trị; niên đại; loại; ...)",
+      "category": "Thống kê",
+      "description": "Thống kê mô hình dự báo."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(chính; chương trình)",
+      "category": "Tài chính",
+      "description": "Giá trị tương lai áp dụng một loạt tỷ giá."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(văn bản)",
+      "category": "Toán học",
+      "description": "Chuyển đổi một chữ số La Mã thành một chữ số Ả Rập."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(num1;[num2];...)",
+      "category": "Thống kê",
+      "description": "Trung bình số học của các số."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Trung bình với văn bản là 0 và booleans là 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(thăm dò; alpha; beta; [A]; [B])",
+      "category": "Thống kê",
+      "description": "Đảo ngược phân phối beta."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(kiểm tra; thăm dò; alpha)",
+      "category": "Thống kê",
+      "description": "K nhỏ nhất có nhị thức tích lũy đạt alpha."
+    },
+    "BITAND": {
+      "signature": "BITAND(num1;num2)",
+      "category": "Kỹ thuật",
+      "description": "Sự kết hợp từng chút một."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(số; ca)",
+      "category": "Kỹ thuật",
+      "description": "Dịch chuyển các bit sang trái."
+    },
+    "BITOR": {
+      "signature": "BITOR(num1;num2)",
+      "category": "Kỹ thuật",
+      "description": "Sự phân chia theo bit."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(số; ca)",
+      "category": "Kỹ thuật",
+      "description": "Dịch chuyển bit sang phải."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "Kỹ thuật",
+      "description": "Hoặc độc quyền theo từng bit."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; độ)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của chi vuông."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(thăm dò; độ)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của đuôi bên phải của chi bình phương."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(văn bản1; ...)",
+      "category": "Văn bản",
+      "description": "Nối nhiều văn bản thành một."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "Thống kê",
+      "description": "Khoảng tin cậy bình thường."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "Thống kê",
+      "description": "Khoảng tin cậy với phân phối t."
+    },
+    "COUNT": {
+      "signature": "COUNT(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Đếm các con số."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Đếm các ô không trống."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(phạm vi)",
+      "category": "Thống kê",
+      "description": "Đếm các ô trống."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(giá; phân số)",
+      "category": "Tài chính",
+      "description": "Giá thập phân đến phân số."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(giá; phân số)",
+      "category": "Tài chính",
+      "description": "Giá từ phân số đến thập phân."
+    },
+    "EVEN": {
+      "signature": "EVEN(số)",
+      "category": "Toán học",
+      "description": "Làm tròn lên số nguyên chẵn gần nhất."
+    },
+    "EXACT": {
+      "signature": "EXACT(văn bản1; văn bản2)",
+      "category": "Văn bản",
+      "description": "So sánh hai văn bản phân biệt chữ in hoa."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; độ1; độ2)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của phân phối F."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(thăm dò; độ1; độ2)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của đuôi phải F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; người quen_y; người quen_x)",
+      "category": "Thống kê",
+      "description": "Dự đoán tuyến tính."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; người quen_y; người quen_x)",
+      "category": "Thống kê",
+      "description": "Dự đoán tuyến tính; tương đương với DỰ BÁO."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(ref)",
+      "category": "Thông tin",
+      "description": "Trả về văn bản công thức của ô."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(chính; giá)",
+      "category": "Tài chính",
+      "description": "Giá trị tương lai với lãi suất thay đổi."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(thăm dò; alpha; beta)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phân phối gamma."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "Thống kê",
+      "description": "Logarit của hàm gamma."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "Thống kê",
+      "description": "Tăng trưởng theo cấp số nhân."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [văn bản])",
+      "category": "Tra cứu",
+      "description": "Tạo một liên kết đến một địa chỉ."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; thành công; dân số; [tích lũy])",
+      "category": "Thống kê",
+      "description": "Phân phối siêu hình học."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(giá trị)",
+      "category": "Thông tin",
+      "description": "Đúng nếu giá trị không phải là văn bản."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(đối số)",
+      "category": "Thông tin",
+      "description": "Đúng nếu đối số (LAMBDA) bị thiếu."
+    },
+    "LEN": {
+      "signature": "LEN(văn bản)",
+      "category": "Văn bản",
+      "description": "Độ dài văn bản."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "Thống kê",
+      "description": "Các hệ số hồi quy tuyến tính."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; trung bình; dev; [tích lũy])",
+      "category": "Thống kê",
+      "description": "Phân phối logic chuẩn."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(thăm dò; trung bình; dev)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo của phân phối logic chuẩn."
+    },
+    "MAX": {
+      "signature": "MAX(num1;...)",
+      "category": "Thống kê",
+      "description": "Giá trị tối đa."
+    },
+    "MAXA": {
+      "signature": "MAXA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Tối đa với văn bản là 0 và booleans là 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(phạm vi tối đa; phạm vi1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Tối đa có điều kiện."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(mảng)",
+      "category": "Ma trận",
+      "description": "Định thức của một ma trận."
+    },
+    "MIN": {
+      "signature": "MIN(num1;...)",
+      "category": "Thống kê",
+      "description": "Giá trị tối thiểu."
+    },
+    "MINA": {
+      "signature": "MINA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Tối thiểu với văn bản là 0 và booleans là 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(phạm vi tối thiểu; phạm vi1; tiêu chí1; ...)",
+      "category": "Thống kê",
+      "description": "Tối thiểu có điều kiện."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(mảng)",
+      "category": "Ma trận",
+      "description": "Ma trận nghịch đảo."
+    },
+    "MMULT": {
+      "signature": "MMULT(mảng1; mảng2)",
+      "category": "Ma trận",
+      "description": "Sản phẩm của ma trận."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [accum])",
+      "category": "Thống kê",
+      "description": "Phân phối nhị thức âm."
+    },
+    "ODD": {
+      "signature": "ODD(số)",
+      "category": "Toán học",
+      "description": "Làm tròn lên số nguyên lẻ gần nhất."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(mảng; k)",
+      "category": "Thống kê",
+      "description": "Phần trăm bao gồm."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(thanh toán; đáo hạn; chiết khấu; hoàn tiền; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Giá của một tiêu đề giảm giá."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(mảng; tứ phân vị)",
+      "category": "Thống kê",
+      "description": "Tứ phân vị bao gồm."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "Toán học",
+      "description": "Số ngẫu nhiên trong khoảng từ 0 đến 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(tối thiểu; tối đa)",
+      "category": "Toán học",
+      "description": "Số nguyên ngẫu nhiên giữa hai giá trị."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(số; giới thiệu; [thứ tự])",
+      "category": "Thống kê",
+      "description": "Vị trí của một số trong danh sách."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(thanh toán; đáo hạn; đầu tư; chiết khấu; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Số tiền nhận được khi đáo hạn."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(số; [hình dạng])",
+      "category": "Toán học",
+      "description": "Chuyển đổi một số Ả Rập sang La Mã."
+    },
+    "SKEW": {
+      "signature": "SKEW(num1;...)",
+      "category": "Thống kê",
+      "description": "Sự bất đối xứng về phân phối."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Độ lệch chuẩn với văn bản 0."
+    },
+    "SUM": {
+      "signature": "SUM(num1;...)",
+      "category": "Toán học",
+      "description": "Tổng các số."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(num1;...)",
+      "category": "Toán học",
+      "description": "Tổng các bình phương."
+    },
+    "T": {
+      "signature": "T(giá trị)",
+      "category": "Văn bản",
+      "description": "Trả về văn bản hoặc để trống nếu không phải văn bản."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; độ)",
+      "category": "Thống kê",
+      "description": "Đuôi song phương của phân phối t."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; độ)",
+      "category": "Thống kê",
+      "description": "Đuôi bên phải của phân phối t."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(thăm dò; độ)",
+      "category": "Thống kê",
+      "description": "Nghịch đảo song phương của phân phối t."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(thanh toán; đáo hạn; chiết khấu)",
+      "category": "Tài chính",
+      "description": "Giá của một tín phiếu kho bạc."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(thanh toán; hết hạn; giá)",
+      "category": "Tài chính",
+      "description": "Lợi suất của tín phiếu kho bạc."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "Thống kê",
+      "description": "Xu hướng tuyến tính theo bình phương tối thiểu."
+    },
+    "VARA": {
+      "signature": "VARA(giá trị1; ...)",
+      "category": "Thống kê",
+      "description": "Phương sai với văn bản 0 và booleans 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alpha; beta; [tích lũy])",
+      "category": "Thống kê",
+      "description": "Phân phối Weibull."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(thanh toán; ngày đáo hạn; giá cả; mua lại; [cơ sở])",
+      "category": "Tài chính",
+      "description": "Lợi tức của một chứng khoán chiết khấu."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(số; [địa điểm])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi hệ thập lục phân sang bát phân."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(số; [địa điểm])",
+      "category": "Kỹ thuật",
+      "description": "Chuyển đổi bát phân thành thập lục phân."
+    }
+  }
 }

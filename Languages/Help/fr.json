@@ -1,4 +1,2526 @@
 {
   "shortcuts": "FICHIER\n  Ctrl+N            Nouveau classeur\n  Ctrl+O            Ouvrir\n  Ctrl+S            Enregistrer\n  Ctrl+Shift+S      Enregistrer sous\n  Ctrl+P            Imprimer\n  Ctrl+Alt+P        Exporter au format PDF\n  Ctrl+W            Fermer\n\nÉDITION\n  Ctrl+Z / Ctrl+Y   Annuler / Rétablir\n  Ctrl+C / X / V    Copier, couper, coller\n  Ctrl+Alt+V        Collage spécial\n  Ctrl+B / I / U    Gras, italique, souligné\n  Ctrl+1            Format de cellule\n  Ctrl+Shift+P      Format de cellule (Police)\n  Ctrl+Shift+F      Format de cellule (Police)\n  Ctrl+K            Insérer un lien hypertexte\n  Ctrl+F / Ctrl+H   Rechercher\n  Ctrl+G ou F5      Aller à une cellule\n  F2                Modifier la cellule\n  Retour arrière    Modifier la cellule vide\n  Suppr             Effacer le contenu\n  Alt+Entrée        Saut de ligne dans la cellule\n  F4                Référence absolue / liste de validation\n  Alt+Flèche bas    Ouvrir la liste de validation\n  Ctrl+`            Afficher ou masquer les formules\n  Ctrl+'            Copier la formule de la cellule au-dessus\n  Ctrl+Shift+'      Copier la valeur de la cellule au-dessus\n  Ctrl+A            Sélectionner toute la feuille utilisée\n  Ctrl+D / Ctrl+R   Remplir vers le bas / la droite\n  Ctrl+;            Insérer la date\n  Ctrl+Shift+;      Insérer l'heure\n\nFORMATS\n  Ctrl+Shift+1..6   Formats numériques rapides\n  Ctrl+Shift+$ % # @ ! ^   Devise, pourcentage, date, heure, nombre, scientifique\n  Ctrl+Shift+~      Format général\n  Ctrl+Shift+&      Bordures\n  Ctrl+Shift+_      Sans bordures\n  Ctrl+Shift+. / ,  Agrandir / réduire la police\n\nCALCUL\n  Alt+=             Somme automatique\n  F9                Recalculer\n  Ctrl+Shift+F9     Recalculer tout le classeur\n  Ctrl+Alt+F9       Recalculer tout le classeur\n\nLIGNES, COLONNES ET SÉLECTION\n  Ctrl+Origine      Aller à A1\n  Ctrl+Fin          Aller à la dernière cellule utilisée\n  Maj+Flèches       Étendre la sélection\n  Ctrl+Flèches      Aller au bord des données\n  Maj+Espace        Sélectionner la ligne\n  Ctrl+Espace       Sélectionner la colonne\n  Ctrl+Maj+Espace   Sélectionner toute la feuille\n  Ctrl+Shift+8      Sélectionner la région actuelle\n  Ctrl+Shift++      Insérer une ligne\n  Ctrl+Alt+-        Supprimer une ligne\n  Ctrl+0 / Ctrl+9   Masquer les colonnes / lignes (avec Maj, afficher)\n\nFEUILLES, GRAPHIQUES ET DONNÉES\n  Shift+F11         Nouvelle feuille\n  F11 ou Alt+F1     Insérer un graphique\n  Ctrl+Page suivante / Page précédente  Feuille suivante / précédente\n  Ctrl+Shift+L      Filtre automatique\n  Ctrl+Shift+7      Toutes les bordures\n\nL'enregistreur d'actions est dans Affichage > Automatiser > Actions... (sans raccourci).",
-  "recorder": "ENREGISTREUR D'ACTIONS\n\nÀ quoi ça sert\n  Automatisez les tâches répétitives sans écrire de code : enregistrez ce que vous faites\n  une fois et rejouez-le dans la même zone ou décalé vers une autre cellule.\n\nOù est-il\n  Affichage > Automatiser > Actions...\n\nComment l'utiliser\n  1. Cliquez sur Enregistrer.\n  2. Faites ce que vous souhaitez répéter : saisissez des valeurs, appliquez une mise en forme,\n     triez, remplissez, modifiez les largeurs, filtrez ou fusionnez des cellules.\n  3. Cliquez sur Arrêter.\n  4. Choisissez la cellule ou la zone où vous voulez le résultat.\n  5. Cliquez sur Exécuter.\n\nPlages relatives\n  Cochez « Plages relatives à la cellule active » pour que les étapes soient\n  appliquées depuis la cellule actuelle, et non depuis la position d'origine.\n  Exemple : enregistrez une mise en forme en B2 et exécutez-la en H20 : elle s'applique à H20.\n\nCe qui est enregistré\n  - Valeurs et formules.\n  - Mise en forme uniforme de la plage (police, couleurs, bordures, nombre).\n  - Tri et remplissage vers le bas/la droite.\n  - Largeur de colonne et hauteur de ligne.\n  - Filtres : référence et lignes masquées.\n  - Fusion et fractionnement des cellules.\n\nLimites et sécurité\n  - Maximum 200 étapes et 50 000 cellules par étape.\n  - N'exécute pas de code, de macros, de fichiers, de réseau ni de processus.\n  - Rien n'est enregistré pendant la lecture.\n  - Enregistré à côté du classeur dans <classeur>.mxactions.xml.\n\nConseils\n  - Enregistrez d'abord sur une feuille de test.\n  - Pour répéter dans plusieurs zones, utilisez des plages relatives.\n  - En cas d'erreur, Annuler (Ctrl+Z) annule toute la lecture."
+  "recorder": "ENREGISTREUR D'ACTIONS\n\nÀ quoi ça sert\n  Automatisez les tâches répétitives sans écrire de code : enregistrez ce que vous faites\n  une fois et rejouez-le dans la même zone ou décalé vers une autre cellule.\n\nOù est-il\n  Affichage > Automatiser > Actions...\n\nComment l'utiliser\n  1. Cliquez sur Enregistrer.\n  2. Faites ce que vous souhaitez répéter : saisissez des valeurs, appliquez une mise en forme,\n     triez, remplissez, modifiez les largeurs, filtrez ou fusionnez des cellules.\n  3. Cliquez sur Arrêter.\n  4. Choisissez la cellule ou la zone où vous voulez le résultat.\n  5. Cliquez sur Exécuter.\n\nPlages relatives\n  Cochez « Plages relatives à la cellule active » pour que les étapes soient\n  appliquées depuis la cellule actuelle, et non depuis la position d'origine.\n  Exemple : enregistrez une mise en forme en B2 et exécutez-la en H20 : elle s'applique à H20.\n\nCe qui est enregistré\n  - Valeurs et formules.\n  - Mise en forme uniforme de la plage (police, couleurs, bordures, nombre).\n  - Tri et remplissage vers le bas/la droite.\n  - Largeur de colonne et hauteur de ligne.\n  - Filtres : référence et lignes masquées.\n  - Fusion et fractionnement des cellules.\n\nLimites et sécurité\n  - Maximum 200 étapes et 50 000 cellules par étape.\n  - N'exécute pas de code, de macros, de fichiers, de réseau ni de processus.\n  - Rien n'est enregistré pendant la lecture.\n  - Enregistré à côté du classeur dans <classeur>.mxactions.xml.\n\nConseils\n  - Enregistrez d'abord sur une feuille de test.\n  - Pour répéter dans plusieurs zones, utilisez des plages relatives.\n  - En cas d'erreur, Annuler (Ctrl+Z) annule toute la lecture.",
+  "functions": {
+    "SIN": {
+      "signature": "SIN(nombre)",
+      "category": "Mathématiques",
+      "description": "Sinus d'un angle exprimé en radians."
+    },
+    "COS": {
+      "signature": "COS(numéro)",
+      "category": "Mathématiques",
+      "description": "Cosinus d'un angle exprimé en radians."
+    },
+    "TAN": {
+      "signature": "TAN(numéro)",
+      "category": "Mathématiques",
+      "description": "Tangente d'un angle exprimé en radians."
+    },
+    "ASIN": {
+      "signature": "ASIN(numéro)",
+      "category": "Mathématiques",
+      "description": "Angle dont le sinus est le nombre indiqué ; le nombre doit être compris entre -1 et 1."
+    },
+    "ACOS": {
+      "signature": "ACOS(numéro)",
+      "category": "Mathématiques",
+      "description": "Angle dont le cosinus est le nombre indiqué ; le nombre doit être compris entre -1 et 1."
+    },
+    "ATAN": {
+      "signature": "ATAN(numéro)",
+      "category": "Mathématiques",
+      "description": "Angle dont la tangente est le nombre indiqué."
+    },
+    "ATAN2": {
+      "signature": "ATAN2(coordonnée_x; coordonnée_y)",
+      "category": "Mathématiques",
+      "description": "Angle de la ligne depuis l'origine jusqu'au point indiqué."
+    },
+    "SINH": {
+      "signature": "SINH(numéro)",
+      "category": "Mathématiques",
+      "description": "Sinus hyperbolique d'un nombre."
+    },
+    "COSH": {
+      "signature": "COSH(numéro)",
+      "category": "Mathématiques",
+      "description": "Cosinus hyperbolique d'un nombre."
+    },
+    "TANH": {
+      "signature": "TANH(numéro)",
+      "category": "Mathématiques",
+      "description": "Tangente hyperbolique d'un nombre."
+    },
+    "ASINH": {
+      "signature": "ASINH(numéro)",
+      "category": "Mathématiques",
+      "description": "Inverse du sinus hyperbolique."
+    },
+    "ACOSH": {
+      "signature": "ACOSH(numéro)",
+      "category": "Mathématiques",
+      "description": "Inverse du cosinus hyperbolique ; Le nombre doit être supérieur ou égal à 1."
+    },
+    "ATANH": {
+      "signature": "ATANH(numéro)",
+      "category": "Mathématiques",
+      "description": "Inverse de la tangente hyperbolique ; le nombre doit être compris entre -1 et 1."
+    },
+    "SEC": {
+      "signature": "SEC(numéro)",
+      "category": "Mathématiques",
+      "description": "Sécante d'un angle : un divisé par le cosinus."
+    },
+    "CSC": {
+      "signature": "CSC(numéro)",
+      "category": "Mathématiques",
+      "description": "Cosécante d'un angle : un divisé par le sinus."
+    },
+    "COT": {
+      "signature": "COT(numéro)",
+      "category": "Mathématiques",
+      "description": "Cotangente d'un angle : un divisé par la tangente."
+    },
+    "SECH": {
+      "signature": "SECH(numéro)",
+      "category": "Mathématiques",
+      "description": "Sécante hyperbolique : une divisée par le cosinus hyperbolique."
+    },
+    "CSCH": {
+      "signature": "CSCH(numéro)",
+      "category": "Mathématiques",
+      "description": "Cosécante hyperbolique : une divisée par le sinus hyperbolique."
+    },
+    "COTH": {
+      "signature": "COTH(numéro)",
+      "category": "Mathématiques",
+      "description": "Cotangente hyperbolique : une divisée par la tangente hyperbolique."
+    },
+    "ASECH": {
+      "signature": "ASECH(valeur)",
+      "category": "Mathématiques",
+      "description": "Arcosécant hyperbolique inverse."
+    },
+    "ACSCH": {
+      "signature": "ACSCH(valeur)",
+      "category": "Mathématiques",
+      "description": "Arc sinus hyperbolique inverse."
+    },
+    "ACOT": {
+      "signature": "ACOT(numéro)",
+      "category": "Mathématiques",
+      "description": "Inverse de la cotangente."
+    },
+    "ACOTH": {
+      "signature": "ACOTH(numéro)",
+      "category": "Mathématiques",
+      "description": "Inverse de la cotangente hyperbolique ; la valeur absolue doit être supérieure à 1."
+    },
+    "DEGREES": {
+      "signature": "DEGREES(radians)",
+      "category": "Mathématiques",
+      "description": "Convertissez les radians en degrés sexagésimaux."
+    },
+    "RADIANS": {
+      "signature": "RADIANS(degrés)",
+      "category": "Mathématiques",
+      "description": "Convertissez les degrés sexagésimaux en radians."
+    },
+    "ABS": {
+      "signature": "ABS(numéro)",
+      "category": "Mathématiques",
+      "description": "Valeur absolue d'un nombre, sans signe."
+    },
+    "SIGN": {
+      "signature": "SIGN(numéro)",
+      "category": "Mathématiques",
+      "description": "Renvoie 1 si le nombre est positif, -1 s'il est négatif et 0 s'il est zéro."
+    },
+    "INT": {
+      "signature": "INT(nombre)",
+      "category": "Mathématiques",
+      "description": "Partie entière d'un nombre, arrondie à l'inférieur."
+    },
+    "TRUNC": {
+      "signature": "TRUNC(nombre; [décimales])",
+      "category": "Mathématiques",
+      "description": "Supprimez les décimales sans arrondir."
+    },
+    "ROUND": {
+      "signature": "ROUND(nombre; décimales)",
+      "category": "Mathématiques",
+      "description": "Arrondissez au nombre de décimales indiqué."
+    },
+    "ROUNDUP": {
+      "signature": "ROUNDUP(nombre; décimales)",
+      "category": "Mathématiques",
+      "description": "Arrondissez toujours."
+    },
+    "ROUNDDOWN": {
+      "signature": "ROUNDDOWN(nombre; décimales)",
+      "category": "Mathématiques",
+      "description": "Arrondissez toujours à l’inférieur."
+    },
+    "MROUND": {
+      "signature": "MROUND(nombre; multiple)",
+      "category": "Mathématiques",
+      "description": "Arrondissez au multiple le plus proche."
+    },
+    "CEILING": {
+      "signature": "CEILING(nombre; chiffre)",
+      "category": "Mathématiques",
+      "description": "Arrondir au multiple supérieur le plus proche."
+    },
+    "FLOOR": {
+      "signature": "FLOOR(nombre; chiffre)",
+      "category": "Mathématiques",
+      "description": "Arrondir au multiple inférieur le plus proche."
+    },
+    "MOD": {
+      "signature": "MOD(nombre; diviseur)",
+      "category": "Mathématiques",
+      "description": "Reste de diviser un nombre par un autre."
+    },
+    "QUOTIENT": {
+      "signature": "QUOTIENT(nombre; diviseur)",
+      "category": "Mathématiques",
+      "description": "Partie entière d'une division."
+    },
+    "POWER": {
+      "signature": "POWER(nombre; exposant)",
+      "category": "Mathématiques",
+      "description": "Élever un nombre à une puissance."
+    },
+    "SQRT": {
+      "signature": "SQRT(numéro)",
+      "category": "Mathématiques",
+      "description": "Racine carrée d'un nombre."
+    },
+    "EXP": {
+      "signature": "EXP(nombre)",
+      "category": "Mathématiques",
+      "description": "Nombre e élevé à la puissance indiquée."
+    },
+    "LN": {
+      "signature": "LN(numéro)",
+      "category": "Mathématiques",
+      "description": "Logarithme naturel d'un nombre."
+    },
+    "LOG": {
+      "signature": "LOG(nombre; [base])",
+      "category": "Mathématiques",
+      "description": "Logarithme dans la base indiquée ; en cas d'omission, base 10."
+    },
+    "LOG10": {
+      "signature": "LOG10(numéro)",
+      "category": "Mathématiques",
+      "description": "Logarithme décimal d'un nombre."
+    },
+    "FACT": {
+      "signature": "FACT(numéro)",
+      "category": "Mathématiques",
+      "description": "Factorielle d'un entier non négatif."
+    },
+    "COMBIN": {
+      "signature": "COMBIN(nombre; taille)",
+      "category": "Mathématiques",
+      "description": "Nombre de combinaisons sans répétition."
+    },
+    "PERMUT": {
+      "signature": "PERMUT(nombre; taille)",
+      "category": "Mathématiques",
+      "description": "Nombre de permutations sans répétition."
+    },
+    "GCD": {
+      "signature": "GCD(numéro1; numéro2)",
+      "category": "Mathématiques",
+      "description": "Plus grand facteur commun de deux nombres ou plus."
+    },
+    "LCM": {
+      "signature": "LCM(numéro1; numéro2)",
+      "category": "Mathématiques",
+      "description": "Plus petit commun multiple de deux nombres ou plus."
+    },
+    "PRODUCT": {
+      "signature": "PRODUCT(numéro1; [numéro2]; ...)",
+      "category": "Mathématiques",
+      "description": "Multipliez tous les nombres indiqués."
+    },
+    "SUMPRODUCT": {
+      "signature": "SUMPRODUCT(tableau1; tableau2; ...)",
+      "category": "Mathématiques",
+      "description": "Multipliez les éléments correspondants des matrices et additionnez les résultats."
+    },
+    "SUMIF": {
+      "signature": "SUMIF(plage; critère; [sum_range])",
+      "category": "Mathématiques",
+      "description": "Ajoutez les cellules qui répondent à un critère."
+    },
+    "SUMIFS": {
+      "signature": "SUMIFS(somme_plage; plage1; critère1; ...)",
+      "category": "Mathématiques",
+      "description": "Ajoutez des cellules qui répondent à plusieurs critères à la fois."
+    },
+    "COUNTIF": {
+      "signature": "COUNTIF(plage; critère)",
+      "category": "Statistiques",
+      "description": "Compte les cellules qui répondent à un critère."
+    },
+    "COUNTIFS": {
+      "signature": "COUNTIFS(plage1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Compte les cellules qui répondent à plusieurs critères à la fois."
+    },
+    "AVERAGEIF": {
+      "signature": "AVERAGEIF(plage; critère; [average_range])",
+      "category": "Statistiques",
+      "description": "Moyenne des cellules répondant à un critère."
+    },
+    "AVERAGEIFS": {
+      "signature": "AVERAGEIFS(average_range; range1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Moyenne des cellules répondant à divers critères."
+    },
+    "SUBTOTAL": {
+      "signature": "SUBTOTAL(num_fonction; ref1; ...)",
+      "category": "Mathématiques",
+      "description": "Applique une fonction d'agrégation aux lignes visibles d'une liste."
+    },
+    "AGGREGATE": {
+      "signature": "AGGREGATE(num_fonction; options; ref1; ...)",
+      "category": "Mathématiques",
+      "description": "Ajoutez des données en ignorant les erreurs et les lignes masquées."
+    },
+    "STDEV": {
+      "signature": "STDEV(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Écart type d'un échantillon."
+    },
+    "STDEVP": {
+      "signature": "STDEVP(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Écart type d'une population complète."
+    },
+    "VAR": {
+      "signature": "VAR(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Variance d'un échantillon."
+    },
+    "VARP": {
+      "signature": "VARP(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Variance d'une population complète."
+    },
+    "MEDIAN": {
+      "signature": "MEDIAN(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Valeur centrale d'un ensemble de nombres."
+    },
+    "MODE": {
+      "signature": "MODE(numéro1; [numéro2]; ...)",
+      "category": "Statistiques",
+      "description": "Valeur la plus répétée."
+    },
+    "LARGE": {
+      "signature": "LARGE(tableau; k)",
+      "category": "Statistiques",
+      "description": "Kième plus grande valeur d'un ensemble."
+    },
+    "SMALL": {
+      "signature": "SMALL(matrice; k)",
+      "category": "Statistiques",
+      "description": "Kième plus petite valeur d'un ensemble."
+    },
+    "RANK": {
+      "signature": "RANK(numéro; réf; [ordre])",
+      "category": "Statistiques",
+      "description": "Position d'un nombre dans une liste."
+    },
+    "PERCENTILE": {
+      "signature": "PERCENTILE(matrice; k)",
+      "category": "Statistiques",
+      "description": "Valeur qui laisse le pourcentage indiqué ci-dessous."
+    },
+    "QUARTILE": {
+      "signature": "QUARTILE(matrice; quartile)",
+      "category": "Statistiques",
+      "description": "Quartile d'un ensemble de données."
+    },
+    "PERCENTRANK": {
+      "signature": "PERCENTRANK(tableau; valeur)",
+      "category": "Statistiques",
+      "description": "Pourcentage de valeurs inférieures ou égales à celui indiqué."
+    },
+    "CORREL": {
+      "signature": "CORREL(matrice1; matrice2)",
+      "category": "Statistiques",
+      "description": "Coefficient de corrélation entre deux ensembles."
+    },
+    "COVARIANCE.S": {
+      "signature": "COVARIANCE.S(matrice1; matrice2)",
+      "category": "Statistiques",
+      "description": "Covariance d'un échantillon."
+    },
+    "COVARIANCE.P": {
+      "signature": "COVARIANCE.P(matrice1; matrice2)",
+      "category": "Statistiques",
+      "description": "Covariance d'une population."
+    },
+    "SLOPE": {
+      "signature": "SLOPE(data_y; data_x)",
+      "category": "Statistiques",
+      "description": "Pente de la droite de régression linéaire."
+    },
+    "INTERCEPT": {
+      "signature": "INTERCEPT(y_data; x_data)",
+      "category": "Statistiques",
+      "description": "Point de coupure de la droite de régression avec l'axe Y."
+    },
+    "RSQ": {
+      "signature": "RSQ(data_y; data_x)",
+      "category": "Statistiques",
+      "description": "Coefficient de détermination de la régression."
+    },
+    "STEYX": {
+      "signature": "STEYX(data_y; data_x)",
+      "category": "Statistiques",
+      "description": "Erreur typique d'estimation dans une régression."
+    },
+    "NORM.DIST": {
+      "signature": "NORM.DIST(x; moyenne; standard_dev; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution normale pour la moyenne et l'écart indiqués."
+    },
+    "NORM.INV": {
+      "signature": "NORM.INV(probabilité; moyenne; standard_dev)",
+      "category": "Statistiques",
+      "description": "Valeur de la distribution normale pour une probabilité."
+    },
+    "NORM.S.DIST": {
+      "signature": "NORM.S.DIST(z; cumulé)",
+      "category": "Statistiques",
+      "description": "Distribution normale standard."
+    },
+    "NORM.S.INV": {
+      "signature": "NORM.S.INV(probabilité)",
+      "category": "Statistiques",
+      "description": "Valeur de la normale standard pour une probabilité."
+    },
+    "T.DIST": {
+      "signature": "T.DIST(x; degrés_liberté; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution t de Student."
+    },
+    "T.INV": {
+      "signature": "T.INV(probabilité; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Valeur de la distribution t pour une probabilité."
+    },
+    "CHISQ.DIST": {
+      "signature": "CHISQ.DIST(x; degrés_liberté; cumulé)",
+      "category": "Statistiques",
+      "description": "Distribution du chi carré."
+    },
+    "CHISQ.INV": {
+      "signature": "CHISQ.INV(probabilité; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Valeur du chi carré pour une probabilité."
+    },
+    "F.DIST": {
+      "signature": "F.DIST(x; degrés_liberté1; degrés_liberté2; accumulés)",
+      "category": "Statistiques",
+      "description": "Distribution F de Fisher."
+    },
+    "F.INV": {
+      "signature": "F.INV(probabilité; degrés_liberté1; degrés_liberté2)",
+      "category": "Statistiques",
+      "description": "Valeur de la distribution F pour une probabilité."
+    },
+    "BINOM.DIST": {
+      "signature": "BINOM.DIST(num_successes; essais; probabilité; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution binomiale."
+    },
+    "POISSON.DIST": {
+      "signature": "POISSON.DIST(x; moyenne; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution de Poisson."
+    },
+    "EXPON.DIST": {
+      "signature": "EXPON.DIST(x; lambda; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution exponentielle."
+    },
+    "GAMMA.DIST": {
+      "signature": "GAMMA.DIST(x; alpha; bêta; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution gamma."
+    },
+    "BETA.DIST": {
+      "signature": "BETA.DIST(x; alpha; bêta; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution bêta."
+    },
+    "GEOMEAN": {
+      "signature": "GEOMEAN(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Moyenne géométrique d'un ensemble de nombres positifs."
+    },
+    "HARMEAN": {
+      "signature": "HARMEAN(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Moyenne harmonique d'un ensemble de nombres."
+    },
+    "AVEDEV": {
+      "signature": "AVEDEV(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Écart moyen absolu par rapport à la moyenne."
+    },
+    "DEVSQ": {
+      "signature": "DEVSQ(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Somme des carrés des écarts."
+    },
+    "T.TEST": {
+      "signature": "T.TEST(tableau1; tableau2; files d'attente; type)",
+      "category": "Statistiques",
+      "description": "Test t de Student pour comparer deux échantillons."
+    },
+    "F.TEST": {
+      "signature": "F.TEST(tableau1; matrice2)",
+      "category": "Statistiques",
+      "description": "Test F pour comparer les variances."
+    },
+    "Z.TEST": {
+      "signature": "Z.TEST(tableau; valeur)",
+      "category": "Statistiques",
+      "description": "Un exemple de test Z."
+    },
+    "FREQUENCY": {
+      "signature": "FREQUENCY(données; groupes)",
+      "category": "Statistiques",
+      "description": "Comptez combien de valeurs tombent dans chaque intervalle."
+    },
+    "TRIM": {
+      "signature": "TRIM(texte)",
+      "category": "Texte",
+      "description": "Supprimez les espaces supplémentaires au début, à la fin et entre les mots."
+    },
+    "CLEAN": {
+      "signature": "CLEAN(texte)",
+      "category": "Texte",
+      "description": "Supprime les caractères de contrôle non imprimables."
+    },
+    "CODE": {
+      "signature": "CODE(texte)",
+      "category": "Texte",
+      "description": "Code numérique du premier caractère."
+    },
+    "CHAR": {
+      "signature": "CHAR(numéro)",
+      "category": "Texte",
+      "description": "Caractère correspondant à un code numérique."
+    },
+    "CONCAT": {
+      "signature": "CONCAT(texte1; [texte2]; ...)",
+      "category": "Texte",
+      "description": "Joignez des textes et des plages en une seule chaîne."
+    },
+    "TEXTJOIN": {
+      "signature": "TEXTJOIN(délimiteur; ignore_empties; texte1; ...)",
+      "category": "Texte",
+      "description": "Joignez des textes en les séparant par un délimiteur."
+    },
+    "LEFT": {
+      "signature": "LEFT(texte; caractères)",
+      "category": "Texte",
+      "description": "Premiers caractères d'un texte, en partant de la gauche."
+    },
+    "RIGHT": {
+      "signature": "RIGHT(texte; caractères)",
+      "category": "Texte",
+      "description": "Derniers caractères d'un texte."
+    },
+    "MID": {
+      "signature": "MID(texte; position; caractères)",
+      "category": "Texte",
+      "description": "Caractères intermédiaires d'une position."
+    },
+    "FIND": {
+      "signature": "FIND(texte_recherche; à l'intérieur; [position])",
+      "category": "Texte",
+      "description": "Position d'un texte, distinguant les majuscules des minuscules."
+    },
+    "SEARCH": {
+      "signature": "SEARCH(texte_recherche; à l'intérieur; [position])",
+      "category": "Texte",
+      "description": "Position d'un texte insensible aux majuscules ; prend en charge les caractères génériques."
+    },
+    "SUBSTITUTE": {
+      "signature": "SUBSTITUTE(texte; ancien; nouveau; [n])",
+      "category": "Texte",
+      "description": "Remplace un texte par un autre, éventuellement seulement la nième fois."
+    },
+    "REPLACE": {
+      "signature": "REPLACE(texte; position; caractères; nouveau)",
+      "category": "Texte",
+      "description": "Remplace les caractères d'un texte par un autre à partir d'une position."
+    },
+    "UPPER": {
+      "signature": "UPPER(texte)",
+      "category": "Texte",
+      "description": "Convertit le texte en majuscules."
+    },
+    "LOWER": {
+      "signature": "LOWER(texte)",
+      "category": "Texte",
+      "description": "Convertit le texte en minuscules."
+    },
+    "PROPER": {
+      "signature": "PROPER(texte)",
+      "category": "Texte",
+      "description": "Met en majuscule la première lettre de chaque mot."
+    },
+    "REPT": {
+      "signature": "REPT(texte; heures)",
+      "category": "Texte",
+      "description": "Répétez un texte le nombre de fois indiqué."
+    },
+    "TEXT": {
+      "signature": "TEXT(valeur; format)",
+      "category": "Texte",
+      "description": "Convertit un nombre ou une date en texte au format indiqué."
+    },
+    "VALUE": {
+      "signature": "VALUE(texte)",
+      "category": "Texte",
+      "description": "Convertit le texte qui représente un nombre en nombre."
+    },
+    "TEXTBEFORE": {
+      "signature": "TEXTBEFORE(texte; délimiteur; [n])",
+      "category": "Texte",
+      "description": "Partie du texte avant un délimiteur."
+    },
+    "TEXTAFTER": {
+      "signature": "TEXTAFTER(texte; délimiteur; [n])",
+      "category": "Texte",
+      "description": "Partie du texte après un délimiteur."
+    },
+    "TEXTSPLIT": {
+      "signature": "TEXTSPLIT(texte; délimiteur)",
+      "category": "Texte",
+      "description": "Divise le texte en plusieurs cellules à l'aide d'un délimiteur."
+    },
+    "NUMBERVALUE": {
+      "signature": "NUMBERVALUE(texte; [decimal_separator]; [milliers_separator])",
+      "category": "Texte",
+      "description": "Convertissez le texte en nombre indiquant les séparateurs."
+    },
+    "UNICHAR": {
+      "signature": "UNICHAR(numéro)",
+      "category": "Texte",
+      "description": "Caractère Unicode du code indiqué."
+    },
+    "UNICODE": {
+      "signature": "UNICODE(texte)",
+      "category": "Texte",
+      "description": "Code Unicode du premier caractère."
+    },
+    "DOLLAR": {
+      "signature": "DOLLAR(nombre; [décimales])",
+      "category": "Texte",
+      "description": "Convertit un nombre en texte au format monétaire."
+    },
+    "FIXED": {
+      "signature": "FIXED(nombre; [décimales]; [sans_séparateur])",
+      "category": "Texte",
+      "description": "Arrondit et formate le nombre avec un séparateur de milliers facultatif."
+    },
+    "VALUETOTEXT": {
+      "signature": "VALUETOTEXT(valeur; [format])",
+      "category": "Texte",
+      "description": "Convertissez n'importe quelle valeur en texte."
+    },
+    "ARRAYTOTEXT": {
+      "signature": "ARRAYTOTEXT(tableau; [format])",
+      "category": "Texte",
+      "description": "Convertit un tableau en représentation textuelle."
+    },
+    "REGEXTEST": {
+      "signature": "REGEXTEST(texte; modèle; [majuscule])",
+      "category": "Texte",
+      "description": "Vérifie si le texte correspond à une expression régulière."
+    },
+    "REGEXEXTRACT": {
+      "signature": "REGEXEXTRACT(texte; motif; [mode]; [majuscules])",
+      "category": "Texte",
+      "description": "Extrait la correspondance ou les groupes d'une expression régulière."
+    },
+    "REGEXREPLACE": {
+      "signature": "REGEXREPLACE(texte; modèle; remplacement; [occurrence])",
+      "category": "Texte",
+      "description": "Remplace les correspondances d'une expression régulière."
+    },
+    "TODAY": {
+      "signature": "TODAY()",
+      "category": "Date et heure",
+      "description": "Date actuelle du système, pas d'heure."
+    },
+    "NOW": {
+      "signature": "NOW()",
+      "category": "Date et heure",
+      "description": "Date et heure actuelles du système."
+    },
+    "DATE": {
+      "signature": "DATE(année; mois; jour)",
+      "category": "Date et heure",
+      "description": "Construisez une date à partir de ses composants."
+    },
+    "DATEVALUE": {
+      "signature": "DATEVALUE(texte)",
+      "category": "Date et heure",
+      "description": "Convertit un texte avec une date en numéro de série."
+    },
+    "DAY": {
+      "signature": "DAY(date)",
+      "category": "Date et heure",
+      "description": "Jour du mois d'une date."
+    },
+    "MONTH": {
+      "signature": "MONTH(date)",
+      "category": "Date et heure",
+      "description": "Mois d'un rendez-vous, de 1 à 12."
+    },
+    "YEAR": {
+      "signature": "YEAR(date)",
+      "category": "Date et heure",
+      "description": "Année d'un rendez-vous."
+    },
+    "WEEKDAY": {
+      "signature": "WEEKDAY(date; [type])",
+      "category": "Date et heure",
+      "description": "Jour de la semaine d'une date."
+    },
+    "WEEKNUM": {
+      "signature": "WEEKNUM(date; [type])",
+      "category": "Date et heure",
+      "description": "Numéro de semaine de l'année."
+    },
+    "ISOWEEKNUM": {
+      "signature": "ISOWEEKNUM(date)",
+      "category": "Date et heure",
+      "description": "Numéro de semaine selon la norme ISO 8601."
+    },
+    "EDATE": {
+      "signature": "EDATE(date; mois)",
+      "category": "Date et heure",
+      "description": "Date décalée de plusieurs mois."
+    },
+    "EOMONTH": {
+      "signature": "EOMONTH(date; mois)",
+      "category": "Date et heure",
+      "description": "Dernier jour du mois déplacé."
+    },
+    "WORKDAY": {
+      "signature": "WORKDAY(date; jours; [jours fériés])",
+      "category": "Date et heure",
+      "description": "Date de travail en ajoutant les jours, sans compter les week-ends."
+    },
+    "NETWORKDAYS": {
+      "signature": "NETWORKDAYS(start_date; end_date; [vacances])",
+      "category": "Date et heure",
+      "description": "Jours ouvrés entre deux dates."
+    },
+    "YEARFRAC": {
+      "signature": "YEARFRAC(date_début; date_fin; [base])",
+      "category": "Date et heure",
+      "description": "Fraction d'année entre deux dates."
+    },
+    "DATEDIF": {
+      "signature": "DATEDIF(date_début; date_fin; unité)",
+      "category": "Date et heure",
+      "description": "Différence entre les dates en jours, mois ou années."
+    },
+    "DAYS": {
+      "signature": "DAYS(end_date; start_date)",
+      "category": "Date et heure",
+      "description": "Nombre de jours entre deux dates."
+    },
+    "DAYS360": {
+      "signature": "DAYS360(date_début; date_fin; [méthode])",
+      "category": "Date et heure",
+      "description": "Jours entre les dates avec une année de 360 ​​jours."
+    },
+    "TIME": {
+      "signature": "TIME(heure; minute; seconde)",
+      "category": "Date et heure",
+      "description": "Construisez une heure à partir de ses composants."
+    },
+    "TIMEVALUE": {
+      "signature": "TIMEVALUE(texte)",
+      "category": "Date et heure",
+      "description": "Convertit un texte avec le temps en un numéro de série."
+    },
+    "HOUR": {
+      "signature": "HOUR(heure)",
+      "category": "Date et heure",
+      "description": "Heure d’une valeur datetime."
+    },
+    "MINUTE": {
+      "signature": "MINUTE(heure)",
+      "category": "Date et heure",
+      "description": "Minutes d’une valeur datetime."
+    },
+    "SECOND": {
+      "signature": "SECOND(heure)",
+      "category": "Date et heure",
+      "description": "Secondes d’une valeur de date et d’heure."
+    },
+    "VLOOKUP": {
+      "signature": "VLOOKUP(valeur; table; index; [approximatif])",
+      "category": "Recherche",
+      "description": "Recherche une valeur dans la première colonne d'un tableau."
+    },
+    "HLOOKUP": {
+      "signature": "HLOOKUP(valeur; table; index; [approximatif])",
+      "category": "Recherche",
+      "description": "Recherche une valeur dans la première ligne d'un tableau."
+    },
+    "LOOKUP": {
+      "signature": "LOOKUP(valeur; vecteur; [résultat])",
+      "category": "Recherche",
+      "description": "Recherche une valeur dans un vecteur et renvoie la valeur à partir d'une autre position."
+    },
+    "INDEX": {
+      "signature": "INDEX(tableau; ligne; [colonne])",
+      "category": "Recherche",
+      "description": "Renvoie la valeur d'une position dans un tableau."
+    },
+    "MATCH": {
+      "signature": "MATCH(valeur; tableau; [type])",
+      "category": "Recherche",
+      "description": "Position d'une valeur dans un tableau."
+    },
+    "XLOOKUP": {
+      "signature": "XLOOKUP(valeur; search_array; return_array; [not_found])",
+      "category": "Recherche",
+      "description": "Recherche une valeur et renvoie la valeur correspondante à partir d'un autre tableau."
+    },
+    "XMATCH": {
+      "signature": "XMATCH(valeur; tableau; [mode]; [recherche])",
+      "category": "Recherche",
+      "description": "Position d'une valeur permettant une correspondance exacte ou approximative."
+    },
+    "OFFSET": {
+      "signature": "OFFSET(réf; lignes; colonnes; [hauteur]; [largeur])",
+      "category": "Recherche",
+      "description": "Renvoie une plage décalée par rapport à une autre."
+    },
+    "INDIRECT": {
+      "signature": "INDIRECT(text_ref)",
+      "category": "Recherche",
+      "description": "Convertir un texte en référence."
+    },
+    "ROW": {
+      "signature": "ROW([réf])",
+      "category": "Recherche",
+      "description": "Numéro de ligne d'une référence."
+    },
+    "ROWS": {
+      "signature": "ROWS(tableau)",
+      "category": "Recherche",
+      "description": "Nombre de lignes dans une plage ou une matrice."
+    },
+    "COLUMN": {
+      "signature": "COLUMN([réf])",
+      "category": "Recherche",
+      "description": "Numéro de colonne d'une référence."
+    },
+    "COLUMNS": {
+      "signature": "COLUMNS(tableau)",
+      "category": "Recherche",
+      "description": "Nombre de colonnes dans une plage ou une matrice."
+    },
+    "CHOOSE": {
+      "signature": "CHOOSE(index; valeur1; [valeur2]; ...)",
+      "category": "Recherche",
+      "description": "Choisissez une valeur dans une liste en fonction de sa position."
+    },
+    "ADDRESS": {
+      "signature": "ADDRESS(ligne; colonne; [abs]; [a1]; [feuille])",
+      "category": "Recherche",
+      "description": "Construit une référence de cellule sous forme de texte."
+    },
+    "TRANSPOSE": {
+      "signature": "TRANSPOSE(tableau)",
+      "category": "Recherche",
+      "description": "Échangez les lignes et les colonnes d'une matrice."
+    },
+    "IF": {
+      "signature": "IF(test; valeur_si_true; [valeur_if_false])",
+      "category": "Logique",
+      "description": "Renvoie une valeur ou une autre selon qu'une condition est remplie ou non."
+    },
+    "IFERROR": {
+      "signature": "IFERROR(valeur; valeur_si_erreur)",
+      "category": "Logique",
+      "description": "Renvoie une alternative lorsque la valeur échoue."
+    },
+    "IFNA": {
+      "signature": "IFNA(valeur; valeur_if_not_available)",
+      "category": "Logique",
+      "description": "Renvoie une alternative uniquement lorsque l'erreur est #N/A."
+    },
+    "AND": {
+      "signature": "AND(condition1; [condition2]; ...)",
+      "category": "Logique",
+      "description": "Vrai si toutes les conditions sont vraies."
+    },
+    "OR": {
+      "signature": "OR(condition1; [condition2]; ...)",
+      "category": "Logique",
+      "description": "Vrai si une condition est vraie."
+    },
+    "NOT": {
+      "signature": "NOT(état)",
+      "category": "Logique",
+      "description": "Inverse la valeur logique."
+    },
+    "XOR": {
+      "signature": "XOR(condition1; [condition2]; ...)",
+      "category": "Logique",
+      "description": "Vrai si un nombre impair de conditions sont vraies."
+    },
+    "TRUE": {
+      "signature": "TRUE()",
+      "category": "Logique",
+      "description": "Renvoie la valeur logique true."
+    },
+    "FALSE": {
+      "signature": "FALSE()",
+      "category": "Logique",
+      "description": "Renvoie la valeur logique false."
+    },
+    "IFS": {
+      "signature": "IFS(condition1; valeur1; ...)",
+      "category": "Logique",
+      "description": "Évalue plusieurs conditions et renvoie la première valeur qui correspond."
+    },
+    "SWITCH": {
+      "signature": "SWITCH(expression; valeur1; résultat1; ...; [par défaut])",
+      "category": "Logique",
+      "description": "Compare une expression avec plusieurs valeurs et renvoie le résultat correspondant."
+    },
+    "ISBLANK": {
+      "signature": "ISBLANK(valeur)",
+      "category": "Information",
+      "description": "Vrai si la cellule est vide."
+    },
+    "ISNUMBER": {
+      "signature": "ISNUMBER(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est numérique."
+    },
+    "ISTEXT": {
+      "signature": "ISTEXT(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est du texte."
+    },
+    "ISERROR": {
+      "signature": "ISERROR(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est une erreur."
+    },
+    "ISERR": {
+      "signature": "ISERR(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est une erreur autre que #N/A."
+    },
+    "ISNA": {
+      "signature": "ISNA(valeur)",
+      "category": "Information",
+      "description": "Vrai si l'erreur est #N/A."
+    },
+    "ISLOGICAL": {
+      "signature": "ISLOGICAL(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est logique."
+    },
+    "ISEVEN": {
+      "signature": "ISEVEN(numéro)",
+      "category": "Information",
+      "description": "Vrai si le nombre est pair."
+    },
+    "ISODD": {
+      "signature": "ISODD(nombre)",
+      "category": "Information",
+      "description": "Vrai si le nombre est impair."
+    },
+    "ISREF": {
+      "signature": "ISREF(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur est une référence."
+    },
+    "TYPE": {
+      "signature": "TYPE(valeur)",
+      "category": "Information",
+      "description": "Code du type de données de la valeur."
+    },
+    "N": {
+      "signature": "N(valeur)",
+      "category": "Information",
+      "description": "Convertit une valeur en nombre."
+    },
+    "NA": {
+      "signature": "NA()",
+      "category": "Information",
+      "description": "Renvoie l'erreur #N/A."
+    },
+    "ERROR.TYPE": {
+      "signature": "ERROR.TYPE(valeur)",
+      "category": "Information",
+      "description": "Numéro qui identifie le type d'erreur."
+    },
+    "CELL": {
+      "signature": "CELL(info_type; [référence])",
+      "category": "Information",
+      "description": "Informations sur le format, la position ou le contenu d'une cellule."
+    },
+    "INFO": {
+      "signature": "INFO(type_info)",
+      "category": "Information",
+      "description": "Informations sur l'environnement de travail."
+    },
+    "SHEET": {
+      "signature": "SHEET([valeur])",
+      "category": "Information",
+      "description": "Numéro de la feuille indiquée."
+    },
+    "SHEETS": {
+      "signature": "SHEETS([réf])",
+      "category": "Information",
+      "description": "Nombre de pages dans le livre."
+    },
+    "LET": {
+      "signature": "LET(nom1; valeur1; ...; calcul)",
+      "category": "Matrice",
+      "description": "Attribuez des noms aux valeurs intermédiaires pour simplifier la formule."
+    },
+    "LAMBDA": {
+      "signature": "LAMBDA(paramètre1; ...; calcul)",
+      "category": "Matrice",
+      "description": "Créez une fonction réutilisable avec ses propres paramètres."
+    },
+    "FILTER": {
+      "signature": "FILTER(tableau; inclure; [if_empty])",
+      "category": "Matrice",
+      "description": "Renvoie les lignes qui remplissent une condition."
+    },
+    "SORT": {
+      "signature": "SORT(tableau; [index]; [ordre])",
+      "category": "Matrice",
+      "description": "Trie les lignes d'une matrice."
+    },
+    "SORTBY": {
+      "signature": "SORTBY(tableau; by_array1; order1; ...)",
+      "category": "Tableaux",
+      "description": "Trie un tableau par une ou plusieurs clés."
+    },
+    "UNIQUE": {
+      "signature": "UNIQUE(tableau; [per_column]; [only_once])",
+      "category": "Matrice",
+      "description": "Renvoie les valeurs sans répéter."
+    },
+    "SEQUENCE": {
+      "signature": "SEQUENCE(lignes; [colonnes]; [début]; [étape])",
+      "category": "Matrice",
+      "description": "Génère une séquence de nombres."
+    },
+    "MAP": {
+      "signature": "MAP(tableau; LAMBDA (valeur))",
+      "category": "Matrice",
+      "description": "Applique une fonction à chaque élément du tableau."
+    },
+    "REDUCE": {
+      "signature": "REDUCE(accumulateur_initial; tableau; LAMBDA(accumulateur; valeur))",
+      "category": "Matrice",
+      "description": "Réduit un tableau à une seule valeur par accumulation."
+    },
+    "SCAN": {
+      "signature": "SCAN(initiale; tableau; LAMBDA(accumulateur; valeur))",
+      "category": "Matrice",
+      "description": "Renvoie le cumulé après chaque élément du tableau."
+    },
+    "BYROW": {
+      "signature": "BYROW(matrice; LAMBDA(ligne))",
+      "category": "Matrice",
+      "description": "Applique une fonction à chaque ligne et renvoie une colonne."
+    },
+    "BYCOL": {
+      "signature": "BYCOL(tableau; LAMBDA(colonne))",
+      "category": "Matrice",
+      "description": "Applique une fonction à chaque colonne et renvoie une ligne."
+    },
+    "MAKEARRAY": {
+      "signature": "MAKEARRAY(lignes; colonnes; LAMBDA(ligne; colonne))",
+      "category": "Matrice",
+      "description": "Générez une matrice en calculant chaque cellule."
+    },
+    "RANDARRAY": {
+      "signature": "RANDARRAY([lignes]; [colonnes]; [min]; [max]; [entier])",
+      "category": "Matrice",
+      "description": "Génère un tableau de nombres aléatoires."
+    },
+    "TOROW": {
+      "signature": "TOROW(tableau)",
+      "category": "Matrice",
+      "description": "Placez un tableau sur une seule ligne."
+    },
+    "TOCOL": {
+      "signature": "TOCOL(tableau)",
+      "category": "Matrice",
+      "description": "Placez une matrice dans une seule colonne."
+    },
+    "WRAPROWS": {
+      "signature": "WRAPROWS(vecteur; colonnes)",
+      "category": "Matrice",
+      "description": "Répartit un vecteur en lignes de taille fixe."
+    },
+    "WRAPCOLS": {
+      "signature": "WRAPCOLS(vecteur; lignes)",
+      "category": "Matrice",
+      "description": "Répartit un vecteur en colonnes de taille fixe."
+    },
+    "CHOOSEROWS": {
+      "signature": "CHOOSEROWS(tableau; rangée1; ...)",
+      "category": "Matrice",
+      "description": "Renvoie les lignes indiquées d'un tableau."
+    },
+    "CHOOSECOLS": {
+      "signature": "CHOOSECOLS(tableau; colonne1; ...)",
+      "category": "Matrice",
+      "description": "Renvoie les colonnes indiquées d'une matrice."
+    },
+    "EXPAND": {
+      "signature": "EXPAND(tableau; lignes; [colonnes]; [remplissage])",
+      "category": "Matrice",
+      "description": "Agrandit un tableau à la taille indiquée."
+    },
+    "TAKE": {
+      "signature": "TAKE(tableau; lignes; [colonnes])",
+      "category": "Matrice",
+      "description": "Prenez la première ou la dernière ligne et colonne."
+    },
+    "DROP": {
+      "signature": "DROP(tableau; lignes; [colonnes])",
+      "category": "Matrice",
+      "description": "Supprimez la première ou la dernière ligne et colonne."
+    },
+    "HSTACK": {
+      "signature": "HSTACK(tableau1; tableau2; ...)",
+      "category": "Matrice",
+      "description": "Joignez les matrices côte à côte."
+    },
+    "VSTACK": {
+      "signature": "VSTACK(tableau1; tableau2; ...)",
+      "category": "Matrice",
+      "description": "Joignez les matrices les unes en dessous des autres."
+    },
+    "TRIMRANGE": {
+      "signature": "TRIMRANGE(plage; [lignes]; [colonnes])",
+      "category": "Matrice",
+      "description": "Supprime les lignes et les colonnes vides des bords d'une plage."
+    },
+    "PERCENTOF": {
+      "signature": "PERCENTOF(sous-ensemble; total)",
+      "category": "Matrice",
+      "description": "Partie qui représente un sous-ensemble d'un total."
+    },
+    "DSUM": {
+      "signature": "DSUM(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Additionne les valeurs d'un champ qui répondent aux critères."
+    },
+    "DAVERAGE": {
+      "signature": "DAVERAGE(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Moyenne des valeurs répondant aux critères."
+    },
+    "DCOUNT": {
+      "signature": "DCOUNT(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Compte le nombre de cellules qui répondent aux critères."
+    },
+    "DCOUNTA": {
+      "signature": "DCOUNTA(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Compte les cellules non vides qui répondent aux critères."
+    },
+    "DGET": {
+      "signature": "DGET(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Renvoie la seule valeur qui répond aux critères."
+    },
+    "DMAX": {
+      "signature": "DMAX(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Valeur maximale de ceux qui répondent aux critères."
+    },
+    "DMIN": {
+      "signature": "DMIN(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Valeur minimale de ceux qui répondent aux critères."
+    },
+    "DPRODUCT": {
+      "signature": "DPRODUCT(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Produit de valeurs qui répondent aux critères."
+    },
+    "DSTDEV": {
+      "signature": "DSTDEV(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Écart type d'un échantillon filtré."
+    },
+    "DVAR": {
+      "signature": "DVAR(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Variance d'un échantillon filtré."
+    },
+    "DSTDEVP": {
+      "signature": "DSTDEVP(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Écart type d'une population filtrée."
+    },
+    "DVARP": {
+      "signature": "DVARP(base de données; champ; critères)",
+      "category": "Base de données",
+      "description": "Variance d'une population filtrée."
+    },
+    "CONVERT": {
+      "signature": "CONVERT(nombre; de_unité; vers_unité)",
+      "category": "Ingénierie",
+      "description": "Convertit une valeur entre les unités de mesure."
+    },
+    "DEC2BIN": {
+      "signature": "DEC2BIN(numéro; [positions])",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre décimal en binaire."
+    },
+    "BIN2DEC": {
+      "signature": "BIN2DEC(numéro_binaire)",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre binaire en décimal."
+    },
+    "DEC2HEX": {
+      "signature": "DEC2HEX(nombre; [positions])",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre décimal en hexadécimal."
+    },
+    "HEX2DEC": {
+      "signature": "HEX2DEC(numéro_hexadécimal)",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre hexadécimal en nombre décimal."
+    },
+    "DEC2OCT": {
+      "signature": "DEC2OCT(nombre; [postes])",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre décimal en octal."
+    },
+    "OCT2DEC": {
+      "signature": "OCT2DEC(octal_number)",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre octal en nombre décimal."
+    },
+    "PMT": {
+      "signature": "PMT(taux; nper; va; [vf]; [type])",
+      "category": "Financières",
+      "description": "Paiement périodique d'un prêt ou d'un investissement."
+    },
+    "PV": {
+      "signature": "PV(taux; nper; paiement; [vf]; [type])",
+      "category": "Financières",
+      "description": "Valeur actuelle d'une série de paiements."
+    },
+    "FV": {
+      "signature": "FV(taux; nper; paiement; [va]; [type])",
+      "category": "Financières",
+      "description": "Valeur future d'un investissement ou d'un prêt."
+    },
+    "NPER": {
+      "signature": "NPER(taux; paiement; va; [vf]; [type])",
+      "category": "Financières",
+      "description": "Nombre de périodes nécessaires pour amortir ou accumuler."
+    },
+    "RATE": {
+      "signature": "RATE(nper; paiement; va; [vf]; [type])",
+      "category": "Financières",
+      "description": "Taux d'intérêt par période."
+    },
+    "IRR": {
+      "signature": "IRR(valeurs; [estimation])",
+      "category": "Financières",
+      "description": "Taux de rendement interne d'une série de flux."
+    },
+    "XIRR": {
+      "signature": "XIRR(valeurs; dates; [estimation])",
+      "category": "Financières",
+      "description": "Taux de rendement interne avec dates réelles."
+    },
+    "NPV": {
+      "signature": "NPV(taux; valeur1; ...)",
+      "category": "Financières",
+      "description": "Valeur actuelle nette d'une série de flux périodiques."
+    },
+    "XNPV": {
+      "signature": "XNPV(taux; valeurs; dates)",
+      "category": "Financières",
+      "description": "Valeur actuelle nette avec dates réelles."
+    },
+    "IPMT": {
+      "signature": "IPMT(taux; période; nper; va; [vf]; [type])",
+      "category": "Financières",
+      "description": "Partie intérêts d’un paiement spécifique."
+    },
+    "PPMT": {
+      "signature": "PPMT(taux; période; nper; va; [vf]; [type])",
+      "category": "Financières",
+      "description": "Partie principale d'un paiement spécifique."
+    },
+    "CUMIPMT": {
+      "signature": "CUMIPMT(taux; nper; va; début; fin; type)",
+      "category": "Financières",
+      "description": "Intérêts accumulés entre deux périodes."
+    },
+    "CUMPRINC": {
+      "signature": "CUMPRINC(taux; nper; va; début; fin; type)",
+      "category": "Financières",
+      "description": "Capital accumulé entre deux périodes."
+    },
+    "SLN": {
+      "signature": "SLN(coût; valeur_résiduelle; durée de vie utile)",
+      "category": "Financières",
+      "description": "Amortissement linéaire d'un actif."
+    },
+    "SYD": {
+      "signature": "SYD(coût; résiduel; durée de vie; période)",
+      "category": "Financières",
+      "description": "Amortissement par somme des chiffres des années."
+    },
+    "DB": {
+      "signature": "DB(coût; résiduel; durée de vie; période; [mois])",
+      "category": "Financières",
+      "description": "Amortissement selon la méthode de l'amortissement dégressif fixe."
+    },
+    "DDB": {
+      "signature": "DDB(coût; résiduel; durée de vie; période; [facteur])",
+      "category": "Financières",
+      "description": "Amortissement avec la méthode du double dégressif."
+    },
+    "VDB": {
+      "signature": "VDB(coût; résiduel; durée de vie; début; fin; [facteur]; [aucun_changement])",
+      "category": "Financières",
+      "description": "Amortissement entre deux périodes avec un solde dégressif."
+    },
+    "EFFECT": {
+      "signature": "EFFECT(taux_nominal; périodes)",
+      "category": "Financières",
+      "description": "Taux d’intérêt effectif annuel."
+    },
+    "NOMINAL": {
+      "signature": "NOMINAL(taux_effectif; périodes)",
+      "category": "Financières",
+      "description": "Taux nominal annuel basé sur le taux effectif."
+    },
+    "PRICE": {
+      "signature": "PRICE(règlement; échéance; taux; rendement; remboursement; fréquence; [base])",
+      "category": "Financières",
+      "description": "Prix ​​d’une obligation pour 100 de valeur nominale."
+    },
+    "YIELD": {
+      "signature": "YIELD(règlement; échéance; taux; prix; remboursement; fréquence; [base])",
+      "category": "Financières",
+      "description": "Rendement d'une obligation en fonction de son prix."
+    },
+    "DURATION": {
+      "signature": "DURATION(règlement; échéance; coupon; rendement; fréquence; [base])",
+      "category": "Financières",
+      "description": "Durée Macaulay d'une obligation."
+    },
+    "MDURATION": {
+      "signature": "MDURATION(règlement; échéance; coupon; rendement; fréquence; [base])",
+      "category": "Financières",
+      "description": "Durée modifiée d'un bonus."
+    },
+    "DISC": {
+      "signature": "DISC(règlement; échéance; prix; remboursement; [base])",
+      "category": "Financières",
+      "description": "Taux d'actualisation d'une valeur."
+    },
+    "INTRATE": {
+      "signature": "INTRATE(règlement; échéance; investissement; remboursement; [base])",
+      "category": "Financières",
+      "description": "Le taux d’intérêt sur un titre escompté."
+    },
+    "COMPLEX": {
+      "signature": "COMPLEX(réel; imaginaire; [suffixe])",
+      "category": "Complexes",
+      "description": "Construisez un nombre complexe sous forme de texte, par exemple 3+4i."
+    },
+    "IMREAL": {
+      "signature": "IMREAL(complexe)",
+      "category": "Complexes",
+      "description": "Partie réelle d'un nombre complexe."
+    },
+    "IMAGINARY": {
+      "signature": "IMAGINARY(complexe)",
+      "category": "Complexes",
+      "description": "Coefficient imaginaire d'un nombre complexe."
+    },
+    "IMABS": {
+      "signature": "IMABS(complexe)",
+      "category": "Complexes",
+      "description": "Module ou valeur absolue d'un nombre complexe."
+    },
+    "IMARGUMENT": {
+      "signature": "IMARGUMENT(complexe)",
+      "category": "Complexes",
+      "description": "Argument ou angle d'un nombre complexe en radians."
+    },
+    "IMCONJUGATE": {
+      "signature": "IMCONJUGATE(complexe)",
+      "category": "Complexes",
+      "description": "Conjugué d'un nombre complexe."
+    },
+    "IMSUM": {
+      "signature": "IMSUM(complexe1; complexe2; ...)",
+      "category": "Complexes",
+      "description": "Ajout de nombres complexes."
+    },
+    "IMSUB": {
+      "signature": "IMSUB(complexe1; complexe2)",
+      "category": "Complexes",
+      "description": "Soustraction de nombres complexes."
+    },
+    "IMPRODUCT": {
+      "signature": "IMPRODUCT(complexe1; complexe2; ...)",
+      "category": "Complexes",
+      "description": "Produit de nombres complexes."
+    },
+    "IMDIV": {
+      "signature": "IMDIV(complexe1; complexe2)",
+      "category": "Complexes",
+      "description": "Quotient de deux nombres complexes."
+    },
+    "IMPOWER": {
+      "signature": "IMPOWER(complexe; exposant)",
+      "category": "Complexes",
+      "description": "Puissance entière d'un nombre complexe."
+    },
+    "IMSQRT": {
+      "signature": "IMSQRT(complexe)",
+      "category": "Complexes",
+      "description": "Racine carrée d'un nombre complexe."
+    },
+    "IMEXP": {
+      "signature": "IMEXP(complexe)",
+      "category": "Complexes",
+      "description": "Exponentielle d'un nombre complexe."
+    },
+    "IMLN": {
+      "signature": "IMLN(complexe)",
+      "category": "Complexes",
+      "description": "Logarithme naturel d'un nombre complexe."
+    },
+    "IMLOG10": {
+      "signature": "IMLOG10(complexe)",
+      "category": "Complexes",
+      "description": "Logarithme décimal d'un nombre complexe."
+    },
+    "IMLOG2": {
+      "signature": "IMLOG2(complexe)",
+      "category": "Complexes",
+      "description": "Logarithme en base 2 d'un nombre complexe."
+    },
+    "IMSIN": {
+      "signature": "IMSIN(complexe)",
+      "category": "Complexes",
+      "description": "Sinus d'un nombre complexe."
+    },
+    "IMCOS": {
+      "signature": "IMCOS(complexe)",
+      "category": "Complexes",
+      "description": "Cosinus d'un nombre complexe."
+    },
+    "IMTAN": {
+      "signature": "IMTAN(complexe)",
+      "category": "Complexes",
+      "description": "Tangente d'un nombre complexe."
+    },
+    "IMSEC": {
+      "signature": "IMSEC(complexe)",
+      "category": "Complexes",
+      "description": "Sécante d'un nombre complexe."
+    },
+    "IMCSC": {
+      "signature": "IMCSC(complexe)",
+      "category": "Complexes",
+      "description": "Cosécante d'un nombre complexe."
+    },
+    "IMCOT": {
+      "signature": "IMCOT(complexe)",
+      "category": "Complexes",
+      "description": "Cotangente d'un nombre complexe."
+    },
+    "IMSINH": {
+      "signature": "IMSINH(complexe)",
+      "category": "Complexes",
+      "description": "Sinus hyperbolique d'un nombre complexe."
+    },
+    "IMCOSH": {
+      "signature": "IMCOSH(complexe)",
+      "category": "Complexes",
+      "description": "Cosinus hyperbolique d'un nombre complexe."
+    },
+    "IMTANH": {
+      "signature": "IMTANH(complexe)",
+      "category": "Complexes",
+      "description": "Tangente hyperbolique d'un nombre complexe."
+    },
+    "IMSECH": {
+      "signature": "IMSECH(complexe)",
+      "category": "Complexes",
+      "description": "Sécante hyperbolique d'un nombre complexe."
+    },
+    "IMCSCH": {
+      "signature": "IMCSCH(complexe)",
+      "category": "Complexes",
+      "description": "Cosécante hyperbolique d'un nombre complexe."
+    },
+    "IMCOTH": {
+      "signature": "IMCOTH(complexe)",
+      "category": "Complexes",
+      "description": "Cotangente hyperbolique d'un nombre complexe."
+    },
+    "IMASIN": {
+      "signature": "IMASIN(complexe)",
+      "category": "Complexes",
+      "description": "Arc sinus d'un nombre complexe."
+    },
+    "IMACOS": {
+      "signature": "IMACOS(complexe)",
+      "category": "Complexes",
+      "description": "Arccosinus d'un nombre complexe."
+    },
+    "IMATAN": {
+      "signature": "IMATAN(complexe)",
+      "category": "Complexes",
+      "description": "Arctangente d'un nombre complexe."
+    },
+    "IMASINH": {
+      "signature": "IMASINH(complexe)",
+      "category": "Complexes",
+      "description": "Arc sinus hyperbolique d'un nombre complexe."
+    },
+    "IMACOSH": {
+      "signature": "IMACOSH(complexe)",
+      "category": "Complexes",
+      "description": "Arccosinus hyperbolique d'un nombre complexe."
+    },
+    "IMATANH": {
+      "signature": "IMATANH(complexe)",
+      "category": "Complexes",
+      "description": "Arctangente hyperbolique d'un nombre complexe."
+    },
+    "ALEATORIO": {
+      "signature": "ALEATORIO()",
+      "category": "Mathématiques",
+      "description": "Nombre aléatoire entre 0 et 1."
+    },
+    "ALEATORIO.ENTRE": {
+      "signature": "ALEATORIO.ENTRE(inférieur; supérieur)",
+      "category": "Mathématiques",
+      "description": "Entier aléatoire entre deux limites."
+    },
+    "PI": {
+      "signature": "PI()",
+      "category": "Mathématiques",
+      "description": "Valeur Pi, 3,14159265358979."
+    },
+    "COEFICIENTE.ASIMETRIA": {
+      "signature": "COEFICIENTE.ASIMETRIA(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Asymétrie d'une distribution par rapport à sa moyenne."
+    },
+    "CURTOSIS": {
+      "signature": "CURTOSIS(numéro1; ...)",
+      "category": "Statistiques",
+      "description": "Aplatissement d'une distribution."
+    },
+    "CONTAR.BLANCO": {
+      "signature": "CONTAR.BLANCO(plage)",
+      "category": "Statistiques",
+      "description": "Compte les cellules vides dans une plage."
+    },
+    "CRECIMIENTO": {
+      "signature": "CRECIMIENTO(y_data; [x_data]; [new_x]; [const])",
+      "category": "Statistiques",
+      "description": "Prédictions avec un ajustement exponentiel."
+    },
+    "TENDENCIA": {
+      "signature": "TENDENCIA(y_data; [x_data]; [new_x]; [const])",
+      "category": "Statistiques",
+      "description": "Prédictions avec un ajustement linéaire des moindres carrés."
+    },
+    "ESTIMACION.LINEAL": {
+      "signature": "ESTIMACION.LINEAL(y_data; [x_data]; [const]; [statistiques])",
+      "category": "Statistiques",
+      "description": "Pente et ordonnée à l'origine de la droite de régression."
+    },
+    "PRONOSTICO.LINEAL": {
+      "signature": "PRONOSTICO.LINEAL(x; data_y; data_x)",
+      "category": "Statistiques",
+      "description": "Valeur prédite pour x basée sur la régression linéaire."
+    },
+    "PERCENTIL.INC": {
+      "signature": "PERCENTIL.INC(matrice; k)",
+      "category": "Statistiques",
+      "description": "Percentile incluant les extrêmes de l’ensemble."
+    },
+    "CUARTIL.INC": {
+      "signature": "CUARTIL.INC(matrice; quartile)",
+      "category": "Statistiques",
+      "description": "Quartile comprenant les extrêmes de l'ensemble."
+    },
+    "MAX.SI.CONJUNTO": {
+      "signature": "MAX.SI.CONJUNTO(max_range; plage1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Valeur maximale qui répond à plusieurs critères."
+    },
+    "MIN.SI.CONJUNTO": {
+      "signature": "MIN.SI.CONJUNTO(min_range; plage1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Valeur minimale répondant à plusieurs critères."
+    },
+    "DISTR.T.2C": {
+      "signature": "DISTR.T.2C(x; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Queue bilatérale de la distribution t."
+    },
+    "DISTR.T.COLA.DER": {
+      "signature": "DISTR.T.COLA.DER(x; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Queue droite de la distribution t."
+    },
+    "INV.T.2C": {
+      "signature": "INV.T.2C(probabilité; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Inverse bilatérale de la distribution t."
+    },
+    "DISTR.CHICUAD.CD": {
+      "signature": "DISTR.CHICUAD.CD(x; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Queue droite du chi carré."
+    },
+    "INV.CHICUAD.CD": {
+      "signature": "INV.CHICUAD.CD(probabilité; degrés_liberté)",
+      "category": "Statistiques",
+      "description": "Inverse de la queue droite du chi carré."
+    },
+    "DISTR.F.CD": {
+      "signature": "DISTR.F.CD(x; degrés_liberté1; degrés_liberté2)",
+      "category": "Statistiques",
+      "description": "Queue droite de la distribution F."
+    },
+    "INV.F.CD": {
+      "signature": "INV.F.CD(probabilité; degrés_liberté1; degrés_liberté2)",
+      "category": "Statistiques",
+      "description": "Inverse de la queue droite de la distribution F."
+    },
+    "DISTR.HIPERGEOM": {
+      "signature": "DISTR.HIPERGEOM(x; n_sample; hits; taille)",
+      "category": "Statistiques",
+      "description": "Distribution hypergéométrique."
+    },
+    "DISTR.LOG.NORM": {
+      "signature": "DISTR.LOG.NORM(x; moyenne; dév; cumulé)",
+      "category": "Statistiques",
+      "description": "Distribution lognormale."
+    },
+    "INV.LOG.NORM": {
+      "signature": "INV.LOG.NORM(probabilité; moyenne; dév)",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution lognormale."
+    },
+    "DISTR.NEGBINOM": {
+      "signature": "DISTR.NEGBINOM(num_failures; num_successes; probabilité)",
+      "category": "Statistiques",
+      "description": "Distribution binomiale négative."
+    },
+    "DISTR.WEIBULL": {
+      "signature": "DISTR.WEIBULL(x; alpha; bêta; cumulatif)",
+      "category": "Statistiques",
+      "description": "Distribution de Weibull."
+    },
+    "GAMMA": {
+      "signature": "GAMMA(numéro)",
+      "category": "Statistiques",
+      "description": "Fonction gamma d'un nombre."
+    },
+    "GAMMA.LN": {
+      "signature": "GAMMA.LN(numéro)",
+      "category": "Statistiques",
+      "description": "Logarithme népérien de la fonction gamma."
+    },
+    "INV.BETA": {
+      "signature": "INV.BETA(probabilité; alpha; bêta)",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution bêta."
+    },
+    "INV.BINOM": {
+      "signature": "INV.BINOM(n; probabilité; alpha)",
+      "category": "Statistiques",
+      "description": "Plus petite valeur dont le binôme cumulé dépasse alpha."
+    },
+    "INV.GAMMA": {
+      "signature": "INV.GAMMA(probabilité; alpha; bêta)",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution gamma."
+    },
+    "INTERVALO.CONFIANZA": {
+      "signature": "INTERVALO.CONFIANZA(alpha; dev; taille)",
+      "category": "Statistiques",
+      "description": "Marge de confiance pour une moyenne avec écart connu."
+    },
+    "INTERVALO.CONFIANZA.T": {
+      "signature": "INTERVALO.CONFIANZA.T(alpha; dev; taille)",
+      "category": "Statistiques",
+      "description": "Marge de confiance en utilisant la distribution t."
+    },
+    "IGUAL": {
+      "signature": "IGUAL(texte1; texte2)",
+      "category": "Texte",
+      "description": "Vrai si deux textes sont identiques, sensible à la casse."
+    },
+    "ES.OMITIDO": {
+      "signature": "ES.OMITIDO(valeur)",
+      "category": "Information",
+      "description": "Vrai si l’argument a été omis lors de l’appel."
+    },
+    "FORMULATEXTO": {
+      "signature": "FORMULATEXTO(référence)",
+      "category": "Information",
+      "description": "Renvoie la formule de la cellule indiquée sous forme de texte."
+    },
+    "REDONDEAR.PAR": {
+      "signature": "REDONDEAR.PAR(nombre)",
+      "category": "Mathématiques",
+      "description": "Arrondir à l’entier pair le plus proche."
+    },
+    "REDONDEAR.IMPAR": {
+      "signature": "REDONDEAR.IMPAR(nombre)",
+      "category": "Mathématiques",
+      "description": "Arrondir à l’entier impair le plus proche."
+    },
+    "MULTIPLO.SUPERIOR.MAT": {
+      "signature": "MULTIPLO.SUPERIOR.MAT(nombre; [figure]; [mode])",
+      "category": "Mathématiques",
+      "description": "Arrondit au multiple indiqué, avec signe configurable."
+    },
+    "MULTIPLO.INFERIOR.MAT": {
+      "signature": "MULTIPLO.INFERIOR.MAT(nombre; [figure]; [mode])",
+      "category": "Mathématiques",
+      "description": "Arrondit au multiple indiqué, avec signe configurable."
+    },
+    "ISPMT": {
+      "signature": "ISPMT(taux; période; nper; va)",
+      "category": "Financières",
+      "description": "Intérêts payés sur une période avec amortissement du principal constant."
+    },
+    "JERARQUIA.EQ": {
+      "signature": "JERARQUIA.EQ(numéro; réf; [ordre])",
+      "category": "Statistiques",
+      "description": "Position d'un numéro dans une liste, sans ruptures dues à des égalités."
+    },
+    "LETRA.PRECIO": {
+      "signature": "LETRA.PRECIO(règlement; expiration; remise)",
+      "category": "Financières",
+      "description": "Prix ​​d'un bon du Trésor."
+    },
+    "LETRA.REND": {
+      "signature": "LETRA.REND(règlement; échéance; prix)",
+      "category": "Financières",
+      "description": "Rendement d'un bon du Trésor."
+    },
+    "PRECIO.DESC": {
+      "signature": "PRECIO.DESC(règlement; expiration; remise; remboursement; [base])",
+      "category": "Financières",
+      "description": "Prix ​​d'un titre à prix réduit."
+    },
+    "RENDTO.DESC": {
+      "signature": "RENDTO.DESC(règlement; échéance; prix; remboursement; [base])",
+      "category": "Financières",
+      "description": "Retour sur un titre à prix réduit."
+    },
+    "RECIBIDO": {
+      "signature": "RECIBIDO(règlement; échéance; investissement; escompte; [base])",
+      "category": "Financières",
+      "description": "Montant reçu à l'échéance d'un placement escompté."
+    },
+    "MONEDA.DEC": {
+      "signature": "MONEDA.DEC(prix; fraction)",
+      "category": "Financières",
+      "description": "Convertit un prix exprimé en fractions en décimal."
+    },
+    "MONEDA.FRAC": {
+      "signature": "MONEDA.FRAC(prix; fraction)",
+      "category": "Financières",
+      "description": "Convertissez un prix décimal en fractions."
+    },
+    "COMBINA": {
+      "signature": "COMBINA(n;k)",
+      "category": "Mathématiques",
+      "description": "Combinaisons avec répétition."
+    },
+    "PERMUTATIONA": {
+      "signature": "PERMUTATIONA(n;k)",
+      "category": "Mathématiques",
+      "description": "Permutations avec répétition."
+    },
+    "MULTINOMIAL": {
+      "signature": "MULTINOMIAL(valeur1; ...)",
+      "category": "Mathématiques",
+      "description": "Coefficient multinomial."
+    },
+    "SQRTPI": {
+      "signature": "SQRTPI(numéro)",
+      "category": "Mathématiques",
+      "description": "Racine carrée de pi fois le nombre."
+    },
+    "SERIESSUM": {
+      "signature": "SERIESSUM(x; n; m; coefficients)",
+      "category": "Mathématiques",
+      "description": "Somme d'une série de puissances."
+    },
+    "SUMX2MY2": {
+      "signature": "SUMX2MY2(x_matrice; y_matrice)",
+      "category": "Mathématiques",
+      "description": "Somme de x au carré moins y au carré."
+    },
+    "SUMX2PY2": {
+      "signature": "SUMX2PY2(x_matrice; y_matrice)",
+      "category": "Mathématiques",
+      "description": "Somme de x au carré plus y au carré."
+    },
+    "SUMXMY2": {
+      "signature": "SUMXMY2(x_matrix; y_matrix)",
+      "category": "Mathématiques",
+      "description": "Somme de (x moins y) au carré."
+    },
+    "CEILING.PRECISE": {
+      "signature": "CEILING.PRECISE(nombre; [figure])",
+      "category": "Mathématiques",
+      "description": "Arrondissez avec un signe précis."
+    },
+    "FLOOR.PRECISE": {
+      "signature": "FLOOR.PRECISE(nombre; [figure])",
+      "category": "Mathématiques",
+      "description": "Arrondissez avec un signe précis."
+    },
+    "ISO.CEILING": {
+      "signature": "ISO.CEILING(numéro; [figure])",
+      "category": "Mathématiques",
+      "description": "Arrondissement ISO."
+    },
+    "BASE": {
+      "signature": "BASE(nombre; base; [longueur])",
+      "category": "Mathématiques",
+      "description": "Convertissez un nombre en texte dans une autre base."
+    },
+    "DECIMAL": {
+      "signature": "DECIMAL(texte; base)",
+      "category": "Mathématiques",
+      "description": "Convertissez le texte en fonction d'un nombre décimal."
+    },
+    "LEFTB": {
+      "signature": "LEFTB(texte; octets)",
+      "category": "Texte",
+      "description": "Premiers octets d'un texte."
+    },
+    "MIDB": {
+      "signature": "MIDB(texte; début; octets)",
+      "category": "Texte",
+      "description": "Octets intermédiaires d'un texte."
+    },
+    "RIGHTB": {
+      "signature": "RIGHTB(texte; octets)",
+      "category": "Texte",
+      "description": "Derniers octets d'un texte."
+    },
+    "FINDB": {
+      "signature": "FINDB(search_text; texte; [début])",
+      "category": "Texte",
+      "description": "Position en octets, sensible à la casse."
+    },
+    "SEARCHB": {
+      "signature": "SEARCHB(search_text; texte; [début])",
+      "category": "Texte",
+      "description": "Position en octets, non sensible à la casse."
+    },
+    "REPLACEB": {
+      "signature": "REPLACEB(texte; début; octets; nouveau)",
+      "category": "Texte",
+      "description": "Remplace les octets d'un texte."
+    },
+    "LENB": {
+      "signature": "LENB(texte)",
+      "category": "Texte",
+      "description": "Longueur en octets."
+    },
+    "NETWORKDAYS.INTL": {
+      "signature": "NETWORKDAYS.INTL(début; fin; [week-end]; [vacances])",
+      "category": "Date et heure",
+      "description": "En semaine avec week-end personnalisé."
+    },
+    "WORKDAY.INTL": {
+      "signature": "WORKDAY.INTL(début; jours; [week-end]; [vacances])",
+      "category": "Date et heure",
+      "description": "Date de travail avec week-end personnalisé."
+    },
+    "CHISQ.TEST": {
+      "signature": "CHISQ.TEST(observé; attendu)",
+      "category": "Statistiques",
+      "description": "Test du chi carré pour l'indépendance."
+    },
+    "GAMMALN.PRECISE": {
+      "signature": "GAMMALN.PRECISE(x)",
+      "category": "Statistiques",
+      "description": "Logarithme gamma avec précision."
+    },
+    "FISHER": {
+      "signature": "FISHER(x)",
+      "category": "Statistiques",
+      "description": "Transformation de Fisher Z."
+    },
+    "FISHERINV": {
+      "signature": "FISHERINV(y)",
+      "category": "Statistiques",
+      "description": "Inverse de la transformation de Fisher."
+    },
+    "PERCENTILE.EXC": {
+      "signature": "PERCENTILE.EXC(tableau; k)",
+      "category": "Statistiques",
+      "description": "Centile avec interpolation exclusive."
+    },
+    "QUARTILE.EXC": {
+      "signature": "QUARTILE.EXC(tableau; quartile)",
+      "category": "Statistiques",
+      "description": "Quartile avec interpolation exclusive."
+    },
+    "PERCENTRANK.EXC": {
+      "signature": "PERCENTRANK.EXC(tableau; x; [chiffres])",
+      "category": "Statistiques",
+      "description": "Rang centile exclusif."
+    },
+    "MODE.MULT": {
+      "signature": "MODE.MULT(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Toutes les tendances en un seul ensemble."
+    },
+    "MODE.SNGL": {
+      "signature": "MODE.SNGL(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Mode unique d'un ensemble."
+    },
+    "LOGEST": {
+      "signature": "LOGEST(valeurs_y; valeurs_x; [const])",
+      "category": "Statistiques",
+      "description": "Ajustement exponentiel par régression."
+    },
+    "SKEW.P": {
+      "signature": "SKEW.P(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Asymétrie démographique."
+    },
+    "RANK.AVG": {
+      "signature": "RANK.AVG(valeur; tableau; [ordre])",
+      "category": "Statistiques",
+      "description": "Classement moyen, avec égalités partagées."
+    },
+    "KURT": {
+      "signature": "KURT(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Aplatissement d'un échantillon."
+    },
+    "TRIMMEAN": {
+      "signature": "TRIMMEAN(matrice; pourcentage)",
+      "category": "Statistiques",
+      "description": "Moitié recadrée d'une tenue."
+    },
+    "FLOOR.MATH": {
+      "signature": "FLOOR.MATH(valeur; [multiple]; [mode])",
+      "category": "Mathématiques",
+      "description": "Arrondissez au multiple inférieur."
+    },
+    "CEILING.MATH": {
+      "signature": "CEILING.MATH(valeur; [multiple]; [mode])",
+      "category": "Mathématiques",
+      "description": "Arrondissez au multiple."
+    },
+    "STANDARDIZE": {
+      "signature": "STANDARDIZE(valeur; moyenne; écart)",
+      "category": "Statistiques",
+      "description": "Valeur normalisée d'une distribution."
+    },
+    "PEARSON": {
+      "signature": "PEARSON(tableau1; tableau2)",
+      "category": "Statistiques",
+      "description": "Coefficient de corrélation de Pearson."
+    },
+    "ACCRINT": {
+      "signature": "ACCRINT(émission; premier_coupon; règlement; taux; nominal; fréquence; [base]; [méthode])",
+      "category": "Financières",
+      "description": "Intérêts accumulés sur une obligation."
+    },
+    "ACCRINTM": {
+      "signature": "ACCRINTM(émission; échéance; taux; nominal; [base])",
+      "category": "Financières",
+      "description": "Intérêts accumulés à l’échéance."
+    },
+    "COUPPCD": {
+      "signature": "COUPPCD(règlement; échéance; fréquence; [base])",
+      "category": "Financières",
+      "description": "Coupon de pré-règlement."
+    },
+    "COUPNCD": {
+      "signature": "COUPNCD(règlement; échéance; fréquence; [base])",
+      "category": "Financières",
+      "description": "Coupon après règlement."
+    },
+    "COUPNUM": {
+      "signature": "COUPNUM(règlement; échéance; fréquence; [base])",
+      "category": "Financières",
+      "description": "Nombre de coupons en attente."
+    },
+    "COUPDAYS": {
+      "signature": "COUPDAYS(règlement; expiration; fréquence; [base])",
+      "category": "Financières",
+      "description": "Jours de période de coupon."
+    },
+    "COUPDAYBS": {
+      "signature": "COUPDAYBS(règlement; expiration; fréquence; [base])",
+      "category": "Financières",
+      "description": "Jours depuis le coupon précédent."
+    },
+    "COUPDAYSNC": {
+      "signature": "COUPDAYSNC(règlement; expiration; fréquence; [base])",
+      "category": "Financières",
+      "description": "Jours jusqu'au prochain coupon."
+    },
+    "TBILLEQ": {
+      "signature": "TBILLEQ(règlement; échéance; escompte)",
+      "category": "Financières",
+      "description": "Rendement équivalent d'une lettre."
+    },
+    "MIRR": {
+      "signature": "MIRR(valeurs; taux_financement; taux_réinvestissement)",
+      "category": "Financières",
+      "description": "Taux de rentabilité interne modifié."
+    },
+    "PDURATION": {
+      "signature": "PDURATION(taux; va; vf)",
+      "category": "Financières",
+      "description": "Périodes pour atteindre une valeur future."
+    },
+    "RRI": {
+      "signature": "RRI(nper;va;vf)",
+      "category": "Financières",
+      "description": "Taux de rendement par période."
+    },
+    "AREAS": {
+      "signature": "AREAS(référence)",
+      "category": "Recherche",
+      "description": "Nombre de zones d'une référence."
+    },
+    "BESSELJ": {
+      "signature": "BESSELJ(x;n)",
+      "category": "Ingénierie",
+      "description": "Fonction de Bessel du premier type."
+    },
+    "BESSELI": {
+      "signature": "BESSELI(x;n)",
+      "category": "Ingénierie",
+      "description": "Fonction de Bessel modifiée du premier type."
+    },
+    "BESSELK": {
+      "signature": "BESSELK(x;n)",
+      "category": "Ingénierie",
+      "description": "Fonction de Bessel modifiée du deuxième type."
+    },
+    "BESSELY": {
+      "signature": "BESSELY(x;n)",
+      "category": "Ingénierie",
+      "description": "Fonction de Bessel du deuxième type."
+    },
+    "ERF": {
+      "signature": "ERF(limite_inférieure; [limite_supérieure])",
+      "category": "Ingénierie",
+      "description": "Fonction d'erreur."
+    },
+    "FACTDOUBLE": {
+      "signature": "FACTDOUBLE(numéro)",
+      "category": "Mathématiques",
+      "description": "Factorielle double : n×(n-2)×(n-4)…"
+    },
+    "MUNIT": {
+      "signature": "MUNIT(dimension)",
+      "category": "Mathématiques",
+      "description": "Matrice d'identité de la taille indiquée."
+    },
+    "GAUSS": {
+      "signature": "GAUSS(z)",
+      "category": "Statistiques",
+      "description": "Distribution normale standard cumulative moins 0,5."
+    },
+    "BIN2HEX": {
+      "signature": "BIN2HEX(nombre; [places])",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre binaire en hexadécimal."
+    },
+    "BIN2OCT": {
+      "signature": "BIN2OCT(nombre; [lieux])",
+      "category": "Ingénierie",
+      "description": "Convertit un nombre binaire en octal."
+    },
+    "ASC": {
+      "signature": "ASC(texte)",
+      "category": "Texte",
+      "description": "Convertit les caractères pleine chasse en demi-chasse."
+    },
+    "ISFORMULA": {
+      "signature": "ISFORMULA(réf)",
+      "category": "Information",
+      "description": "Vrai si la cellule contient une formule."
+    },
+    "ERF.PRECISE": {
+      "signature": "ERF.PRECISE(x)",
+      "category": "Ingénierie",
+      "description": "Fonction d'erreur."
+    },
+    "ERFC": {
+      "signature": "ERFC(x)",
+      "category": "Ingénierie",
+      "description": "Fonction d'erreur complémentaire."
+    },
+    "ERFC.PRECISE": {
+      "signature": "ERFC.PRECISE(x)",
+      "category": "Ingénierie",
+      "description": "Fonction d'erreur complémentaire."
+    },
+    "DELTA": {
+      "signature": "DELTA(numéro1; [numéro2])",
+      "category": "Ingénierie",
+      "description": "Vrai si deux nombres sont égaux."
+    },
+    "GESTEP": {
+      "signature": "GESTEP(numéro; [étape])",
+      "category": "Ingénierie",
+      "description": "Vrai si le nombre est supérieur ou égal au pas."
+    },
+    "FORECAST.ETS": {
+      "signature": "FORECAST.ETS(cible; valeurs; chronologie; [saisonnalité]; ...)",
+      "category": "Statistiques",
+      "description": "Prévision avec lissage exponentiel simplifié."
+    },
+    "FORECAST.ETS.CONFINT": {
+      "signature": "FORECAST.ETS.CONFINT(cible; valeurs; chronologie; [confiance]; ...)",
+      "category": "Statistiques",
+      "description": "Intervalle de confiance des prévisions."
+    },
+    "FORECAST.ETS.SEASONALITY": {
+      "signature": "FORECAST.ETS.SEASONALITY(valeurs; chronologie; ...)",
+      "category": "Statistiques",
+      "description": "Période saisonnière détectée."
+    },
+    "FORECAST.ETS.STAT": {
+      "signature": "FORECAST.ETS.STAT(valeurs; chronologie; type; ...)",
+      "category": "Statistiques",
+      "description": "Statistiques du modèle de prévision."
+    },
+    "VF.PLAN": {
+      "signature": "VF.PLAN(principal; programme)",
+      "category": "Financières",
+      "description": "Valeur future appliquant une série de taux."
+    },
+    "ARABIC": {
+      "signature": "ARABIC(texte)",
+      "category": "Mathématiques",
+      "description": "Convertissez un chiffre romain en chiffre arabe."
+    },
+    "AVERAGE": {
+      "signature": "AVERAGE(num1;[num2];...)",
+      "category": "Statistiques",
+      "description": "Moyenne arithmétique des nombres."
+    },
+    "AVERAGEA": {
+      "signature": "AVERAGEA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Moyenne avec le texte à 0 et les booléens à 1/0."
+    },
+    "BETA.INV": {
+      "signature": "BETA.INV(prob; alpha; bêta; [A]; [B])",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution bêta."
+    },
+    "BINOM.INV": {
+      "signature": "BINOM.INV(tests; prob; alpha)",
+      "category": "Statistiques",
+      "description": "Le plus petit k dont le binôme cumulé atteint alpha."
+    },
+    "BITAND": {
+      "signature": "BITAND(num1;num2)",
+      "category": "Ingénierie",
+      "description": "Conjonction petit à petit."
+    },
+    "BITLSHIFT": {
+      "signature": "BITLSHIFT(num; décalage)",
+      "category": "Ingénierie",
+      "description": "Déplace les bits vers la gauche."
+    },
+    "BITOR": {
+      "signature": "BITOR(num1;num2)",
+      "category": "Ingénierie",
+      "description": "Disjonction au niveau du bit."
+    },
+    "BITRSHIFT": {
+      "signature": "BITRSHIFT(num; décalage)",
+      "category": "Ingénierie",
+      "description": "Décalez les bits vers la droite."
+    },
+    "BITXOR": {
+      "signature": "BITXOR(num1;num2)",
+      "category": "Ingénierie",
+      "description": "Ou exclusif au niveau du bit."
+    },
+    "CHISQ.DIST.RT": {
+      "signature": "CHISQ.DIST.RT(x; degrés)",
+      "category": "Statistiques",
+      "description": "Queue droite du chi carré."
+    },
+    "CHISQ.INV.RT": {
+      "signature": "CHISQ.INV.RT(prob; diplômes)",
+      "category": "Statistiques",
+      "description": "Inverse de la queue droite du chi carré."
+    },
+    "CONCATENATE": {
+      "signature": "CONCATENATE(texte1; ...)",
+      "category": "Texte",
+      "description": "Rejoignez plusieurs textes en un seul."
+    },
+    "CONFIDENCE.NORM": {
+      "signature": "CONFIDENCE.NORM(alpha; dev; n)",
+      "category": "Statistiques",
+      "description": "Intervalle de confiance normal."
+    },
+    "CONFIDENCE.T": {
+      "signature": "CONFIDENCE.T(alpha; dev; n)",
+      "category": "Statistiques",
+      "description": "Intervalle de confiance avec distribution t."
+    },
+    "COUNT": {
+      "signature": "COUNT(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Comptez les chiffres."
+    },
+    "COUNTA": {
+      "signature": "COUNTA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Comptez les cellules non vides."
+    },
+    "COUNTBLANK": {
+      "signature": "COUNTBLANK(plage)",
+      "category": "Statistiques",
+      "description": "Comptez les cellules vides."
+    },
+    "DOLLARDE": {
+      "signature": "DOLLARDE(prix; fraction)",
+      "category": "Financières",
+      "description": "Prix ​​décimal à fractionnaire."
+    },
+    "DOLLARFR": {
+      "signature": "DOLLARFR(prix; fraction)",
+      "category": "Financières",
+      "description": "Prix ​​fractionnaire à décimal."
+    },
+    "EVEN": {
+      "signature": "EVEN(nombre)",
+      "category": "Mathématiques",
+      "description": "Arrondir à l’entier pair le plus proche."
+    },
+    "EXACT": {
+      "signature": "EXACT(texte1; texte2)",
+      "category": "Texte",
+      "description": "Comparez deux textes en distinguant les majuscules."
+    },
+    "F.DIST.RT": {
+      "signature": "F.DIST.RT(x; degrés1; degrés2)",
+      "category": "Statistiques",
+      "description": "Queue droite de la distribution F."
+    },
+    "F.INV.RT": {
+      "signature": "F.INV.RT(prob; degrés1; degrés2)",
+      "category": "Statistiques",
+      "description": "Inverse de la queue droite F."
+    },
+    "FORECAST": {
+      "signature": "FORECAST(x; connaissances_y; connaissances_x)",
+      "category": "Statistiques",
+      "description": "Prédiction linéaire."
+    },
+    "FORECAST.LINEAR": {
+      "signature": "FORECAST.LINEAR(x; connaissances_y; connaissances_x)",
+      "category": "Statistiques",
+      "description": "Prédiction linéaire ; équivalent à PRÉVISION."
+    },
+    "FORMULATEXT": {
+      "signature": "FORMULATEXT(réf)",
+      "category": "Information",
+      "description": "Renvoie le texte de formule de la cellule."
+    },
+    "FVSCHEDULE": {
+      "signature": "FVSCHEDULE(principal; tarifs)",
+      "category": "Financières",
+      "description": "Valeur future à taux variables."
+    },
+    "GAMMA.INV": {
+      "signature": "GAMMA.INV(prob; alpha; bêta)",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution gamma."
+    },
+    "GAMMALN": {
+      "signature": "GAMMALN(x)",
+      "category": "Statistiques",
+      "description": "Logarithme de la fonction gamma."
+    },
+    "GROWTH": {
+      "signature": "GROWTH(y; [x]; [x_new]; [const])",
+      "category": "Statistiques",
+      "description": "Croissance exponentielle."
+    },
+    "HYPERLINK": {
+      "signature": "HYPERLINK(url; [texte])",
+      "category": "Recherche",
+      "description": "Créez un lien vers une adresse."
+    },
+    "HYPGEOM.DIST": {
+      "signature": "HYPGEOM.DIST(x; n; succès; population; [accumuler])",
+      "category": "Statistiques",
+      "description": "Distribution hypergéométrique."
+    },
+    "ISNONTEXT": {
+      "signature": "ISNONTEXT(valeur)",
+      "category": "Information",
+      "description": "Vrai si la valeur n'est pas du texte."
+    },
+    "ISOMITTED": {
+      "signature": "ISOMITTED(argument)",
+      "category": "Information",
+      "description": "Vrai si l'argument (LAMBDA) est manquant."
+    },
+    "LEN": {
+      "signature": "LEN(texte)",
+      "category": "Texte",
+      "description": "Longueur du texte."
+    },
+    "LINEST": {
+      "signature": "LINEST(y; [x]; [const]; [stat])",
+      "category": "Statistiques",
+      "description": "Coefficients de régression linéaire."
+    },
+    "LOGNORM.DIST": {
+      "signature": "LOGNORM.DIST(x; moyenne; dev; [accumuler])",
+      "category": "Statistiques",
+      "description": "Distribution lognormale."
+    },
+    "LOGNORM.INV": {
+      "signature": "LOGNORM.INV(prob; moyenne; dev)",
+      "category": "Statistiques",
+      "description": "Inverse de la distribution lognormale."
+    },
+    "MAX": {
+      "signature": "MAX(num1;...)",
+      "category": "Statistiques",
+      "description": "Valeur maximale."
+    },
+    "MAXA": {
+      "signature": "MAXA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Maximum avec le texte à 0 et les booléens à 1/0."
+    },
+    "MAXIFS": {
+      "signature": "MAXIFS(max_range; plage1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Maximum sous conditions."
+    },
+    "MDETERM": {
+      "signature": "MDETERM(tableau)",
+      "category": "Matrice",
+      "description": "Déterminant d'une matrice."
+    },
+    "MIN": {
+      "signature": "MIN(num1;...)",
+      "category": "Statistiques",
+      "description": "Valeur minimale."
+    },
+    "MINA": {
+      "signature": "MINA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Minimum avec le texte à 0 et les booléens à 1/0."
+    },
+    "MINIFS": {
+      "signature": "MINIFS(min_range; plage1; critère1; ...)",
+      "category": "Statistiques",
+      "description": "Minimum sous conditions."
+    },
+    "MINVERSE": {
+      "signature": "MINVERSE(tableau)",
+      "category": "Matrice",
+      "description": "Matrice inverse."
+    },
+    "MMULT": {
+      "signature": "MMULT(tableau1; tableau2)",
+      "category": "Matrice",
+      "description": "Produit de matrices."
+    },
+    "NEGBINOM.DIST": {
+      "signature": "NEGBINOM.DIST(f; r; p; [accum])",
+      "category": "Statistiques",
+      "description": "Distribution binomiale négative."
+    },
+    "ODD": {
+      "signature": "ODD(nombre)",
+      "category": "Mathématiques",
+      "description": "Arrondissez à l’entier impair le plus proche."
+    },
+    "PERCENTILE.INC": {
+      "signature": "PERCENTILE.INC(tableau; k)",
+      "category": "Statistiques",
+      "description": "Centile inclusif."
+    },
+    "PRICEDISC": {
+      "signature": "PRICEDISC(règlement; échéance; escompte; remboursement; [base])",
+      "category": "Financières",
+      "description": "Prix ​​d'un titre à prix réduit."
+    },
+    "QUARTILE.INC": {
+      "signature": "QUARTILE.INC(tableau; quartile)",
+      "category": "Statistiques",
+      "description": "Quartile inclusif."
+    },
+    "RAND": {
+      "signature": "RAND()",
+      "category": "Mathématiques",
+      "description": "Nombre aléatoire entre 0 et 1."
+    },
+    "RANDBETWEEN": {
+      "signature": "RANDBETWEEN(min;max)",
+      "category": "Mathématiques",
+      "description": "Entier aléatoire entre deux valeurs."
+    },
+    "RANK.EQ": {
+      "signature": "RANK.EQ(numéro; réf; [ordre])",
+      "category": "Statistiques",
+      "description": "Position d'un numéro dans une liste."
+    },
+    "RECEIVED": {
+      "signature": "RECEIVED(règlement; échéance; investissement; escompte; [base])",
+      "category": "Financières",
+      "description": "Montant reçu à l'échéance."
+    },
+    "ROMAN": {
+      "signature": "ROMAN(nombre; [forme])",
+      "category": "Mathématiques",
+      "description": "Convertissez un nombre arabe en chiffre romain."
+    },
+    "SKEW": {
+      "signature": "SKEW(num1;...)",
+      "category": "Statistiques",
+      "description": "Asymétrie de distribution."
+    },
+    "STDEVA": {
+      "signature": "STDEVA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Écart type avec le texte 0."
+    },
+    "SUM": {
+      "signature": "SUM(num1;...)",
+      "category": "Mathématiques",
+      "description": "Somme de nombres."
+    },
+    "SUMSQ": {
+      "signature": "SUMSQ(num1;...)",
+      "category": "Mathématiques",
+      "description": "Somme des carrés."
+    },
+    "T": {
+      "signature": "T(valeur)",
+      "category": "Texte",
+      "description": "Renvoie du texte ou vide si ce n'est pas du texte."
+    },
+    "T.DIST.2T": {
+      "signature": "T.DIST.2T(x; degrés)",
+      "category": "Statistiques",
+      "description": "Queue bilatérale de la distribution t."
+    },
+    "T.DIST.RT": {
+      "signature": "T.DIST.RT(x; degrés)",
+      "category": "Statistiques",
+      "description": "Queue droite de la distribution t."
+    },
+    "T.INV.2T": {
+      "signature": "T.INV.2T(prob; degrés)",
+      "category": "Statistiques",
+      "description": "Inverse bilatérale de la distribution t."
+    },
+    "TBILLPRICE": {
+      "signature": "TBILLPRICE(règlement; échéance; escompte)",
+      "category": "Financières",
+      "description": "Prix ​​d'un bon du Trésor."
+    },
+    "TBILLYIELD": {
+      "signature": "TBILLYIELD(règlement; expiration; prix)",
+      "category": "Financières",
+      "description": "Rendement d'un bon du Trésor."
+    },
+    "TREND": {
+      "signature": "TREND(y; [x]; [x_new]; [const])",
+      "category": "Statistiques",
+      "description": "Tendance linéaire par moindres carrés."
+    },
+    "VARA": {
+      "signature": "VARA(valeur1; ...)",
+      "category": "Statistiques",
+      "description": "Variance avec le texte 0 et les booléens 1/0."
+    },
+    "WEIBULL.DIST": {
+      "signature": "WEIBULL.DIST(x; alpha; bêta; [accum])",
+      "category": "Statistiques",
+      "description": "Distribution de Weibull."
+    },
+    "YIELDDISC": {
+      "signature": "YIELDDISC(règlement; échéance; prix; rachat; [base])",
+      "category": "Financières",
+      "description": "Rendement d'un titre escompté."
+    },
+    "HEX2OCT": {
+      "signature": "HEX2OCT(nombre; [lieux])",
+      "category": "Ingénierie",
+      "description": "Convertissez l'hexadécimal en octal."
+    },
+    "OCT2HEX": {
+      "signature": "OCT2HEX(nombre; [places])",
+      "category": "Ingénierie",
+      "description": "Convertir octal en hexadécimal."
+    }
+  }
 }
