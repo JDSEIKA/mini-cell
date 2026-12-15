@@ -89,7 +89,7 @@ namespace MiniCell
             if (!string.IsNullOrEmpty(initialPath))
             {
                 if (File.Exists(initialPath)) OpenPath(initialPath);
-                else MessageBox.Show(this, "No se encontró el archivo:\n" + initialPath, "Mini Cell",
+                else MessageBox.Show(this, Loc.F("No se encontró el archivo:\n{0}", initialPath), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             StartRecoveryTimer();
@@ -502,7 +502,7 @@ namespace MiniCell
             if (string.IsNullOrEmpty(path)) return;
             if (!File.Exists(path))
             {
-                MessageBox.Show(this, "El archivo ya no existe:\n\n" + path, "Mini Cell",
+                MessageBox.Show(this, Loc.F("El archivo ya no existe:\n\n{0}", path), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 for (int i = _recentFiles.Count - 1; i >= 0; i--)
                     if (string.Equals(_recentFiles[i], path, StringComparison.OrdinalIgnoreCase))
@@ -753,7 +753,7 @@ namespace MiniCell
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "No se pudo abrir el archivo:\n\n" + ex.Message, "Mini Cell",
+                MessageBox.Show(this, Loc.F("No se pudo abrir el archivo:\n\n{0}", ex.Message), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -800,7 +800,7 @@ namespace MiniCell
         {
             string password = InputDialog.ShowPassword(this, "Proteger estructura", "Contraseña para modificar la estructura:");
             if (password == null) return;
-            if (password.Length == 0) { MessageBox.Show(this, "La contraseña no puede estar vacía.", "Mini Cell"); return; }
+            if (password.Length == 0) { MessageBox.Show(this, Loc.T("La contraseña no puede estar vacía."), "Mini Cell"); return; }
             string hash, salt;
             PasswordProtection.Create(password, out hash, out salt);
             _workbook.StructureProtectionHash = hash;
@@ -815,14 +815,14 @@ namespace MiniCell
         {
             if (string.IsNullOrEmpty(_workbook.StructureProtectionHash))
             {
-                MessageBox.Show(this, "La estructura no está protegida.", "Mini Cell");
+                MessageBox.Show(this, Loc.T("La estructura no está protegida."), "Mini Cell");
                 return;
             }
             string password = InputDialog.ShowPassword(this, "Quitar protección", "Contraseña actual:");
             if (password == null) return;
             if (!PasswordProtection.Verify(password, _workbook.StructureProtectionHash, _workbook.StructureProtectionSalt, _workbook.StructureProtectionSpin))
             {
-                MessageBox.Show(this, "La contraseña no coincide.", "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, Loc.T("La contraseña no coincide."), "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             _workbook.StructureProtectionHash = null;
@@ -854,7 +854,7 @@ namespace MiniCell
             catch (Exception ex)
             {
                 _dirty = true;
-                MessageBox.Show(this, "No se pudo guardar el archivo cifrado:\n\n" + ex.Message, "Mini Cell",
+                MessageBox.Show(this, Loc.F("No se pudo guardar el archivo cifrado:\n\n{0}", ex.Message), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -872,10 +872,10 @@ namespace MiniCell
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 string first = InputDialog.ShowPassword(this, "Guardar con contraseña", "Contraseña:");
                 if (first == null) return;
-                if (first.Length < 1) { MessageBox.Show(this, "La contraseña no puede estar vacía.", "Mini Cell"); return; }
+                if (first.Length < 1) { MessageBox.Show(this, Loc.T("La contraseña no puede estar vacía."), "Mini Cell"); return; }
                 string second = InputDialog.ShowPassword(this, "Guardar con contraseña", "Repite la contraseña:");
                 if (second == null) return;
-                if (first != second) { MessageBox.Show(this, "Las contraseñas no coinciden.", "Mini Cell"); return; }
+                if (first != second) { MessageBox.Show(this, Loc.T("Las contraseñas no coinciden."), "Mini Cell"); return; }
                 string target = dlg.FileName;
                 string extension = Path.GetExtension(target);
                 if (string.IsNullOrEmpty(extension)) extension = ".xlsx";
@@ -943,7 +943,7 @@ namespace MiniCell
             catch (Exception ex)
             {
                 _dirty = true;
-                MessageBox.Show(this, "No se pudo guardar el archivo:\n\n" + ex.Message, "Mini Cell",
+                MessageBox.Show(this, Loc.F("No se pudo guardar el archivo:\n\n{0}", ex.Message), "Mini Cell",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -1083,7 +1083,7 @@ namespace MiniCell
             int r2 = _grid.SelectionBottom, c2 = _grid.SelectionRight;
             if (r2 <= r1 || c2 <= c1)
             {
-                MessageBox.Show(this, "Selecciona un rango con encabezados en la primera fila.",
+                MessageBox.Show(this, Loc.T("Selecciona un rango con encabezados en la primera fila."),
                     "Tabla dinámica", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1146,7 +1146,7 @@ namespace MiniCell
                 if (!PivotEngine.Refresh(sheet, pivot))
                 {
                     sheet.PivotRanges.Remove(pivot);
-                    MessageBox.Show(this, "No se pudo crear la tabla dinámica con esos campos.",
+                    MessageBox.Show(this, Loc.T("No se pudo crear la tabla dinámica con esos campos."),
                         "Tabla dinámica", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -1164,7 +1164,7 @@ namespace MiniCell
             int r2 = _grid.SelectionBottom, c2 = _grid.SelectionRight;
             if (r2 <= r1 && c2 <= c1)
             {
-                MessageBox.Show(this, "Selecciona un rango con datos para crear el gráfico.",
+                MessageBox.Show(this, Loc.T("Selecciona un rango con datos para crear el gráfico."),
                     "Insertar gráfico", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1286,7 +1286,7 @@ namespace MiniCell
         {
             Sheet sheet = _workbook == null ? null : _workbook.ActiveSheet;
             if (sheet == null || !sheet.IsProtected) return true;
-            MessageBox.Show(this, "La hoja está protegida. Quita la protección para cambiarla.",
+            MessageBox.Show(this, Loc.T("La hoja está protegida. Quita la protección para cambiarla."),
                 "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
         }
@@ -1592,12 +1592,12 @@ namespace MiniCell
                 }
                 catch (System.Drawing.Printing.InvalidPrinterException)
                 {
-                    MessageBox.Show(this, "No hay impresoras instaladas. Instala una impresora o exporta a PDF.",
+                    MessageBox.Show(this, Loc.T("No hay impresoras instaladas. Instala una impresora o exporta a PDF."),
                         "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "No se pudo imprimir:\n\n" + ex.Message,
+                    MessageBox.Show(this, Loc.F("No se pudo imprimir:\n\n{0}", ex.Message),
                         "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -1679,7 +1679,7 @@ namespace MiniCell
         private bool ConfirmSave()
         {
             if (!_dirty) return true;
-            DialogResult r = MessageBox.Show(this, "¿Deseas guardar los cambios en «" + _displayName + "»?",
+            DialogResult r = MessageBox.Show(this, Loc.F("¿Deseas guardar los cambios en «{0}»?", _displayName),
                 "Mini Cell", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return false;
             if (r == DialogResult.Yes) return SaveBook();
@@ -2094,7 +2094,7 @@ namespace MiniCell
                 string error;
                 if (!_grid.ApplyCellText(text, out error))
                 {
-                    MessageBox.Show(this, "La fórmula no es válida:\n\n" + error, "Mini Cell",
+                    MessageBox.Show(this, Loc.F("La fórmula no es válida:\n\n{0}", error), "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -2161,7 +2161,7 @@ namespace MiniCell
             string password = InputDialog.ShowPassword(this, "Estructura protegida", "Contraseña para modificar las hojas:");
             if (password == null) return false;
             if (PasswordProtection.Verify(password, _workbook.StructureProtectionHash, _workbook.StructureProtectionSalt, _workbook.StructureProtectionSpin)) return true;
-            MessageBox.Show(this, "La contraseña no coincide.", "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, Loc.T("La contraseña no coincide."), "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return false;
         }
 
@@ -2247,7 +2247,7 @@ namespace MiniCell
             }
             if (!EnsureStructureUnlocked()) return;
             Sheet s = _workbook.Sheets[index];
-            if (MessageBox.Show(this, "¿Eliminar la hoja «" + s.Name + "»?", "Mini Cell",
+            if (MessageBox.Show(this, Loc.F("¿Eliminar la hoja «{0}»?", s.Name), "Mini Cell",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             AbortCalculation();
             PushUndo();
@@ -2436,12 +2436,12 @@ namespace MiniCell
                         string note = "";
                         if (PdfExport.LastUnsupportedCharacters > 0) note += " Se sustituyeron " + PdfExport.LastUnsupportedCharacters + " caracteres no latinos.";
                         if (PdfExport.LastSkippedGraphics > 0) note += " Se omitieron " + PdfExport.LastSkippedGraphics + " imágenes o gráficos.";
-                        MessageBox.Show(this, "PDF creado con " + pages + " página(s)." + note, "Exportar a PDF",
+                        MessageBox.Show(this, Loc.F("PDF creado con {0} página(s).{1}", pages, note), Loc.T("Exportar a PDF"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(this, "No se pudo crear el PDF: " + ex.Message, "Exportar a PDF",
+                        MessageBox.Show(this, Loc.F("No se pudo crear el PDF: {0}", ex.Message), Loc.T("Exportar a PDF"),
                             MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
@@ -2459,7 +2459,7 @@ namespace MiniCell
                 if (password == null) return;
                 if (!sheet.VerifyProtectionPassword(password))
                 {
-                    MessageBox.Show(this, "Contraseña incorrecta.", "Mini Cell",
+                    MessageBox.Show(this, Loc.T("Contraseña incorrecta."), "Mini Cell",
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -2477,7 +2477,7 @@ namespace MiniCell
             if (_grid.Sheet == null || pivot == null) return;
             if (_grid.Sheet.IsProtected)
             {
-                MessageBox.Show(this, "La hoja está protegida. Quita la protección para actualizar la tabla.",
+                MessageBox.Show(this, Loc.T("La hoja está protegida. Quita la protección para actualizar la tabla."),
                     "Mini Cell", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }

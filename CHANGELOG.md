@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.91 — Fase 2: mensajes principales de la ventana localizados
+
+- Traducidas en los 20 idiomas 22 cadenas de mensajes de MainForm: archivo no encontrado, errores de apertura/guardado, contraseña, fórmula, confirmaciones, hojas protegidas, PDF, impresión, gráficos y tablas dinámicas.
+- 371 claves de catálogo.
+- 1428 comprobaciones.
+
 ## 1.2.90 — Fase 2: interfaz del diálogo de ayuda localizada
 
 - Traducidos en los 20 idiomas el título, las pestañas Atajos/Funciones/Grabador, Buscar, contador y “Otras”.
