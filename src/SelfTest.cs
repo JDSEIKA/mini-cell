@@ -3325,6 +3325,8 @@ namespace MiniCell
             Loc.SetLanguage("fr", false);
             Check("idiomas: francés formato", "Format de cellule", Loc.T("Formato de celdas"));
             Check("idiomas: francés filtro", "Contient", Loc.T("Contiene"));
+            Check("idiomas: francés separador", "Tabulation", Loc.T("Tabulador"));
+            Check("idiomas: francés regla", "Est supérieur à", Loc.T("Es mayor que"));
             int untranslatedCore = 0;
             foreach (LanguageInfo info in Loc.Languages)
             {

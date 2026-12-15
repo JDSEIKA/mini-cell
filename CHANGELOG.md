@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.83 — Fase 2: diálogos de datos localizados
+
+- Traducidas en los 20 idiomas las 24 cadenas de Quitar duplicados, Texto en columnas, Ordenar por niveles y Formato condicional.
+- `Loc.Apply` aplicado a los botones comunes y a los niveles añadidos dinámicamente.
+- 208 claves de catálogo.
+- 1412 comprobaciones.
+
 ## 1.2.82 — Fase 2: diálogos de edición localizados
 
 - Traducidas en los 20 idiomas las 39 cadenas de Validación de datos, Recortar imagen, Autofiltro, Formato de celdas e Insertar función.

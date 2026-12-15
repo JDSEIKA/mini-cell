@@ -25,6 +25,7 @@ namespace MiniCell
             form.Controls.Add(cancel);
             form.AcceptButton = ok;
             form.CancelButton = cancel;
+            Loc.Apply(form);
         }
     }
 
@@ -196,14 +197,14 @@ namespace MiniCell
             if (_column.Count >= MaxLevels) return;
             int index = _column.Count;
             Label label = new Label();
-            label.Text = "Nivel " + (index + 1).ToString() + ":";
+            label.Text = Loc.T("Nivel ") + (index + 1).ToString() + ":";
             label.SetBounds(12, 0, 60, 20);
             Controls.Add(label);
             _labels.Add(label);
 
             ComboBox column = new ComboBox();
             column.DropDownStyle = ComboBoxStyle.DropDownList;
-            column.Items.Add("(ninguna)");
+            column.Items.Add(Loc.T("(ninguna)"));
             foreach (string name in _names) column.Items.Add(name);
             column.SetBounds(76, 0, 180, 24);
             Controls.Add(column);
@@ -212,7 +213,7 @@ namespace MiniCell
 
             ComboBox order = new ComboBox();
             order.DropDownStyle = ComboBoxStyle.DropDownList;
-            order.Items.AddRange(new object[] { "Ascendente", "Descendente" });
+            order.Items.AddRange(new object[] { Loc.T("Ascendente"), Loc.T("Descendente") });
             order.SelectedIndex = 0;
             order.SetBounds(264, 0, 124, 24);
             Controls.Add(order);
@@ -220,6 +221,7 @@ namespace MiniCell
 
             if (_column.Count == 1 && column.Items.Count > 1) column.SelectedIndex = 1;
             LayoutDialog();
+            Loc.Apply(this);
         }
 
         private void LayoutDialog()
