@@ -334,5 +334,10 @@
   "Abriendo el libro…": "ওয়ার্কবুক খোলা হচ্ছে…",
   "Leyendo el archivo y calculando las fórmulas.": "ফাইল পড়া এবং সূত্র গণনা করা হচ্ছে।",
   "Comprobando el tamaño del libro…": "ওয়ার্কবুকের আকার পরীক্ষা করা হচ্ছে…",
-  "Contando celdas en segundo plano.": "পটভূমিতে ঘর গণনা করা হচ্ছে।"
+  "Contando celdas en segundo plano.": "পটভূমিতে ঘর গণনা করা হচ্ছে।",
+  "Ayuda de Mini Cell": "Mini Cell সহায়তা",
+  "Atajos de teclado": "কীবোর্ড শর্টকাট",
+  "Funciones": "ফাংশন",
+  "{0} de {1} funciones - {2} categorias": "{1}টির মধ্যে {0}টি ফাংশন - {2}টি শ্রেণি",
+  "Otras": "অন্যান্য"
 }

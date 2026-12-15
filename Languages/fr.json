@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Ouverture du classeur…",
   "Leyendo el archivo y calculando las fórmulas.": "Lecture du fichier et calcul des formules.",
   "Comprobando el tamaño del libro…": "Vérification de la taille du classeur…",
-  "Contando celdas en segundo plano.": "Comptage des cellules en arrière-plan."
+  "Contando celdas en segundo plano.": "Comptage des cellules en arrière-plan.",
+  "Ayuda de Mini Cell": "Aide de Mini Cell",
+  "Atajos de teclado": "Raccourcis clavier",
+  "Funciones": "Fonctions",
+  "{0} de {1} funciones - {2} categorias": "{0} sur {1} fonctions - {2} catégories",
+  "Otras": "Autres"
 }

@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Opening the workbook…",
   "Leyendo el archivo y calculando las fórmulas.": "Reading the file and calculating formulas.",
   "Comprobando el tamaño del libro…": "Checking workbook size…",
-  "Contando celdas en segundo plano.": "Counting cells in the background."
+  "Contando celdas en segundo plano.": "Counting cells in the background.",
+  "Ayuda de Mini Cell": "Mini Cell Help",
+  "Atajos de teclado": "Keyboard shortcuts",
+  "Funciones": "Functions",
+  "{0} de {1} funciones - {2} categorias": "{0} of {1} functions - {2} categories",
+  "Otras": "Other"
 }

@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Otwieranie skoroszytu…",
   "Leyendo el archivo y calculando las fórmulas.": "Odczyt pliku i obliczanie formuł.",
   "Comprobando el tamaño del libro…": "Sprawdzanie rozmiaru skoroszytu…",
-  "Contando celdas en segundo plano.": "Zliczanie komórek w tle."
+  "Contando celdas en segundo plano.": "Zliczanie komórek w tle.",
+  "Ayuda de Mini Cell": "Pomoc Mini Cell",
+  "Atajos de teclado": "Skróty klawiszowe",
+  "Funciones": "Funkcje",
+  "{0} de {1} funciones - {2} categorias": "{0} z {1} funkcji — {2} kategorii",
+  "Otras": "Inne"
 }

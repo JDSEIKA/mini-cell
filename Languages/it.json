@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Apertura della cartella di lavoro…",
   "Leyendo el archivo y calculando las fórmulas.": "Lettura del file e calcolo delle formule.",
   "Comprobando el tamaño del libro…": "Verifica delle dimensioni della cartella di lavoro…",
-  "Contando celdas en segundo plano.": "Conteggio delle celle in background."
+  "Contando celdas en segundo plano.": "Conteggio delle celle in background.",
+  "Ayuda de Mini Cell": "Guida di Mini Cell",
+  "Atajos de teclado": "Scorciatoie da tastiera",
+  "Funciones": "Funzioni",
+  "{0} de {1} funciones - {2} categorias": "{0} di {1} funzioni - {2} categorie",
+  "Otras": "Altre"
 }

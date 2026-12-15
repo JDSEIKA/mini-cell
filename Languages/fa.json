@@ -334,5 +334,10 @@
   "Abriendo el libro…": "در حال باز کردن کارپوشه…",
   "Leyendo el archivo y calculando las fórmulas.": "در حال خواندن فایل و محاسبه فرمول‌ها.",
   "Comprobando el tamaño del libro…": "در حال بررسی اندازه کارپوشه…",
-  "Contando celdas en segundo plano.": "شمارش سلول‌ها در پس‌زمینه."
+  "Contando celdas en segundo plano.": "شمارش سلول‌ها در پس‌زمینه.",
+  "Ayuda de Mini Cell": "راهنمای Mini Cell",
+  "Atajos de teclado": "میانبرهای صفحه‌کلید",
+  "Funciones": "توابع",
+  "{0} de {1} funciones - {2} categorias": "{0} از {1} تابع - {2} دسته",
+  "Otras": "سایر"
 }

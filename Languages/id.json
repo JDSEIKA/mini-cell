@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Membuka buku kerja…",
   "Leyendo el archivo y calculando las fórmulas.": "Membaca berkas dan menghitung rumus.",
   "Comprobando el tamaño del libro…": "Memeriksa ukuran buku kerja…",
-  "Contando celdas en segundo plano.": "Menghitung sel di latar belakang."
+  "Contando celdas en segundo plano.": "Menghitung sel di latar belakang.",
+  "Ayuda de Mini Cell": "Bantuan Mini Cell",
+  "Atajos de teclado": "Pintasan papan tik",
+  "Funciones": "Fungsi",
+  "{0} de {1} funciones - {2} categorias": "{0} dari {1} fungsi - {2} kategori",
+  "Otras": "Lainnya"
 }

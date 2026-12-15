@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Đang mở sổ làm việc…",
   "Leyendo el archivo y calculando las fórmulas.": "Đang đọc tệp và tính công thức.",
   "Comprobando el tamaño del libro…": "Đang kiểm tra kích thước sổ làm việc…",
-  "Contando celdas en segundo plano.": "Đang đếm ô trong nền."
+  "Contando celdas en segundo plano.": "Đang đếm ô trong nền.",
+  "Ayuda de Mini Cell": "Trợ giúp Mini Cell",
+  "Atajos de teclado": "Phím tắt bàn phím",
+  "Funciones": "Hàm",
+  "{0} de {1} funciones - {2} categorias": "{0} trên {1} hàm - {2} danh mục",
+  "Otras": "Khác"
 }

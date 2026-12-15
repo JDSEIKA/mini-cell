@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Çalışma kitabı açılıyor…",
   "Leyendo el archivo y calculando las fórmulas.": "Dosya okunuyor ve formüller hesaplanıyor.",
   "Comprobando el tamaño del libro…": "Çalışma kitabı boyutu denetleniyor…",
-  "Contando celdas en segundo plano.": "Hücreler arka planda sayılıyor."
+  "Contando celdas en segundo plano.": "Hücreler arka planda sayılıyor.",
+  "Ayuda de Mini Cell": "Mini Cell Yardım",
+  "Atajos de teclado": "Klavye kısayolları",
+  "Funciones": "İşlevler",
+  "{0} de {1} funciones - {2} categorias": "{1} işlevden {0} tanesi - {2} kategori",
+  "Otras": "Diğer"
 }

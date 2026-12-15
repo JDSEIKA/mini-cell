@@ -334,5 +334,10 @@
   "Abriendo el libro…": "正在打开工作簿…",
   "Leyendo el archivo y calculando las fórmulas.": "正在读取文件并计算公式。",
   "Comprobando el tamaño del libro…": "正在检查工作簿大小…",
-  "Contando celdas en segundo plano.": "正在后台统计单元格。"
+  "Contando celdas en segundo plano.": "正在后台统计单元格。",
+  "Ayuda de Mini Cell": "Mini Cell 帮助",
+  "Atajos de teclado": "键盘快捷键",
+  "Funciones": "函数",
+  "{0} de {1} funciones - {2} categorias": "{0}/{1} 个函数 - {2} 个类别",
+  "Otras": "其他"
 }

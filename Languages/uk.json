@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Відкриття книги…",
   "Leyendo el archivo y calculando las fórmulas.": "Читання файлу та обчислення формул.",
   "Comprobando el tamaño del libro…": "Перевірка розміру книги…",
-  "Contando celdas en segundo plano.": "Підрахунок клітинок у фоновому режимі."
+  "Contando celdas en segundo plano.": "Підрахунок клітинок у фоновому режимі.",
+  "Ayuda de Mini Cell": "Довідка Mini Cell",
+  "Atajos de teclado": "Сполучення клавіш",
+  "Funciones": "Функції",
+  "{0} de {1} funciones - {2} categorias": "{0} з {1} функцій — {2} категорій",
+  "Otras": "Інші"
 }

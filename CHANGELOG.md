@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.90 — Fase 2: interfaz del diálogo de ayuda localizada
+
+- Traducidos en los 20 idiomas el título, las pestañas Atajos/Funciones/Grabador, Buscar, contador y “Otras”.
+- El contenido extenso de ayuda y la descripción de funciones queda para la Fase 3.
+- 344 claves de catálogo.
+- 1426 comprobaciones.
+
 ## 1.2.89 — Fase 2: carga y comprobación de tamaño localizadas
 
 - Traducidas en los 20 idiomas 4 cadenas de los diálogos de carga y comprobación de tamaño.

@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Arbeitsmappe wird geöffnet…",
   "Leyendo el archivo y calculando las fórmulas.": "Datei wird gelesen und Formeln werden berechnet.",
   "Comprobando el tamaño del libro…": "Größe der Arbeitsmappe wird geprüft…",
-  "Contando celdas en segundo plano.": "Zellen werden im Hintergrund gezählt."
+  "Contando celdas en segundo plano.": "Zellen werden im Hintergrund gezählt.",
+  "Ayuda de Mini Cell": "Mini Cell-Hilfe",
+  "Atajos de teclado": "Tastenkürzel",
+  "Funciones": "Funktionen",
+  "{0} de {1} funciones - {2} categorias": "{0} von {1} Funktionen – {2} Kategorien",
+  "Otras": "Weitere"
 }

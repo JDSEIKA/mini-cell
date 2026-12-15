@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Abriendo el libro…",
   "Leyendo el archivo y calculando las fórmulas.": "Leyendo el archivo y calculando las fórmulas.",
   "Comprobando el tamaño del libro…": "Comprobando el tamaño del libro…",
-  "Contando celdas en segundo plano.": "Contando celdas en segundo plano."
+  "Contando celdas en segundo plano.": "Contando celdas en segundo plano.",
+  "Ayuda de Mini Cell": "Ayuda de Mini Cell",
+  "Atajos de teclado": "Atajos de teclado",
+  "Funciones": "Funciones",
+  "{0} de {1} funciones - {2} categorias": "{0} de {1} funciones - {2} categorias",
+  "Otras": "Otras"
 }

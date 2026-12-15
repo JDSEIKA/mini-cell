@@ -82,6 +82,7 @@ namespace MiniCell
             if (startTab >= 0 && startTab < tabs.TabPages.Count) tabs.SelectedIndex = startTab;
             _catalog = Builtins.CatalogLines();
             Fill();
+            Loc.Apply(this);
         }
 
         private void Fill()
@@ -109,7 +110,7 @@ namespace MiniCell
                 shown++;
             }
             _functions.EndUpdate();
-            _count.Text = shown + " de " + _catalog.Count + " funciones - " + categories.Count + " categorias";
+            _count.Text = Loc.F("{0} de {1} funciones - {2} categorias", shown, _catalog.Count, categories.Count);
         }
 
 
@@ -162,7 +163,7 @@ namespace MiniCell
         }
         private static string NormalizeCategory(string category)
         {
-            if (string.IsNullOrEmpty(category)) return "Otras";
+            if (string.IsNullOrEmpty(category)) return Loc.T("Otras");
             if (category.StartsWith("Estad", StringComparison.OrdinalIgnoreCase)) return "Estadistica";
             if (category.StartsWith("Ingen", StringComparison.OrdinalIgnoreCase)) return "Ingenieria";
             if (category.StartsWith("Matem", StringComparison.OrdinalIgnoreCase)) return "Matematicas";

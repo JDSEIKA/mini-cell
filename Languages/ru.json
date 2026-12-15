@@ -334,5 +334,10 @@
   "Abriendo el libro…": "Открытие книги…",
   "Leyendo el archivo y calculando las fórmulas.": "Чтение файла и вычисление формул.",
   "Comprobando el tamaño del libro…": "Проверка размера книги…",
-  "Contando celdas en segundo plano.": "Подсчёт ячеек в фоновом режиме."
+  "Contando celdas en segundo plano.": "Подсчёт ячеек в фоновом режиме.",
+  "Ayuda de Mini Cell": "Справка Mini Cell",
+  "Atajos de teclado": "Сочетания клавиш",
+  "Funciones": "Функции",
+  "{0} de {1} funciones - {2} categorias": "{0} из {1} функций — {2} категорий",
+  "Otras": "Другие"
 }

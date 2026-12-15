@@ -334,5 +334,10 @@
   "Abriendo el libro…": "통합 문서를 여는 중…",
   "Leyendo el archivo y calculando las fórmulas.": "파일을 읽고 수식을 계산하는 중입니다.",
   "Comprobando el tamaño del libro…": "통합 문서 크기를 확인하는 중…",
-  "Contando celdas en segundo plano.": "백그라운드에서 셀을 세는 중입니다."
+  "Contando celdas en segundo plano.": "백그라운드에서 셀을 세는 중입니다.",
+  "Ayuda de Mini Cell": "Mini Cell 도움말",
+  "Atajos de teclado": "키보드 바로 가기",
+  "Funciones": "함수",
+  "{0} de {1} funciones - {2} categorias": "{1}개 중 {0}개 함수 - {2}개 범주",
+  "Otras": "기타"
 }

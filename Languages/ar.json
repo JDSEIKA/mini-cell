@@ -334,5 +334,10 @@
   "Abriendo el libro…": "فتح المصنف…",
   "Leyendo el archivo y calculando las fórmulas.": "قراءة الملف وحساب الصيغ.",
   "Comprobando el tamaño del libro…": "التحقق من حجم المصنف…",
-  "Contando celdas en segundo plano.": "عد الخلايا في الخلفية."
+  "Contando celdas en segundo plano.": "عد الخلايا في الخلفية.",
+  "Ayuda de Mini Cell": "مساعدة Mini Cell",
+  "Atajos de teclado": "اختصارات لوحة المفاتيح",
+  "Funciones": "الدوال",
+  "{0} de {1} funciones - {2} categorias": "{0} من {1} دالة - {2} فئة",
+  "Otras": "أخرى"
 }

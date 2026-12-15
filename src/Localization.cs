@@ -168,7 +168,7 @@ namespace MiniCell
         public static void Apply(Control root)
         {
             if (root == null) return;
-            if (root is Form || root is Label || root is Button || root is CheckBox ||
+            if (root is Form || root is TabPage || root is Label || root is Button || root is CheckBox ||
                 root is RadioButton || root is GroupBox)
             {
                 string text = root.Text;

@@ -334,5 +334,10 @@
   "Abriendo el libro…": "कार्यपुस्तिका खोली जा रही है…",
   "Leyendo el archivo y calculando las fórmulas.": "फ़ाइल पढ़ी जा रही है और सूत्रों की गणना हो रही है।",
   "Comprobando el tamaño del libro…": "कार्यपुस्तिका का आकार जाँचा जा रहा है…",
-  "Contando celdas en segundo plano.": "पृष्ठभूमि में कक्षों की गिनती हो रही है।"
+  "Contando celdas en segundo plano.": "पृष्ठभूमि में कक्षों की गिनती हो रही है।",
+  "Ayuda de Mini Cell": "Mini Cell सहायता",
+  "Atajos de teclado": "कीबोर्ड शॉर्टकट",
+  "Funciones": "फ़ंक्शन",
+  "{0} de {1} funciones - {2} categorias": "{1} में से {0} फ़ंक्शन - {2} श्रेणियाँ",
+  "Otras": "अन्य"
 }
