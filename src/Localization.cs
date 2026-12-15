@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -181,7 +181,8 @@ namespace MiniCell
             if (root is ComboBox)
             {
                 ComboBox combo = (ComboBox)root;
-                if (combo.DropDownStyle == ComboBoxStyle.DropDownList)
+                if (combo.DropDownStyle == ComboBoxStyle.DropDownList &&
+                    !string.Equals(combo.Tag as string, "NoLocalize", StringComparison.Ordinal))
                     for (int i = 0; i < combo.Items.Count; i++)
                     {
                         string item = combo.Items[i] as string;

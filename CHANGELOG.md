@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.97 — auditoría de localization: datos de usuario protegidos
+
+- Corregido `Loc.Apply`: ya no traduce automáticamente los elementos de listas desplegables que contienen datos del usuario.
+- Ordenar por niveles y Tabla dinámica marcan sus combos de campos como `NoLocalize`; los encabezados de la hoja se muestran sin alterar.
+- `PdfDialog` aplica `Loc.Apply`.
+- Auditoría de CRB v8: apertura 100 % en memoria y 0 referencias a temporales de carga.
+- 410 claves de catálogo.
+- 1437 comprobaciones.
+
 ## 1.2.96 — Fase 2: PDF, Acerca de y avisos de compatibilidad
 
 - `PdfDialog` ahora aplica `Loc.Apply`; el diálogo de exportación a PDF se traduce en los 20 idiomas.
@@ -7,7 +16,7 @@
 - Marco del diálogo de avisos de compatibilidad localizado: título, introducción, detección y nota de objetos avanzados.
 - Tamaño de ejecutable desconocido localizado.
 - `SizeCheck` ahora aplica `Loc.Apply`.
-- 418 claves de catálogo.
+- 410 claves de catálogo.
 - 1437 comprobaciones.
 
 ## 1.2.95 — CRB v8: apertura en memoria sin temporales

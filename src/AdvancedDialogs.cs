@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -203,6 +203,7 @@ namespace MiniCell
             _labels.Add(label);
 
             ComboBox column = new ComboBox();
+            column.Tag = "NoLocalize";
             column.DropDownStyle = ComboBoxStyle.DropDownList;
             column.Items.Add(Loc.T("(ninguna)"));
             foreach (string name in _names) column.Items.Add(name);

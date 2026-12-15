@@ -43,16 +43,16 @@ namespace MiniCell
             Controls.Add(source);
 
             AddLabel("Campo de fila", 14, 46);
-            _row = AddCombo(130, 43, headers);
+            _row = AddCombo(130, 43, headers, true);
 
             AddLabel("Campo de columna", 14, 80);
             List<string> colItems = new List<string>();
-            colItems.Add("(ninguna)");
+            colItems.Add(Loc.T("(ninguna)"));
             colItems.AddRange(headers);
-            _col = AddCombo(130, 77, colItems.ToArray());
+            _col = AddCombo(130, 77, colItems.ToArray(), true);
 
             AddLabel("Campo de valor", 14, 114);
-            _value = AddCombo(130, 111, headers);
+            _value = AddCombo(130, 111, headers, true);
             if (headers.Length > 1) { _value.SelectedIndex = headers.Length - 1; }
 
             AddLabel("Agregación", 14, 148);
@@ -60,7 +60,7 @@ namespace MiniCell
             AddLabel("Agrupar", 14, 182);
             _group = AddCombo(130, 179, new string[] { "(ninguna)", "Mes", "Trimestre", "Año", "Intervalo" });
             AddLabel("Campo a agrupar", 14, 216);
-            _groupField = AddCombo(130, 213, headers);
+            _groupField = AddCombo(130, 213, headers, true);
             AddLabel("Tamaño", 14, 250);
             _groupSize = new NumericUpDown();
             _groupSize.SetBounds(130, 247, 70, 22);
@@ -106,9 +106,10 @@ namespace MiniCell
             Controls.Add(label);
         }
 
-        private ComboBox AddCombo(int x, int y, string[] items)
+        private ComboBox AddCombo(int x, int y, string[] items, bool noLocalize = false)
         {
             ComboBox combo = new ComboBox();
+            if (noLocalize) combo.Tag = "NoLocalize";
             combo.DropDownStyle = ComboBoxStyle.DropDownList;
             combo.SetBounds(x, y, 270, 22);
             combo.Items.AddRange(items);
