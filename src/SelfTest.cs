@@ -3374,6 +3374,8 @@ namespace MiniCell
             Check("idiomas: francés compatibilidad UI", "Avertissements de compatibilité", Loc.T("Avisos de compatibilidad"));
             Loc.SetLanguage("en", false);
             Check("idiomas: ayuda EN", "True", HelpContent.Shortcuts().StartsWith("FILE").ToString());
+            Loc.SetLanguage("pt", false);
+            Check("idiomas: ajuda PT", "True", HelpContent.Shortcuts().StartsWith("ARQUIVO").ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda ES", "True", HelpContent.Shortcuts().StartsWith("ARCHIVO").ToString());
             Loc.SetLanguage("en", false);

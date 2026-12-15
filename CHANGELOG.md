@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.100 — Fase 3: ayuda en español y portugués
+
+- Extraído el contenido español a `Languages/Help/es.json`.
+- Traducidos atajos y guía del grabador al portugués en `Languages/Help/pt.json`.
+- Prueba de contenido de ayuda en español, inglés y portugués.
+- 1441 comprobaciones.
+
 ## 1.2.99 — Fase 3: fichas de funciones localizables
 
 - `FunctionHelp` admite fichas por idioma en `Languages/Help/<idioma>.json` con la sección `functions`.
