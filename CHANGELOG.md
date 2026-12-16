@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.114 — Ayuda: saltos de línea y lista de funciones
+
+- Corregido el texto de ayuda importado de JSON: normaliza `\n` a saltos de línea de Windows.
+- Restaurada la lista de funciones en `HelpDialog`; cada función vuelve a añadirse al `ListBox` y el filtro busca en nombre, firma, descripción y categoría.
+- Pruebas de ayuda multilínea y de que el diálogo lista las funciones.
+- 1471 comprobaciones.
+
 ## 1.2.113 — Auditoría de idiomas y preferencias
 
 - `SaveLanguage` conserva el resto de campos de `settings.json`; solo actualiza `uiLanguage`.

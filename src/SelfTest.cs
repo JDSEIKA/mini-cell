@@ -10,6 +10,7 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 
 namespace MiniCell
 {
@@ -3491,6 +3492,11 @@ namespace MiniCell
             Check("idiomas: compatibilidad AR", "تحذيرات التوافق", Loc.T("Avisos de compatibilidad"));
             string arabicWarning = LoadWarningText.Translate(originalWarning);
             Check("idiomas: aviso de carga AR", "True", (arabicWarning != originalWarning && arabicWarning.Contains("C2")).ToString());
+            Loc.SetLanguage("es", false);
+            Check("idiomas: ayuda multilínea", "True", (HelpContent.Shortcuts().IndexOf(Environment.NewLine) >= 0).ToString());
+            int visibleFunctions = 0;
+            using (HelpDialog helpDialog = new HelpDialog(1)) visibleFunctions = helpDialog.FunctionItemCount;
+            Check("ayuda: funciones listadas", "True", (visibleFunctions > 400).ToString());
             Loc.SetLanguage("es", false);
         }
         private static void TestFunctionAritySmoke()

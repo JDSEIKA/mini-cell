@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -15,6 +15,7 @@ namespace MiniCell
         private readonly TextBox _filter;
         private readonly Label _count;
         private readonly List<string> _catalog;
+        internal int FunctionItemCount { get { return _functions.Items.Count; } }
 
         public HelpDialog(int startTab = 0)
         {
@@ -107,9 +108,22 @@ namespace MiniCell
                 if (FunctionHelp.TryGet(canonical, out signature, out description, out category))
                 {
                     shownLine = line + "  -  " + NormalizeCategory(category);
+                    if (filter.Length > 0 &&
+                        line.IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0 &&
+                        (signature ?? "").IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0 &&
+                        (description ?? "").IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0 &&
+                        (category ?? "").IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0)
+                        continue;
                     categories.Add(category);
                 }
-                else shownLine = line + "  -  Otras";
+                else
+                {
+                    shownLine = line + "  -  " + NormalizeCategory("");
+                    if (filter.Length > 0 &&
+                        line.IndexOf(filter, StringComparison.CurrentCultureIgnoreCase) < 0)
+                        continue;
+                }
+                _functions.Items.Add(shownLine);
                 shown++;
             }
             _functions.EndUpdate();
@@ -289,7 +303,8 @@ namespace MiniCell
                 if (data != null && data.TryGetValue(section, out value) && value != null)
                 {
                     string text = Convert.ToString(value);
-                    if (!string.IsNullOrEmpty(text)) return text;
+                    if (!string.IsNullOrEmpty(text))
+                        return text.Replace("\r\n", "\n").Replace("\r", "\n").Replace("\n", Environment.NewLine);
                 }
             }
             catch (Exception caught) { Diagnostics.NoteOnce("contenido de ayuda " + code, caught); }
