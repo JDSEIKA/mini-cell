@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "1 つ以上の認識されない .xls 式の値が保持されました。",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS は基本モードでインポートされます。高度なスタイル、グラフィックス、オブジェクトは保持されない場合があります。",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "未翻訳のSDG公式。保存された値は保存されました。",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "有効な UTF-8 を含まない CSV: Windows-1252 として解釈されます。"
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "有効な UTF-8 を含まない CSV: Windows-1252 として解釈されます。",
+  "Sin relleno": "塗りつぶしなし",
+  "Automático": "自動",
+  "Más colores...": "さらに色を追加..."
 }

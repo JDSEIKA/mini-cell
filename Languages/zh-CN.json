@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "一个或多个无法识别的 .xls 公式的值被保留。",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS imported in basic mode;高级样式、图形和对象可能不会保留。",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Untranslated SDG formula;存储的值被保留。",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "没有有效 UTF-8 的 CSV：解释为 Windows-1252。"
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "没有有效 UTF-8 的 CSV：解释为 Windows-1252。",
+  "Sin relleno": "无填充",
+  "Automático": "自动",
+  "Más colores...": "更多颜色..."
 }

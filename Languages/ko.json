@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "인식할 수 없는 하나 이상의 .xls 수식 값이 보존되었습니다.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "기본 모드에서 ODS를 가져왔습니다. 고급 스타일, 그래픽 및 개체는 유지되지 않을 수 있습니다.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "번역되지 않은 SDG 공식; 저장된 값이 보존되었습니다.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "유효한 UTF-8이 없는 CSV: Windows-1252로 해석됩니다."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "유효한 UTF-8이 없는 CSV: Windows-1252로 해석됩니다.",
+  "Sin relleno": "채우기 없음",
+  "Automático": "자동",
+  "Más colores...": "더 많은 색상..."
 }

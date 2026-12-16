@@ -1013,7 +1013,7 @@ m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
 
         public ColorPaletteForm(string title, bool allowEmpty)
         {
-            _title = title;
+            _title = Loc.T(title);
             _allowEmpty = allowEmpty;
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -1022,6 +1022,14 @@ m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
             ClientSize = new Size(250, 286);
             KeyPreview = true;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+        }
+
+        private Rectangle PaletteRect(int index)
+        {
+            int col = index % 8;
+            int row = index / 8;
+            int left = Loc.IsRightToLeft ? Width - (9 + col * 24 + 20) : 9 + col * 24;
+            return new Rectangle(left, 30 + row * 24, 20, 20);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -1044,43 +1052,36 @@ m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
             using (Font titleFont = Theme.Font(9f, true))
             {
                 TextRenderer.DrawText(g, _title, titleFont, new Rectangle(10, 6, Width - 20, 18), Theme.FontDefault,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+                    (Loc.IsRightToLeft ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left) |
+                    TextFormatFlags.VerticalCenter);
             }
-            int sw = 20;
-            int gap = 4;
-            int x0 = 9;
             int y0 = 30;
             for (int i = 0; i < Palette.Length; i++)
             {
-                int col = i % 8;
-                int row = i / 8;
-                Rectangle r = new Rectangle(x0 + col * (sw + gap), y0 + row * (sw + gap), sw, sw);
+                Rectangle r = PaletteRect(i);
                 using (SolidBrush b = new SolidBrush(Palette[i])) g.FillRectangle(b, r);
                 using (Pen p = new Pen(Color.FromArgb(190, 190, 190))) g.DrawRectangle(p, r);
             }
-            int by = y0 + 8 * (sw + gap) + 8;
-            _emptyRect = new Rectangle(9, by, 105, 26);
-            _moreRect = new Rectangle(120, by + 2, 120, 22);
+            int by = y0 + 8 * 24 + 8;
+            _emptyRect = Loc.IsRightToLeft ? new Rectangle(Width - 114, by, 105, 26) : new Rectangle(9, by, 105, 26);
+            _moreRect = Loc.IsRightToLeft ? new Rectangle(10, by + 2, 120, 22) : new Rectangle(120, by + 2, 120, 22);
             using (SolidBrush b = new SolidBrush(Color.FromArgb(248, 248, 248))) g.FillRectangle(b, _emptyRect);
             using (Pen p = new Pen(Color.FromArgb(200, 200, 200))) g.DrawRectangle(p, _emptyRect);
-            string emptyText = _allowEmpty ? "Sin relleno" : "Automático";
+            string emptyText = Loc.T(_allowEmpty ? "Sin relleno" : "Automático");
             using (Font emptyFont = Theme.Font(8.5f))
                 TextRenderer.DrawText(g, emptyText, emptyFont, _emptyRect, Theme.FontDefault,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             using (Font moreFont = Theme.Font(8.5f))
-                TextRenderer.DrawText(g, "Más colores...", moreFont, _moreRect, Theme.Green,
+                TextRenderer.DrawText(g, Loc.T("Más colores..."), moreFont, _moreRect, Theme.Green,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
-            int sw = 20, gap = 4, x0 = 9, y0 = 30;
             for (int i = 0; i < Palette.Length; i++)
             {
-                int col = i % 8;
-                int row = i / 8;
-                Rectangle r = new Rectangle(x0 + col * (sw + gap), y0 + row * (sw + gap), sw, sw);
+                Rectangle r = PaletteRect(i);
                 if (r.Contains(e.Location))
                 {
                     SelectedColor = Palette[i];

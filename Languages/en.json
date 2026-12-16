@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "The value of one or more unrecognized .xls formulas was preserved.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS imported in basic mode; Advanced styles, graphics, and objects may not be preserved.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Untranslated SDG formula; the stored value was preserved.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV without valid UTF-8: interpreted as Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV without valid UTF-8: interpreted as Windows-1252.",
+  "Sin relleno": "No fill",
+  "Automático": "Automatic",
+  "Más colores...": "More colors..."
 }

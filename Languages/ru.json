@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "Значение одной или нескольких нераспознанных формул .xls сохранилось.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ОРВ, импортированные в базовом режиме; Расширенные стили, графика и объекты могут не сохраниться.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Непереведенная формула ЦУР; сохраненное значение сохранилось.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV без допустимого UTF-8: интерпретируется как Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV без допустимого UTF-8: интерпретируется как Windows-1252.",
+  "Sin relleno": "Без заливки",
+  "Automático": "Автоматический",
+  "Más colores...": "Больше цветов..."
 }

@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "Значення однієї чи кількох нерозпізнаних формул .xls було збережено.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS імпортовано в базовому режимі; Розширені стилі, графіка та об’єкти можуть не зберігатися.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Неперекладена формула SDG; збережене значення було збережено.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV без дійсного UTF-8: інтерпретується як Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV без дійсного UTF-8: інтерпретується як Windows-1252.",
+  "Sin relleno": "Без заливки",
+  "Automático": "Автоматичний",
+  "Más colores...": "Більше кольорів..."
 }

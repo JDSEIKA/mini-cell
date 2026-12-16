@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "Nilai dari satu atau beberapa rumus .xls yang tidak dikenal dipertahankan.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS diimpor dalam mode dasar; Gaya, grafik, dan objek tingkat lanjut mungkin tidak dipertahankan.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Rumus SDG yang tidak diterjemahkan; nilai yang disimpan dipertahankan.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV tanpa UTF-8 yang valid: diartikan sebagai Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV tanpa UTF-8 yang valid: diartikan sebagai Windows-1252.",
+  "Sin relleno": "Tanpa isian",
+  "Automático": "Otomatis",
+  "Más colores...": "Lebih banyak warna..."
 }

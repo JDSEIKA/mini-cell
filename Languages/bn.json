@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "এক বা একাধিক অচেনা .xls সূত্রের মান সংরক্ষিত ছিল।",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "মৌলিক মোডে আমদানি করা ODS; উন্নত শৈলী, গ্রাফিক্স এবং বস্তু সংরক্ষণ করা যাবে না।",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "অনূদিত SDG সূত্র; সংরক্ষিত মান সংরক্ষিত ছিল।",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "বৈধ UTF-8 ছাড়া CSV: Windows-1252 হিসাবে ব্যাখ্যা করা হয়েছে।"
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "বৈধ UTF-8 ছাড়া CSV: Windows-1252 হিসাবে ব্যাখ্যা করা হয়েছে।",
+  "Sin relleno": "ভরাট ছাড়া",
+  "Automático": "স্বয়ংক্রিয়",
+  "Más colores...": "আরো রং..."
 }

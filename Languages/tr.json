@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "Tanınmayan bir veya daha fazla .xls formülünün değeri korundu.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "Temel modda içe aktarılan ODS; Gelişmiş stiller, grafikler ve nesneler korunmayabilir.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Çevrilmemiş SDG formülü; saklanan değer korunmuştur.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "Geçerli UTF-8'i olmayan CSV: Windows-1252 olarak yorumlanır."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "Geçerli UTF-8'i olmayan CSV: Windows-1252 olarak yorumlanır.",
+  "Sin relleno": "Dolgu yok",
+  "Automático": "Otomatik",
+  "Más colores...": "Daha fazla renk..."
 }

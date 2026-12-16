@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "تم الاحتفاظ بقيمة واحدة أو أكثر من صيغ ‎.xls غير المعروفة.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "المواد المستنفدة للأوزون المستوردة في الوضع الأساسي؛ لا يجوز الاحتفاظ بالأنماط والرسومات والكائنات المتقدمة.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "صيغة أهداف التنمية المستدامة غير المترجمة؛ تم الحفاظ على القيمة المخزنة.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "ملف CSV بدون UTF-8 صالح: يتم تفسيره على أنه Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "ملف CSV بدون UTF-8 صالح: يتم تفسيره على أنه Windows-1252.",
+  "Sin relleno": "بلا تعبئة",
+  "Automático": "تلقائي",
+  "Más colores...": "المزيد من الألوان..."
 }

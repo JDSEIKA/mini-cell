@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -67,6 +67,7 @@ namespace MiniCell
 
             AcceptButton = ok;
             CancelButton = cancel;
+            Loc.Apply(this);
         }
     }
 }

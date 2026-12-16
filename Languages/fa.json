@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "مقدار یک یا چند فرمول .xls ناشناخته حفظ شد.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS وارد شده در حالت اولیه. سبک‌ها، گرافیک‌ها و اشیاء پیشرفته ممکن است حفظ نشوند.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "فرمول SDG ترجمه نشده؛ مقدار ذخیره شده حفظ شد",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV بدون UTF-8 معتبر: به عنوان Windows-1252 تفسیر می شود."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV بدون UTF-8 معتبر: به عنوان Windows-1252 تفسیر می شود.",
+  "Sin relleno": "بدون پرکردن",
+  "Automático": "خودکار",
+  "Más colores...": "رنگ های بیشتر..."
 }

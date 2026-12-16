@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.117 — RTL: diálogo de idioma y paleta de color
+
+- `LanguageDialog` aplica el espejo RTL.
+- La paleta de color se refleja en RTL, conserva la selección por índice y localiza título, botones y textos.
+- Añadidas las claves de paleta en los 20 idiomas (449 claves).
+- Pruebas RTL de formulario, botón y etiqueta.
+- 1475 comprobaciones.
+
 ## 1.2.116 — Espejo RTL para árabe y persa
 
 - La interfaz se refleja horizontalmente cuando el idioma activo es árabe o persa.

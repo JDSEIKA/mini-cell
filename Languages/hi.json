@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "एक या अधिक अपरिचित .xls सूत्रों का मान संरक्षित किया गया था।",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ओडीएस को मूल मोड में आयात किया गया; उन्नत शैलियाँ, ग्राफ़िक्स और ऑब्जेक्ट संरक्षित नहीं किए जा सकते।",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "अअनुवादित एसडीजी फॉर्मूला; संग्रहीत मूल्य संरक्षित किया गया था.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "वैध UTF-8 के बिना CSV: Windows-1252 के रूप में व्याख्या की गई।"
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "वैध UTF-8 के बिना CSV: Windows-1252 के रूप में व्याख्या की गई।",
+  "Sin relleno": "कोई भरण नहीं",
+  "Automático": "स्वचालित",
+  "Más colores...": "और अधिक रंग..."
 }

@@ -444,5 +444,8 @@
   "Se conservó el valor de una o más fórmulas .xls no reconocidas.": "Giá trị của một hoặc nhiều công thức .xls không được nhận dạng đã được giữ nguyên.",
   "ODS importado en modo básico; estilos, gráficos y objetos avanzados pueden no conservarse.": "ODS được nhập ở chế độ cơ bản; Các kiểu, đồ họa và đối tượng nâng cao có thể không được giữ nguyên.",
   "Fórmula ODS no traducida; se conservó el valor almacenado.": "Công thức SDG chưa được dịch; giá trị được lưu trữ được bảo tồn.",
-  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV không có UTF-8 hợp lệ: được hiểu là Windows-1252."
+  "CSV sin UTF-8 válido: se interpretó como Windows-1252.": "CSV không có UTF-8 hợp lệ: được hiểu là Windows-1252.",
+  "Sin relleno": "Không tô màu",
+  "Automático": "Tự động",
+  "Más colores...": "Nhiều màu sắc hơn..."
 }
