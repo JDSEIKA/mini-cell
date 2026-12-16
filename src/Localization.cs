@@ -286,15 +286,15 @@ namespace MiniCell
             if (m.Success) return Loc.F("Se descartaron {0} acciones inválidas o fuera de los límites.", m.Groups[1].Value);
             m = Regex.Match(warning, @"^Se omitieron (\d+) celdas con texto ilegible\.$");
             if (m.Success) return Loc.F("Se omitieron {0} celdas con texto ilegible.", m.Groups[1].Value);
-            m = Regex.Match(warning, @"^Libro muy grande: ([^\s]+) celdas\. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria\.$");
+            m = Regex.Match(warning, @"^Libro muy grande: (.+) celdas\. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria\.$");
             if (m.Success) return Loc.F("Libro muy grande: {0} celdas. La carga puede tardar decenas de segundos y usar más de 1 GB de memoria.", m.Groups[1].Value);
-            m = Regex.Match(warning, @"^Libro grande: ([^\s]+) celdas\. La carga puede usar varios cientos de MB y tardar unos segundos\.$");
+            m = Regex.Match(warning, @"^Libro grande: (.+) celdas\. La carga puede usar varios cientos de MB y tardar unos segundos\.$");
             if (m.Success) return Loc.F("Libro grande: {0} celdas. La carga puede usar varios cientos de MB y tardar unos segundos.", m.Groups[1].Value);
             m = Regex.Match(warning, @"^El libro contiene (\d+) gráfico\(s\)\. Se muestran los tipos básicos; los gráficos no compatibles se conservan al guardar\.$");
             if (m.Success) return Loc.F("El libro contiene {0} gráfico(s). Se muestran los tipos básicos; los gráficos no compatibles se conservan al guardar.", m.Groups[1].Value);
             m = Regex.Match(warning, @"^El libro contiene (\d+) imagen\(es\)\. Se muestran y se pueden mover, recortar o eliminar\.$");
             if (m.Success) return Loc.F("El libro contiene {0} imagen(es). Se muestran y se pueden mover, recortar o eliminar.", m.Groups[1].Value);
-            m = Regex.Match(warning, @"^La hoja «(.+)» declara ([^\s]+) celdas; se cargarán solo las presentes\.$");
+            m = Regex.Match(warning, @"^La hoja «(.+)» declara (.+) celdas; se cargarán solo las presentes\.$");
             if (m.Success) return Loc.F("La hoja «{0}» declara {1} celdas; se cargarán solo las presentes.", m.Groups[1].Value, m.Groups[2].Value);
             m = Regex.Match(warning, @"^Hoja «(.+)»: referencia de celda no válida «(.+)»\.$");
             if (m.Success) return Loc.F("Hoja «{0}»: referencia de celda no válida «{1}».", m.Groups[1].Value, m.Groups[2].Value);

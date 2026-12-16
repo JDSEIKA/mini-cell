@@ -3488,6 +3488,9 @@ namespace MiniCell
             Loc.SetLanguage("fr", false);
             string translatedWarning = LoadWarningText.Translate(originalWarning);
             Check("idiomas: aviso de carga", "True", (translatedWarning != originalWarning && translatedWarning.Contains("C2")).ToString());
+            string bigWarning = "Libro grande: 1 000 celdas. La carga puede usar varios cientos de MB y tardar unos segundos.";
+            string translatedBig = LoadWarningText.Translate(bigWarning);
+            Check("idiomas: aviso grande", "True", (translatedBig != bigWarning && translatedBig.Contains("1 000")).ToString());
             Loc.SetLanguage("ar", false);
             Check("idiomas: compatibilidad AR", "تحذيرات التوافق", Loc.T("Avisos de compatibilidad"));
             string arabicWarning = LoadWarningText.Translate(originalWarning);

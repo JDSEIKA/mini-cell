@@ -1,5 +1,12 @@
 ﻿# Historial de cambios
 
+## 1.2.115 — Revisión de los 20 idiomas
+
+- Revisados todos los archivos de ayuda y fichas de funciones de los 20 idiomas: sin claves duplicadas, valores vacíos, controles ni marcadores rotos.
+- `LoadWarningText` acepta conteos con separadores de miles (`1 000`, `1.000`) en los avisos de libro grande.
+- Prueba de aviso grande en francés.
+- 1472 comprobaciones.
+
 ## 1.2.114 — Ayuda: saltos de línea y lista de funciones
 
 - Corregido el texto de ayuda importado de JSON: normaliza `\n` a saltos de línea de Windows.
