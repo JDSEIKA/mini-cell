@@ -958,8 +958,10 @@ m.Items.Add(UiFactory.Item("Buscar actualizaciones...", delegate { Raise("update
 m.Items.Add(UiFactory.Item("Acerca de Mini Cell...", delegate { ShowAbout(); }));
 m.Items.Add(UiFactory.Item("Idioma...", delegate { Raise("language"); }));
             m.Items.Add(UiFactory.Item("Salir", delegate { Raise("exit"); }));
-            Rectangle r = _tabs.RectangleToScreen(_tabs.ClientRectangle);
-            m.Show(new Point(r.Left + 2, r.Bottom));
+            if (_rtl)
+                m.Show(_tabs, new Point(_tabs.Width, _tabs.Height), ToolStripDropDownDirection.BelowLeft);
+            else
+                m.Show(_tabs, new Point(0, _tabs.Height), ToolStripDropDownDirection.BelowRight);
         }
 
         private void ShowAbout()

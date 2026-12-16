@@ -1,5 +1,11 @@
 ﻿# Historial de cambios
 
+## 1.2.118 — Menú Archivo en RTL
+
+- En árabe y persa el menú Archivo se abre bajo la pestaña Archivo, en el borde derecho, en lugar de la esquina izquierda.
+- El posicionamiento usa el borde de la pestaña y `ToolStripDropDownDirection.BelowLeft` en RTL; LTR conserva `BelowRight`.
+- 1475 comprobaciones.
+
 ## 1.2.117 — RTL: diálogo de idioma y paleta de color
 
 - `LanguageDialog` aplica el espejo RTL.
