@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -28,6 +28,7 @@ namespace MiniCell
             _languages = new ComboBox();
             _languages.DropDownStyle = ComboBoxStyle.DropDownList;
             _languages.SetBounds(16, 44, 358, 26);
+            _languages.Tag = "NoLocalize";
             foreach (LanguageInfo info in Loc.Languages)
                 _languages.Items.Add(info.NativeName + " (" + info.EnglishName + ")");
             int current = 0;

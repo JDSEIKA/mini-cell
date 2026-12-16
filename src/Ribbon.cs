@@ -20,6 +20,7 @@ namespace MiniCell
             m.Font = Theme.Font(9f);
             m.BackColor = Color.White;
             m.Padding = new Padding(2);
+            m.RightToLeft = Loc.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             return m;
         }
 
@@ -82,6 +83,7 @@ namespace MiniCell
         public bool DropDown;
         public bool LabelBeside;
         public string TextIcon;
+        public bool Rtl;
 
         private bool _hover;
         private bool _pressed;
@@ -172,11 +174,12 @@ namespace MiniCell
                 Rectangle tr = new Rectangle(1, 30, Width - 2, Height - 31);
                 TextRenderer.DrawText(g, Label, Font, tr, color,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak |
-                    TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix |
+                    (Rtl ? TextFormatFlags.RightToLeft : 0));
             }
             else if (LabelBeside)
             {
-                Rectangle ir = new Rectangle(3, (Height - 17) / 2, 17, 17);
+                Rectangle ir = Rtl ? new Rectangle(Width - 20, (Height - 17) / 2, 17, 17) : new Rectangle(3, (Height - 17) / 2, 17, 17);
                 if (!string.IsNullOrEmpty(TextIcon))
                 {
                     using (Font f = new Font("Segoe UI", 8.5f))
@@ -189,9 +192,10 @@ namespace MiniCell
                     }
                 }
                 else IconPainter.Draw(g, Icon, ir, color, false);
-                Rectangle tr = new Rectangle(24, 0, Width - 27, Height);
+                Rectangle tr = Rtl ? new Rectangle(3, 0, Width - 27, Height) : new Rectangle(24, 0, Width - 27, Height);
+                TextFormatFlags align = Rtl ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left;
                 TextRenderer.DrawText(g, Label, Font, tr, color,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+                    align | TextFormatFlags.VerticalCenter |
                     TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
             }
             else
@@ -212,7 +216,12 @@ namespace MiniCell
             }
             if (DropDown)
             {
-                PointF[] pts = new PointF[]
+                PointF[] pts = Rtl ? new PointF[]
+                {
+                    new PointF(7, Height - 6),
+                    new PointF(2, Height - 6),
+                    new PointF(4.5f, Height - 3)
+                } : new PointF[]
                 {
                     new PointF(Width - 7, Height - 6),
                     new PointF(Width - 2, Height - 6),
@@ -226,6 +235,7 @@ namespace MiniCell
     public sealed class RibbonGroup : Panel
     {
         public string Caption;
+        public bool Rtl;
         private int _maxCols;
         private readonly List<Control> _items = new List<Control>();
 
@@ -262,7 +272,7 @@ namespace MiniCell
             {
                 int[] p = c.Tag as int[];
                 if (p == null) continue;
-                c.Left = 3 + p[0] * 28;
+                c.Left = Rtl ? Width - 3 - (p[0] + p[2]) * 28 + 2 : 3 + p[0] * 28;
                 c.Top = 3 + p[1] * 23;
                 c.Width = p[2] * 28 - 2;
                 c.Height = p[3] * 23 - 2;
@@ -278,7 +288,8 @@ namespace MiniCell
             {
                 TextRenderer.DrawText(e.Graphics, Caption, f,
                     new Rectangle(6, Height - 15, Width - 10, 14), Color.FromArgb(100, 100, 100),
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    (Rtl ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : TextFormatFlags.Left) |
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
             }
         }
     }
@@ -300,6 +311,13 @@ namespace MiniCell
         private int _hoverTab = -1;
         private int _hoverQat = -1;
         private bool _hoverFile;
+        private bool _rtl;
+
+        public bool Rtl
+        {
+            get { return _rtl; }
+            set { _rtl = value; if (IsHandleCreated) LayoutRects(); Invalidate(); }
+        }
 
         public RibbonTabStrip()
         {
@@ -314,21 +332,41 @@ namespace MiniCell
         {
             _tabRects.Clear();
             _qatRects.Clear();
-            _fileRect = new Rectangle(0, 0, 64, Height);
-            int x = 72;
-            using (Graphics g = CreateGraphics())
-            using (Font f = Theme.Font(9.2f))
+            if (!Rtl)
             {
-                for (int i = 0; i < TabNames.Length; i++)
+                _fileRect = new Rectangle(0, 0, 64, Height);
+                int x = 72;
+                using (Graphics g = CreateGraphics())
+                using (Font f = Theme.Font(9.2f))
                 {
-                    Size sz = TextRenderer.MeasureText(g, TabNames[i], f);
-                    int w = Math.Max(58, sz.Width + 24);
-                    _tabRects.Add(new Rectangle(x, 1, w, Height - 2));
-                    x += w;
+                    for (int i = 0; i < TabNames.Length; i++)
+                    {
+                        Size sz = TextRenderer.MeasureText(g, TabNames[i], f);
+                        int w = Math.Max(58, sz.Width + 24);
+                        _tabRects.Add(new Rectangle(x, 1, w, Height - 2));
+                        x += w;
+                    }
                 }
+                int qx = Width - 3 * 27 - 8;
+                for (int i = 0; i < 3; i++) _qatRects.Add(new Rectangle(qx + i * 27, 4, 25, 23));
             }
-            int qx = Width - 3 * 27 - 8;
-            for (int i = 0; i < 3; i++) _qatRects.Add(new Rectangle(qx + i * 27, 4, 25, 23));
+            else
+            {
+                _fileRect = new Rectangle(Math.Max(0, Width - 64), 0, 64, Height);
+                int right = Width - 72;
+                using (Graphics g = CreateGraphics())
+                using (Font f = Theme.Font(9.2f))
+                {
+                    for (int i = 0; i < TabNames.Length; i++)
+                    {
+                        Size sz = TextRenderer.MeasureText(g, TabNames[i], f);
+                        int w = Math.Max(58, sz.Width + 24);
+                        _tabRects.Add(new Rectangle(right - w, 1, w, Height - 2));
+                        right -= w;
+                    }
+                }
+                for (int i = 0; i < 3; i++) _qatRects.Add(new Rectangle(8 + i * 27, 4, 25, 23));
+            }
         }
 
         protected override void OnResize(EventArgs e)
@@ -425,7 +463,8 @@ namespace MiniCell
                 using (Font tf = Theme.Font(9f, i == ActiveIndex))
                 {
                     TextRenderer.DrawText(g, TabNames[i], tf, r, text,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
+                        (Rtl ? TextFormatFlags.RightToLeft : 0));
                 }
             }
 
@@ -459,6 +498,7 @@ namespace MiniCell
         private bool _updatingFont;
         private bool _updatingFontName;
         private int _activeTab;
+        private bool _rtl;
 
         public event Action<string> Command;
         public event Action<float> FontSizeSelected;
@@ -491,10 +531,36 @@ namespace MiniCell
             Controls.Add(_tabs);
             _tabGroups = new List<RibbonGroup>[_tabs.TabNames.Length];
             BuildTabs();
+            ApplyRtl(Loc.IsRightToLeft);
             SetTab(0);
         }
 
         public RibbonTabStrip Tabs { get { return _tabs; } }
+
+        public void ApplyRtl(bool rtl)
+        {
+            _rtl = rtl;
+            _tabs.Rtl = rtl;
+            if (_tabGroups != null)
+            {
+                foreach (List<RibbonGroup> groups in _tabGroups)
+                {
+                    if (groups == null) continue;
+                    foreach (RibbonGroup group in groups)
+                    {
+                        group.Rtl = rtl;
+                        foreach (Control child in group.Controls)
+                        {
+                            RibbonButton button = child as RibbonButton;
+                            if (button != null) button.Rtl = rtl;
+                        }
+                        group.PerformLayout();
+                        group.Invalidate();
+                    }
+                }
+            }
+            LayoutGroups();
+        }
 
         public void SetQuickState(bool canUndo, bool canRedo)
         {
@@ -797,7 +863,7 @@ namespace MiniCell
             int x = 2;
             foreach (RibbonGroup g in _tabGroups[_activeTab])
             {
-                g.Left = x;
+                g.Left = _rtl ? _content.ClientSize.Width - x - g.Width : x;
                 g.Top = 0;
                 g.Height = _content.ClientSize.Height;
                 x += g.Width;

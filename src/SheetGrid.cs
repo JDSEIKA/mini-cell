@@ -336,6 +336,7 @@ namespace MiniCell
             DataValidationRule rule = ValidationAt(_activeRow, _activeCol);
             if (rule == null) return;
             ContextMenuStrip m = new ContextMenuStrip();
+            m.RightToLeft = Loc.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             DisposeMenuWhenClosed(m);
             foreach (string item in rule.ResolveItems(Sheet))
             {
@@ -465,6 +466,7 @@ namespace MiniCell
             int r1, c1, r2, c2;
             if (!TryFilterRangeForColumn(col, out r1, out c1, out r2, out c2)) return;
             ContextMenuStrip menu = new ContextMenuStrip();
+            menu.RightToLeft = Loc.IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
             DisposeMenuWhenClosed(menu);
             menu.Items.Add("(Todo)", null, delegate { ApplyFilterAt(col, null, true); });
             menu.Items.Add(new ToolStripSeparator());

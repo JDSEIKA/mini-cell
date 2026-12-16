@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -18,6 +18,7 @@ namespace MiniCell
         private Rectangle _addRect;
         private int _hover = -1;
         private bool _hoverAdd;
+        public bool Rtl;
 
         public SheetTabs()
         {
@@ -32,17 +33,27 @@ namespace MiniCell
             _rects.Clear();
             if (Workbook == null) { Invalidate(); return; }
             int x = 8;
+            int right = Width - 8;
             using (Graphics g = CreateGraphics())
             using (Font f = Theme.Font(8.8f))
             {
                 foreach (Sheet s in Workbook.Sheets)
                 {
                     int w = Math.Max(88, TextRenderer.MeasureText(g, s.Name, f).Width + 26);
-                    _rects.Add(new Rectangle(x, 1, w, Height - 2));
-                    x += w;
+                    if (!Rtl)
+                    {
+                        _rects.Add(new Rectangle(x, 1, w, Height - 2));
+                        x += w;
+                    }
+                    else
+                    {
+                        _rects.Add(new Rectangle(right - w, 1, w, Height - 2));
+                        right -= w;
+                    }
                 }
             }
-            _addRect = new Rectangle(x + 4, 3, 21, Height - 6);
+            _addRect = Rtl ? new Rectangle(Math.Max(0, right - 26), 3, 21, Height - 6)
+                           : new Rectangle(x + 4, 3, 21, Height - 6);
             Invalidate();
         }
 
@@ -165,7 +176,9 @@ namespace MiniCell
                 {
                     TextRenderer.DrawText(g, name, f, r,
                         active ? Theme.Green : Color.FromArgb(75, 75, 75),
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix |
+                        (Rtl ? TextFormatFlags.RightToLeft : 0));
                 }
             }
             if (_hoverAdd)

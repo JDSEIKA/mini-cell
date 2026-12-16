@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.116 — Espejo RTL para árabe y persa
+
+- La interfaz se refleja horizontalmente cuando el idioma activo es árabe o persa.
+- La cinta, pestañas, grupos, botones, barra de fórmulas, pestañas de hojas y menús contextuales se colocan de derecha a izquierda.
+- Los diálogos estándar se reflejan al aplicar `Loc.Apply`; los controles absolutos se recolocan y los textos se alinean a la derecha.
+- La cuadrícula y las fórmulas permanecen de izquierda a derecha para no cambiar coordenadas ni interpretación de datos.
+- Pruebas de espejo de formulario, botón y etiqueta.
+- 1475 comprobaciones.
+
 ## 1.2.115 — Revisión de los 20 idiomas
 
 - Revisados todos los archivos de ayuda y fichas de funciones de los 20 idiomas: sin claves duplicadas, valores vacíos, controles ni marcadores rotos.

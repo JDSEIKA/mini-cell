@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -202,6 +204,81 @@ namespace MiniCell
                     }
             }
             foreach (Control child in root.Controls) Apply(child);
+            ApplyRtl(root);
+        }
+
+        private static readonly ConditionalWeakTable<Control, object> MirroredControls =
+            new ConditionalWeakTable<Control, object>();
+        private static readonly ConditionalWeakTable<Control, object> RtlStyledControls =
+            new ConditionalWeakTable<Control, object>();
+
+        /// <summary>
+        /// Refleja horizontalmente la interfaz para árabe y persa. Los controles
+        /// con Dock/Anchor se dejan al layout de WinForms; los de posición fija
+        /// se recolocan una sola vez respecto al ancho de su contenedor.
+        /// </summary>
+        public static void ApplyRtl(Control root)
+        {
+            if (root == null || !IsRightToLeft) return;
+            ApplyRtlCore(root);
+        }
+
+        private static void ApplyRtlCore(Control control)
+        {
+            string typeName = control.GetType().Name;
+            bool custom = typeName == "RibbonBar" || typeName == "RibbonTabStrip" ||
+                          typeName == "RibbonGroup" || typeName == "SheetGrid" || typeName == "SheetTabs";
+            object styleMarker;
+            bool styled = RtlStyledControls.TryGetValue(control, out styleMarker);
+            if (!custom && !styled)
+            {
+                control.RightToLeft = RightToLeft.Yes;
+                if (control is TextBox)
+                {
+                    TextBox textBox = (TextBox)control;
+                    if (textBox.TextAlign == HorizontalAlignment.Left)
+                        textBox.TextAlign = HorizontalAlignment.Right;
+                }
+                else if (control is Label)
+                {
+                    Label label = (Label)control;
+                    label.TextAlign = MirrorContentAlignment(label.TextAlign);
+                }
+                else if (control is Button || control is CheckBox || control is RadioButton)
+                {
+                    ButtonBase button = (ButtonBase)control;
+                    button.TextAlign = MirrorContentAlignment(button.TextAlign);
+                }
+                RtlStyledControls.Add(control, null);
+            }
+            bool layoutManaged = control is TableLayoutPanel || control is FlowLayoutPanel;
+            foreach (Control child in control.Controls)
+            {
+                if (!layoutManaged && child.Dock == DockStyle.None)
+                {
+                    object ignored;
+                    if (!MirroredControls.TryGetValue(child, out ignored))
+                    {
+                        child.Left = control.ClientSize.Width - child.Right;
+                        MirroredControls.Add(child, null);
+                    }
+                }
+                ApplyRtlCore(child);
+            }
+        }
+
+        private static ContentAlignment MirrorContentAlignment(ContentAlignment alignment)
+        {
+            switch (alignment)
+            {
+                case ContentAlignment.TopLeft: return ContentAlignment.TopRight;
+                case ContentAlignment.TopRight: return ContentAlignment.TopLeft;
+                case ContentAlignment.MiddleLeft: return ContentAlignment.MiddleRight;
+                case ContentAlignment.MiddleRight: return ContentAlignment.MiddleLeft;
+                case ContentAlignment.BottomLeft: return ContentAlignment.BottomRight;
+                case ContentAlignment.BottomRight: return ContentAlignment.BottomLeft;
+                default: return alignment;
+            }
         }
 
         private static string Normalize(string code)

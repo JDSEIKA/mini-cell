@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -45,6 +45,11 @@ namespace MiniCell
         private Panel _formulaPanel;
         private TextBox _nameBox;
         private TextBox _formulaBox;
+        private Button _formulaCancel;
+        private Button _formulaAccept;
+        private Button _formulaFx;
+        private TableLayoutPanel _statusLayout;
+        private Panel _zoomPanel;
         private Label _statusLabel;
         private Label _statsLabel;
         private Label _zoomLabel;
@@ -158,6 +163,7 @@ namespace MiniCell
                 using (Pen p = new Pen(Theme.Border)) e.Graphics.DrawLine(p, 0, 0, status.Width, 0);
             };
             TableLayoutPanel statusLayout = new TableLayoutPanel();
+            _statusLayout = statusLayout;
             statusLayout.Dock = DockStyle.Fill;
             statusLayout.ColumnCount = 3;
             statusLayout.RowCount = 1;
@@ -171,7 +177,7 @@ namespace MiniCell
             _statusLabel = new Label();
             _statusLabel.Text = Loc.T("Listo");
             _statusLabel.Dock = DockStyle.Fill;
-            _statusLabel.TextAlign = ContentAlignment.MiddleLeft;
+            _statusLabel.TextAlign = Loc.IsRightToLeft ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
             _statusLabel.Padding = new Padding(8, 0, 0, 0);
             _statusLabel.ForeColor = Color.FromArgb(75, 75, 75);
             _statusLabel.Font = Theme.Font(8.6f);
@@ -180,12 +186,13 @@ namespace MiniCell
             _statsLabel = new Label();
             _statsLabel.Text = "";
             _statsLabel.Dock = DockStyle.Fill;
-            _statsLabel.TextAlign = ContentAlignment.MiddleLeft;
+            _statsLabel.TextAlign = Loc.IsRightToLeft ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft;
             _statsLabel.ForeColor = Color.FromArgb(75, 75, 75);
             _statsLabel.Font = Theme.Font(8.6f);
             statusLayout.Controls.Add(_statsLabel, 1, 0);
 
             Panel zoomPanel = new Panel();
+            _zoomPanel = zoomPanel;
             zoomPanel.Dock = DockStyle.Fill;
             zoomPanel.BackColor = Theme.StatusBack;
             Button zout = new Button();
@@ -223,6 +230,15 @@ namespace MiniCell
             z100.Click += delegate { _grid.SetZoom(1f); };
             zoomPanel.Controls.Add(z100);
             statusLayout.Controls.Add(zoomPanel, 2, 0);
+            zoomPanel.Resize += delegate
+            {
+                if (!Loc.IsRightToLeft) return;
+                int w = zoomPanel.ClientSize.Width;
+                zout.Left = Math.Max(0, w - 26);
+                _zoomLabel.Left = Math.Max(0, w - 78);
+                zin.Left = Math.Max(0, w - 102);
+                z100.Left = Math.Max(0, w - 144);
+            };
 
             _formulaPanel = new Panel();
             _formulaPanel.Dock = DockStyle.Top;
@@ -244,6 +260,7 @@ namespace MiniCell
             _formulaPanel.Controls.Add(_nameBox);
 
             Button cancel = new Button();
+            _formulaCancel = cancel;
             cancel.Text = "\u2715";
             cancel.SetBounds(128, 4, 24, 25);
             cancel.FlatStyle = FlatStyle.Flat;
@@ -261,6 +278,7 @@ namespace MiniCell
             _formulaPanel.Controls.Add(cancel);
 
             Button accept = new Button();
+            _formulaAccept = accept;
             accept.Text = "\u2713";
             accept.SetBounds(152, 4, 24, 25);
             accept.FlatStyle = FlatStyle.Flat;
@@ -273,6 +291,7 @@ namespace MiniCell
             _formulaPanel.Controls.Add(accept);
 
             Button fx = new Button();
+            _formulaFx = fx;
             fx.Text = "fx";
             fx.SetBounds(178, 4, 26, 25);
             fx.FlatStyle = FlatStyle.Flat;
@@ -313,14 +332,38 @@ namespace MiniCell
             Controls.Add(status);
             Controls.Add(_formulaPanel);
             Controls.Add(_ribbon);
+            if (Loc.IsRightToLeft)
+            {
+                RightToLeft = RightToLeft.Yes;
+                _grid.RightToLeft = RightToLeft.No;
+                _nameBox.RightToLeft = RightToLeft.No;
+                _formulaBox.RightToLeft = RightToLeft.No;
+                _tabs.Rtl = true;
+                _ribbon.ApplyRtl(true);
+                _statusLayout.RightToLeft = RightToLeft.Yes;
+                _zoomPanel.RightToLeft = RightToLeft.Yes;
+            }
             LayoutFormulaBar();
         }
 
         private void LayoutFormulaBar()
         {
             if (_formulaPanel == null || _formulaBox == null) return;
-            int w = _formulaPanel.ClientSize.Width - _formulaBox.Left - 8;
-            _formulaBox.Width = Math.Max(80, w);
+            int width = _formulaPanel.ClientSize.Width;
+            if (Loc.IsRightToLeft)
+            {
+                _nameBox.Left = Math.Max(5, width - 125);
+                if (_formulaCancel != null) _formulaCancel.Left = Math.Max(5, width - 152);
+                if (_formulaAccept != null) _formulaAccept.Left = Math.Max(5, width - 176);
+                if (_formulaFx != null) _formulaFx.Left = Math.Max(5, width - 204);
+                _formulaBox.Left = 8;
+                _formulaBox.Width = Math.Max(80, width - 208 - 8);
+            }
+            else
+            {
+                _formulaBox.Left = 208;
+                _formulaBox.Width = Math.Max(80, width - 208 - 8);
+            }
         }
 
         private static void CleanupEncryptedTemps()

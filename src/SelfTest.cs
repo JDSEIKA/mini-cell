@@ -3500,6 +3500,22 @@ namespace MiniCell
             int visibleFunctions = 0;
             using (HelpDialog helpDialog = new HelpDialog(1)) visibleFunctions = helpDialog.FunctionItemCount;
             Check("ayuda: funciones listadas", "True", (visibleFunctions > 400).ToString());
+            Loc.SetLanguage("ar", false);
+            using (Form rtlForm = new Form())
+            {
+                rtlForm.ClientSize = new Size(400, 300);
+                Button rtlButton = new Button();
+                rtlButton.SetBounds(10, 10, 80, 30);
+                Label rtlLabel = new Label();
+                rtlLabel.SetBounds(10, 50, 80, 20);
+                rtlLabel.TextAlign = ContentAlignment.MiddleLeft;
+                rtlForm.Controls.Add(rtlButton);
+                rtlForm.Controls.Add(rtlLabel);
+                Loc.Apply(rtlForm);
+                Check("rtl: formulario", "Yes", rtlForm.RightToLeft.ToString());
+                Check("rtl: botón espejado", "310", rtlButton.Left.ToString());
+                Check("rtl: etiqueta espejada", "MiddleRight", rtlLabel.TextAlign.ToString());
+            }
             Loc.SetLanguage("es", false);
         }
         private static void TestFunctionAritySmoke()
