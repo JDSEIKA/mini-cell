@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -107,11 +107,20 @@ namespace MiniCell
         public static string DetectFromSystem()
         {
             string name = CultureInfo.CurrentUICulture.Name;
+            if (IsTraditionalChinese(name)) return "en";
             string normalized = Normalize(name);
             if (Find(normalized) != null) return normalized;
             if (Find(normalized.Length > 2 ? normalized.Substring(0, 2) : normalized) != null)
                 return normalized.Length > 2 ? normalized.Substring(0, 2) : normalized;
             return "es";
+        }
+
+        private static bool IsTraditionalChinese(string code)
+        {
+            if (string.IsNullOrEmpty(code)) return false;
+            string value = code.Trim().Replace('_', '-').ToLowerInvariant();
+            return value.StartsWith("zh-tw") || value.StartsWith("zh-hk") ||
+                   value.StartsWith("zh-mo") || value.StartsWith("zh-hant");
         }
 
         public static LanguageInfo Find(string code)
@@ -125,7 +134,9 @@ namespace MiniCell
 
         public static void SetLanguage(string code, bool save)
         {
-            LanguageInfo info = Find(code) ?? Languages[0];
+            LanguageInfo info = Find(code);
+            if (info == null && IsTraditionalChinese(code)) info = Find("en");
+            if (info == null) info = Languages[0];
             lock (Gate)
             {
                 _code = info.Code;
@@ -203,7 +214,14 @@ namespace MiniCell
                 string.Equals(value, "en-GB", StringComparison.OrdinalIgnoreCase)) return "en";
             if (string.Equals(value, "pt-BR", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(value, "pt-PT", StringComparison.OrdinalIgnoreCase)) return "pt";
-            if (value.StartsWith("zh", StringComparison.OrdinalIgnoreCase)) return "zh-CN";
+            if (value.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+            {
+                string chinese = value.ToLowerInvariant();
+                if (chinese == "zh" || chinese == "zh-cn" || chinese == "zh-sg" ||
+                    chinese.StartsWith("zh-hans")) return "zh-CN";
+                // No hay catálogo tradicional; no presentar simplificado como si fuera Taiwan/HK.
+                return value;
+            }
             if (value.StartsWith("es", StringComparison.OrdinalIgnoreCase)) return "es";
             if (value.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return "en";
             if (value.StartsWith("pt", StringComparison.OrdinalIgnoreCase)) return "pt";
@@ -229,6 +247,21 @@ namespace MiniCell
             return result;
         }
 
+        internal static string MergeLanguageSetting(string json, string code)
+        {
+            JavaScriptSerializer serializer = new JavaScriptSerializer();
+            serializer.MaxJsonLength = 4 * 1024 * 1024;
+            Dictionary<string, object> data = null;
+            if (!string.IsNullOrEmpty(json))
+            {
+                try { data = serializer.Deserialize<Dictionary<string, object>>(json); }
+                catch (Exception caught) { Diagnostics.NoteOnce("leer preferencias de idioma", caught); }
+            }
+            if (data == null) data = new Dictionary<string, object>();
+            data["uiLanguage"] = code ?? "es";
+            return serializer.Serialize(data);
+        }
+
         private static void SaveLanguage(string code)
         {
             try
@@ -236,8 +269,8 @@ namespace MiniCell
                 string path = SettingsPath;
                 string dir = Path.GetDirectoryName(path);
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-                string json = "{\"uiLanguage\":\"" + (code ?? "es").Replace("\"", "\\\"") + "\"}";
-                File.WriteAllText(path, json, new UTF8Encoding(false));
+                string existing = File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : "";
+                File.WriteAllText(path, MergeLanguageSetting(existing, code), new UTF8Encoding(false));
             }
             catch (Exception caught) { Diagnostics.NoteOnce("guardar idioma", caught); }
         }

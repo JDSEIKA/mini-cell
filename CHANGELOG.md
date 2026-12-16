@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.113 — Auditoría de idiomas y preferencias
+
+- `SaveLanguage` conserva el resto de campos de `settings.json`; solo actualiza `uiLanguage`.
+- Variantes de chino: `zh`, `zh-CN`, `zh-SG` y `zh-Hans` usan chino simplificado; `zh-TW`, `zh-HK`, `zh-MO` y `zh-Hant` ya no se presentan como simplificado y caen a inglés.
+- Pruebas automáticas nuevas: claves `Loc.T`/`Loc.F` del código presentes en catálogo, marcadores `{n}` por catálogo, ausencia de traducciones vacías, conservación de ajustes y variantes de chino.
+- Verificación árabe del aviso de compatibilidad y de avisos dinámicos.
+- 1469 comprobaciones.
+
 ## 1.2.112 — Fase 3: avisos de carga localizados
 
 - Nuevo `LoadWarningText` que traduce en tiempo de presentación los avisos dinámicos de XLSX/XLS/ODS/CSV.

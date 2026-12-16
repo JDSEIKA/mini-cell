@@ -8,6 +8,7 @@ using System.Text;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 namespace MiniCell
@@ -3436,10 +3437,60 @@ namespace MiniCell
                 if (!FunctionHelp.TryGet("SUM", out s, out d, out c) || string.IsNullOrWhiteSpace(d) || !s.StartsWith("SUM(")) missingFichas++;
             }
             Check("idiomas: fichas en 20 idiomas", "0", missingFichas.ToString());
+            string merged = Loc.MergeLanguageSetting("{\"theme\":\"dark\",\"uiLanguage\":\"es\",\"count\":3}", "fr");
+            Check("idiomas: conserva ajustes", "True", (merged.Contains("\"theme\":\"dark\"") && merged.Contains("\"uiLanguage\":\"fr\"") && merged.Contains("\"count\":3")).ToString());
+            Check("idiomas: zh-TW no simplificado", "False", (Loc.Find("zh-TW") != null).ToString());
+            Check("idiomas: zh-Hans simplificado", "zh-CN", Loc.Find("zh-Hans") == null ? "" : Loc.Find("zh-Hans").Code);
+            string projectRoot = Environment.CurrentDirectory;
+            for (int up = 0; projectRoot != null && up < 6; up++)
+            {
+                if (Directory.Exists(Path.Combine(projectRoot, "src")) &&
+                    Directory.Exists(Path.Combine(projectRoot, "Languages"))) break;
+                DirectoryInfo parent = Directory.GetParent(projectRoot);
+                projectRoot = parent == null ? null : parent.FullName;
+            }
+            if (projectRoot != null)
+            {
+                HashSet<string> enKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> enCatalog = languageJson.Deserialize<Dictionary<string, string>>(
+                    File.ReadAllText(Path.Combine(Loc.LanguagesDirectory, "en.json"), Encoding.UTF8));
+                foreach (string key in enCatalog.Keys) enKeys.Add(key);
+                Regex locCall = new Regex(@"Loc\.(?:T|F)\(\s*""((?:[^""\\]|\\.)*)""", RegexOptions.Compiled);
+                int missingCodeKeys = 0;
+                foreach (string file in Directory.GetFiles(Path.Combine(projectRoot, "src"), "*.cs"))
+                {
+                    if (string.Equals(Path.GetFileName(file), "SelfTest.cs", StringComparison.OrdinalIgnoreCase)) continue;
+                    string code = File.ReadAllText(file, Encoding.UTF8);
+                    foreach (Match call in locCall.Matches(code))
+                    {
+                        string key = Regex.Unescape(call.Groups[1].Value);
+                        if (!enKeys.Contains(key)) missingCodeKeys++;
+                    }
+                }
+                Check("idiomas: claves usadas por el código", "0", missingCodeKeys.ToString());
+                int markerErrors = 0; int emptyValues = 0;
+                foreach (LanguageInfo info in Loc.Languages)
+                {
+                    Dictionary<string, string> catalog = languageJson.Deserialize<Dictionary<string, string>>(
+                        File.ReadAllText(Path.Combine(Loc.LanguagesDirectory, info.Code + ".json"), Encoding.UTF8));
+                    foreach (KeyValuePair<string, string> pair in catalog)
+                    {
+                        if (string.IsNullOrEmpty(pair.Value)) emptyValues++;
+                        foreach (Match marker in Regex.Matches(pair.Key, @"\{[0-9]+\}"))
+                            if (pair.Value == null || !pair.Value.Contains(marker.Value)) markerErrors++;
+                    }
+                }
+                Check("idiomas: marcadores de formato", "0", markerErrors.ToString());
+                Check("idiomas: valores no vacíos", "0", emptyValues.ToString());
+            }
             string originalWarning = "Hoja «Hoja1» celda C2 tiene un valor numérico no válido; se conservó como texto.";
             Loc.SetLanguage("fr", false);
             string translatedWarning = LoadWarningText.Translate(originalWarning);
             Check("idiomas: aviso de carga", "True", (translatedWarning != originalWarning && translatedWarning.Contains("C2")).ToString());
+            Loc.SetLanguage("ar", false);
+            Check("idiomas: compatibilidad AR", "تحذيرات التوافق", Loc.T("Avisos de compatibilidad"));
+            string arabicWarning = LoadWarningText.Translate(originalWarning);
+            Check("idiomas: aviso de carga AR", "True", (arabicWarning != originalWarning && arabicWarning.Contains("C2")).ToString());
             Loc.SetLanguage("es", false);
         }
         private static void TestFunctionAritySmoke()
