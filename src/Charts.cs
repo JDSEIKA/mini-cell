@@ -379,7 +379,7 @@ namespace MiniCell
                         return NumberFormatter.Format(c.Value, c.EffectiveStyle, r.Sheet.Workbook.DateOffset);
                 }
             }
-            return "Serie " + (index + 1);
+            return Loc.T("Serie") + " " + (index + 1);
         }
     }
 
@@ -1112,7 +1112,7 @@ namespace MiniCell
             {
                 SaveCurrent();
                 ChartSeries s = new ChartSeries();
-                s.Name = Loc.T("Serie ") + (_series.Count + 1);
+                s.Name = Loc.T("Serie") + " " + (_series.Count + 1);
                 _series.Add(s);
                 _list.Items.Add(SeriesLabel(s));
                 _list.SelectedIndex = _series.Count - 1;
@@ -1961,7 +1961,7 @@ namespace MiniCell
                     string name = pieLabels != null
                         ? (i < pieLabels.Length ? pieLabels[i] : "")
                         : chart.Series[i].Name;
-                    if (string.IsNullOrEmpty(name)) name = "Serie " + (i + 1);
+                    if (string.IsNullOrEmpty(name)) name = Loc.T("Serie") + " " + (i + 1);
                     SizeF sz = g.MeasureString(name, f);
                     using (SolidBrush tb = new SolidBrush(Color.FromArgb(70, 70, 70)))
                         g.DrawString(name, f, tb, new PointF(x + 11 * scale, y));

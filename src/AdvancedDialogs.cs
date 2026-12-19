@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -197,7 +197,7 @@ namespace MiniCell
             if (_column.Count >= MaxLevels) return;
             int index = _column.Count;
             Label label = new Label();
-            label.Text = Loc.T("Nivel ") + (index + 1).ToString() + ":";
+            label.Text = Loc.T("Nivel") + " " + (index + 1).ToString() + ":";
             label.SetBounds(12, 0, 60, 20);
             Controls.Add(label);
             _labels.Add(label);

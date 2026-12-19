@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Collections.Generic;
 using System.Globalization;
@@ -3329,6 +3329,9 @@ namespace MiniCell
                 foreach (string key in baseCatalog.Keys) if (!catalog.ContainsKey(key)) missingKeys++;
             }
             Check("idiomas: catálogos completos", "0", missingKeys.ToString());
+            int spacedKeys = 0;
+            foreach (string key in baseCatalog.Keys) if (key != key.Trim()) spacedKeys++;
+            Check("idiomas: claves sin espacios extremos", "0", spacedKeys.ToString());
             Loc.SetLanguage("en", false);
             Check("idiomas: inglés", "File", Loc.T("Archivo"));
             Check("idiomas: inglés inicio", "Home", Loc.T("Inicio"));
@@ -3495,6 +3498,8 @@ namespace MiniCell
             Check("idiomas: compatibilidad AR", "تحذيرات التوافق", Loc.T("Avisos de compatibilidad"));
             string arabicWarning = LoadWarningText.Translate(originalWarning);
             Check("idiomas: aviso de carga AR", "True", (arabicWarning != originalWarning && arabicWarning.Contains("C2")).ToString());
+            string arabicStats = Loc.T("Recuento: {0}");
+            Check("idiomas: estadísticas árabes", "True", (!arabicStats.StartsWith("Recuento") && arabicStats.Contains("{0}")).ToString());
             Loc.SetLanguage("es", false);
             Check("idiomas: ayuda multilínea", "True", (HelpContent.Shortcuts().IndexOf(Environment.NewLine) >= 0).ToString());
             int visibleFunctions = 0;
@@ -3627,8 +3632,12 @@ namespace MiniCell
                 s.SetTextLiteral(5, 0, "Informe");
                 PdfExport.Export(wb, new Sheet[] { s }, path, false);
                 string text = System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(path));
-                Check("pdf: metadatos PDF/A", "si", text.IndexOf("pdfaid:part", StringComparison.Ordinal) >= 0 ? "si" : "no");
-                Check("pdf: intent de salida", "si", text.IndexOf("OutputIntent", StringComparison.Ordinal) >= 0 ? "si" : "no");
+                string iccPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "spool\\drivers\\color\\sRGB Color Space Profile.icm");
+                bool hasIcc = File.Exists(iccPath);
+                string expectedPdfA = hasIcc ? "si" : "no";
+                Check("pdf: metadatos PDF/A", expectedPdfA, text.IndexOf("pdfaid:part", StringComparison.Ordinal) >= 0 ? "si" : "no");
+                Check("pdf: intent de salida", expectedPdfA, text.IndexOf("OutputIntent", StringComparison.Ordinal) >= 0 ? "si" : "no");
             }
             finally { try { if (File.Exists(path)) File.Delete(path); } catch (Exception caught) { Diagnostics.NoteOnce("error tolerado", caught); } }
         }

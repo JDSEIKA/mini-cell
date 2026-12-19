@@ -1,5 +1,14 @@
 ﻿# Historial de cambios
 
+## 1.2.119 — Claves sin espacios, estadísticas y PDF/A portable
+
+- Eliminados los 8 espacios iniciales/finales de claves de catálogo; el código concatena el espacio donde corresponde.
+- Nueva comprobación que falla si aparece una clave con espacios extremos.
+- Barra de estado: Suma, Promedio y Recuento ahora salen del catálogo; “Recuento” traducido al árabe.
+- Pruebas PDF/A portables: sin perfil ICC de Windows se espera ausencia de metadatos PDF/A en lugar de fallar.
+- `.crb`: una sola pasada sobre las celdas para recoger comentarios al guardar.
+- 1477 comprobaciones.
+
 ## 1.2.118 — Menú Archivo en RTL
 
 - En árabe y persa el menú Archivo se abre bajo la pestaña Archivo, en el borde derecho, en lugar de la esquina izquierda.

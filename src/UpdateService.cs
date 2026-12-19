@@ -272,7 +272,7 @@ namespace MiniCell
             UpdateSettings settings = UpdateService.LoadSettings();
             _auto.Checked = settings.AutoCheck;
             _interval.SelectedIndex = settings.IntervalDays == 1 ? 1 : settings.IntervalDays == 30 ? 3 : 2;
-            _current.Text = Loc.T("Versión instalada: ") + UpdateService.CurrentDisplayVersion;
+            _current.Text = Loc.T("Versión instalada:") + " " + UpdateService.CurrentDisplayVersion;
             _latest.Text = Loc.T("Última versión: sin comprobar");
             _status.Text = Loc.T("Puedes comprobar manualmente o activar la búsqueda periódica.");
             if (initial != null) ShowResult(initial);
@@ -317,7 +317,7 @@ namespace MiniCell
         {
             _result = result;
             if (result == null) return;
-            _latest.Text = Loc.T("Última versión: ") + (string.IsNullOrEmpty(result.LatestVersion) ? Loc.T("no disponible") : result.LatestVersion);
+            _latest.Text = Loc.T("Última versión:") + " " + (string.IsNullOrEmpty(result.LatestVersion) ? Loc.T("no disponible") : result.LatestVersion);
             if (!result.Succeeded)
             {
                 _status.Text = result.Error ?? Loc.T("No se pudo comprobar la actualización.");

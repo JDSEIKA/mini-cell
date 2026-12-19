@@ -90,15 +90,22 @@ namespace MiniCell
                     w.Write(package.Length);
                     w.Write(package);
                     int commentCount = 0;
-                    for (int si = 0; si < wb.Sheets.Count; si++) foreach (CellEntry entry in wb.Sheets[si].Cells.Entries) if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment)) commentCount++;
-                    if (commentCount > 100000) throw new FileFormatException("El libro tiene demasiados comentarios para .crb.");
-                    w.Write(commentCount);
+                    List<int> commentSheets = new List<int>();
+                    List<CellEntry> commentEntries = new List<CellEntry>();
                     for (int si = 0; si < wb.Sheets.Count; si++)
                         foreach (CellEntry entry in wb.Sheets[si].Cells.Entries)
                             if (entry.Cell != null && !string.IsNullOrEmpty(entry.Cell.Comment))
                             {
-                                w.Write(si); w.Write(entry.Row); w.Write(entry.Col); w.Write(entry.Cell.Comment);
+                                if (commentCount++ >= 100000) throw new FileFormatException("El libro tiene demasiados comentarios para .crb.");
+                                commentSheets.Add(si);
+                                commentEntries.Add(entry);
                             }
+                    w.Write(commentCount);
+                    for (int ci = 0; ci < commentEntries.Count; ci++)
+                    {
+                        CellEntry entry = commentEntries[ci];
+                        w.Write(commentSheets[ci]); w.Write(entry.Row); w.Write(entry.Col); w.Write(entry.Cell.Comment);
+                    }
                     w.Flush();
                     fs.Flush(true);
                 }

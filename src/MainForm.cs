@@ -827,7 +827,7 @@ namespace MiniCell
                     if (n >= 12) { list.Append(", …"); break; }
                 }
                 message.AppendLine(Loc.F("• Funciones no calculadas por esta versión: {0}.", list));
-                message.AppendLine(Loc.T("  Se conserva el valor guardado cuando existe; al editar una fórmula no soportada puede aparecer un error."));
+                message.AppendLine("  " + Loc.T("Se conserva el valor guardado cuando existe; al editar una fórmula no soportada puede aparecer un error."));
             }
             message.AppendLine();
             message.AppendLine(Loc.T("Los objetos avanzados no soportados, como formas o segmentadores, pueden no mostrarse o perderse al guardar. Guarda una copia antes de editar este archivo."));
@@ -1985,11 +1985,11 @@ namespace MiniCell
             {
                 string sum = NumberFormatter.FormatNumber(st.Sum, 2, true);
                 string avg = NumberFormatter.FormatNumber(st.Average, 2, true);
-                _statsLabel.Text = "Suma: " + sum + "     Promedio: " + avg + "     Recuento: " + st.NumericCount.ToString(CultureInfo.InvariantCulture);
+                _statsLabel.Text = Loc.F("Suma: {0}     Promedio: {1}     Recuento: {2}", sum, avg, st.NumericCount.ToString(CultureInfo.InvariantCulture));
             }
             else if (st.NonEmptyCount > 0)
             {
-                _statsLabel.Text = "Recuento: " + st.NonEmptyCount.ToString(CultureInfo.InvariantCulture);
+                _statsLabel.Text = Loc.F("Recuento: {0}", st.NonEmptyCount.ToString(CultureInfo.InvariantCulture));
             }
             else _statsLabel.Text = "";
         }

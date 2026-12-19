@@ -1299,7 +1299,7 @@ namespace MiniCell
             _all.CheckedChanged += delegate { UpdateSheetList(); };
 
             Label selectionLabel = new Label();
-            selectionLabel.Text = Loc.T("Rango seleccionado: ") + (string.IsNullOrEmpty(selectionRange) ? Loc.T("(ninguno)") : selectionRange);
+            selectionLabel.Text = Loc.T("Rango seleccionado:") + " " + (string.IsNullOrEmpty(selectionRange) ? Loc.T("(ninguno)") : selectionRange);
             selectionLabel.SetBounds(12, 120, 300, 18);
             selectionLabel.ForeColor = Color.FromArgb(110, 110, 110);
             what.Controls.Add(selectionLabel);
