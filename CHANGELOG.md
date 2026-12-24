@@ -1,5 +1,13 @@
 ﻿# Historial de cambios
 
+## 1.2.120 — Limpieza documental y clave sin uso
+
+- Eliminada la clave de catálogo no usada `Libro1 - Mini Cell` en los 20 idiomas (450 claves).
+- Actualizado `AUDITORIA-ERRORES-OCULTOS.md` a 1.2.120, sin mezclar correcciones históricas con pendientes actuales.
+- `COMPARATIVA-RENDIMIENTO.md` marcado como histórico de 1.2.36; `--bench-large` solo en compilaciones de depuración desde 1.2.39.
+- Corregidos los datos obsoletos de `PENDIENTES.md` (1477 pruebas; estado de idiomas y RTL).
+- 1477 comprobaciones.
+
 ## 1.2.119 — Claves sin espacios, estadísticas y PDF/A portable
 
 - Eliminados los 8 espacios iniciales/finales de claves de catálogo; el código concatena el espacio donde corresponde.
