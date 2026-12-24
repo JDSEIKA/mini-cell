@@ -1,5 +1,10 @@
 ﻿# Historial de cambios
 
+## 1.2.121 — Prueba de caché de fuentes portable
+
+- La prueba de caché de fuentes ahora omite su comprobación cuando no existe la fuente de Windows `segoeui.ttf`, en lugar de fallar en Linux/Mono.
+- 1477 comprobaciones en Windows (1465 en Mono con la comprobación omitida como correcta).
+
 ## 1.2.120 — Limpieza documental y clave sin uso
 
 - Eliminada la clave de catálogo no usada `Libro1 - Mini Cell` en los 20 idiomas (450 claves).

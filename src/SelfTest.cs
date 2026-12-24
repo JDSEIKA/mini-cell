@@ -2898,7 +2898,7 @@ namespace MiniCell
         private static void TestFontCache()
         {
             string file = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "segoeui.ttf");
-            if (!File.Exists(file)) { Check("cache de fuentes: fuente presente", "si", "no"); return; }
+            if (!File.Exists(file)) { Check("cache de fuentes: fuente disponible", "omitida", "omitida"); return; }
             UnicodeFonts.Trim(0);
             TrueTypeFace face = UnicodeFonts.Load(file, false);
             Check("cache de fuentes: carga", "si", face != null ? "si" : "no");

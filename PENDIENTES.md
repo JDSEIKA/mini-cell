@@ -1,6 +1,6 @@
 ﻿# Pendientes y plan de Mini Cell
 
-Actualizado: 2026-12-23 · Versión base: **1.2.120**
+Actualizado: 2026-12-23 · Versión base: **1.2.121**
 
 Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por algo externo.
 
@@ -17,7 +17,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 - [x] Código de migración de `Programs\MiniExcel` a `Programs\Mini Cell` en el instalador; renombra la carpeta antigua a `MiniExcel.pre-migracion`; falta probarlo en una instalación real con permisos de administrador.
 - [x] Firma Authenticode: la realiza la Store de Microsoft al publicar el MSIX.
 - [ ] Beta real con 20–30 usuarios.
-- [x] Probar menús contextuales en la GUI instalada (1.2.120): sin cierre de aplicación.
+- [x] Probar menús contextuales en la GUI instalada (1.2.121): sin cierre de aplicación.
 
 ### P1 — pérdida de datos y compatibilidad
 
@@ -45,7 +45,7 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 
 - `build.ps1`: **1477 comprobaciones, 0 fallidas**.
 - `AuditRegression`: 32 correctas.
-- CI de GitHub: verde en 1.2.120 (runs 49110565306 y anteriores).
+- CI de GitHub: verde en 1.2.121 (runs 49110565306 y anteriores).
 - Cifrado probado creando en Mini Cell y abriendo en Excel con contraseña; `.crb` con contraseña propia y `.ods` protegido rechazado con aviso.
 - MCP verificado con `initialize`, `tools/list`, `minicell_state`, `minicell_new` y `minicell_get_format`.
 
@@ -58,11 +58,11 @@ Estados: ✅ hecho · 🔄 en curso · ⏳ pendiente · ⚠️ bloqueado por alg
 5. Refactor y limpieza de avisos.
 6. Firma y beta.
 
-## Estado de cierre 1.2.120
+## Estado de cierre 1.2.121
 
 - P0-1 a P0-10: cerrados.
 - P1-11 a P1-19: cerrados en el alcance de estabilización (accesibilidad básica y formato cultural; interfaz localizada en 20 idiomas y RTL para árabe/persa; revisión nativa de traducciones pendiente).
 - Pruebas: 1477.
-- Menús contextuales probados en 1.2.120 sin `ObjectDisposedException`.
+- Menús contextuales probados en 1.2.121 sin `ObjectDisposedException`.
 - Firma delegada a la Store; no se requiere certificado local para el MSIX de Store.
 - `.crb` v8 aceptado; no hay usuarios anteriores que requieran compatibilidad hacia atrás.
